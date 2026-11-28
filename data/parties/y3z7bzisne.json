@@ -96,12 +96,12 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:23:11.834Z"
+      "lastUsedAt": "2026-11-28T19:23:17.014Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:23:11.834Z",
+    "updatedAt": "2026-11-28T19:23:17.014Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -2828,7 +2828,9 @@
                 }
               ],
               "ear": [
-                null,
+                {
+                  "itemId": 864
+                },
                 null
               ],
               "ring": [
