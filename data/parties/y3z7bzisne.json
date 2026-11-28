@@ -96,12 +96,12 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:21:31.424Z"
+      "lastUsedAt": "2026-11-28T19:21:48.330Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:21:31.424Z",
+    "updatedAt": "2026-11-28T19:21:48.330Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -2798,24 +2798,16 @@
                 null
               ],
               "head": [
-                {
-                  "itemId": 46
-                }
+                null
               ],
               "chest": [
-                {
-                  "itemId": 398
-                }
+                null
               ],
               "legs": [
-                {
-                  "itemId": 418
-                }
+                null
               ],
               "gloves": [
-                {
-                  "itemId": 2455
-                }
+                null
               ],
               "feet": [
                 {
