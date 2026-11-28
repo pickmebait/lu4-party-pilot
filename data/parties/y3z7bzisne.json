@@ -96,12 +96,12 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:23:41.749Z"
+      "lastUsedAt": "2026-11-28T19:25:51.260Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:23:41.749Z",
+    "updatedAt": "2026-11-28T19:25:51.260Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -2785,7 +2785,7 @@
           {
             "id": "smwt199pd1742qz",
             "cls": "Plainswalker",
-            "level": 48,
+            "level": 52,
             "slots": {
               "rhand": [
                 {
