@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T22:01:03.959Z",
+    "updatedAt": "2026-11-28T22:01:07.597Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -152,6 +152,50 @@
         "id": "cmx0yflyj1w82mg",
         "name": "явасываыв",
         "cls": "Paladin",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "subUnlocked": false,
+        "subs": [],
+        "away": {}
+      },
+      {
+        "id": "cmx0yforn3hcr20",
+        "name": "авыаываыв",
+        "cls": "Warlock",
         "level": 0,
         "affil": "roster",
         "slots": {
