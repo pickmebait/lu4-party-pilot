@@ -5,16 +5,68 @@
   "masterHash": "1e74e42c48c09bf755307186404bc69724c69a05dd54e9973ff1a67537736d6c",
   "tokens": [],
   "db": {
-    "version": 1,
-    "updatedAt": "2026-11-28T21:54:59.049Z",
-    "updatedBy": "",
-    "chars": [],
+    "version": 11,
+    "updatedAt": "2026-11-28T21:55:23.591Z",
+    "updatedBy": "Мастер",
+    "chars": [
+      {
+        "id": "cmx0y8bay1oyu7y",
+        "name": "taran",
+        "cls": "Warlock",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "subUnlocked": false,
+        "subs": [],
+        "away": {}
+      }
+    ],
     "warehouse": {
       "stacks": [],
       "log": []
     },
     "goals": [],
     "sets": [],
-    "customNames": {}
+    "customNames": {},
+    "schedule": {
+      "prime": {},
+      "primeTheme": {},
+      "offs": [],
+      "checklist": []
+    },
+    "history": []
   }
 }
