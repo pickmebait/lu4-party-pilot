@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T21:55:23.591Z",
+    "updatedAt": "2026-11-28T21:55:54.830Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -49,7 +49,7 @@
             null
           ]
         },
-        "subUnlocked": false,
+        "subUnlocked": true,
         "subs": [],
         "away": {}
       }
