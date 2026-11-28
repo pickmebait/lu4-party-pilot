@@ -96,13 +96,13 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:19:32.172Z"
+      "lastUsedAt": "2026-11-28T19:20:49.270Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T17:13:51.434Z",
-    "updatedBy": "band1tos",
+    "updatedAt": "2026-11-28T19:20:49.270Z",
+    "updatedBy": "VanillaRaf",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -2715,7 +2715,7 @@
         "id": "cmwq69mfp768etk",
         "name": "VanillaRaf",
         "cls": "Swordsinger",
-        "level": 72,
+        "level": 73,
         "affil": "roster",
         "slots": {
           "rhand": [
