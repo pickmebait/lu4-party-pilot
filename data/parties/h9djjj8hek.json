@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T21:59:55.303Z",
+    "updatedAt": "2026-11-28T22:00:01.218Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -66,6 +66,50 @@
         "cls": "Overlord",
         "level": 0,
         "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "subUnlocked": false,
+        "subs": [],
+        "away": {}
+      },
+      {
+        "id": "cmx0ye9i43vapbg",
+        "name": "авав",
+        "cls": "Necromancer",
+        "level": 0,
+        "affil": "decade",
         "slots": {
           "rhand": [
             null
