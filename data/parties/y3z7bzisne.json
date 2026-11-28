@@ -96,12 +96,12 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:20:49.270Z"
+      "lastUsedAt": "2026-11-28T19:21:10.302Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:20:49.270Z",
+    "updatedAt": "2026-11-28T19:21:10.302Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -2788,17 +2788,10 @@
             "level": 48,
             "slots": {
               "rhand": [
-                {
-                  "itemId": 34932,
-                  "mod": 4
-                }
+                null
               ],
               "lhand": [
-                {
-                  "itemId": 34932,
-                  "mod": 4,
-                  "spans": true
-                }
+                null
               ],
               "head": [
                 {
