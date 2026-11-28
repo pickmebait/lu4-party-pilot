@@ -96,12 +96,12 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:22:23.790Z"
+      "lastUsedAt": "2026-11-28T19:22:32.809Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:22:23.790Z",
+    "updatedAt": "2026-11-28T19:22:32.809Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -2803,7 +2803,9 @@
                 }
               ],
               "chest": [
-                null
+                {
+                  "itemId": 2384
+                }
               ],
               "legs": [
                 null
