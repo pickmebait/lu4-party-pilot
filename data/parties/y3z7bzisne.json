@@ -96,12 +96,12 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:22:32.809Z"
+      "lastUsedAt": "2026-11-28T19:22:39.532Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:22:32.809Z",
+    "updatedAt": "2026-11-28T19:22:39.532Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -2808,7 +2808,9 @@
                 }
               ],
               "legs": [
-                null
+                {
+                  "itemId": 2388
+                }
               ],
               "gloves": [
                 {
