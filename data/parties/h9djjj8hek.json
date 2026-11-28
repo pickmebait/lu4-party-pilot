@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T21:56:52.479Z",
+    "updatedAt": "2026-11-28T21:59:17.657Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -44,7 +44,8 @@
           ],
           "neck": [
             {
-              "itemId": 918
+              "itemId": 918,
+              "rare": true
             }
           ],
           "ear": [
@@ -124,6 +125,27 @@
           {
             "itemId": 918,
             "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-11-28T21:59:16.151Z",
+        "кто": "Мастер",
+        "charId": "cmx0y8bay1oyu7y",
+        "вид": "слот",
+        "слот": "neck",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 918,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 918,
+            "mod": 0,
+            "rare": true
           }
         ]
       }
