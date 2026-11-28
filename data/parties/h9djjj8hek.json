@@ -1,0 +1,20 @@
+{
+  "partyId": "h9djjj8hek",
+  "name": "taran",
+  "createdAt": "2026-11-28T21:54:59.049Z",
+  "masterHash": "1e74e42c48c09bf755307186404bc69724c69a05dd54e9973ff1a67537736d6c",
+  "tokens": [],
+  "db": {
+    "version": 1,
+    "updatedAt": "2026-11-28T21:54:59.049Z",
+    "updatedBy": "",
+    "chars": [],
+    "warehouse": {
+      "stacks": [],
+      "log": []
+    },
+    "goals": [],
+    "sets": [],
+    "customNames": {}
+  }
+}
