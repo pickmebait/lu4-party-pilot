@@ -96,12 +96,12 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-11-28T19:21:10.302Z"
+      "lastUsedAt": "2026-11-28T19:21:31.424Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:21:10.302Z",
+    "updatedAt": "2026-11-28T19:21:31.424Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -2788,7 +2788,11 @@
             "level": 48,
             "slots": {
               "rhand": [
-                null
+                {
+                  "itemId": 234,
+                  "sa": "Focus",
+                  "rare": true
+                }
               ],
               "lhand": [
                 null
