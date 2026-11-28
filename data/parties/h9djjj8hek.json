@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T21:56:18.683Z",
+    "updatedAt": "2026-11-28T21:56:22.305Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -23,7 +23,9 @@
             }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 673
+            }
           ],
           "head": [
             null
@@ -86,6 +88,23 @@
             "itemId": 8687,
             "mod": 0,
             "sa": "Acumen"
+          }
+        ]
+      },
+      {
+        "ts": "2026-11-28T21:56:20.757Z",
+        "кто": "Мастер",
+        "charId": "cmx0y8bay1oyu7y",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 673,
+            "mod": 0
           }
         ]
       }
