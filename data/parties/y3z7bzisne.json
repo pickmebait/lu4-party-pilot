@@ -101,8 +101,8 @@
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-28T19:25:51.260Z",
-    "updatedBy": "VanillaRaf",
+    "updatedAt": "2026-11-29T10:14:10.793Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -208,7 +208,7 @@
           {
             "id": "smvjolwxp1w64im",
             "cls": "Bounty Hunter",
-            "level": 58,
+            "level": 59,
             "slots": {
               "rhand": [
                 {
