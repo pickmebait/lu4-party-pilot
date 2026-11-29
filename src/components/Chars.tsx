@@ -54,8 +54,8 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
 
   return (
     <section className="view">
-      <div className="view-head">
-        <div className="view-actions affil">
+      <div className="view-head chars-head">
+        <div className="view-actions affil chars-filters">
           {/*
            * Фильтр и вид стоят слева, как в расписании и сводке: заголовок
            * раздела повторял бы подпись вкладки, а место нужно самим
@@ -90,8 +90,9 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
           и сервер такой состав всё равно не примет.
         */}
         {master && (
-          <button className="btn tiny primary" onClick={() => setQuickAdd(true)}>
-            Добавить персонажа
+          <button className="btn tiny primary chars-add" onClick={() => setQuickAdd(true)}>
+            <span className="chars-add-long">Добавить персонажа</span>
+            <span className="chars-add-short">Добавить</span>
           </button>
         )}
       </div>

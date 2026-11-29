@@ -1,0 +1,1409 @@
+/*
+ * Мобильный слой приложения.
+ *
+ * Здесь собраны правила, которые включаются только на телефоне. Широкий
+ * экран остаётся эталоном: его вид задаёт styles.css, а этот файл подключён
+ * после него и ничего не меняет выше 760 пикселей.
+ *
+ * Разделы идут в том же порядке, что и вкладки: оболочка, персонажи, сводка,
+ * расписание. Внутри каждого раздела сначала раскладка, потом мелочи вроде
+ * отступов и кегля.
+ */
+
+@media (max-width: 760px) {
+  :root {
+    --mnav-h: 56px;
+  }
+
+  /*
+   * Нижняя навигация занимает место в рамке, а не висит поверх содержимого.
+   * Иначе последняя карточка персонажа уходила бы под неё, и до конца списка
+   * нельзя было бы добраться.
+   */
+  .app {
+    height: 100dvh;
+    padding:
+      calc(6px + env(safe-area-inset-top, 0px))
+      10px
+      calc(var(--mnav-h) + env(safe-area-inset-bottom, 0px) + 6px);
+  }
+
+  .view {
+    padding-bottom: 4px;
+  }
+
+  /* ------------------------------------------------------------- шапка */
+
+  /*
+   * Шапка в две строки: название с доступом к пати, под ним палитра и
+   * свежесть базы. Разделы уехали вниз, к большому пальцу, и больше не
+   * отнимают у шапки треть экрана.
+   */
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand sync'
+      'tools tools';
+    gap: 5px 8px;
+    padding-bottom: 6px;
+  }
+
+  .brand {
+    grid-area: brand;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand > div {
+    min-width: 0;
+  }
+
+  .logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .logo .logo-mark {
+    width: 29px;
+    height: 29px;
+  }
+
+  .brand h1 {
+    overflow: hidden;
+    font-size: 14.5px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .brand .stage,
+  .brand .tag {
+    display: none;
+  }
+
+  .head-tools {
+    grid-area: tools;
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .palettes {
+    gap: 3px;
+    padding: 3px 5px;
+  }
+
+  .palette {
+    width: 12px;
+    height: 12px;
+  }
+
+  .db-status {
+    height: 24px;
+    padding: 0 8px 0 7px;
+    font-size: 10.5px;
+  }
+
+  .sync {
+    grid-area: sync;
+    flex: none;
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+
+  .sync-main {
+    order: 0;
+  }
+
+  .party-btn {
+    gap: 6px;
+    padding: 4px 8px;
+  }
+
+  .party-gear {
+    display: none;
+  }
+
+  .party-name {
+    max-width: 72px;
+    font-size: 11px;
+  }
+
+  .party-btn .party-role {
+    display: none;
+  }
+
+  /*
+   * Нижняя навигация. Пять разделов делят ширину поровну, значки помогают
+   * находить вкладку не читая, а подписи остаются короткими: «Казна» вместо
+   * «Общей казны» экономит место на самом узком телефоне.
+   */
+  .tabs {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 80;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    width: 100%;
+    margin: 0;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 93%, transparent);
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(14px);
+    overflow: visible;
+  }
+
+  .tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 5px 2px 4px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .tabs button.on {
+    border-bottom-color: transparent;
+    background: var(--accent-deep);
+    box-shadow: inset 0 0 0 1px var(--accent-line);
+    color: var(--accent-2);
+  }
+
+  .tab-label,
+  .tab-note {
+    display: none;
+  }
+
+  .tab-short {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10.5px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tab-icon {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+  }
+
+  .tab-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /*
+   * Сообщение синхронизации — тост над навигацией, а не поверх неё: кнопки
+   * выбора версии должны оставаться нажимаемыми.
+   */
+  .sync-feed {
+    position: fixed;
+    right: 10px;
+    bottom: calc(var(--mnav-h) + env(safe-area-inset-bottom, 0px) + 8px);
+    left: 10px;
+    z-index: 95;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .sync-feed .sync-note {
+    display: block;
+  }
+
+  .sync-feed .sync-msg {
+    width: 100%;
+    max-width: none;
+    padding: 10px 12px;
+    border-left: 2px solid var(--accent);
+    background: color-mix(in srgb, var(--bg-2) 96%, transparent);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(12px);
+    animation: uiToastIn 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .sync-feed .sync-msg.ok {
+    border-left-color: var(--ok);
+  }
+
+  .sync-feed .sync-msg.err {
+    border-left-color: var(--err);
+  }
+
+  .sync-feed .sync-msg,
+  .sync-feed .sync-actions {
+    pointer-events: auto;
+  }
+
+  .sync-feed .sync-actions {
+    flex: 0 0 auto;
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .sync-feed .sync-actions .btn {
+    flex: 1 1 0;
+    white-space: normal;
+  }
+
+  .sync-tip {
+    right: 0;
+    max-width: calc(100vw - 44px);
+  }
+
+  @keyframes uiToastIn {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------------------------------------------------------- персонажи */
+
+  .view-head {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  /*
+   * Фильтры и вид — одна прокручиваемая строка. Раньше три группы переносились
+   * на три строки и отнимали у карточек почти сотню пикселей высоты.
+   */
+  .chars-head {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  /*
+   * Фильтры и вид делят одну строку с добавлением. Кнопка остаётся на виду,
+   * а прокручиваются только сами фильтры: иначе три группы переносились на
+   * три строки и отнимали у карточек почти сотню пикселей высоты.
+   */
+  .chars-head .chars-filters {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+    min-height: 32px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chars-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chars-filters .seg-pill-switch {
+    flex: none;
+  }
+
+  .chars-filters .head-note {
+    flex: none;
+    align-self: center;
+    font-size: 11px;
+  }
+
+  .chars-head > .btn {
+    flex: 0 0 auto;
+    align-self: center;
+    margin-left: 0;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .chars-add-long {
+    display: none;
+  }
+
+  .chars-add-short {
+    display: inline;
+  }
+
+  /*
+   * Карточки встают в колонку на всю ширину. Горизонтальная прокрутка на
+   * телефоне прятала половину персонажа за краем и заставляла водить пальцем
+   * по экрану, чтобы прочитать одну карточку.
+   */
+  .chars-grid {
+    --card-w: 100%;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .char-card {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .char-head {
+    margin-bottom: 10px;
+    padding-bottom: 9px;
+  }
+
+  .char-head-top {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .char-name-row {
+    flex-wrap: wrap;
+    gap: 3px 6px;
+    margin-bottom: 4px;
+  }
+
+  .char-name-row h3 {
+    overflow-wrap: anywhere;
+    font-size: 17px;
+    white-space: normal;
+  }
+
+  .char-name-row .chip.affil {
+    font-size: 9.5px;
+  }
+
+  .char-tools {
+    gap: 1px;
+  }
+
+  .char-tools .icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  .char-meta {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .char-meta .chip {
+    padding: 0 6px;
+    font-size: 9.5px;
+  }
+
+  .contacts-toggle {
+    min-height: 28px;
+  }
+
+  .sub-bar {
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .sub-bar-top {
+    min-height: 0;
+    gap: 4px;
+  }
+
+  .sub-flag,
+  .sub-add,
+  .sub-del,
+  .sub-promote {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .sub-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sub-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sub-tabs button {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+  }
+
+  /*
+   * Снаряжение. Ячейки становятся выше и просторнее: палец должен попадать
+   * в «+», «−» и крестик без прицеливания, а название предмета — читаться
+   * целиком.
+   */
+  .gear-stack {
+    gap: 9px;
+  }
+
+  .stack-row + .stack-row {
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+
+  .stack-head {
+    gap: 5px 7px;
+  }
+
+  .stack-row h4 {
+    font-size: 9.5px;
+  }
+
+  .stack-actions .btn.tiny {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  .set-tabs button {
+    min-width: 28px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  .set-del {
+    width: 26px;
+    height: 26px;
+  }
+
+  .stack-slots {
+    gap: 4px;
+  }
+
+  .gear-cell {
+    min-height: 38px;
+    padding: 5px 7px;
+  }
+
+  /*
+   * Название предмета переносится, а не обрезается многоточием. На телефоне
+   * ширина ячейки меньше, чем на ПК, и «Gauntlets of Nightmare Light Armor»
+   * превращались в «Gauntlets of Nightmare Lig…» — по такому обрывку нельзя
+   * понять, что надето.
+   */
+  .cell-name {
+    overflow: visible;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+  }
+
+  .cell-effect {
+    max-width: 80px;
+    padding: 0 4px;
+    font-size: 9.5px;
+    line-height: 15px;
+  }
+
+  .cell-enchant .mod-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 13px;
+  }
+
+  .mod-value {
+    min-width: 24px;
+    font-size: 12px;
+  }
+
+  /*
+   * На сенсорном экране наведения нет, поэтому крестик снятия виден всегда.
+   * На телефоне это правило срабатывает и в браузере с мышью: экран всё равно
+   * узкий, и прятать единственное действие ячейки незачем.
+   */
+  .cell-remove {
+    width: 24px;
+    height: 24px;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /*
+   * «Колонка» — таблица для сравнения, и на телефоне она остаётся таблицей.
+   * Прокручивается только сама матрица, а имя закреплено слева.
+   */
+  .chars-matrix {
+    --mx-id: min(42vw, 158px);
+    --mx-role: 56px;
+    --mx-class: 110px;
+    --mx-gear: minmax(360px, 1fr);
+    --mx-count: 42px;
+    --mx-links: 74px;
+    --mx-pa: 58px;
+    --mx-cell: 30px;
+    --mx-cell-gap: 2px;
+    --mx-group-gap: 6px;
+  }
+
+  .mx-head,
+  .char-row {
+    gap: 6px;
+    min-width: 920px;
+  }
+
+  .mx-id,
+  .mx-h-id {
+    padding-left: 8px;
+    box-shadow: 1px 0 0 var(--line);
+  }
+
+  /* -------------------------------------------------------------- сводка */
+
+  .dash-head {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .dash-head .view-actions.affil {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dash-head .view-actions.affil::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dash-head .seg-pill-switch {
+    flex: none;
+  }
+
+  .dash-crumb {
+    order: 2;
+    margin-left: 0;
+    font-size: 11px;
+  }
+
+  /*
+   * Четыре главные цифры — сеткой 2×2. В «Ритме» их пять, и последняя
+   * занимает всю строку: одинокая плитка в половину ширины выглядела
+   * обрывком.
+   */
+  .dash-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .dash-kpis.five > .dash-kpi:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .dash-kpi {
+    min-height: 72px;
+    padding: 8px 9px 7px;
+  }
+
+  .dash-kpi.has-ring {
+    padding-right: 34px;
+  }
+
+  .dash-kpi-label {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .dash-kpi-value {
+    font-size: 19px;
+  }
+
+  .dash-kpi-sub {
+    font-size: 9.5px;
+    line-height: 1.35;
+  }
+
+  .dash-kpi-ring {
+    top: 8px;
+    right: 7px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .dash-card {
+    padding: 12px;
+  }
+
+  .dash-prime-card {
+    padding: 13px;
+  }
+
+  .dash-prime-top {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .dash-prime-time {
+    margin-top: 5px;
+    font-size: 30px;
+  }
+
+  .dash-prime-time.dash-prime-empty {
+    font-size: 25px;
+  }
+
+  .dash-prime-sub {
+    font-size: 11.5px;
+  }
+
+  .dash-countdown {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .dash-countdown b {
+    display: inline;
+    font-size: 18px;
+  }
+
+  .dash-countdown span {
+    display: inline;
+    font-size: 9px;
+  }
+
+  .dash-prime-foot {
+    gap: 6px;
+    margin-top: 5px;
+    padding-top: 8px;
+  }
+
+  .dash-free {
+    font-size: 11px;
+  }
+
+  .dash-free-names {
+    flex-basis: 100%;
+  }
+
+  .dash-muted-note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .dash-check-item {
+    min-height: 32px;
+    padding: 6px 5px;
+    font-size: 12px;
+  }
+
+  .dash-check-box {
+    width: 16px;
+    height: 16px;
+    font-size: 11px;
+  }
+
+  .dash-check-foot {
+    font-size: 10.5px;
+  }
+
+  .dash-strip-card {
+    margin-bottom: 10px;
+    padding-bottom: 9px;
+  }
+
+  .dash-strip-head {
+    align-items: flex-start;
+    gap: 4px 8px;
+    margin-bottom: 7px;
+  }
+
+  .dash-strip-sub {
+    flex: 1 1 100%;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+
+  .dash-legend {
+    width: 100%;
+    margin-left: 0;
+    gap: 4px 9px;
+    font-size: 9px;
+  }
+
+  /*
+   * Две недели — сетка 7×2, а не полоса с прокруткой. На телефоне прокрутка
+   * прятала вторую половину срока, хотя весь смысл блока — увидеть его сразу.
+   */
+  .dash-days-scroll {
+    overflow: visible;
+  }
+
+  .dash-days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .dash-day {
+    min-height: 64px;
+    padding: 5px 2px 4px;
+  }
+
+  .dash-day-dow {
+    font-size: 8px;
+  }
+
+  .dash-day-num {
+    font-size: 14px;
+  }
+
+  .dash-day-meta {
+    font-size: 8.5px;
+  }
+
+  .dash-grid-hero,
+  .dash-grid-bottom,
+  .dash-grid-rhythm {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .dash-card-head {
+    gap: 4px 8px;
+    margin-bottom: 8px;
+  }
+
+  .dash-card-head h3 {
+    font-size: 14px;
+  }
+
+  .dash-card-sub,
+  .dash-card-tail {
+    font-size: 10.5px;
+  }
+
+  .dash-att-row {
+    padding: 8px;
+  }
+
+  .dash-att-title {
+    font-size: 12px;
+  }
+
+  .dash-att-note {
+    font-size: 11px;
+  }
+
+  .dash-role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .dash-role {
+    padding: 6px 7px;
+  }
+
+  .dash-role small {
+    font-size: 9.5px;
+  }
+
+  .dash-affil-legend {
+    gap: 4px 10px;
+    font-size: 10px;
+  }
+
+  .dash-cal-grid {
+    gap: 3px;
+  }
+
+  .dash-cal-dow {
+    font-size: 8px;
+  }
+
+  .dash-cal-cell {
+    min-height: 40px;
+    padding: 3px;
+  }
+
+  .dash-cal-date {
+    font-size: 10px;
+  }
+
+  .dash-cal-mark {
+    font-size: 8px;
+  }
+
+  .dash-miss-row {
+    grid-template-columns: minmax(76px, 100px) minmax(0, 1fr) 24px;
+    gap: 6px;
+  }
+
+  .dash-miss-name {
+    font-size: 11px;
+  }
+
+  .dash-hours {
+    height: 104px;
+  }
+
+  .dash-hours-foot {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .dash-rhythm-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sum-big {
+    font-size: 26px;
+  }
+
+  /* ----------------------------------------------------------- расписание */
+
+  /*
+   * Шапка расписания: виды одной строкой, ниже дата со стрелками и
+   * «Сегодня». Период и часовой пояс остаются мелкой строкой — они нужны,
+   * но не должны спорить с календарём за высоту.
+   */
+  .schedule-view {
+    height: auto;
+  }
+
+  .schedule-view > .view-head {
+    margin-bottom: 7px;
+  }
+
+  .schedule-head {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  .schedule-head-left {
+    flex: 0 0 auto;
+    width: 100%;
+    gap: 5px 8px;
+  }
+
+  .schedule-head .cal-modes {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .schedule-head .head-note {
+    font-size: 10.5px;
+  }
+
+  /*
+   * В колонке flex-basis в процентах считается от высоты, а не от ширины.
+   * Из-за `flex: 1 0 100%` строка навигации уезжала во вторую колонку
+   * флекс-контейнера — за правый край экрана.
+   */
+  .schedule-head .cal-nav {
+    flex: 0 0 auto;
+    width: 100%;
+    gap: 5px;
+  }
+
+  /*
+   * В «Ближайшем» стрелки скрыты, но `visibility: hidden` оставлял под них
+   * шестьдесят четыре пикселя — ровно столько не хватало диапазону дат.
+   */
+  .schedule-head .cal-nav .icon-btn[aria-hidden='true'] {
+    display: none;
+  }
+
+  .cal-title,
+  .cal-title.range {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13.5px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /*
+   * На телефоне прокручивается вся вкладка, а не календарь внутри неё.
+   * Иначе вертикальная полоса прокрутки отнимала ширину у сетки и внизу
+   * появлялась вторая, горизонтальная.
+   */
+  .schedule-board,
+  .schedule-main {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  .schedule-main .cal {
+    display: block;
+    overflow: visible;
+  }
+
+  /*
+   * Месяц остаётся сеткой 7 колонок, но клетка становится компактной:
+   * число, точки событий и время прайма. Названия событий и имена
+   * отсутствующих на сорока восьми пикселях всё равно не читались бы —
+   * они остаются в подсказке.
+   */
+  .schedule-main .cal-head,
+  .schedule-main .cal-grid {
+    min-width: 0;
+  }
+
+  .schedule-main .cal-head div {
+    padding: 4px 0;
+    font-size: 10px;
+  }
+
+  .schedule-main .cal-grid {
+    grid-auto-rows: minmax(64px, auto);
+    gap: 4px;
+    overflow: visible;
+  }
+
+  .schedule-main .cal-day {
+    gap: 0;
+    min-height: 64px;
+    padding: 0;
+    border-radius: 6px;
+  }
+
+  .schedule-main .cal-top {
+    min-height: 20px;
+    padding: 2px 3px;
+  }
+
+  .schedule-main .cal-num {
+    font-size: 13px;
+  }
+
+  .schedule-main .cal-dow {
+    display: none;
+  }
+
+  .schedule-main .cal-today {
+    padding: 0 3px;
+    font-size: 7px;
+  }
+
+  .schedule-main .cal-mark {
+    font-size: 9px;
+  }
+
+  .schedule-main .cal-body {
+    gap: 2px;
+    padding: 2px 3px;
+  }
+
+  .schedule-main .cal-events {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .schedule-main .cal-events .event-badge {
+    gap: 0;
+    padding: 0;
+  }
+
+  .schedule-main .cal-events .event-badge-name,
+  .schedule-main .cal-events .event-badge-time {
+    display: none;
+  }
+
+  .schedule-main .cal-events .event-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .schedule-main .cal-away {
+    font-size: 8px;
+    line-height: 1.1;
+  }
+
+  .schedule-main .cal-away-flow {
+    gap: 2px;
+  }
+
+  .schedule-main .cal-away-name,
+  .schedule-main .cal-away-more {
+    display: none;
+  }
+
+  .schedule-main .cal-away-badge {
+    padding: 0 3px;
+    font-size: 7.5px;
+  }
+
+  .schedule-main .cal-plan {
+    height: auto;
+    min-height: 18px;
+    padding: 2px 3px;
+  }
+
+  /*
+   * Специфичность выше, чем у `.cal.cal-six .cal-prime`: шестинедельный
+   * месяц иначе возвращал кегль 10,5 и «21:00» обрывалось на «21:…».
+   */
+  .schedule-main .cal:not(.cal-big) .cal-prime {
+    overflow: hidden;
+    font-size: 8.5px;
+    line-height: 11px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /*
+   * В месячной клетке остаётся только начало окна: полный диапазон
+   * «21:00–23:30» обрывался на «21:0…». В крупных карточках ниже видно
+   * полное время, там места хватает.
+   */
+  .schedule-main .cal:not(.cal-big) .cal-prime-full {
+    display: none;
+  }
+
+  .schedule-main .cal:not(.cal-big) .cal-prime-start,
+  .schedule-main .cal:not(.cal-big) .cal-prime-short {
+    display: inline;
+  }
+
+  .schedule-main .cal-theme {
+    display: none;
+  }
+
+  .schedule-main .cal-plan.none .cal-prime {
+    font-size: 0;
+  }
+
+  .schedule-main .cal-plan.none .cal-prime::after {
+    content: '—';
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  /*
+   * «Ближайшее» и «Неделя» — вертикальные карточки на всю ширину. В них
+   * помещается ось вечера, явка и имена отсутствующих, и ничего не нужно
+   * ловить горизонтальной прокруткой.
+   */
+  .schedule-main .cal.cal-big .cal-grid-big {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .schedule-main .cal.cal-big .cal-day {
+    width: 100%;
+    min-height: 172px;
+    height: auto;
+  }
+
+  .cal-big .cal-top {
+    min-height: 36px;
+    padding: 7px 10px;
+  }
+
+  .cal-big .cal-num {
+    font-size: 22px;
+  }
+
+  .cal-big .cal-dow {
+    display: inline;
+    font-size: 10px;
+  }
+
+  .cal-big .cal-today {
+    padding: 2px 6px;
+    font-size: 8.5px;
+  }
+
+  .cal-big .cal-mark {
+    font-size: 13px;
+  }
+
+  .cal-big .cal-body {
+    gap: 6px;
+    padding: 8px 10px 7px;
+  }
+
+  .cal-big .cal-tl {
+    height: 60px;
+  }
+
+  .cal-big .cal-plan {
+    height: 46px;
+    padding: 6px 10px;
+  }
+
+  .cal-big .cal-prime {
+    font-size: 13px;
+    line-height: 16px;
+  }
+
+  .cal-big .cal-theme {
+    display: block;
+    min-height: 13px;
+    font-size: 10.5px;
+    line-height: 13px;
+  }
+
+  .cal-big .cal-away {
+    font-size: 9px;
+  }
+
+  .cal-big .cal-away-name,
+  .cal-big .cal-away-more {
+    display: inline;
+  }
+
+  .cal-big .cal-away-head {
+    font-size: 10px;
+  }
+
+  /*
+   * Легенды и заготовки выделения — обычным потоком под календарём. На
+   * телефоне они переносятся, но остаются читаемыми.
+   */
+  .cal-legends {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cal-event-legend {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 10.5px;
+  }
+
+  /*
+   * Название события и время могут не поместиться в одну строку на узком
+   * экране. Пусть время уходит под название, чем легенда обрывается справа.
+   */
+  .cal-event-legend .event-legend {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .cal-legend {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 10.5px;
+  }
+
+  .cal-tools {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cal-tools .cal-pick {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .cal-pick-label {
+    display: inline;
+    font-size: 10.5px;
+  }
+
+  .cal-pick .chip.pick {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  /*
+   * Правая колонка уезжает под календарь и больше не пытается делить с ним
+   * высоту экрана: на телефоне это давало две тесные прокрутки.
+   */
+  .schedule-side {
+    flex-basis: auto;
+    margin-top: 10px;
+  }
+
+  .side-tabs {
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .side-tab {
+    padding: 7px 6px;
+    font-size: 12px;
+  }
+
+  .side-scroll {
+    max-height: none;
+    padding: 10px;
+    overflow: visible;
+  }
+
+  .schedule-side .cal-editor {
+    max-height: none;
+  }
+
+  .sum-prime {
+    margin-bottom: 4px;
+    font-size: 25px;
+  }
+
+  .sum-tl {
+    height: 58px;
+    margin-top: 8px;
+  }
+
+  .sum-tl-track {
+    top: 24px;
+  }
+
+  .sum-tl-tick {
+    top: 36px;
+  }
+
+  .sum-tl-ticks {
+    top: 42px;
+  }
+
+  .sum-attend {
+    margin-top: 7px;
+  }
+
+  .sum-attend-num {
+    font-size: 24px;
+  }
+
+  .sum-bar {
+    margin-top: 5px;
+  }
+
+  .sum-block {
+    margin-top: 8px;
+  }
+
+  .side-tab-count {
+    min-width: 16px;
+    font-size: 9.5px;
+  }
+
+  .side-empty {
+    padding: 10px 2px;
+  }
+}
+
+/*
+ * Совсем узкий телефон: ужимаем только то, что иначе начнёт обрезаться.
+ * Карточки и сетки остаются прежними — лучше плотнее, чем с горизонтальной
+ * прокруткой на весь экран.
+ */
+@media (max-width: 360px) {
+  .app {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .char-card {
+    padding: 10px;
+  }
+
+  .char-name-row h3 {
+    font-size: 16px;
+  }
+
+  .cell-name {
+    font-size: 12px;
+  }
+
+  .dash-prime-time {
+    font-size: 27px;
+  }
+
+  .dash-kpi-value {
+    font-size: 18px;
+  }
+
+  .dash-days {
+    gap: 3px;
+  }
+
+  .dash-day {
+    min-height: 60px;
+  }
+
+  .dash-day-meta {
+    font-size: 8px;
+  }
+
+  /*
+   * На 320 пикселях «выходной» в клетку не влезает и обрывается на
+   * «выходно…». Короткая подпись читается вместе с легендой над сеткой.
+   */
+  .dash-day-meta-full {
+    display: none;
+  }
+
+  .dash-day-meta-short {
+    display: inline;
+  }
+
+  .schedule-main .cal:not(.cal-big) .cal-prime {
+    font-size: 8px;
+  }
+
+  .tab-short {
+    font-size: 10px;
+  }
+
+  /* Диапазон «27 ноября — 10 декабря 2026» на 320 не влезает в строку. */
+  .schedule-head .cal-title,
+  .schedule-head .cal-title.range {
+    overflow: visible;
+    font-size: 12px;
+    line-height: 1.15;
+    white-space: normal;
+    text-overflow: clip;
+  }
+
+  .schedule-head .cal-nav .btn.tiny {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 340px) {
+  .dash-head .view-actions.affil .seg-pill-switch button {
+    padding: 4px 5px;
+    font-size: 11px;
+  }
+
+  .chars-filters .seg-pill-switch button {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .tab-short {
+    font-size: 9.5px;
+  }
+}

@@ -1237,6 +1237,16 @@ main {
   opacity: 0.85;
 }
 
+/*
+ * Значок и короткая подпись нужны только нижней навигации на телефоне.
+ * На широком экране вкладки стоят в шапке текстом: значки там отнимали бы
+ * место у цифр, а «Казна» вместо «Общей казны» ничего не уточняет.
+ */
+.tab-icon,
+.tab-short {
+  display: none;
+}
+
 /* ------------------------------------------------------------------ кнопки */
 
 .btn {
@@ -1578,6 +1588,14 @@ main {
   font-weight: 400;
   color: var(--muted);
   white-space: nowrap;
+}
+
+/*
+ * Короткая подпись кнопки добавления нужна только на телефоне, где она
+ * делит строку с фильтрами. На широком экране остаётся прежняя длинная.
+ */
+.chars-add-short {
+  display: none;
 }
 
 /*
@@ -2016,6 +2034,15 @@ main {
   white-space: nowrap;
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Короткие варианты подписи нужны только месячной сетке на телефоне:
+ * полное окно и слово «Выходной» в неё не влезают.
+ */
+.cal-prime-start,
+.cal-prime-short {
+  display: none;
 }
 
 /*
@@ -5509,56 +5536,6 @@ a.mx-link:hover {
 }
 
 /*
- * Узкий экран. Карточки персонажей не перестраиваются: они и так в одну
- * строку со своей прокруткой, а шапка приложения разводит логотип, разделы,
- * палитру и меню доступа по строкам, чтобы они не сжимали друг друга.
- */
-@media (max-width: 720px) {
-  /*
-   * На узком экране логотип и разделы занимают свои строки целиком, а
-   * палитра и синхронизация делят последнюю. Так меню остаётся читаемым, а
-   * лишней полосы под шапкой по-прежнему нет.
-   */
-  .brand,
-  .tabs {
-    flex: 0 0 100%;
-  }
-
-  .tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Постоянная ширина на узком экране отнимала бы половину строки впустую. */
-  .sync {
-    flex: 1 1 200px;
-    width: auto;
-  }
-
-  /*
-   * На узком экране строки для плашки и кнопки рядом не хватает: надпись
-   * переносится и отжимает кнопку доступа. Возвращаем их в столбик — тут
-   * сдвиг вниз меньшее зло, чем нечитаемая кнопка.
-   */
-  .sync-msg {
-    order: 1;
-    flex-basis: 100%;
-  }
-
-  .sync-main {
-    order: 2;
-  }
-
-  .sync-actions {
-    order: 3;
-  }
-}
-/*
  * Раскладка раздела «Расписание».
  *
  * Календарь тянется слева на всю оставшуюся высоту, а справа стоит колонка
@@ -8132,6 +8109,11 @@ a.mx-link:hover {
   white-space: nowrap;
 }
 
+/* Короткое «вых» нужно только самой узкой сетке дней на телефоне. */
+.dash-day-meta-short {
+  display: none;
+}
+
 .dash-day.today {
   border-color: color-mix(in srgb, var(--text) 55%, var(--line));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent);
@@ -8822,180 +8804,6 @@ a.mx-link:hover {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-  }
-}
-
-@media (max-width: 760px) {
-  .dash-head {
-    align-items: flex-start;
-  }
-
-  .dash-head .view-actions.affil {
-    flex: 1 1 100%;
-  }
-
-  .dash-crumb {
-    order: 2;
-    margin-left: 0;
-  }
-
-  .dash-kpi-value {
-    font-size: 20px;
-  }
-
-  .dash-prime-top {
-    flex-direction: column;
-  }
-
-  .dash-countdown {
-    text-align: left;
-  }
-
-  .dash-muted-note {
-    margin-left: 0;
-  }
-
-  .dash-rhythm-side {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .dash-days {
-    grid-template-columns: repeat(14, 52px);
-  }
-
-  .dash-cal-cell {
-    min-height: 44px;
-    padding: 3px 4px;
-  }
-
-  .dash-role-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .dash-card {
-    padding: 11px 12px 10px;
-  }
-
-  .dash-prime-card {
-    padding: 13px 13px 11px;
-  }
-
-  .dash-prime-time {
-    font-size: 26px;
-  }
-
-  .dash-prime-sub {
-    font-size: 11px;
-  }
-
-  .dash-countdown b {
-    font-size: 17px;
-  }
-
-  .dash-strip-head {
-    align-items: flex-start;
-  }
-
-  .dash-legend {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  .dash-miss-row {
-    grid-template-columns: minmax(76px, 100px) minmax(0, 1fr) 24px;
-  }
-
-  .dash-att-row {
-    padding: 6px 7px;
-  }
-
-  .dash-days {
-    grid-template-columns: repeat(14, 50px);
-  }
-
-  .dash-cal-cell {
-    min-height: 38px;
-  }
-
-  .dash-cal-mark {
-    display: none;
-  }
-
-  .dash-hours {
-    height: 96px;
-  }
-}
-
-@media (max-width: 560px) {
-  .sum-big {
-    font-size: 26px;
-  }
-
-  /*
-   * Шапка расписания на телефоне в одну строку не влезает: переключатель
-   * видов занимает всю ширину, а стрелки, период и «Сегодня» встают под ним.
-   */
-  .schedule-head-left {
-    flex: 1 1 100%;
-  }
-
-  .schedule-head .cal-modes {
-    flex: 0 1 auto;
-    max-width: 100%;
-  }
-
-  .schedule-head .cal-nav {
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .cal-title,
-  .cal-title.range {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  /*
-   * На телефоне семь колонок дают по сорок пять пикселей — в такую клетку не
-   * влезает ни событие, ни время прайма. Вместо обрезки всего подряд календарь
-   * прокручивается вбок: шапка и сетка едут вместе, а день остаётся читаемым.
-   */
-  .schedule-main .cal {
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
-  .schedule-main .cal-head,
-  .schedule-main .cal-grid {
-    min-width: 620px;
-  }
-
-  /*
-   * В клетке шириной восемьдесят с небольшим пикселей полное название
-   * события и диапазон времени уже на грани. Чуть уменьшаем кегль, но
-   * оставляем обе строки: название сверху, время под ним.
-   */
-  .schedule-main .cal-events .event-badge-name {
-    font-size: 8.5px;
-  }
-
-  .schedule-main .cal-events .event-badge-time {
-    font-size: 8px;
-  }
-
-  .schedule-main .cal-plan {
-    padding: 5px 5px 4px;
-  }
-
-  .schedule-main .cal-prime {
-    font-size: 10.5px;
-  }
-
-  .schedule-main .cal-theme {
-    font-size: 9px;
   }
 }
 
@@ -10082,296 +9890,6 @@ a.mx-link:hover {
     min-width: 0;
     width: 100%;
     overflow-x: auto;
-  }
-}
-
-/* ============================================================ мобильный */
-
-@media (max-width: 760px) {
-  .app {
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-  }
-
-  /*
-   * Шапка в две строки: логотип с палитрой и доступом к пати, под ними
-   * прокручиваемые разделы. Раньше она переносилась как попало и занимала
-   * четверть экрана.
-   */
-  .top {
-    flex-wrap: wrap;
-    gap: 6px 8px;
-    padding-bottom: 6px;
-  }
-
-  .brand {
-    flex: 1 1 auto;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .brand > div {
-    min-width: 0;
-  }
-
-  .logo {
-    width: 34px;
-    height: 34px;
-  }
-
-  .logo .logo-mark {
-    width: 29px;
-    height: 29px;
-  }
-
-  .brand h1 {
-    overflow: hidden;
-    font-size: 14.5px;
-    line-height: 1.2;
-    letter-spacing: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .brand .stage,
-  .brand .tag {
-    display: none;
-  }
-
-  .palettes {
-    gap: 3px;
-    padding: 3px 5px;
-  }
-
-  .palette {
-    width: 11px;
-    height: 11px;
-  }
-
-  /*
-   * На телефоне палитра с плашкой уходят на свою строку, а кнопка пати
-   * остаётся рядом с названием. Так шапка не сжимает имя пати и не выдавливает
-   * плашку за край.
-   */
-  .head-tools {
-    order: 1;
-    flex: 1 1 100%;
-    gap: 6px;
-  }
-
-  .db-status {
-    height: 24px;
-    padding: 0 8px 0 7px;
-    font-size: 10.5px;
-  }
-
-  .sync {
-    order: 0;
-    flex: 0 0 auto;
-    max-width: none;
-    margin-left: auto;
-  }
-
-  .party-btn {
-    gap: 6px;
-    padding: 4px 8px;
-  }
-
-  .party-gear {
-    display: none;
-  }
-
-  .party-name {
-    max-width: 72px;
-    font-size: 11px;
-  }
-
-  .party-btn .party-role {
-    display: none;
-  }
-
-  .tabs {
-    order: 3;
-    flex: 1 1 100%;
-    gap: 0;
-    width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tabs button {
-    flex: 0 0 auto;
-    padding: 5px 9px;
-  }
-
-  .tab-label {
-    font-size: 12px;
-  }
-
-  .tab-note {
-    font-size: 9.5px;
-  }
-
-  /*
-   * Сообщение синхронизации на телефоне — тост у нижнего края. В шапке для
-   * него нет места, а прятать ошибку нельзя: человек должен увидеть, что
-   * правка не ушла, и выбрать версию при конфликте.
-   */
-  .sync-feed {
-    position: fixed;
-    right: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    left: 10px;
-    z-index: 95;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 8px;
-    pointer-events: none;
-  }
-
-  .sync-feed .sync-note {
-    display: block;
-  }
-
-  .sync-feed .sync-msg {
-    width: 100%;
-    max-width: none;
-    padding: 10px 12px;
-    border-left: 2px solid var(--accent);
-    background: color-mix(in srgb, var(--bg-2) 96%, transparent);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-    backdrop-filter: blur(12px);
-    animation: uiToastIn 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  .sync-feed .sync-msg.ok {
-    border-left-color: var(--ok);
-  }
-
-  .sync-feed .sync-msg.err {
-    border-left-color: var(--err);
-  }
-
-  .sync-feed .sync-msg,
-  .sync-feed .sync-actions {
-    pointer-events: auto;
-  }
-
-  .sync-feed .sync-actions {
-    flex: 0 0 auto;
-    width: 100%;
-    justify-content: stretch;
-  }
-
-  .sync-feed .sync-actions .btn {
-    flex: 1 1 0;
-    white-space: normal;
-  }
-
-  .sync-tip {
-    right: 0;
-    max-width: calc(100vw - 44px);
-  }
-
-  @keyframes uiToastIn {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* Сводка: четыре главные цифры в два ряда. */
-  .dash-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .dash-kpi {
-    min-height: 76px;
-    padding: 8px 9px 7px;
-  }
-
-  .dash-kpi.has-ring {
-    padding-right: 36px;
-  }
-
-  .dash-kpi-label {
-    font-size: 9.5px;
-    letter-spacing: 0.04em;
-  }
-
-  .dash-kpi-value {
-    font-size: 19px;
-  }
-
-  .dash-kpi-sub {
-    font-size: 9.5px;
-    line-height: 1.35;
-  }
-
-  .dash-kpi-ring {
-    top: 8px;
-    right: 7px;
-    width: 24px;
-    height: 24px;
-  }
-
-  /*
-   * Матрица: колонка имени остаётся закреплённой, но становится уже, чтобы
-   * на телефоне было видно не только имя, но и следующую колонку.
-   */
-  .chars-matrix {
-    --mx-id: min(42vw, 158px);
-    --mx-role: 56px;
-    --mx-class: 110px;
-    --mx-gear: minmax(360px, 1fr);
-    --mx-count: 42px;
-    --mx-links: 74px;
-    --mx-pa: 58px;
-    --mx-cell: 30px;
-    --mx-cell-gap: 2px;
-    --mx-group-gap: 6px;
-  }
-
-  .mx-head,
-  .char-row {
-    gap: 6px;
-    min-width: 920px;
-  }
-
-  .mx-id,
-  .mx-h-id {
-    padding-left: 8px;
-    box-shadow: 1px 0 0 var(--line);
-  }
-
-  /* Крупный календарь прокручивается внутри сетки, а не растягивает вкладку. */
-  .schedule-main .cal.cal-big .cal-grid-big {
-    grid-template-columns: repeat(7, minmax(150px, 1fr));
-    grid-auto-rows: clamp(220px, 32vh, 320px);
-  }
-}
-
-/*
- * На самом узком телефоне «Сводка» — единственная группа, где четыре длинные
- * подписи не влезают в строку. Ужимаем отступы и кегль только у неё: остальные
- * переключатели и без этого помещаются.
- */
-@media (max-width: 340px) {
-  .dash-head .view-actions.affil .seg-pill-switch button {
-    padding: 4px 5px;
-    font-size: 11px;
   }
 }
 

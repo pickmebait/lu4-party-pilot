@@ -443,7 +443,14 @@ export function DayBox({
         <span className="cal-prime">
           {прайм.kind === 'окно' ? (
             <>
-              {formatZoneWindow(местный!)}
+              {/*
+               * В месячной клетке на телефоне остаётся только начало окна:
+               * «21:00–23:30» в сорок шесть пикселей не влезает и обрывалось
+               * на «21:0…». Полное окно показывается в крупных карточках и
+               * на широком экране.
+               */}
+              <span className="cal-prime-full">{formatZoneWindow(местный!)}</span>
+              <span className="cal-prime-start">{formatMinutes(местный!.from.minutes)}</span>
               {сдвиг !== 0 && (
                 <span
                   className="cal-shift"
@@ -454,7 +461,10 @@ export function DayBox({
               )}
             </>
           ) : прайм.kind === 'выходной' ? (
-            'Выходной'
+            <>
+              <span className="cal-prime-full">Выходной</span>
+              <span className="cal-prime-short">Вых</span>
+            </>
           ) : (
             'прайм не назначен'
           )}

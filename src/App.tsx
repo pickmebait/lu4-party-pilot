@@ -27,13 +27,73 @@ applyPalette(loadPalette())
 
 type Tab = 'summary' | 'chars' | 'schedule' | 'warehouse' | 'wishes'
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: 'summary', label: 'Сводка' },
-  { key: 'chars', label: 'Персонажи' },
-  { key: 'schedule', label: 'Расписание' },
-  { key: 'warehouse', label: 'Общая казна' },
-  { key: 'wishes', label: 'Цели' },
+const TABS: { key: Tab; label: string; short: string }[] = [
+  { key: 'summary', label: 'Сводка', short: 'Сводка' },
+  { key: 'chars', label: 'Персонажи', short: 'Персонажи' },
+  { key: 'schedule', label: 'Расписание', short: 'Расписание' },
+  { key: 'warehouse', label: 'Общая казна', short: 'Казна' },
+  { key: 'wishes', label: 'Цели', short: 'Цели' },
 ]
+
+/**
+ * Значки нижней навигации.
+ *
+ * На телефоне подписи разделов стоят внизу экрана, и одних слов мало: взгляд
+ * должен находить раздел по форме, не читая каждую подпись. На широком экране
+ * значки скрыты — там вкладки и без них помещаются в шапку.
+ *
+ * Рисуются текущим цветом и не несут смысла сверх подписи, поэтому
+ * помечены aria-hidden: диктор прочитает название вкладки, а не «картинка».
+ */
+function TabIcon({ name }: { name: Tab }) {
+  return (
+    <span className="tab-icon" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {name === 'summary' && (
+          <>
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.4" />
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.4" />
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.4" />
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.4" />
+          </>
+        )}
+        {name === 'chars' && (
+          <>
+            <circle cx="9" cy="8" r="3.2" />
+            <path d="M3.4 19.2c.6-3.2 2.8-5 5.6-5s5 1.8 5.6 5" />
+            <path d="M16 5.3a3 3 0 0 1 0 5.8" />
+            <path d="M17.6 14.2c2 .5 3.2 2 3.6 4.3" />
+          </>
+        )}
+        {name === 'schedule' && (
+          <>
+            <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+            <path d="M3.5 9.5h17" />
+            <path d="M8 3.5V6M16 3.5V6" />
+            <path d="M7.5 13h3M13.5 13h3M7.5 17h3M13.5 17h3" />
+          </>
+        )}
+        {name === 'warehouse' && (
+          <>
+            <path d="M3.5 8.5 12 4l8.5 4.5v8.8L12 21l-8.5-3.7z" />
+            <path d="M3.5 8.5 12 13l8.5-4.5" />
+            <path d="M12 13v8" />
+          </>
+        )}
+        {name === 'wishes' && (
+          <path d="m12 3.2 2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9z" />
+        )}
+      </svg>
+    </span>
+  )
+}
 
 /**
  * Цифры под названием вкладки.
@@ -186,8 +246,15 @@ export default function App() {
 
         <nav className="tabs" aria-label="Разделы">
           {TABS.map((t) => (
-            <button key={t.key} className={tab === t.key ? 'on' : ''} onClick={() => сменитьВкладку(t.key)}>
+            <button
+              key={t.key}
+              className={tab === t.key ? 'on' : ''}
+              aria-current={tab === t.key ? 'page' : undefined}
+              onClick={() => сменитьВкладку(t.key)}
+            >
+              <TabIcon name={t.key} />
               <span className="tab-label">{t.label}</span>
+              <span className="tab-short">{t.short}</span>
               <span className="tab-note">{заметка(t.key, sum, db)}</span>
             </button>
           ))}

@@ -597,11 +597,16 @@ export function Штаб({
                   <span className="dash-day-num">{parseKey(д).getDate()}</span>
                   <span className="dash-day-bar" />
                   <span className="dash-day-meta">
-                    {состояние.kind === 'выходной'
-                      ? 'выходной'
-                      : состояние.kind === 'окно'
-                        ? `${пришло}/${всегоОсновных}`
-                        : '—'}
+                    {состояние.kind === 'выходной' ? (
+                      <>
+                        <span className="dash-day-meta-full">выходной</span>
+                        <span className="dash-day-meta-short">вых</span>
+                      </>
+                    ) : состояние.kind === 'окно' ? (
+                      `${пришло}/${всегоОсновных}`
+                    ) : (
+                      '—'
+                    )}
                   </span>
                 </div>
               )
