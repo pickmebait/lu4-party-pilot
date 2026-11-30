@@ -1805,10 +1805,11 @@ main {
 }
 
 /*
- * Номер дня и день недели стоят рядом, «сегодня» — отдельной пилюлей справа.
+ * Номер дня и день недели стоят рядом, справа — метки и кнопка отсутствия.
  *
- * Подпись занимает место только у сегодняшнего дня: у остальных клетка
- * начинается сразу с числа и короткого дня недели, как в макете карточки.
+ * Прежняя плашка «сегодня» занимала это место только у одного дня. Теперь
+ * там живёт кнопка своего отсутствия: она есть у всех дней и не зависит от
+ * того, какой из них сегодня.
  */
 .cal-daynum {
   display: flex;
@@ -1816,19 +1817,6 @@ main {
   gap: 4px;
   min-width: 0;
   overflow: hidden;
-}
-
-.cal-today {
-  flex: none;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 7.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  line-height: 1.35;
-  white-space: nowrap;
 }
 
 .cal-marks {
@@ -1900,11 +1888,10 @@ main {
 }
 
 /*
- * Сегодняшний день — акцентная полоса по верхнему краю и подпись у номера.
+ * Сегодняшний день — акцентная рамка, тонированная шапка и яркое число.
  *
- * Круг вокруг числа спорил с заливкой выбранных дней и выглядел как ещё одна
- * метка в клетке. Полоса по краю показывает день, не занимая места в тексте,
- * а слово «сегодня» у числа отвечает на вопрос без расшифровки цвета.
+ * Слова «сегодня» в клетке больше нет: его место отдано кнопке отсутствия,
+ * а сам день и так читается по рамке и цвету числа.
  */
 .cal-day.today {
   border-color: color-mix(in srgb, var(--accent) 75%, var(--line));
@@ -1926,7 +1913,7 @@ main {
  *
  * Раньше рамка была сплошным акцентом и спорила с «сегодня»: два соседних
  * дня выглядели одинаково важными. Теперь у выбранного дня окантовка тише,
- * а у сегодняшнего остаются плотная рамка, подпись и тонированная шапка.
+ * а у сегодняшнего остаются плотная рамка, тонированная шапка и яркое число.
  */
 .cal-day.picked {
   border-color: color-mix(in srgb, var(--accent) 44%, transparent);
@@ -5583,11 +5570,6 @@ a.mx-link:hover {
   font-size: 7.5px;
 }
 
-.cal.cal-six .cal-today {
-  padding: 0 4px;
-  font-size: 7px;
-}
-
 .cal.cal-six .cal-body {
   gap: 3px;
   padding: 4px 5px;
@@ -5650,11 +5632,6 @@ a.mx-link:hover {
 
 .cal-big .cal-dow {
   font-size: 10px;
-}
-
-.cal-big .cal-today {
-  padding: 2px 6px;
-  font-size: 8.5px;
 }
 
 .cal-big .cal-mark {
@@ -5824,23 +5801,28 @@ a.mx-link:hover {
 /*
  * Отметка своего отсутствия в клетке дня.
  *
- * Живёт только у токена персонажа. В «Ближайшем» и «Неделе» это тихая
- * пилюля под явкой: подпись видна, но не спорит с праймом. В месячной
- * сетке места нет, поэтому остаётся маленький значок в углу тела клетки,
- * а текст уходит в подсказку.
+ * Живёт только у токена персонажа и стоит в шапке, на месте прежней плашки
+ * «сегодня». Высота тела и число событий на неё больше не влияют, поэтому
+ * кнопка не уезжает под прайм. Ширина закреплена: «Не приду» и «Приду»
+ * занимают одно место и не дёргают шапку при переключении.
+ *
+ * Красный — тот же, что у строки отсутствующих: пока человек не отметился,
+ * кнопка предупреждает. После отметки она зеленеет и предлагает вернуться.
  */
 .cal-away-toggle {
   display: inline-flex;
   flex: none;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  align-self: flex-start;
+  align-self: center;
+  min-width: 72px;
   max-width: 100%;
-  padding: 1px 7px 1px 5px;
-  border: 1px solid color-mix(in srgb, var(--lift) 13%, transparent);
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--err-text) 38%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--lift) 3%, transparent);
-  color: var(--muted);
+  background: color-mix(in srgb, var(--err-text) 8%, transparent);
+  color: var(--err-text);
   font: inherit;
   font-size: 9.5px;
   font-weight: 600;
@@ -5851,9 +5833,9 @@ a.mx-link:hover {
 }
 
 .cal-away-toggle:hover {
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-  color: var(--text);
+  border-color: color-mix(in srgb, var(--err-text) 70%, transparent);
+  background: color-mix(in srgb, var(--err-text) 14%, transparent);
+  color: var(--err-text);
 }
 
 .cal-away-toggle:focus-visible {
@@ -5864,7 +5846,7 @@ a.mx-link:hover {
 .cal-away-toggle-icon {
   display: inline-flex;
   flex: none;
-  opacity: 0.75;
+  opacity: 0.85;
 }
 
 /* Отмечен: кнопка предлагает вернуться, поэтому и цвет спокойный зелёный. */
@@ -5879,59 +5861,33 @@ a.mx-link:hover {
 }
 
 /*
- * «Неделя» — самая плотная из крупных карточек: две строки по семь дней.
- * Там кнопка становится тихой текстовой ссылкой, но остаётся кликабельной.
- */
-.cal-away-toggle.foot.week {
-  padding: 2px 3px;
-  border-color: transparent;
-  background: none;
-  color: var(--muted-dim);
-  font-size: 9px;
-  font-weight: 500;
-  line-height: 13px;
-}
-
-.cal-away-toggle.foot.week:hover {
-  border-color: transparent;
-  background: none;
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/*
- * Месяц: только значок в правом верхнем углу тела. Место под него
- * резервирует `.cal-day.has-own:not(.big) .cal-body`, чтобы он не ложился
- * на точки событий.
+ * Месяц: подпись не помещается, остаётся круглая кнопка со значком.
+ * Она стоит в той же шапке, что и у крупных карточек, поэтому не наезжает
+ * на точки событий и не требует отдельного места в теле клетки.
  */
 .cal-away-toggle.month {
-  position: absolute;
-  top: 29px;
-  right: 4px;
-  z-index: 2;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
   padding: 0;
-  justify-content: center;
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  gap: 0;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  color: var(--muted);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   font-size: 0;
 }
 
 .cal-away-toggle.month:hover {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--err-text) 78%, transparent);
+  background: color-mix(in srgb, var(--err-text) 16%, transparent);
+}
+
+.cal-away-toggle.month.on:hover {
+  border-color: color-mix(in srgb, var(--ok) 68%, transparent);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
 }
 
 .cal-away-toggle.month .cal-away-toggle-text {
   display: none;
-}
-
-.cal-day.has-own:not(.big) .cal-body {
-  padding-right: 24px;
 }
 
 .cal-big .cal-away {
@@ -9333,11 +9289,6 @@ a.mx-link:hover {
 
   .schedule-main .cal-dow {
     font-size: 7.5px;
-  }
-
-  .schedule-main .cal-today {
-    padding: 0 4px;
-    font-size: 7px;
   }
 
   .schedule-main .cal-body {

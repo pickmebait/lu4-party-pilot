@@ -26,7 +26,7 @@ import {
   userWindow,
 } from '@/lib/timezone'
 import { EventBadge, EventTrack, сдвигСловами } from './ScheduleEvents'
-import { IconCheck, IconUser } from './Icons'
+import { IconCheck, IconClose } from './Icons'
 
 /**
  * Подпись списка отсутствующих одной строкой.
@@ -44,12 +44,13 @@ function именаСписка(список: DayAbsent[]): string {
  * Кнопка «Не приду» / «Приду» для своего персонажа.
  *
  * Токен персонажа не правит расписание, но своё отсутствие отмечает сам.
- * Кнопка стоит внутри дня и не должна начинать выделение диапазона: мышь
- * останавливаем на `mousedown`, клавиатуру — на `keydown`.
+ * Кнопка стоит в шапке клетки, на месте прежней плашки «сегодня»: там её
+ * место не зависит от числа событий и высоты тела, поэтому она не уезжает
+ * под прайм и не прыгает при переключении.
  *
  * Видов три, и это не украшение: в «Ближайшем» и «Неделе» клетка крупная,
  * туда помещается подпись; в месячной сетке подпись прячется, остаётся
- * значок с подсказкой. Иначе кнопка отнимала бы место у времени прайма.
+ * значок с подсказкой.
  */
 function КнопкаОтсутствия({
   режим,
@@ -62,8 +63,7 @@ function КнопкаОтсутствия({
 }) {
   const подпись = отсутствует ? 'Приду' : 'Не приду'
   const месяц = режим === 'месяц'
-  const вид = месяц ? 'month' : `foot ${режим === 'ближайшее' ? 'near' : 'week'}`
-  const сИконкой = месяц || режим === 'ближайшее'
+  const вид = месяц ? 'month' : режим === 'ближайшее' ? 'near' : 'week'
   return (
     <button
       type="button"
@@ -79,17 +79,16 @@ function КнопкаОтсутствия({
       }}
       onKeyDown={(e) => e.stopPropagation()}
     >
-      {сИконкой && (
-        <span className="cal-away-toggle-icon" aria-hidden="true">
-          {отсутствует ? (
-            <IconCheck size={месяц ? 8 : 9} />
-          ) : (
-            /* В месяце тот же человек, что и в крупной карточке: крестик там
-               читался бы как «убрать событие», а не «меня не будет». */
-            <IconUser size={месяц ? 8 : 9} />
-          )}
-        </span>
-      )}
+      <span
+        className={`cal-away-toggle-icon ${отсутствует ? 'check' : 'cross'}`}
+        aria-hidden="true"
+      >
+        {отсутствует ? (
+          <IconCheck size={месяц ? 8 : 9} />
+        ) : (
+          <IconClose size={месяц ? 8 : 9} />
+        )}
+      </span>
       <span className="cal-away-toggle-text">{подпись}</span>
     </button>
   )
@@ -391,13 +390,13 @@ export function DayBox({
   if (взят) классы.push('picked')
   if (прайм.kind === 'выходной') классы.push('off')
   if (события.length > 0) классы.push('with-event')
-  if (свой) классы.push('has-own')
 
   return (
     <div
       className={классы.join(' ')}
       role="button"
       tabIndex={0}
+      aria-current={клетка.сегодня ? 'date' : undefined}
       title={[
         `${formatWeekday(клетка.key)}, ${formatDay(клетка.key, true)}`,
         инфо.праздник ? holidayName(клетка.дата) : '',
@@ -438,7 +437,6 @@ export function DayBox({
           <span className="cal-dow">{деньНедели}</span>
         </span>
         <span className="cal-marks">
-          {клетка.сегодня && <span className="cal-today">сегодня</span>}
           {инфо.праздник && (
             <span className="cal-mark" title={holidayName(клетка.дата)}>
               ★
@@ -448,6 +446,13 @@ export function DayBox({
             <span className="cal-mark short" title="Сокращённый предпраздничный день">
               •
             </span>
+          )}
+          {свой && (
+            <КнопкаОтсутствия
+              режим={режим}
+              отсутствует={отсутствует}
+              onОтметить={onОтметить}
+            />
           )}
         </span>
       </span>
@@ -508,14 +513,6 @@ export function DayBox({
                 )}
               </span>
             </span>
-
-            {свой && (
-              <КнопкаОтсутствия
-                режим={режим}
-                отсутствует={отсутствует}
-                onОтметить={onОтметить}
-              />
-            )}
           </span>
         )}
 
@@ -561,15 +558,6 @@ export function DayBox({
           {прайм.kind === 'окно' && тема ? тема : ''}
         </span>
       </span>
-
-      {/* В месячной сетке кнопка живёт в углу клетки: в нижнюю полосу она не влезает. */}
-      {свой && режим === 'месяц' && (
-        <КнопкаОтсутствия
-          режим={режим}
-          отсутствует={отсутствует}
-          onОтметить={onОтметить}
-        />
-      )}
 
       {подсказка &&
         typeof document !== 'undefined' &&

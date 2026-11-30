@@ -1002,11 +1002,6 @@
     display: none;
   }
 
-  .schedule-main .cal-today {
-    padding: 0 3px;
-    font-size: 7px;
-  }
-
   .schedule-main .cal-mark {
     font-size: 9px;
   }
@@ -1094,30 +1089,51 @@
   }
 
   /*
-   * Отметка отсутствия на телефоне. В крупных карточках она стоит внизу,
-   * под явкой, и должна попадать под палец: отсюда минимальная высота.
-   * В месячной сетке остаётся значок, но крупнее прежних 14 пикселей.
+   * Отметка отсутствия на телефоне живёт в шапке, на месте прежней плашки.
+   * В крупных карточках это пилюля под палец, в месячной сетке — круглая
+   * кнопка: восемнадцать пикселей плюс прозрачное поле вокруг для нажатия.
    */
-  .cal-big .cal-away-toggle.foot {
-    min-height: 22px;
+  .cal-big .cal-away-toggle {
+    min-width: 80px;
     padding: 2px 9px;
     font-size: 10.5px;
-  }
-
-  .cal-big .cal-away-toggle.foot.week {
-    padding: 2px 4px;
-    font-size: 10px;
+    line-height: 18px;
   }
 
   .schedule-main .cal-away-toggle.month {
-    top: 21px;
-    right: 2px;
+    position: relative;
     width: 18px;
     height: 18px;
+    min-width: 18px;
   }
 
-  .schedule-main .cal-day.has-own:not(.big) .cal-body {
-    padding-right: 21px;
+  /*
+   * На сорока шести пикселях месячной клетки число и кнопка едва уживаются:
+   * шапке хватает двух пикселей отступа, а звёздочку праздника приходится
+   * прятать — сам праздник виден по фону клетки и приглушённому числу.
+   * Крестик остаётся 18 пикселей, но зона нажатия шире на два со всех сторон.
+   */
+  .schedule-main .cal:not(.cal-big) .cal-top {
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .schedule-main .cal:not(.cal-big) .cal-marks {
+    gap: 2px;
+  }
+
+  .schedule-main .cal:not(.cal-big) .cal-num {
+    font-size: 13px;
+  }
+
+  .schedule-main .cal:not(.cal-big) .cal-mark {
+    display: none;
+  }
+
+  .schedule-main .cal-away-toggle.month::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
   }
 
   .schedule-main .cal-plan.none .cal-prime {
@@ -1162,11 +1178,6 @@
   .cal-big .cal-dow {
     display: inline;
     font-size: 10px;
-  }
-
-  .cal-big .cal-today {
-    padding: 2px 6px;
-    font-size: 8.5px;
   }
 
   .cal-big .cal-mark {
@@ -1416,6 +1427,27 @@
   .schedule-head .cal-nav .btn.tiny {
     padding: 4px 6px;
     font-size: 11px;
+  }
+
+  /*
+   * На узком телефоне месячная клетка сужается до сорока пикселей, и
+   * восемнадцатипиксельная кнопка подрезает двузначное число. Убираем
+   * отступы шапки и на два пикселя уменьшаем крестик; зона нажатия
+   * остаётся больше значка за счёт прозрачного поля вокруг.
+   */
+  .schedule-main .cal:not(.cal-big) .cal-top {
+    gap: 1px;
+    padding: 1px;
+  }
+
+  .schedule-main .cal:not(.cal-big) .cal-num {
+    font-size: 12px;
+  }
+
+  .schedule-main .cal-away-toggle.month {
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
   }
 }
 
