@@ -52,8 +52,8 @@ const db = {
       'SM',
       85,
       {
-        '2026-10-17': { whole: true },
-        '2026-10-20': { whole: false, window: окно(300, 600) },
+        '2026-10-17': true,
+        '2026-10-20': true,
       },
       {
         ring: [{ itemId: 120, mod: 4 }],

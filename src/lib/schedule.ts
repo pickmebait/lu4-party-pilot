@@ -6,8 +6,7 @@
  * на востоке сдвигает дату на день назад. Ключ дня в базе обязан быть тем
  * самым, который человек видит в календаре.
  */
-import type { Absence, PrimeWindow, Schedule } from '@/types'
-import { PARTY_TIME_ZONE, dayShiftBetween, formatZoneWindow, userWindow } from './timezone'
+import type { PrimeWindow, Schedule } from '@/types'
 
 const МЕСЯЦЫ = [
   'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
@@ -388,19 +387,17 @@ export function removeOffs(offs: string[], keys: string[]): string[] {
 export interface DayAbsent {
   charId: string
   имя: string
-  absence: Absence
 }
 
 export function absencesByDay(
-  chars: { id: string; name: string; away: Record<string, Absence> }[],
+  chars: { id: string; name: string; away: Record<string, true> }[],
   keys: string[],
 ): Map<string, DayAbsent[]> {
   const out = new Map<string, DayAbsent[]>()
   for (const key of keys) {
     const список: DayAbsent[] = []
     for (const c of chars) {
-      const a = c.away?.[key]
-      if (a) список.push({ charId: c.id, имя: c.name || 'Без имени', absence: a })
+      if (c.away?.[key]) список.push({ charId: c.id, имя: c.name || 'Без имени' })
     }
     if (список.length) out.set(key, список)
   }
@@ -458,52 +455,6 @@ export function formatWeekday(key: string): string {
  */
 export function offWord(сколькоДней: number): string {
   return сколькоДней === 1 ? 'выходной' : 'выходные'
-}
-
-/**
- * Отсутствие словами: «весь день» либо окно ухода.
- *
- * Единственное место, где окно ухода пишется словами. В клетке календаря это
- * выражение было написано трижды — в подсказке дня, в подсказке списка имён и в
- * раскрывающемся списке, — и при правке одного забывали другой: в одной подсказке
- * уже было «21:00–23:30», а в соседней по-прежнему пусто.
- *
- * Если передан день, окно пересчитывается в пояс пользователя. Без дня
- * печатается московское время — так проверки и старые вызовы не зависят от
- * пояса машины, на которой их запустили.
- *
- * Когда у пользователя окно начинается на соседнюю дату, рядом стоит «+1 дн.»:
- * иначе «04:30–05:30» в клетке среды читается как утро среды, хотя по
- * московскому дню это уже четверг.
- */
-export function describeAbsence(
-  a: Absence,
-  dayKey?: string,
-  timeZone = PARTY_TIME_ZONE,
-): string {
-  if (a.whole) return 'весь день'
-  const окно = a.window!
-  if (!dayKey) return `${formatMinutes(окно.from)}–${formatMinutes(окно.to)}`
-  const местное = userWindow(dayKey, окно, timeZone)
-  const сдвиг = dayShiftBetween(dayKey, местное.from.key)
-  const метка = сдвиг === 0 ? '' : ` (${сдвиг > 0 ? '+' : ''}${сдвиг} дн.)`
-  return `${formatZoneWindow(местное)}${метка}`
-}
-
-/**
- * Подпись отсутствующего целиком: ник, а при уходе на часть дня — ник с окном.
- *
- * Обе подсказки клетки календаря собирают этот список одинаково, и одинаково же
- * ошибаются: одна собирает «ник», другая «ник (окно)», а третья — отдельным
- * куском вёрстки. Список один, и собирать его одно место.
- */
-export function absentLabel(
-  имя: string,
-  a: Absence,
-  dayKey?: string,
-  timeZone = PARTY_TIME_ZONE,
-): string {
-  return a.whole ? имя : `${имя} (${describeAbsence(a, dayKey, timeZone)})`
 }
 
 /**

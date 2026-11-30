@@ -9,7 +9,6 @@ import {
 import { createPortal } from 'react-dom'
 import {
   ДНИ_НЕДЕЛИ,
-  absentLabel,
   formatDay,
   formatMinutes,
   formatWeekday,
@@ -17,6 +16,7 @@ import {
   type DayCell,
   type PrimeState,
 } from '@/lib/schedule'
+import type { Режим } from '@/lib/useScheduleCalendar'
 import { dayInfo, holidayName } from '@/lib/holidays'
 import { eventTitle, type GameEvent } from '@/lib/l2events'
 import {
@@ -26,6 +26,7 @@ import {
   userWindow,
 } from '@/lib/timezone'
 import { EventBadge, EventTrack, сдвигСловами } from './ScheduleEvents'
+import { IconCheck, IconUser } from './Icons'
 
 /**
  * Подпись списка отсутствующих одной строкой.
@@ -33,10 +34,65 @@ import { EventBadge, EventTrack, сдвигСловами } from './ScheduleEven
  * Обе подсказки клетки — сама клетка и список имён в её углу — показывают
  * один и тот же список, и собирали его дважды. На вид это не заметно, пока
  * правила совпадают: разъезжаются они правкой одной строки, а человек потом
- * водит мышью по календарю и видит в подсказке дни два разных времени ухода.
+ * водит мышью по календарю и видит в подсказке разные имена.
  */
-function подписьСписка(список: DayAbsent[], dayKey: string, timeZone: string): string {
-  return список.map((a) => absentLabel(a.имя, a.absence, dayKey, timeZone)).join(', ')
+function именаСписка(список: DayAbsent[]): string {
+  return список.map((a) => a.имя).join(', ')
+}
+
+/**
+ * Кнопка «Не приду» / «Приду» для своего персонажа.
+ *
+ * Токен персонажа не правит расписание, но своё отсутствие отмечает сам.
+ * Кнопка стоит внутри дня и не должна начинать выделение диапазона: мышь
+ * останавливаем на `mousedown`, клавиатуру — на `keydown`.
+ *
+ * Видов три, и это не украшение: в «Ближайшем» и «Неделе» клетка крупная,
+ * туда помещается подпись; в месячной сетке подпись прячется, остаётся
+ * значок с подсказкой. Иначе кнопка отнимала бы место у времени прайма.
+ */
+function КнопкаОтсутствия({
+  режим,
+  отсутствует,
+  onОтметить,
+}: {
+  режим: Режим
+  отсутствует: boolean
+  onОтметить: () => void
+}) {
+  const подпись = отсутствует ? 'Приду' : 'Не приду'
+  const месяц = режим === 'месяц'
+  const вид = месяц ? 'month' : `foot ${режим === 'ближайшее' ? 'near' : 'week'}`
+  const сИконкой = месяц || режим === 'ближайшее'
+  return (
+    <button
+      type="button"
+      className={`cal-away-toggle ${вид}${отсутствует ? ' on' : ''}`}
+      aria-pressed={отсутствует}
+      aria-label={отсутствует ? 'Приду: снять отметку об отсутствии' : 'Не приду: отметить отсутствие'}
+      title={отсутствует ? 'Снять отметку: вы придёте' : 'Отметить, что вы не придёте'}
+      onMouseDown={(e) => e.stopPropagation()}
+      onMouseEnter={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation()
+        onОтметить()
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {сИконкой && (
+        <span className="cal-away-toggle-icon" aria-hidden="true">
+          {отсутствует ? (
+            <IconCheck size={месяц ? 8 : 9} />
+          ) : (
+            /* В месяце тот же человек, что и в крупной карточке: крестик там
+               читался бы как «убрать событие», а не «меня не будет». */
+            <IconUser size={месяц ? 8 : 9} />
+          )}
+        </span>
+      )}
+      <span className="cal-away-toggle-text">{подпись}</span>
+    </button>
+  )
 }
 
 /*
@@ -206,10 +262,14 @@ export function DayBox({
   timeZone,
   взят,
   крупно,
+  режим,
+  свой,
+  отсутствует,
   пойдут,
   состав,
   onStart,
   onEnter,
+  onОтметить,
 }: {
   клетка: DayCell
   прайм: PrimeState
@@ -220,10 +280,17 @@ export function DayBox({
   взят: boolean
   /** Крупная карточка недели или «Ближайшего»: с осью вечера и явкой. */
   крупно: boolean
+  /** Вид календаря: от него зависит место и размер кнопки отсутствия. */
+  режим: Режим
+  /** Токен персонажа: можно отметить своё отсутствие прямо в клетке. */
+  свой: boolean
+  /** Свой персонаж уже отмечен отсутствующим в этот день. */
+  отсутствует: boolean
   пойдут: number
   состав: number
   onStart: (к: DayCell) => void
   onEnter: (key: string) => void
+  onОтметить: () => void
 }) {
   /*
    * Подсказка отсутствующих — отдельным слоем поверх страницы.
@@ -268,7 +335,7 @@ export function DayBox({
   const блокОтсутствующих = отсутствуют.length > 0 && (
     <span
       className="cal-away"
-      title={`Отсутствуют: ${подписьСписка(отсутствуют, клетка.key, timeZone)}`}
+      title={`Отсутствуют: ${именаСписка(отсутствуют)}`}
     >
       {крупно && <span className="cal-away-head">Отсутствуют</span>}
       <span
@@ -324,10 +391,13 @@ export function DayBox({
   if (взят) классы.push('picked')
   if (прайм.kind === 'выходной') классы.push('off')
   if (события.length > 0) классы.push('with-event')
+  if (свой) классы.push('has-own')
 
   return (
-    <button
+    <div
       className={классы.join(' ')}
+      role="button"
+      tabIndex={0}
       title={[
         `${formatWeekday(клетка.key)}, ${formatDay(клетка.key, true)}`,
         инфо.праздник ? holidayName(клетка.дата) : '',
@@ -343,14 +413,24 @@ export function DayBox({
           : прайм.kind === 'выходной'
             ? 'выходной пати'
             : 'прайм не назначен',
-        отсутствуют.length > 0
-          ? `нет: ${подписьСписка(отсутствуют, клетка.key, timeZone)}`
-          : '',
+        отсутствуют.length > 0 ? `нет: ${именаСписка(отсутствуют)}` : '',
       ]
         .filter(Boolean)
         .join(' · ')}
       onMouseDown={() => onStart(клетка)}
       onMouseEnter={() => onEnter(клетка.key)}
+      onKeyDown={(e) => {
+        /*
+         * Внутри клетки есть своя кнопка. Её Enter и пробел не должны
+         * заодно выделять день: обработчик клетки срабатывает только на
+         * самой клетке.
+         */
+        if (e.target !== e.currentTarget) return
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onStart(клетка)
+        }
+      }}
     >
       <span className="cal-top">
         <span className="cal-daynum">
@@ -428,6 +508,14 @@ export function DayBox({
                 )}
               </span>
             </span>
+
+            {свой && (
+              <КнопкаОтсутствия
+                режим={режим}
+                отсутствует={отсутствует}
+                onОтметить={onОтметить}
+              />
+            )}
           </span>
         )}
 
@@ -474,6 +562,15 @@ export function DayBox({
         </span>
       </span>
 
+      {/* В месячной сетке кнопка живёт в углу клетки: в нижнюю полосу она не влезает. */}
+      {свой && режим === 'месяц' && (
+        <КнопкаОтсутствия
+          режим={режим}
+          отсутствует={отсутствует}
+          onОтметить={onОтметить}
+        />
+      )}
+
       {подсказка &&
         typeof document !== 'undefined' &&
         createPortal(
@@ -491,6 +588,6 @@ export function DayBox({
           </div>,
           document.body,
         )}
-    </button>
+    </div>
   )
 }

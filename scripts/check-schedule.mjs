@@ -16,13 +16,11 @@ import { pathToFileURL } from 'node:url'
 const ТЕСТ = `
 import {
   MAX_PRIME_THEME,
-  absentLabel,
   absencesByDay,
   actualDays,
   cleanPrimeTheme,
   clearPrimeTheme,
   daysBetween,
-  describeAbsence,
   fortnightDays,
   formatDay,
   formatDayRange,
@@ -207,53 +205,6 @@ for (let минут = 1; минут <= 1440; минут += 7) {
   { from: 0, to: 24 * 60 },
 )
 
-/* ------------------------------------------------------------- отсутствие */
-
-равно('весь день читается словами', describeAbsence({ whole: true }), 'весь день')
-равно('окно ухода читается временем', describeAbsence({ whole: false, window: { from: 1260, to: 1410 } }), '21:00–23:30')
-равно('окно до полуночи читается как полночь', describeAbsence({ whole: false, window: { from: 1260, to: 1440 } }), '21:00–24:00')
-
-равно('ник без окна остаётся ником', absentLabel('Алекс', { whole: true }), 'Алекс')
-равно('ник с окном получает его в скобках', absentLabel('Алекс', { whole: false, window: { from: 1260, to: 1410 } }), 'Алекс (21:00–23:30)')
-равно(
-  'окно отсутствия пересчитывается в пояс',
-  describeAbsence(
-    { whole: false, window: { from: 1260, to: 1410 } },
-    '2026-07-01',
-    'Europe/Berlin',
-  ),
-  '20:00–22:30',
-)
-равно(
-  'ник с окном отсутствия тоже в поясе',
-  absentLabel(
-    'Алекс',
-    { whole: false, window: { from: 1260, to: 1410 } },
-    '2026-07-01',
-    'Europe/Berlin',
-  ),
-  'Алекс (20:00–22:30)',
-)
-равно(
-  'окно отсутствия, ушедшее на следующую дату, помечено',
-  describeAbsence(
-    { whole: false, window: { from: 1290, to: 1350 } },
-    '2026-10-26',
-    'Asia/Vladivostok',
-  ),
-  '04:30–05:30 (+1 дн.)',
-)
-равно(
-  'ник с окном отсутствия тоже получает метку дня',
-  absentLabel(
-    'Алекс',
-    { whole: false, window: { from: 1290, to: 1350 } },
-    '2026-10-26',
-    'Asia/Vladivostok',
-  ),
-  'Алекс (04:30–05:30 (+1 дн.))',
-)
-
 /* -------------------------------------------------------------- слова и дни */
 
 равно('на одном дне — выходной', offWord(1), 'выходной')
@@ -355,8 +306,8 @@ const клеткиНедели = rangeCells(weekDays('2026-11-08'))
 /* ------------------------------------------------------- отсутствия по дням */
 
 const пати = [
-  { id: 'c1', name: 'Алекс', away: { '2026-10-07': { whole: true }, '2026-10-08': { whole: false, window: { from: 1260, to: 1410 } } } },
-  { id: 'c2', name: '', away: { '2026-10-07': { whole: false, window: { from: 60, to: 120 } } } },
+  { id: 'c1', name: 'Алекс', away: { '2026-10-07': true, '2026-10-08': true } },
+  { id: 'c2', name: '', away: { '2026-10-07': true } },
   { id: 'c3', name: 'Без отметок', away: {} },
 ]
 const карта = absencesByDay(пати, ['2026-10-07', '2026-10-08', '2026-10-09'])

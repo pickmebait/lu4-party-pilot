@@ -12,7 +12,6 @@ import {
   SLOT_MAX,
   WEAPON_SLOTS,
   type Affiliation,
-  type Absence,
   type ArmorSet,
   type CatalogItem,
   type Char,
@@ -457,19 +456,26 @@ function windowOf(сырое: unknown): PrimeWindow | null {
   return { from, to }
 }
 
-/** Отсутствия персонажа: только даты и только осмысленные окна. */
-function normalizeAway(сырое: unknown): Record<string, Absence> {
+/**
+ * Отсутствия персонажа: только даты и только «весь день».
+ *
+ * В старых базах отметка лежала объектом `{ whole, window }`. Отсутствие на
+ * часть дня больше не поддерживается, но терять прежние отметки нельзя:
+ * человек отмечал, что его не будет, и после обновления это должно остаться
+ * отсутствием на весь день. Новый вид — просто `true`.
+ */
+function normalizeAway(сырое: unknown): Record<string, true> {
   if (!сырое || typeof сырое !== 'object' || Array.isArray(сырое)) return {}
-  const out: Record<string, Absence> = {}
+  const out: Record<string, true> = {}
   for (const [key, value] of Object.entries(сырое as Record<string, unknown>)) {
-    if (!isDateKey(key) || !value || typeof value !== 'object') continue
-    const v = value as { whole?: unknown; window?: unknown }
-    if (v.whole === true) {
-      out[key] = { whole: true }
+    if (!isDateKey(key)) continue
+    if (value === true) {
+      out[key] = true
       continue
     }
-    const w = windowOf(v.window)
-    if (w) out[key] = { whole: false, window: w }
+    if (!value || typeof value !== 'object') continue
+    const v = value as { whole?: unknown; window?: unknown }
+    if (v.whole === true || windowOf(v.window)) out[key] = true
   }
   return out
 }
@@ -1635,15 +1641,14 @@ export function unmarkOffs(days: string[]): void {
 /**
  * Отсутствие персонажа на выбранные дни.
  *
- * Окно на выходном заменяет отмену прайма: в нерабочий день прайм и не
- * собирают, а отметка «выходной» у пати своя. Поэтому снятие выходного
- * возвращает прайм на место, а не показывает его отменённым.
+ * Отмечается только весь день: «не выйду после десяти» больше не отдельное
+ * состояние, и хранить для него окно незачем.
  */
-export function setAway(charId: string, days: string[], absence: Absence): void {
+export function setAway(charId: string, days: string[]): void {
   const char = findChar(charId)
   if (!char || !days.length) return
   const away = { ...char.away }
-  for (const d of days) away[d] = absence
+  for (const d of days) away[d] = true
   commitChar(charId, { ...char, away })
 }
 
