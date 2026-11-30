@@ -504,6 +504,13 @@ function normalizeChar(c: Partial<Char>): Char {
     subs: (subUnlocked ? сабы : []).slice(0, MAX_SUBS).map(normalizeSub),
     away: normalizeAway(c.away),
     pa: paOf(c.pa),
+    // Дату правки не придумываем при чтении: иначе каждый запуск делал бы
+    // персонажа «только что обновлённым». Старые записи остаются без неё,
+    // и напоминание берёт давность из истории.
+    updatedAt:
+      typeof c.updatedAt === 'string' && Number.isFinite(Date.parse(c.updatedAt))
+        ? c.updatedAt
+        : undefined,
   }
 }
 
@@ -775,7 +782,11 @@ export function migrateGear(items: readonly CatalogItem[]): boolean {
 /* ---------------------------------------------------------------- персонажи */
 
 export function addChar(partial: Partial<Char> = {}): string {
-  const c = normalizeChar({ ...emptyChar(), ...partial })
+  const c = normalizeChar({
+    ...emptyChar(),
+    ...partial,
+    updatedAt: new Date().toISOString(),
+  })
   commit({ ...db, chars: [...db.chars, c] })
   return c.id
 }
@@ -786,6 +797,7 @@ export function updateChar(id: string, patch: Partial<Char>): void {
     ...прежний,
     ...patch,
     name: привестиНик(patch.name ?? прежний?.name ?? ''),
+    updatedAt: new Date().toISOString(),
   }
   // Уровень и снаряжение правятся и здесь, а не только через слоты персонажа:
   // без этой записи левеление не попало бы в историю и «как я рос» обрывалось
@@ -802,9 +814,12 @@ export function updateChar(id: string, patch: Partial<Char>): void {
  * которого заполнено одно поле из четырёх, а остальные пустые.
  */
 export function setCharContacts(id: string, contacts: Contacts | undefined): void {
+  const updatedAt = new Date().toISOString()
   commit({
     ...db,
-    chars: db.chars.map((c) => (c.id === id ? { ...c, contacts: contactsOf(contacts) } : c)),
+    chars: db.chars.map((c) =>
+      c.id === id ? { ...c, contacts: contactsOf(contacts), updatedAt } : c,
+    ),
   })
 }
 
@@ -1184,8 +1199,12 @@ function сИстория(записи: Изменение[]): Db {
 
 function commitChar(charId: string, next: Char): void {
   const прежний = findChar(charId)
-  const записи = прежний ? diffChar(прежний, next, авторПравки()) : []
-  commit({ ...сИстория(записи), chars: db.chars.map((c) => (c.id === charId ? next : c)) })
+  const обновлённый = { ...next, updatedAt: new Date().toISOString() }
+  const записи = прежний ? diffChar(прежний, обновлённый, авторПравки()) : []
+  commit({
+    ...сИстория(записи),
+    chars: db.chars.map((c) => (c.id === charId ? обновлённый : c)),
+  })
 }
 
 /**
@@ -1273,6 +1292,7 @@ export function makeSubMain(charId: string, subId: string): boolean {
             extraWeaponSets: sub.extraWeaponSets,
             extraArmorSets: sub.extraArmorSets,
             subs: c.subs.map((s) => (s.id === subId ? бывшаяОснова : s)),
+            updatedAt: new Date().toISOString(),
           }
         : c,
     ),

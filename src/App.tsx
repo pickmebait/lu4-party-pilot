@@ -309,7 +309,10 @@ export default function App() {
 
       <main>
         {tab === 'summary' && (
-          <SummaryView onOpenSchedule={() => сменитьВкладку('schedule')} />
+          <SummaryView
+            onOpenSchedule={() => сменитьВкладку('schedule')}
+            catalog={catalog}
+          />
         )}
         {tab === 'chars' && <CharsView catalog={catalog} />}
         {tab === 'schedule' && <ScheduleView />}

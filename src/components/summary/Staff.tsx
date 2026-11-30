@@ -1,38 +1,50 @@
-import { Fragment, useMemo, useState } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {
   основнаяГотовность,
   следующийПрайм,
+  снаряжение,
   type ОсновнаяСводка,
   type ПремиумСводка,
   type Явка,
 } from '@/lib/analytics'
+import { useAccess } from '@/lib/access'
+import { hideAttention, isAttentionHidden, useAttentionHides } from '@/lib/attentionHides'
+import type { CatalogApi } from '@/lib/catalog'
 import { isMarked, toggleChecklist, useChecklistMarks } from '@/lib/checklistSession'
 import { eventsOn, eventTitle, eventWindow } from '@/lib/l2events'
 import { РОЛИ, РОЛЬ_ПОДПИСЬ, roleOfClass, rolesOfSubs } from '@/lib/roles'
 import {
   ДНИ_НЕДЕЛИ,
+  addDays,
   daysAround,
   formatDay,
   formatMinutes,
   formatWeekday,
+  isoKey,
   parseKey,
   primeOf,
 } from '@/lib/schedule'
 import { dayShiftBetween, formatZoneWindow, userWindow } from '@/lib/timezone'
 import { AFFILIATIONS, type Char, type Db } from '@/types'
-import { formatAgo, plural } from '@/lib/util'
+import { plural } from '@/lib/util'
 import {
-  датыСловами,
   деньСловами,
   доСобытия,
   дробь,
   длительность,
-  естьСвязь,
   сдвигДня,
-  срокСловами,
 } from './format'
 import type { СобытиеОси } from './model'
 import { Kpi, ОсьПрайма, Повод } from './bits'
+import { собратьВнимание, type ПоводВнимания } from './attention'
+import { SegPill } from '../SegPill'
 
 /* ------------------------------------------------------------- «Штаб» */
 
@@ -48,6 +60,93 @@ import { Kpi, ОсьПрайма, Повод } from './bits'
  */
 let выбранныеСабы = false
 
+/*
+ * На сервере раскладка всё равно не считается, а useLayoutEffect в SSR только
+ * ругается в консоль. В браузере остаётся именно он: высоту списка надо
+ * посчитать до первой отрисовки, иначе строки моргнут и прыгнут.
+ */
+const useПередОтрисовкой = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+/**
+ * Список поводов с прокруткой после N строк.
+ *
+ * Высоту считаем по самим строкам, а не по среднему размеру: тексты разной
+ * длины, и на узком экране одна строка занимает две, а другая три.
+ * Фиксированная высота обрезала бы четвёртую строку посередине или
+ * показывала пятую, когда лимит — четыре.
+ */
+function СписокПоводов({
+  scope,
+  rows,
+  поводы,
+  скрыть,
+}: {
+  scope: 'me' | 'party'
+  rows: number
+  поводы: ПоводВнимания[]
+  скрыть?: (повод: ПоводВнимания) => void
+}) {
+  const список = useRef<HTMLDivElement>(null)
+  const [высота, setВысота] = useState<number | null>(null)
+
+  useПередОтрисовкой(() => {
+    const узел = список.current
+    if (!узел) return
+
+    const измерить = () => {
+      const строки = [...узел.children] as HTMLElement[]
+      if (строки.length <= rows) {
+        setВысота(null)
+        return
+      }
+      const зазор = parseFloat(getComputedStyle(узел).rowGap) || 0
+      let сумма = 0
+      for (let i = 0; i < rows; i++) {
+        сумма += строки[i]?.getBoundingClientRect().height ?? 0
+      }
+      setВысота(Math.ceil(сумма + зазор * (rows - 1)))
+    }
+
+    измерить()
+
+    if (typeof ResizeObserver === 'undefined') return
+    const наблюдатель = new ResizeObserver(измерить)
+    for (const строка of узел.children) наблюдатель.observe(строка)
+    наблюдатель.observe(узел)
+    return () => наблюдатель.disconnect()
+  }, [rows, поводы.length])
+
+  return (
+    <div
+      ref={список}
+      className={`dash-att-list ${scope}`}
+      data-rows={rows}
+      style={высота !== null ? { maxHeight: `${высота}px` } : undefined}
+    >
+      {поводы.map((повод) => (
+        <Повод
+          key={повод.id}
+          tag={повод.tag}
+          tone={повод.tone}
+          scope={повод.scope}
+          title={повод.title}
+          count={повод.count}
+          onHide={повод.hide && скрыть ? () => скрыть(повод) : undefined}
+          hideTitle={
+            повод.hide === 'today'
+              ? 'Скрыть до конца дня'
+              : повод.hide === 'five-days'
+                ? 'Скрыть на 5 дней'
+                : undefined
+          }
+        >
+          {повод.note}
+        </Повод>
+      ))}
+    </div>
+  )
+}
+
 export function Штаб({
   db,
   сегодня,
@@ -57,6 +156,7 @@ export function Штаб({
   явка30,
   готовность,
   премиум,
+  catalog,
   onOpenSchedule,
   начальныеСабы,
 }: {
@@ -70,11 +170,17 @@ export function Штаб({
   явка30: Явка
   готовность: ОсновнаяСводка
   премиум: ПремиумСводка
+  /** Справочник предметов для названий в целях; без него — «Предмет #id». */
+  catalog?: CatalogApi
   onOpenSchedule?: () => void
   /** Начальная вкладка классов; в приложении не задаётся, нужна проверкам. */
   начальныеСабы?: boolean
 }) {
   useChecklistMarks()
+  useAttentionHides()
+  const { master, ownCharId } = useAccess()
+  const [фильтр, setФильтр] = useState<'all' | 'me' | 'party'>('all')
+  const видимыйФильтр = master && фильтр === 'me' ? 'all' : фильтр
 
   const [сабы, setСабы] = useState(начальныеСабы ?? выбранныеСабы)
   const выбратьСабы = (новые: boolean) => {
@@ -97,11 +203,7 @@ export function Штаб({
     () => основнаяГотовность(db, основные),
     [db, основные],
   )
-  const безСвязи = db.chars.filter((c) => !естьСвязь(c))
-  const пустые = db.chars.filter((c) => {
-    const г = готовность.поПерсонажам.find((п) => п.charId === c.id)
-    return !c.cls.trim() || !г || г.занято === 0
-  })
+  const комплекты = useMemo(() => снаряжение(db).комплекты, [db])
 
   const следующий = следующийПрайм(db.schedule, сейчас.getTime())
   const местноеОкно = следующий
@@ -269,12 +371,6 @@ export function Штаб({
       }, new Map<string, string[]>())
       .entries(),
   ].map(([имя, классы]) => (классы.length ? `${имя} (${классы.join(', ')})` : имя))
-  /*
-   * Повод «Не указан уровень» остаётся про основы: вкладка сабов меняет
-   * только блок уровней, а не общий список замечаний по пати.
-   */
-  const безУровня = участники.filter((c) => c.level <= 0)
-
   const истекли = премиум.поПерсонажам.filter(
     (п): п is typeof п & { осталось: number } => п.осталось !== null && п.осталось <= 0,
   )
@@ -282,7 +378,6 @@ export function Штаб({
     (п): п is typeof п & { осталось: number } =>
       п.осталось !== null && п.осталось > 0 && п.осталось <= 7,
   )
-
   const свободны = следующий
     ? основные.filter((c) => !c.away?.[следующий.день])
     : []
@@ -291,55 +386,56 @@ export function Штаб({
     : []
 
   /*
-   * Роль не закрыта — про основной состав, а не про сабы: искать в первую
-   * очередь нужно человека на место, которое в основе пустует.
-   */
-  const нужныеРоли = ['танк', 'хил', 'бард', 'баф'] as const
-  const ролиОсновных = new Set(основные.map((c) => roleOfClass(c.cls)))
-  const нетРолей = нужныеРоли.filter((роль) => !ролиОсновных.has(роль))
-  const рольНеЗакрыта = основные.length > 0 && нетРолей.length > 0
-
-  const безПА = премиум.поПерсонажам.filter((п) => п.осталось === null)
-
-  /*
-   * Прайм на ближайшую неделю: окна должны быть, и все — одного времени.
-   * Сравниваем уже местные окна: при переходе на летнее время московские
-   * 21:00 могут стать разными часами, и это действительно рваный прайм.
+   * Прайм на ближайшую неделю: нужен только сам факт окон. Разное время
+   * больше не отдельный повод — в списке остался `T-PRIME-MISSING`.
    */
   const дни7 = daysAround(сегодня, 0, 6)
   const праймы7 = дни7.filter((д) => primeOf(db.schedule, д).kind === 'окно')
-  const местныеОкна7: { label: string; key: string }[] = []
-  for (const день of праймы7) {
-    const состояние = primeOf(db.schedule, день)
-    if (состояние.kind !== 'окно') continue
-    const местное = userWindow(день, состояние.window, часовойПояс)
-    const сдвиг = dayShiftBetween(местное.from.key, местное.to.key)
-    местныеОкна7.push({
-      label: `${formatZoneWindow(местное)}${сдвиг ? ` (${сдвигДня(сдвиг)})` : ''}`,
-      key: `${местное.from.minutes}:${местное.to.minutes}:${сдвиг}`,
-    })
-  }
-  const разныеОкна7 = new Set(местныеОкна7.map((о) => о.key)).size > 1
-  const праймНеЗадан = праймы7.length === 0 || разныеОкна7
-  const окна7Словами = [...new Map(местныеОкна7.map((о) => [о.key, о.label])).values()]
 
   const обновлено = Date.parse(db.updatedAt)
   const днейБезОбновления = Number.isFinite(обновлено)
     ? Math.floor((сейчас.getTime() - обновлено) / 86_400_000)
     : null
-  const данныеСтары = днейБезОбновления !== null && днейБезОбновления > 7
 
-  const поводов =
-    (рольНеЗакрыта ? 1 : 0) +
-    (праймНеЗадан ? 1 : 0) +
-    (истекли.length > 0 ? 1 : 0) +
-    (истекают.length > 0 ? 1 : 0) +
-    (безПА.length > 0 ? 1 : 0) +
-    (безУровня.length > 0 ? 1 : 0) +
-    (безСвязи.length > 0 ? 1 : 0) +
-    (пустые.length > 0 ? 1 : 0) +
-    (отсутствия14.length > 0 ? 1 : 0) +
-    (данныеСтары ? 1 : 0)
+  const первыйНеотмеченный = отметки.find((п) => !isMarked(п.id))?.text ?? null
+  const внимание = собратьВнимание({
+    db,
+    сегодня,
+    сейчас,
+    основные,
+    явка30,
+    готовность,
+    премиум,
+    комплекты,
+    следующий,
+    праймы7,
+    праймы14,
+    часовойПояс,
+    ownCharId,
+    master,
+    catalog,
+    checklist: {
+      готово,
+      всего: отметки.length,
+      первый: первыйНеотмеченный,
+    },
+    днейБезОбновления,
+    скрыто: (id) => (ownCharId ? isAttentionHidden(ownCharId, id, сегодня) : false),
+  })
+
+  const личныеПоводы = внимание.личные
+  const патиПоводы = внимание.пати
+  const личныйРаздел = !master && !!ownCharId
+  const всегоПоводов = личныеПоводы.length + патиПоводы.length
+  const показатьЛичное = личныйРаздел && видимыйФильтр !== 'party'
+  const показатьПати = видимыйФильтр !== 'me'
+
+  const скрытьПовод = (id: string, hide: 'today' | 'five-days') => {
+    if (!ownCharId) return
+    const до =
+      hide === 'today' ? сегодня : isoKey(addDays(parseKey(сегодня), 4))
+    hideAttention(ownCharId, id, до)
+  }
 
   return (
     <>
@@ -617,126 +713,96 @@ export function Штаб({
 
       <div className="dash-grid-bottom">
         <section className="dash-card dash-attention">
-          <div className="dash-card-head">
-            <h3>Требует внимания</h3>
+          <div className="dash-card-head dash-att-head">
+            <h3>{личныйРаздел ? 'Требует внимания' : 'Требует внимания пати'}</h3>
             <span className="dash-card-sub">
-              {поводов} {plural(поводов, 'повод', 'повода', 'поводов')} · данные на сегодня
+              {всегоПоводов} {plural(всегоПоводов, 'повод', 'повода', 'поводов')}
             </span>
-            {поводов > 0 && <span className="dash-card-tail">остальное в порядке</span>}
+            {/*
+              У мастера личных строк нет, поэтому «Меня» ему не предлагается.
+              «Все» и «Пати» показывают одно и то же, но так карточка совпадает
+              с утверждённым макетом и не прыгает при смене роли. На телефоне
+              мастер-фильтр скрыт: там оба варианта заняли бы строку ради
+              одного списка.
+            */}
+            {личныйРаздел ? (
+              <SegPill
+                className="dash-att-filter"
+                варианты={
+                  [
+                    { key: 'all', label: 'Все' },
+                    { key: 'me', label: 'Меня' },
+                    { key: 'party', label: 'Пати' },
+                  ] as const
+                }
+                значение={видимыйФильтр}
+                onВыбрать={setФильтр}
+                ariaLabel="Фильтр внимания"
+              />
+            ) : (
+              <SegPill
+                className="dash-att-filter dash-att-filter-master"
+                варианты={
+                  [
+                    { key: 'all', label: 'Все' },
+                    { key: 'party', label: 'Пати' },
+                  ] as const
+                }
+                значение={видимыйФильтр === 'party' ? 'party' : 'all'}
+                onВыбрать={setФильтр}
+                ariaLabel="Фильтр внимания"
+              />
+            )}
           </div>
 
-          {поводов === 0 ? (
-            <div className="dash-all-clear">
-              <span className="dash-pulse" />
-              <span>
-                <b>Всё в порядке.</b> Роли закрыты, прайм назначен, ПА продлён, контакты
-                заполнены, снаряжение собрано.
-              </span>
-            </div>
-          ) : (
-            <div className="dash-att-list">
-              {рольНеЗакрыта && (
-                <Повод tag="Р" tone="bad" title="Роль не закрыта" count={нетРолей.length}>
-                  в основном составе нет:{' '}
-                  {нетРолей.map((роль) => РОЛЬ_ПОДПИСЬ[роль].toLowerCase()).join(', ')}.
-                </Повод>
-              )}
-              {праймНеЗадан && (
-                <Повод
-                  tag="ПР"
-                  tone={праймы7.length === 0 ? 'bad' : 'warn'}
-                  title="Прайм не задан"
-                  count={праймы7.length === 0 ? 7 : окна7Словами.length}
-                >
-                  {праймы7.length === 0
-                    ? 'на ближайшие 7 дней окна не назначены — составу не на что ориентироваться.'
-                    : `окна разного времени: ${окна7Словами.join(', ')}.`}
-                </Повод>
-              )}
-              {истекли.length > 0 && (
-                <Повод tag="ПА" tone="bad" title="Премиум истёк" count={истекли.length}>
-                  {истекли.map((п) => п.имя).join(', ')} — без премиума; проверить, не мешает ли
-                  это прайму.
-                </Повод>
-              )}
-              {истекают.length > 0 && (
-                <Повод tag="ПА" tone="warn" title="Премиум заканчивается" count={истекают.length}>
-                  {истекают
-                    .map((п) => `${п.имя} — ${срокСловами(п.осталось)}`)
-                    .join(' · ')}
-                </Повод>
-              )}
-              {безПА.length > 0 && (
-                <Повод tag="ПА" tone="warn" title="ПА не указан" count={безПА.length}>
-                  {безПА.map((п) => п.имя).join(', ')} — не заполнена дата премиума, поэтому
-                  проверка срока таких людей пропускает.
-                </Повод>
-              )}
-              {безУровня.length > 0 && (
-                <Повод tag="УР" tone="warn" title="Не указан уровень" count={безУровня.length}>
-                  {безУровня.map((c) => c.name || 'Без имени').join(', ')} — уровень не
-                  заполнен, и средний уровень считается без них.
-                </Повод>
-              )}
-              {безСвязи.length > 0 && (
-                <Повод tag="@" tone="warn" title="Нет канала связи" count={безСвязи.length}>
-                  {безСвязи.map((c) => c.name || 'Без имени').join(', ')} — нет телефона,
-                  телеграма или дискорда.
-                </Повод>
-              )}
-              {пустые.length > 0 && (
-                <Повод tag="!" tone="bad" title="Пустой персонаж" count={пустые.length}>
-                  {пустые
-                    .map((c) => {
-                      const г = готовность.поПерсонажам.find((п) => п.charId === c.id)
-                      const причины = [
-                        !c.cls.trim() ? 'не задан класс' : '',
-                        `${г?.занято ?? 0} из ${г?.всего ?? 0} слотов`,
-                      ]
-                        .filter(Boolean)
-                        .join(', ')
-                      return `${c.name || 'Без имени'} — ${причины}`
-                    })
-                    .join('; ')}
-                </Повод>
-              )}
-              {отсутствия14.length > 0 && (
-                <Повод
-                  tag="К"
-                  tone="warn"
-                  title="Отсутствия на 14 дней"
-                  count={отсутствия14.length}
-                >
-                  {отсутствия14
-                    .map((п) => `${п.персонаж.name || 'Без имени'} — ${датыСловами(п.дни)}`)
-                    .join(' · ')}
-                </Повод>
-              )}
-              {данныеСтары && (
-                <Повод tag="БД" tone="warn" title="Данные давно не обновлялись" count={1}>
-                  последнее изменение — {formatAgo(db.updatedAt)}. Если правки были, возможно,
-                  синхронизация молча отвалилась.
-                </Повод>
+          {показатьЛичное && (
+            <div className="dash-att-group">
+              <div className="dash-att-group-head">
+                <span>Ждёт меня</span>
+                <i aria-hidden="true" />
+                <b>{личныеПоводы.length}</b>
+              </div>
+              {личныеПоводы.length === 0 ? (
+                <div className="dash-att-empty">По вам всё в порядке.</div>
+              ) : (
+                <СписокПоводов
+                  scope="me"
+                  rows={4}
+                  поводы={личныеПоводы}
+                  скрыть={(повод) => {
+                    if (повод.hide) скрытьПовод(повод.id, повод.hide)
+                  }}
+                />
               )}
             </div>
           )}
 
-          {отсутствия14.length > 0 ? (
-            <div className="dash-all-clear warn">
-              <span className="dash-pulse warn" />
-              <span>
-                <b>Состав на вечер может быть неполным.</b> Отсутствия заявлены у{' '}
-                {отсутствия14.length}{' '}
-                {plural(отсутствия14.length, 'человека', 'человек', 'человек')}.
-              </span>
-            </div>
-          ) : (
-            <div className="dash-all-clear">
-              <span className="dash-pulse" />
-              <span>
-                <b>Отсутствий на 14 дней нет.</b> Все {всего} персонажей свободны — можно
-                планировать прайм на весь состав.
-              </span>
+          {показатьПати && (
+            <div className="dash-att-group">
+              {/*
+                У мастера личного раздела нет, и заголовок карточки уже
+                называет пати — второй такой же строкой он только дублирует
+                сам себя. У персонажа подпись нужна: она отделяет пати от
+                «Ждёт меня».
+              */}
+              {личныйРаздел && (
+                <div className="dash-att-group-head">
+                  <span>Требует внимания пати</span>
+                  <i aria-hidden="true" />
+                  <b>{патиПоводы.length}</b>
+                </div>
+              )}
+              {патиПоводы.length === 0 ? (
+                <div className="dash-att-empty">
+                  {личныйРаздел &&
+                  видимыйФильтр === 'all' &&
+                  личныеПоводы.length > 0
+                    ? 'У остальных всё в порядке; ваши замечания — в блоке «Ждёт меня».'
+                    : 'Всё в порядке: роли закрыты, прайм назначен, ПА продлён, контакты и снаряжение заполнены.'}
+                </div>
+              ) : (
+                <СписокПоводов scope="party" rows={5} поводы={патиПоводы} />
+              )}
             </div>
           )}
         </section>

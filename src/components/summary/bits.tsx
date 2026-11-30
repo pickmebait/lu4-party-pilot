@@ -50,14 +50,22 @@ export function Kpi({
 export function Повод({
   tag,
   tone,
+  scope,
   title,
   count,
+  onHide,
+  hideTitle,
   children,
 }: {
   tag: string
-  tone: 'bad' | 'warn'
+  tone: 'bad' | 'warn' | 'info'
+  /** «Мне» или «Пати» — метка раздела в строке. */
+  scope: 'me' | 'party'
   title: string
-  count: number
+  count: number | string
+  /** Галочка скрытия; без неё строка живёт до выполнения условия. */
+  onHide?: () => void
+  hideTitle?: string
   children: ReactNode
 }) {
   return (
@@ -65,10 +73,22 @@ export function Повод({
       <span className="dash-att-ico">{tag}</span>
       <div className="dash-att-body">
         <div className="dash-att-title">
+          <span className={`dash-att-tag ${scope}`}>{scope === 'me' ? 'Мне' : 'Пати'}</span>
           {title} <span className={`dash-pill ${tone}`}>{count}</span>
         </div>
         <div className="dash-att-note">{children}</div>
       </div>
+      {onHide && (
+        <button
+          className="dash-att-hide"
+          type="button"
+          title={hideTitle ?? 'Скрыть'}
+          aria-label={hideTitle ?? 'Скрыть'}
+          onClick={onHide}
+        >
+          <span aria-hidden="true">✓</span>
+        </button>
+      )}
     </div>
   )
 }

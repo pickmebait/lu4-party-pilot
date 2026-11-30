@@ -8195,10 +8195,59 @@ a.mx-link:hover {
   color: var(--muted);
 }
 
+/* Шапка внимания: фильтр стоит справа от счётчика и не растягивает карточку. */
+.dash-att-head {
+  align-items: center;
+}
+
+.dash-att-filter {
+  margin-left: auto;
+}
+
+.dash-att-group + .dash-att-group {
+  margin-top: 10px;
+}
+
+.dash-att-group-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dash-att-group-head i {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.dash-att-group-head b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-att-empty {
+  padding: 7px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
 .dash-att-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
 }
 
 .dash-att-row {
@@ -8219,6 +8268,10 @@ a.mx-link:hover {
   border-left-color: var(--warn);
 }
 
+.dash-att-row.info {
+  border-left-color: var(--in);
+}
+
 .dash-att-ico {
   flex: none;
   display: grid;
@@ -8234,15 +8287,38 @@ a.mx-link:hover {
 }
 
 .dash-att-body {
+  flex: 1;
   min-width: 0;
 }
 
 .dash-att-title {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   font-size: 11.5px;
   font-weight: 600;
+}
+
+/* Метка раздела: «Мне» красится акцентом, «Пати» — общим синим. */
+.dash-att-tag {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+}
+
+.dash-att-tag.me {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-2);
+}
+
+.dash-att-tag.party {
+  background: color-mix(in srgb, var(--in) 14%, transparent);
+  color: var(--in);
 }
 
 .dash-att-note {
@@ -8250,6 +8326,32 @@ a.mx-link:hover {
   font-size: 10.5px;
   line-height: 1.45;
   color: var(--muted);
+}
+
+/*
+ * Галочка откладывает напоминание, а не выполняет его. Поэтому она стоит
+ * отдельно от строки и не спорит с текстом: нажатие не должно выглядеть как
+ * переход к персонажу.
+ */
+.dash-att-hide {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dash-att-hide:hover {
+  border-color: var(--ok);
+  color: var(--ok-text);
 }
 
 .dash-pill {
@@ -8271,6 +8373,11 @@ a.mx-link:hover {
 .dash-pill.warn {
   background: color-mix(in srgb, var(--warn) 20%, transparent);
   color: var(--warn);
+}
+
+.dash-pill.info {
+  background: color-mix(in srgb, var(--in) 18%, transparent);
+  color: var(--in);
 }
 
 .dash-all-clear {

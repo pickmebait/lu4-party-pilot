@@ -799,6 +799,30 @@
     font-size: 10.5px;
   }
 
+  .dash-att-head .dash-att-filter {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  /* У мастера фильтр не меняет список: «Все» и «Пати» — одно и то же. */
+  .dash-att-filter-master {
+    display: none;
+  }
+
+  .dash-att-filter button {
+    flex: 1;
+  }
+
+  .dash-att-group-head {
+    margin-bottom: 5px;
+    font-size: 9px;
+  }
+
+  .dash-att-empty {
+    padding: 7px;
+    font-size: 10.5px;
+  }
+
   .dash-att-row {
     padding: 8px;
   }
@@ -807,8 +831,17 @@
     font-size: 12px;
   }
 
+  .dash-att-tag {
+    font-size: 9px;
+  }
+
   .dash-att-note {
     font-size: 11px;
+  }
+
+  .dash-att-hide {
+    width: 24px;
+    height: 24px;
   }
 
   .dash-role-grid {

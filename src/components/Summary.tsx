@@ -9,6 +9,7 @@ import {
   явкаЗаПериод,
   type ПериодДней,
 } from '@/lib/analytics'
+import type { CatalogApi } from '@/lib/catalog'
 import { formatDay, formatDayRange, formatMinutes, formatWeekday } from '@/lib/schedule'
 import { userTimeZone, wallTimeAt } from '@/lib/timezone'
 import { началоИстории } from './summary/format'
@@ -39,6 +40,7 @@ export function SummaryView({
   момент,
   начальныйРежим,
   начальныеСабы,
+  catalog,
 }: {
   onOpenSchedule?: () => void
   /** Пояс пользователя; параметр нужен проверкам и запасному пути. */
@@ -49,6 +51,11 @@ export function SummaryView({
   начальныйРежим?: Режим
   /** Начальная вкладка классов; в приложении не задаётся, нужна проверкам. */
   начальныеСабы?: boolean
+  /**
+   * Справочник предметов для названий в целях. Передаётся из App: импорт
+   * useCatalog сюда тянет import.meta.env и ломает проверки в node.
+   */
+  catalog?: CatalogApi
 }) {
   const db = useDb()
   const [режим, setРежим] = useState<Режим>(начальныйРежим ?? НАЧАЛЬНЫЙ_РЕЖИМ)
@@ -137,6 +144,7 @@ export function SummaryView({
           явка30={явка30}
           готовность={готовность}
           премиум={премиум}
+          catalog={catalog}
           onOpenSchedule={onOpenSchedule}
           начальныеСабы={начальныеСабы}
         />
