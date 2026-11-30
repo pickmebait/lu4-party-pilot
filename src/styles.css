@@ -5856,6 +5856,13 @@ a.mx-link:hover {
   color: var(--ok);
 }
 
+/* Наведение на «Приду» подсвечивает кнопку так же, как на «Не приду». */
+.cal-away-toggle.on:hover {
+  border-color: color-mix(in srgb, var(--ok) 70%, transparent);
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+
 .cal-away-toggle.on .cal-away-toggle-icon {
   opacity: 1;
 }
