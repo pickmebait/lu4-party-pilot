@@ -1,11 +1,9 @@
 /**
  * Замер ширины надписей синхронизации.
  *
- * Сообщение стоит в одной строке с кнопкой доступа, и места ему остаётся
- * ровно столько, сколько не заняла кнопка. Пока надпись короче этого места —
- * всё в порядке; пока длиннее — она переносится, полоса растёт, и шапка
- * прыгает вниз в тот самый момент, когда человек читает, что произошло с его
- * правкой.
+ * На компьютере сообщение — карточка шириной до 420 пикселей в правом нижнем
+ * углу. Пока надпись короче строки — карточка компактная; длинная надпись
+ * переносится и закрывает больше страницы, хотя ничего не сдвигает.
  *
  * Проверка идёт по настоящим шрифтам и настоящему CSS: ширина строки в
  * символах ничего не значит — кириллица, цифры и знаки препинания весят
@@ -58,12 +56,10 @@ writeFileSync(
   `<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>${стили}
 body { padding: 16px; }
 .строка { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.полоса { width: 460px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.полоса { width: 420px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .плашка { display: flex; align-items: center; gap: 7px; flex: 0 1 auto; min-width: 0;
   font-size: 12px; padding: 6px 10px; border-radius: 8px;
   background: var(--bg-3); border: 1px solid var(--line); white-space: nowrap; }
-.кнопка { flex: none; width: 150px; height: 37px; box-sizing: border-box;
-  border: 1px solid var(--line); border-radius: 8px; }
 .значок { width: 12px; height: 12px; border-radius: 50%; background: currentColor;
   opacity: .5; flex: none; }
 </style></head><body>
@@ -71,21 +67,21 @@ body { padding: 16px; }
 <script>
 const надписи = ${JSON.stringify(надписи)};
 const стенд = document.getElementById('стенд');
-// Полоса 460, кнопка 150, зазор 8 — столько плашке и остаётся.
-const доступно = 460 - 150 - 8;
+// Карточка 420: рамки, отступы, значок состояния и значок подробностей.
+const доступно = 420 - 2 - 20 - 14 - 7 - 12 - 7;
 const результат = [];
 for (const { имя, текст } of надписи) {
   const строка = document.createElement('div');
   строка.className = 'строка';
   строка.innerHTML =
     '<div class="полоса"><span class="плашка"><span class="текст"></span>' +
-    '<span class="значок"></span></span><span class="кнопка"></span></div>';
+    '<span class="значок"></span></span></div>';
   стенд.appendChild(строка);
   const узел = строка.querySelector('.текст');
   узел.textContent = текст;
   const ширина = узел.getBoundingClientRect().width;
   результат.push({ имя, текст, символов: текст.length, ширина: Math.round(ширина),
-    влезает: ширина <= доступно - 12 });
+    влезает: ширина <= доступно });
 }
 window.__замер = { доступно: Math.round(доступно), результат };
 </script></body></html>`,
