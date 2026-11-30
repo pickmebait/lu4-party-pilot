@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-30T15:27:35.015Z",
+    "updatedAt": "2026-11-30T15:28:23.526Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -2870,6 +2870,21 @@
         "forCharId": "cmvjobl1z1pc1lm",
         "создатель": "Мастер",
         "rejected": false
+      },
+      {
+        "id": "gmx3fa9wp1",
+        "items": [
+          {
+            "itemId": 6660,
+            "mod": 3,
+            "count": 1,
+            "готово": false
+          }
+        ],
+        "priority": 2,
+        "seeker": "Мастер",
+        "forCharId": "cmvjobl1z1pc1lm",
+        "создатель": "Мастер"
       }
     ],
     "sets": [],
