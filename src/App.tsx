@@ -35,6 +35,29 @@ const TABS: { key: Tab; label: string; short: string }[] = [
   { key: 'wishes', label: 'Цели', short: 'Цели' },
 ]
 
+/** Куда открывается приложение после входа. */
+const НАЧАЛЬНАЯ_ВКЛАДКА: Tab = 'summary'
+
+/**
+ * Вкладка переживает перезагрузку страницы.
+ *
+ * Обновление приложения перезагружает вкладку само, и человек не должен
+ * оказаться в чужом разделе. Храним только ключ раздела: содержимое и
+ * выбранные виды при перезагрузке всё равно начинаются с начала. При выходе
+ * ключ стирается, поэтому новый вход снова открывает «Сводку».
+ */
+const TAB_KEY = 'pp:tab'
+
+function прочитатьВкладку(): Tab {
+  if (typeof sessionStorage === 'undefined') return НАЧАЛЬНАЯ_ВКЛАДКА
+  try {
+    const saved = sessionStorage.getItem(TAB_KEY)
+    return TABS.some((t) => t.key === saved) ? (saved as Tab) : НАЧАЛЬНАЯ_ВКЛАДКА
+  } catch {
+    return НАЧАЛЬНАЯ_ВКЛАДКА
+  }
+}
+
 /**
  * Значки нижней навигации.
  *
@@ -134,7 +157,8 @@ function заметка(ключ: Tab, s: Summary, db: Db): string {
 export default function App() {
   const db = useDb()
   const session = useSession()
-  const [tab, setTab] = useState<Tab>('chars')
+  const [tab, setTab] = useState<Tab>(прочитатьВкладку)
+  const естьСессия = Boolean(session)
 
   /*
    * Переключение вкладки начинается сверху.
@@ -149,6 +173,22 @@ export default function App() {
     setTab(next)
     window.scrollTo(0, 0)
   }
+
+  /*
+   * Без сессии запоминать нечего: при следующем входе приложение должно
+   * открыться на «Сводке», а не там, где человек остановился в прошлый раз.
+   * Пока сессия есть, ключ переживает перезагрузку и возвращает тот же раздел.
+   */
+  useEffect(() => {
+    if (typeof sessionStorage === 'undefined') return
+    try {
+      if (естьСессия) sessionStorage.setItem(TAB_KEY, tab)
+      else sessionStorage.removeItem(TAB_KEY)
+    } catch {
+      /* приватный режим — просто не запоминаем */
+    }
+    if (!естьСессия) setTab(НАЧАЛЬНАЯ_ВКЛАДКА)
+  }, [tab, естьСессия])
 
   const catalog = useCatalog(useMemo(() => usedItemIds(db), [db]), db.customNames)
 
