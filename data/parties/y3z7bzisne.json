@@ -96,13 +96,13 @@
       "charId": "cmvjobl1z1pc1lm",
       "charName": "PickMeBait",
       "createdAt": "2026-11-29T22:18:17.212Z",
-      "lastUsedAt": "2026-11-30T08:32:45.077Z"
+      "lastUsedAt": "2026-11-30T08:33:43.456Z"
     }
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-11-29T18:48:04.173Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-11-30T08:33:43.456Z",
+    "updatedBy": "PickMeBait",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -418,21 +418,12 @@
           }
         ],
         "away": {
-          "2026-10-20": {
-            "whole": true
-          },
-          "2026-10-21": {
-            "whole": true
-          },
-          "2026-11-07": {
-            "whole": true
-          },
-          "2026-11-03": {
-            "whole": true
-          },
-          "2026-11-26": {
-            "whole": true
-          }
+          "2026-10-20": true,
+          "2026-10-21": true,
+          "2026-11-07": true,
+          "2026-11-03": true,
+          "2026-11-26": true,
+          "2026-11-30": true
         },
         "pa": {
           "from": "2026-10-29",
