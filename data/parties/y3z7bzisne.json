@@ -100,9 +100,9 @@
     }
   ],
   "db": {
-    "version": 11,
-    "updatedAt": "2026-12-01T08:47:39.281Z",
-    "updatedBy": "Murzyaka",
+    "version": 12,
+    "updatedAt": "2026-12-01T20:29:17.084Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -12393,6 +12393,14 @@
           null
         ]
       }
-    ]
+    ],
+    "raids": {
+      "kills": {
+        "25372": [
+          "2026-12-01T20:29:11.882Z"
+        ]
+      },
+      "accounts": {}
+    }
   }
 }
