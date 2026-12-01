@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 12,
-    "updatedAt": "2026-12-01T20:32:43.258Z",
+    "updatedAt": "2026-12-01T20:32:50.451Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -12409,7 +12409,7 @@
       "accounts": {
         "25035": {
           "login": "111",
-          "password": "",
+          "password": "111",
           "nick": "111",
           "color": "#7ee0a3"
         }
