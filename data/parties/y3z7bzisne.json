@@ -64,7 +64,7 @@
       "charId": "cmwq61oy41h41b9",
       "charName": "Murzyaka",
       "createdAt": "2026-11-21T08:59:02.721Z",
-      "lastUsedAt": "2026-12-01T08:46:55.530Z"
+      "lastUsedAt": "2026-12-01T08:47:10.227Z"
     },
     {
       "id": "4xxhbu3ug2",
@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-12-01T08:46:55.530Z",
+    "updatedAt": "2026-12-01T08:47:10.227Z",
     "updatedBy": "Murzyaka",
     "chars": [
       {
@@ -2047,7 +2047,7 @@
           {
             "id": "smwrv65yp1cs5w4",
             "cls": "Bounty Hunter",
-            "level": 38,
+            "level": 44,
             "slots": {
               "rhand": [
                 {
@@ -2161,7 +2161,7 @@
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-01T08:46:39.863Z"
+        "updatedAt": "2026-12-01T08:47:07.227Z"
       },
       {
         "id": "cmwq66t2r1qd67x",
