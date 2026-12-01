@@ -277,15 +277,26 @@ export function raidDuration(ms: number): string {
 }
 
 /**
+ * Можно ли отметить убийство.
+ *
+ * У интервального босса отметка задаёт окно, у фиксированного — только
+ * историю: календарное время сервер знает сам, а вики его не публикует.
+ * У неизвестного респауна считать нечего.
+ */
+export function raidCanMark(boss: RaidBoss): boolean {
+  return boss.respawn?.type === 'interval' || boss.respawn?.type === 'fixed'
+}
+
+/**
  * Состояние босса на момент now.
  *
- * fixed и unknown не отмечаются: у первого известно календарное время, у
- * второго нечего считать. Такие боссы видны в ростере, но кнопка отметки у
- * них выключена.
+ * У fixed окна нет: время задаёт сервер, а не отметка. Но саму отметку
+ * сохраняем и показываем в истории, чтобы фиксированного босса тоже можно
+ * было отметить. У unknown нечего считать.
  */
 export function raidStatus(boss: RaidBoss, killTs: number | null, now = Date.now()): RaidStatus {
   if (boss.respawn?.type === 'fixed') {
-    return { kind: 'fixed', label: 'фиксированный респаун', short: 'фикс', window: null, kill: null }
+    return { kind: 'fixed', label: 'фиксированный респаун', short: 'фикс', window: null, kill: killTs }
   }
   if (boss.respawn?.type !== 'interval' || !boss.respawn.hours) {
     return {

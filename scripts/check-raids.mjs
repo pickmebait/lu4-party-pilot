@@ -20,6 +20,7 @@ import {
   raidDuration,
   raidItemIndex,
   raidMarkerLayout,
+  raidCanMark,
   raidMatches,
   raidStatus,
   raidWindow,
@@ -108,9 +109,18 @@ const ночное = raidWindow(
 равно('в конце окна — ещё открыто', raidStatus(boss, НАЧАЛО, НАЧАЛО + 8 * ЧАС).kind, 'open')
 равно('после окна — просрочено', raidStatus(boss, НАЧАЛО, НАЧАЛО + 9 * ЧАС).kind, 'overdue')
 равно(
-  'у фиксированного статус не считается',
+  'у фиксированного окна нет, но отметка сохраняется',
   raidStatus({ ...boss, respawn: { type: 'fixed', text: 'вторник', hours: null, varianceHours: null } }, НАЧАЛО, НАЧАЛО),
-  { kind: 'fixed', label: 'фиксированный респаун', short: 'фикс', window: null, kill: null },
+  { kind: 'fixed', label: 'фиксированный респаун', short: 'фикс', window: null, kill: НАЧАЛО },
+)
+правда('интервального можно отметить', raidCanMark(boss))
+правда(
+  'фиксированного можно отметить',
+  raidCanMark({ ...boss, respawn: { type: 'fixed', text: 'вторник', hours: null, varianceHours: null } }),
+)
+правда(
+  'неизвестного отметить нельзя',
+  !raidCanMark({ ...boss, respawn: { type: 'unknown', text: '', hours: null, varianceHours: null } }),
 )
 
 const последняя = lastRaidKill([

@@ -5,6 +5,7 @@ import {
   DEFAULT_NICK_COLOR,
   RAID_NICK_COLORS,
   lastRaidKill,
+  raidCanMark,
   raidClock,
   raidDateTime,
   raidInputValue,
@@ -710,7 +711,7 @@ export function RaidsView() {
                                   : 'Отметки вносит мастер пати'
                               }
                               aria-label={`Отметить убийство: ${boss.name}`}
-                              disabled={!canEditParty || boss.respawn?.type !== 'interval'}
+                              disabled={!canEditParty || !raidCanMark(boss)}
                               onClick={(event) => {
                                 event.stopPropagation()
                                 markRaidKill(boss.id)
@@ -905,7 +906,7 @@ export function RaidsView() {
                       <div className="raids-actions">
                         <button
                           className="btn primary"
-                          disabled={!canEditParty || selected.respawn?.type !== 'interval'}
+                          disabled={!canEditParty || !raidCanMark(selected)}
                           title={
                             canEditParty
                               ? 'Отметить убийство текущим временем'
@@ -917,7 +918,7 @@ export function RaidsView() {
                         </button>
                         <button
                           className="btn"
-                          disabled={!canEditParty || selected.respawn?.type !== 'interval'}
+                          disabled={!canEditParty || !raidCanMark(selected)}
                           onClick={() => setKillBoss(selected)}
                         >
                           Время в прошлом
