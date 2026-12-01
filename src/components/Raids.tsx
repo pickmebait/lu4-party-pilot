@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import type { RaidAccount } from '@/types'
 import { useAccess, useOwnCharName } from '@/lib/access'
 import {
@@ -10,6 +18,7 @@ import {
   raidDateTime,
   raidInputInstant,
   raidInputValue,
+  raidKillChronicle,
   raidMarkerLayout,
   raidMatches,
   raidStatus,
@@ -19,6 +28,7 @@ import {
   useRaids,
   type RaidBoss,
   type RaidDropGroup,
+  type RaidPalkaFilter,
   type RaidStatus,
 } from '@/lib/raids'
 import { markRaidKill, removeLastRaidKill, setRaidAccount, useDb } from '@/lib/store'
@@ -52,6 +62,33 @@ const STATS: { key: string; label: string }[] = [
 ]
 
 const MAP_URL = `${import.meta.env.BASE_URL}raids/map.jpg`
+
+/*
+ * Масштаб карты. По умолчанию открываем 300%: на таком увеличении подписи
+ * посёлков и развилки читаются, а не превращаются в мелкую сетку. Дальше
+ * колесо мыши ведёт плавно от 100% до 500%.
+ */
+const MAP_ZOOM_MIN = 1
+const MAP_ZOOM_MAX = 5
+const MAP_ZOOM_DEFAULT = 3
+const MAP_ZOOM_STEP = 0.5
+
+/** Прицел для быстрой отметки убийства в ростре. */
+function CrosshairIcon() {
+  return (
+    <svg className="raids-kill-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="4.3" fill="none" stroke="currentColor" strokeWidth="1.35" />
+      <circle cx="8" cy="8" r="1.1" fill="currentColor" />
+      <path
+        d="M8 1.2v3.1M8 11.7v3.1M1.2 8h3.1M11.7 8h3.1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
 
 /** «12 345», «—». Характеристики приходят числами, но старые данные могут быть пустыми. */
 function statLabel(value: unknown): string {
@@ -375,22 +412,100 @@ export function RaidsView() {
   const [band, setBand] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [onlyTracked, setOnlyTracked] = useState(false)
+  const [palka, setPalka] = useState<RaidPalkaFilter>('all')
 
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [mapOpen, setMapOpen] = useState(true)
   const [queueOpen, setQueueOpen] = useState(true)
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(MAP_ZOOM_DEFAULT)
+  const [mapDragging, setMapDragging] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [revealed, setRevealed] = useState(false)
   const [killBoss, setKillBoss] = useState<RaidBoss | null>(null)
   const [accountBoss, setAccountBoss] = useState<RaidBoss | null>(null)
 
   const cardRef = useRef<HTMLElement | null>(null)
+  const mapRef = useRef<HTMLDivElement | null>(null)
+  const mapCanvasRef = useRef<HTMLDivElement | null>(null)
+  const mapZoomRef = useRef(MAP_ZOOM_DEFAULT)
+  const mapCenteredRef = useRef(false)
+  const mapDragRef = useRef<{
+    pointerId: number
+    x: number
+    y: number
+    left: number
+    top: number
+  } | null>(null)
+
+  /*
+   * Масштаб меняем сразу в DOM, а состояние — для подписи и кнопок.
+   *
+   * Иначе колесо и кнопки ждали бы перерисовку React, и точка под курсором
+   * успевала бы уехать. Ширина холста в процентах, поэтому прокрутка
+   * остаётся обычной: перетаскивание — это scrollLeft/scrollTop.
+   */
+  const applyMapZoom = useCallback((next: number, anchorX?: number, anchorY?: number) => {
+    const clamped = Math.min(MAP_ZOOM_MAX, Math.max(MAP_ZOOM_MIN, next))
+    const el = mapRef.current
+    const canvas = mapCanvasRef.current
+    const old = mapZoomRef.current
+    if (Math.abs(clamped - old) < 0.001) return
+    if (!el || !canvas) {
+      mapZoomRef.current = clamped
+      setZoom(clamped)
+      return
+    }
+
+    const cx = anchorX ?? el.clientWidth / 2
+    const cy = anchorY ?? el.clientHeight / 2
+    const fx = (el.scrollLeft + cx) / Math.max(1, el.scrollWidth)
+    const fy = (el.scrollTop + cy) / Math.max(1, el.scrollHeight)
+
+    mapZoomRef.current = clamped
+    canvas.style.width = `${clamped * 100}%`
+    canvas.style.height = `${clamped * 100}%`
+
+    el.scrollLeft = fx * el.scrollWidth - cx
+    el.scrollTop = fy * el.scrollHeight - cy
+    setZoom(clamped)
+  }, [])
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000)
     return () => window.clearInterval(timer)
   }, [])
+
+  /* Колесо над картой: без шагов, с сохранением точки под курсором. */
+  useEffect(() => {
+    const el = mapRef.current
+    if (!mapOpen || !el) return
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      let delta = event.deltaY
+      if (event.deltaMode === 1) delta *= 16
+      else if (event.deltaMode === 2) delta *= el.clientHeight
+      delta = Math.max(-240, Math.min(240, delta))
+      const rect = el.getBoundingClientRect()
+      applyMapZoom(
+        mapZoomRef.current * Math.exp(-delta * 0.0016),
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+      )
+    }
+
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+    /*
+     * data в зависимостях: пока справочник грузится, карты в DOM ещё нет,
+     * и без перезапуска эффекта слушатель колеса некуда было бы повесить.
+     */
+  }, [mapOpen, applyMapZoom, data])
+
+  /* Закрыли карту — при следующем открытии снова ищем сгусток маркеров. */
+  useEffect(() => {
+    if (!mapOpen) mapCenteredRef.current = false
+  }, [mapOpen])
 
   const bosses = data?.bosses ?? []
   const kills = db.raids.kills
@@ -434,11 +549,12 @@ export function RaidsView() {
       bosses.filter((boss) =>
         raidMatches(
           boss,
-          { from, to, band, query, onlyTracked },
+          { from, to, band, query, onlyTracked, palka },
           derived.statuses.get(boss.id)?.kill != null,
+          Boolean(accounts[String(boss.id)]),
         ),
       ),
-    [bosses, from, to, band, query, onlyTracked, derived.statuses],
+    [bosses, from, to, band, query, onlyTracked, palka, accounts, derived.statuses],
   )
 
   const groups = useMemo(() => {
@@ -469,10 +585,32 @@ export function RaidsView() {
     [visible],
   )
 
+  /*
+   * При открытии показываем не геометрический центр карты — там часто пусто, —
+   * а середину сгустка маркеров. Медиана устойчивее среднего: пара дальних
+   * точек не уводит вид к краю.
+   */
+  useEffect(() => {
+    if (!mapOpen || mapCenteredRef.current || !markers.length) return
+    const el = mapRef.current
+    if (!el) return
+    const frame = window.requestAnimationFrame(() => {
+      const xs = markers.map((marker) => marker.x).sort((a, b) => a - b)
+      const ys = markers.map((marker) => marker.y).sort((a, b) => a - b)
+      const mx = xs[Math.floor(xs.length / 2)]
+      const my = ys[Math.floor(ys.length / 2)]
+      el.scrollLeft = (el.scrollWidth * mx) / 100 - el.clientWidth / 2
+      el.scrollTop = (el.scrollHeight * my) / 100 - el.clientHeight / 2
+      mapCenteredRef.current = true
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [mapOpen, markers])
+
+  const chronicle = useMemo(() => raidKillChronicle(bosses, kills), [bosses, kills])
+
   const mapCount = bosses.filter((boss) => boss.map?.point).length
   const intervalCount = bosses.filter((boss) => boss.respawn?.type === 'interval').length
   const nearest = derived.waiting[0] ?? null
-  const total = data?.total && data.total > bosses.length ? data.total : bosses.length
 
   const resetFilters = () => {
     setFrom(null)
@@ -480,6 +618,7 @@ export function RaidsView() {
     setBand(null)
     setQuery('')
     setOnlyTracked(false)
+    setPalka('all')
   }
 
   const choose = (id: number) => {
@@ -489,6 +628,45 @@ export function RaidsView() {
         cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       })
     }
+  }
+
+  /*
+   * Перетаскивание карты левой кнопкой. На маркере не начинаем: у него своё
+   * нажатие — выбрать босса. Тянуть за пределы карты некуда: scrollLeft
+   * сам ограничивается размером холста.
+   */
+  const startMapDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return
+    if ((event.target as HTMLElement).closest('.raids-marker')) return
+    const el = mapRef.current
+    if (!el) return
+    mapDragRef.current = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: el.scrollLeft,
+      top: el.scrollTop,
+    }
+    el.setPointerCapture(event.pointerId)
+    setMapDragging(true)
+    event.preventDefault()
+  }
+
+  const moveMapDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = mapDragRef.current
+    const el = mapRef.current
+    if (!drag || !el || drag.pointerId !== event.pointerId) return
+    el.scrollLeft = drag.left - (event.clientX - drag.x)
+    el.scrollTop = drag.top - (event.clientY - drag.y)
+  }
+
+  const endMapDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = mapDragRef.current
+    const el = mapRef.current
+    if (!drag || !el || drag.pointerId !== event.pointerId) return
+    mapDragRef.current = null
+    if (el.hasPointerCapture(event.pointerId)) el.releasePointerCapture(event.pointerId)
+    setMapDragging(false)
   }
 
   const bossKills = selected ? (kills[String(selected.id)] ?? []) : []
@@ -501,32 +679,6 @@ export function RaidsView() {
         <h2>
           Рейды <span className="muted">Lu4: Gamma</span>
         </h2>
-        <div className="view-actions raids-head-actions">
-          {data && (
-            <span className="raids-head-meta">
-              <span className="raids-stamp">
-                {bosses.length} из {total} РБ
-                {data.generatedAt && Number.isFinite(Date.parse(data.generatedAt))
-                  ? ` · ${new Date(data.generatedAt).toLocaleDateString('ru-RU')}`
-                  : ''}
-              </span>
-              <span
-                className="raids-zone"
-                title="Время респаунов и отметок показано в вашем часовом поясе."
-              >
-                {zoneLabel(browserTimeZone())}
-              </span>
-            </span>
-          )}
-          <a
-            className="raids-source-link"
-            href={data?.source.list ?? 'https://masterwork.wiki/lu4-gamma/posts/post/385-raid-bosses'}
-            target="_blank"
-            rel="noreferrer"
-          >
-            masterwork.wiki ↗
-          </a>
-        </div>
       </div>
 
       {!canEditParty && <ReadOnlyNote имя={имяСвоего} />}
@@ -548,7 +700,7 @@ export function RaidsView() {
 
       {!loading && !error && data && (
         <>
-          <div className="dash-kpis five raids-kpis">
+          <div className="dash-kpis raids-kpis">
             <Kpi
               label="Всего РБ"
               value={bosses.length}
@@ -579,6 +731,11 @@ export function RaidsView() {
                     ? 'будущих окон нет'
                     : 'нет отметок'
               }
+            />
+            <Kpi
+              label="Убито РБ"
+              value={chronicle.length}
+              sub={chronicle[0]?.boss.name ?? 'хроника пуста'}
             />
           </div>
 
@@ -648,6 +805,24 @@ export function RaidsView() {
                 только с отметкой
               </label>
 
+              <label className="raids-check">
+                <input
+                  type="checkbox"
+                  checked={palka === 'with'}
+                  onChange={(event) => setPalka(event.target.checked ? 'with' : 'all')}
+                />
+                с палилкой
+              </label>
+
+              <label className="raids-check">
+                <input
+                  type="checkbox"
+                  checked={palka === 'without'}
+                  onChange={(event) => setPalka(event.target.checked ? 'without' : 'all')}
+                />
+                без палилки
+              </label>
+
               <span className="raids-filter-count">
                 {visible.length} / {bosses.length}
               </span>
@@ -673,6 +848,7 @@ export function RaidsView() {
                     {group.bosses.map((boss) => {
                       const status = derived.statuses.get(boss.id)
                       const isSelected = selected?.id === boss.id
+                      const palkaAccount = accounts[String(boss.id)] ?? null
                       return (
                         <div
                           key={boss.id}
@@ -698,6 +874,16 @@ export function RaidsView() {
                             <span className="raids-row-top">
                               <i className="raids-lv">Lv. {boss.level ?? '—'}</i>
                               {boss.type && <i className="raids-type">{boss.type}</i>}
+                              <i
+                                className={`raids-palka${palkaAccount ? ' on' : ''}`}
+                                title={
+                                  palkaAccount
+                                    ? `Палилка: ${palkaAccount.nick || palkaAccount.login || 'указана'}`
+                                    : 'Палилка не указана'
+                                }
+                              >
+                                {palkaAccount ? 'палилка' : 'без палилки'}
+                              </i>
                             </span>
                             <span className="raids-row-name">{boss.name}</span>
                             <span className="raids-row-sub">
@@ -726,7 +912,7 @@ export function RaidsView() {
                                 markRaidKill(boss.id)
                               }}
                             >
-                              ✓
+                              <CrosshairIcon />
                             </button>
                           </span>
                         </div>
@@ -743,13 +929,22 @@ export function RaidsView() {
                 )}
               </div>
               <div className="raids-foot">
-                <a href={data.source.list} target="_blank" rel="noreferrer">
-                  источник данных ↗
-                </a>
-                <span>Lu4: Gamma</span>
+                <span>
+                  обновлено{' '}
+                  {data.generatedAt && Number.isFinite(Date.parse(data.generatedAt))
+                    ? new Date(data.generatedAt).toLocaleDateString('ru-RU')
+                    : '—'}
+                </span>
+                <span
+                  className="raids-zone"
+                  title="Время респаунов и отметок показано в вашем часовом поясе."
+                >
+                  {zoneLabel(browserTimeZone())}
+                </span>
               </div>
             </aside>
 
+            <div className="raids-center">
             <section className="raids-panel raids-map-panel">
               <div className="raids-panel-head">
                 <b>
@@ -763,8 +958,8 @@ export function RaidsView() {
                         className="raids-tool"
                         title="Отдалить"
                         aria-label="Отдалить карту"
-                        disabled={zoom <= 1}
-                        onClick={() => setZoom((value) => Math.max(1, value - 0.5))}
+                        disabled={zoom <= MAP_ZOOM_MIN}
+                        onClick={() => applyMapZoom(mapZoomRef.current - MAP_ZOOM_STEP)}
                       >
                         −
                       </button>
@@ -774,17 +969,17 @@ export function RaidsView() {
                         className="raids-tool"
                         title="Приблизить"
                         aria-label="Приблизить карту"
-                        disabled={zoom >= 3}
-                        onClick={() => setZoom((value) => Math.min(3, value + 0.5))}
+                        disabled={zoom >= MAP_ZOOM_MAX}
+                        onClick={() => applyMapZoom(mapZoomRef.current + MAP_ZOOM_STEP)}
                       >
                         +
                       </button>
                       <button
                         type="button"
                         className="raids-tool"
-                        title="Исходный масштаб"
-                        disabled={zoom === 1}
-                        onClick={() => setZoom(1)}
+                        title="Показать карту целиком"
+                        disabled={zoom <= MAP_ZOOM_MIN}
+                        onClick={() => applyMapZoom(MAP_ZOOM_MIN)}
                       >
                         1:1
                       </button>
@@ -805,13 +1000,21 @@ export function RaidsView() {
               {mapOpen && (
                 <>
                   <div className="raids-map-body">
-                    <div className="raids-map-scroll">
+                    <div
+                      className={`raids-map-scroll${mapDragging ? ' dragging' : ''}`}
+                      ref={mapRef}
+                      onPointerDown={startMapDrag}
+                      onPointerMove={moveMapDrag}
+                      onPointerUp={endMapDrag}
+                      onPointerCancel={endMapDrag}
+                      onLostPointerCapture={endMapDrag}
+                    >
                       <div
                         className="raids-map-canvas"
+                        ref={mapCanvasRef}
                         style={{
                           width: `${zoom * 100}%`,
                           height: `${zoom * 100}%`,
-                          '--inv': 1 / zoom,
                         } as CSSProperties}
                       >
                         <img
@@ -819,6 +1022,7 @@ export function RaidsView() {
                           src={MAP_URL}
                           alt="Карта Lu4: Gamma"
                           decoding="async"
+                          draggable={false}
                         />
                         <div className="raids-map-markers">
                           {markers.map(({ boss, x, y }) => {
@@ -829,7 +1033,13 @@ export function RaidsView() {
                                 key={boss.id}
                                 type="button"
                                 className={`raids-marker ${status?.kind ?? 'unknown'}${isSelected ? ' selected' : ''}`}
-                                style={{ left: `${x}%`, top: `${y}%` }}
+                                style={
+                                  {
+                                    left: `${x}%`,
+                                    top: `${y}%`,
+                                    '--pulse-delay': `${-((boss.id % 17) * 0.13)}s`,
+                                  } as CSSProperties
+                                }
                                 onClick={() => choose(boss.id)}
                                 aria-label={`${boss.name} — ${status?.label ?? 'без отметки'}`}
                               >
@@ -877,7 +1087,9 @@ export function RaidsView() {
                     <span className="untracked">
                       <i /> без отметки
                     </span>
-                    <span className="raids-legend-note">клик по точке — выбрать</span>
+                    <span className="raids-legend-note">
+                      колесо — масштаб · перетаскивание — сдвиг
+                    </span>
                   </div>
                 </>
               )}
@@ -932,19 +1144,6 @@ export function RaidsView() {
                         >
                           Время в прошлом
                         </button>
-                        <a className="raids-source-link" href={selected.url} target="_blank" rel="noreferrer">
-                          wiki ↗
-                        </a>
-                        {selected.spawnUrl && (
-                          <a
-                            className="raids-source-link"
-                            href={selected.spawnUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            спавн ↗
-                          </a>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -1088,6 +1287,7 @@ export function RaidsView() {
                 </>
               )}
             </section>
+            </div>
 
             <aside className="raids-panel raids-queue">
               <div className="raids-panel-head">
@@ -1172,7 +1372,7 @@ export function RaidsView() {
                       <div className="raids-qempty">
                         Нет отмеченных боссов.
                         <br />
-                        Поставьте ✓ в ростре — здесь появится окно.
+                        Поставьте прицел в ростре — здесь появится окно.
                       </div>
                     )}
                   </div>
@@ -1183,6 +1383,43 @@ export function RaidsView() {
                   </div>
                 </>
               )}
+
+              <div className="raids-chronicle">
+                <div className="raids-chronicle-head">
+                  <b>Хроника</b>
+                  <span className="raids-accent">{chronicle.length}</span>
+                </div>
+                <div className="raids-chronicle-list">
+                  {chronicle.length ? (
+                    chronicle.map(({ boss, ts }) => (
+                      <div
+                        key={boss.id}
+                        className="raids-chronicle-item"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => choose(boss.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault()
+                            choose(boss.id)
+                          }
+                        }}
+                      >
+                        <i className={`raids-qdot ${derived.statuses.get(boss.id)?.kind ?? 'unknown'}`} />
+                        <span className="raids-chronicle-name">
+                          <b>{boss.name}</b>
+                          <small>Lv. {boss.level ?? '—'}</small>
+                        </span>
+                        <span className="raids-chronicle-date">{raidDateTime(ts)}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="raids-chronicle-empty">
+                      Пока никого не убили. Отметки появятся здесь.
+                    </div>
+                  )}
+                </div>
+              </div>
             </aside>
           </div>
         </>

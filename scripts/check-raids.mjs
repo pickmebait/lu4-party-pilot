@@ -24,6 +24,7 @@ import {
   raidDuration,
   raidInputInstant,
   raidInputValue,
+  raidKillChronicle,
   raidMarkerLayout,
   raidCanMark,
   raidMatches,
@@ -143,7 +144,15 @@ const последняя = lastRaidKill([
 
 /* -------------------------------------------------------------- фильтры */
 
-const фильтр = (patch = {}) => ({ from: null, to: null, band: null, query: '', onlyTracked: false, ...patch })
+const фильтр = (patch = {}) => ({
+  from: null,
+  to: null,
+  band: null,
+  query: '',
+  onlyTracked: false,
+  palka: 'all',
+  ...patch,
+})
 правда('пустой фильтр пропускает', raidMatches(boss, фильтр(), false))
 правда('нижняя граница уровня', !raidMatches(boss, фильтр({ from: 21 }), false))
 правда('верхняя граница уровня', !raidMatches(boss, фильтр({ to: 19 }), false))
@@ -157,8 +166,23 @@ const фильтр = (patch = {}) => ({ from: null, to: null, band: null, query:
 правда('неизвестный запрос не проходит', !raidMatches(boss, фильтр({ query: 'нет такого' }), false))
 правда('без отметки фильтр отсекает', !raidMatches(boss, фильтр({ onlyTracked: true }), false))
 правда('с отметкой фильтр пропускает', raidMatches(boss, фильтр({ onlyTracked: true }), true))
+правда('с палилкой пропускает только с аккаунтом', raidMatches(boss, фильтр({ palka: 'with' }), false, true))
+правда('с палилкой отсекает без аккаунта', !raidMatches(boss, фильтр({ palka: 'with' }), false, false))
+правда('без палилки пропускает без аккаунта', raidMatches(boss, фильтр({ palka: 'without' }), false, false))
+правда('без палилки отсекает с аккаунтом', !raidMatches(boss, фильтр({ palka: 'without' }), false, true))
 
 равно('плоский список дропа склеивает группы', flatRaidDrops(boss).length, 3)
+
+/* -------------------------------------------------------------- хроника */
+
+const хроника = raidKillChronicle([boss, { ...boss, id: 2, name: 'Второй' }], {
+  25375: ['2026-01-10T13:00:00.000Z', '2026-01-10T15:00:00.000Z'],
+  2: ['2026-01-10T16:00:00.000Z'],
+})
+равно('в хронике по строке на босса', хроника.length, 2)
+равно('свежий босс идёт первым', хроника[0].boss.id, 2)
+равно('у босса берётся последнее убийство', хроника[1].ts, Date.parse('2026-01-10T15:00:00.000Z'))
+равно('без отметок хроника пуста', raidKillChronicle([boss], {}).length, 0)
 
 /* ------------------------------------------------------ пояс и ввод времени */
 

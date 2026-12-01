@@ -10143,44 +10143,14 @@ a.mx-link:hover {
   padding-bottom: 14px;
 }
 
-.raids-head-actions {
-  gap: 10px;
-}
-
-.raids-stamp {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.raids-head-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-  min-width: 0;
-}
-
 .raids-zone {
   color: var(--muted-dim);
-  font-size: 10px;
+  font-size: 9px;
   line-height: 1.25;
-  text-align: right;
-}
-
-.raids-source-link {
-  color: var(--muted);
-  font-size: 11px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.raids-source-link:hover {
-  color: var(--accent-2);
 }
 
 .raids-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   margin-bottom: 10px;
 }
 
@@ -10312,11 +10282,22 @@ a.mx-link:hover {
 .raids-main {
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr) 340px;
-  grid-template-areas:
-    'roster map queue'
-    'roster card queue';
+  grid-template-areas: 'roster center queue';
   align-items: start;
   gap: 12px;
+}
+
+/*
+ * Карта и карточка — одна колонка. Так карточка всегда отстоит от карты
+ * ровно на gap, даже когда карта свёрнута: отдельные строки сетки
+ * растягивались под высокий ростер и добавляли лишний отступ.
+ */
+.raids-center {
+  grid-area: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .raids-panel {
@@ -10538,6 +10519,30 @@ a.mx-link:hover {
   white-space: nowrap;
 }
 
+/*
+ * Палилка в ростре. Не прячем отсутствие: человек должен видеть, что на
+ * боссе не назначен аккаунт, а не догадываться по пустому месту.
+ */
+.raids-palka {
+  flex: none;
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted-dim);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 13px;
+  white-space: nowrap;
+}
+
+.raids-palka.on {
+  border-color: color-mix(in srgb, var(--ok) 38%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+  color: var(--ok-text);
+}
+
 .raids-row-name {
   display: block;
   overflow: hidden;
@@ -10607,6 +10612,8 @@ a.mx-link:hover {
 }
 
 .raids-quick-kill {
+  display: grid;
+  place-items: center;
   width: 22px;
   height: 22px;
   padding: 0;
@@ -10618,16 +10625,33 @@ a.mx-link:hover {
   font-size: 10px;
   line-height: 1;
   cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
 }
 
+/*
+ * Красный hover — тот же, что у «Не приду» в расписании: убийство отмечают
+ * прицелом, и подсветка предупреждает, что нажатие изменит окно респауна.
+ */
 .raids-quick-kill:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--ok) 45%, var(--line-2));
-  color: var(--ok);
+  border-color: color-mix(in srgb, var(--err-text) 70%, transparent);
+  background: color-mix(in srgb, var(--err-text) 14%, transparent);
+  color: var(--err-text);
+}
+
+.raids-quick-kill:focus-visible {
+  outline: 1px solid var(--err-text);
+  outline-offset: 1px;
 }
 
 .raids-quick-kill:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+.raids-kill-icon {
+  display: block;
+  width: 13px;
+  height: 13px;
 }
 
 .raids-roster-empty {
@@ -10649,41 +10673,42 @@ a.mx-link:hover {
   font-size: 8.5px;
 }
 
-.raids-foot a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.raids-foot a:hover {
-  color: var(--accent-2);
-}
-
 /* ------------------------------------------------------------------- карта */
-
-.raids-map-panel {
-  grid-area: map;
-}
 
 .raids-map-body {
   padding: 8px;
 }
 
 /*
- * Карта квадратная и не растягивается на всю ширину колонки: в 3004 px
- * исходника мелкие точки иначе теряются. Внутри — отдельная прокрутка,
- * поэтому приближение не двигает страницу.
+ * Карта занимает всю ширину блока: в 3004 px исходника точки не теряются,
+ * а при приближении внутри остаётся своя прокрутка, поэтому карта не двигает
+ * страницу. Скроллбары скрыты — двигаем карту перетаскиванием.
  */
 .raids-map-scroll {
   position: relative;
-  width: min(100%, 620px);
+  width: 100%;
   aspect-ratio: 1 / 1;
-  margin: 0 auto;
+  margin: 0;
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--line-2);
   border-radius: 6px;
   background: #04060a;
   box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.7);
+  cursor: grab;
+  scrollbar-width: none;
+}
+
+.raids-map-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.raids-map-scroll.dragging {
+  cursor: grabbing;
+}
+
+.raids-map-scroll.dragging .raids-marker {
+  cursor: pointer;
 }
 
 .raids-map-canvas {
@@ -10699,7 +10724,9 @@ a.mx-link:hover {
   height: 100%;
   object-fit: cover;
   filter: saturate(0.72) brightness(0.66) contrast(1.08);
+  pointer-events: none;
   user-select: none;
+  -webkit-user-drag: none;
 }
 
 .raids-map-canvas::after {
@@ -10720,75 +10747,91 @@ a.mx-link:hover {
 }
 
 .raids-marker {
+  --marker: var(--muted);
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 13px;
+  height: 13px;
   padding: 0;
-  border: 1.5px solid color-mix(in srgb, #000 55%, transparent);
+  border: 1.5px solid color-mix(in srgb, #000 58%, transparent);
   border-radius: 50%;
-  background: var(--muted);
-  box-shadow: 0 0 0 2px color-mix(in srgb, #000 22%, transparent);
+  background: var(--marker);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #000 28%, transparent);
   cursor: pointer;
-  transform: translate(-50%, -50%) scale(var(--inv, 1));
-  transition: box-shadow 0.12s;
+  transform: translate(-50%, -50%);
+  transition: box-shadow 0.12s, filter 0.12s;
 }
 
 /*
- * Точка на карте маленькая нарочно: иначе скопления боссов сливаются в
- * пятно. Палец в неё не попадёт, поэтому зона нажатия расширена невидимым
- * кругом вокруг, а сам маркер остаётся прежнего размера.
+ * Точка остаётся одного размера на любом масштабе: холст растягивается
+ * шириной в процентах, а маркер задан в пикселях и не масштабируется
+ * вместе с картинкой. Палец в неё не попадёт, поэтому зона нажатия шире
+ * самого маркера, а расходящаяся волна показывает, что точка живая.
  */
 .raids-marker::before {
   content: '';
   position: absolute;
-  inset: -6px;
+  inset: -8px;
   border-radius: 50%;
 }
 
-.raids-marker:hover {
+.raids-marker::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--marker);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: raids-marker-pulse 2.6s ease-out infinite;
+  animation-delay: var(--pulse-delay, 0s);
+}
+
+.raids-marker:hover:not(.selected) {
   z-index: 50;
+  filter: brightness(1.35);
   box-shadow:
-    0 0 0 2px color-mix(in srgb, #000 22%, transparent),
-    0 0 10px 3px color-mix(in srgb, var(--accent) 60%, transparent);
+    0 0 0 2px color-mix(in srgb, #000 28%, transparent),
+    0 0 12px 3px color-mix(in srgb, var(--marker) 65%, transparent);
 }
 
 .raids-marker.waiting {
-  background: var(--ok);
+  --marker: var(--ok);
 }
 
 .raids-marker.open {
-  background: var(--warn);
-  animation: raids-marker-pulse 1.6s infinite;
+  --marker: var(--warn);
 }
 
 .raids-marker.overdue {
-  background: var(--err);
+  --marker: var(--err);
 }
 
 .raids-marker.fixed {
-  background: var(--in);
+  --marker: var(--in);
 }
 
 .raids-marker.untracked,
 .raids-marker.unknown {
-  background: color-mix(in srgb, var(--muted) 80%, var(--bg));
+  --marker: color-mix(in srgb, var(--muted) 80%, var(--bg));
 }
 
+/*
+ * Выбранная точка не меняет размер, иначе карта «дышала» бы при каждом
+ * клике. Её выдаёт толстая белая окантовка с тёмным контуром снаружи.
+ */
 .raids-marker.selected {
   z-index: 60;
-  width: 12px;
-  height: 12px;
-  background: var(--text);
   box-shadow:
-    0 0 0 2px var(--accent),
-    0 0 16px 4px color-mix(in srgb, var(--accent) 50%, transparent);
+    0 0 0 3px #fff,
+    0 0 0 5px color-mix(in srgb, #000 62%, transparent),
+    0 0 16px 4px color-mix(in srgb, var(--marker) 55%, transparent);
 }
 
 .raids-marker-tip {
   display: none;
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 19px;
   z-index: 80;
   min-width: 150px;
   max-width: 240px;
@@ -10829,7 +10872,7 @@ a.mx-link:hover {
 .raids-map-tag {
   position: absolute;
   left: 50%;
-  bottom: 14px;
+  bottom: 17px;
   z-index: 70;
   padding: 3px 6px;
   border: 1px solid var(--accent-line);
@@ -10902,20 +10945,21 @@ a.mx-link:hover {
 }
 
 @keyframes raids-marker-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 60%, transparent);
+  0% {
+    transform: scale(0.72);
+    opacity: 0.62;
   }
-  60% {
-    box-shadow: 0 0 0 9px transparent;
+  70% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
   }
 }
 
 /* ---------------------------------------------------------------- карточка */
-
-.raids-card {
-  grid-area: card;
-}
 
 .raids-card-empty {
   padding: 60px 30px;
@@ -11560,6 +11604,96 @@ a.mx-link:hover {
   line-height: 1.45;
 }
 
+/* --------------------------------------------------------------- хроника */
+
+.raids-chronicle {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.raids-chronicle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  background: color-mix(in srgb, var(--bg) 26%, transparent);
+}
+
+.raids-chronicle-head b {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.raids-chronicle-list {
+  min-height: 0;
+  max-height: 280px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 8px;
+}
+
+.raids-chronicle-item {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.raids-chronicle-item:hover {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.raids-chronicle-item:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.raids-chronicle-name {
+  min-width: 0;
+}
+
+.raids-chronicle-name b {
+  display: block;
+  overflow: hidden;
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-chronicle-name small {
+  display: block;
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  line-height: 1.3;
+}
+
+.raids-chronicle-date {
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.raids-chronicle-empty {
+  padding: 18px 10px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* --------------------------------------------------------------- модалки */
 
 .raids-field {
@@ -11634,8 +11768,7 @@ a.mx-link:hover {
   .raids-main {
     grid-template-columns: 300px minmax(0, 1fr);
     grid-template-areas:
-      'roster map'
-      'roster card'
+      'roster center'
       'queue queue';
   }
 
@@ -11650,20 +11783,12 @@ a.mx-link:hover {
 }
 
 /*
- * Пять цифр на планшете.
- *
- * Автосетка при ширине около 900 пикселей оставляла пятую плитку одну в
- * ряду: четыре колонки помещаются, пятая уже нет. Здесь сетка намеренно
- * трёхколоночная, а «Ближайший» занимает две колонки во втором ряду —
- * ровный прямоугольник вместо обрывка.
+ * Шесть цифр на планшете: по три в ряд. Автосетка оставляла бы пятую-шестую
+ * плитку обрывком, а ровный прямоугольник читается сразу.
  */
 @media (min-width: 761px) and (max-width: 980px) {
   .raids-kpis {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .raids-kpis > .dash-kpi:last-child {
-    grid-column: span 2;
   }
 }
 
@@ -11672,8 +11797,7 @@ a.mx-link:hover {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'roster'
-      'map'
-      'card'
+      'center'
       'queue';
   }
 
@@ -11726,12 +11850,13 @@ a.mx-link:hover {
 
 /* Карта и очередь не дёргаются при системном «меньше движения». */
 @media (prefers-reduced-motion: reduce) {
-  .raids-marker.open {
+  .raids-marker::after {
     animation: none;
   }
 
   .raids-row,
   .raids-qitem,
+  .raids-chronicle-item,
   .raids-chip {
     transition: none;
   }

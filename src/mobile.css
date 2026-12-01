@@ -1399,21 +1399,6 @@
     font-size: 18px;
   }
 
-  .raids-head-actions {
-    width: 100%;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-  .raids-stamp,
-  .raids-source-link {
-    font-size: 10px;
-  }
-
-  .raids-head-meta {
-    align-items: flex-start;
-  }
-
   .raids-zone {
     font-size: 9.5px;
     text-align: left;
@@ -1484,6 +1469,10 @@
     gap: 10px;
   }
 
+  .raids-center {
+    gap: 10px;
+  }
+
   /*
    * Ростер остаётся самостоятельной прокручиваемой панелью, но не выше
    * половины экрана: иначе карта и карточка выбранного босса уезжают вниз,
@@ -1512,10 +1501,20 @@
     font-size: 12.5px;
   }
 
+  .raids-palka {
+    padding: 0 4px;
+    font-size: 7.5px;
+  }
+
   .raids-quick-kill {
     width: 28px;
     height: 28px;
     font-size: 12px;
+  }
+
+  .raids-kill-icon {
+    width: 16px;
+    height: 16px;
   }
 
   /*
@@ -1541,6 +1540,22 @@
 
   .raids-map-body {
     padding: 6px;
+  }
+
+  .raids-marker {
+    width: 11px;
+    height: 11px;
+  }
+
+  .raids-marker::before {
+    inset: -7px;
+  }
+
+  .raids-marker.selected {
+    box-shadow:
+      0 0 0 2.5px #fff,
+      0 0 0 4px color-mix(in srgb, #000 62%, transparent),
+      0 0 14px 3px color-mix(in srgb, var(--marker) 55%, transparent);
   }
 
   .raids-map-legend {
@@ -1623,6 +1638,10 @@
   .raids-hint {
     padding: 6px 9px 8px;
     font-size: 9px;
+  }
+
+  .raids-chronicle-list {
+    max-height: 240px;
   }
 
   .raids-field .input {

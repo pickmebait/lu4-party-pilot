@@ -247,6 +247,31 @@ export function lastRaidKill(kills: readonly string[] | undefined): number | nul
   return max || null
 }
 
+export interface RaidKillRecord {
+  boss: RaidBoss
+  /** Время последнего убийства, мс. */
+  ts: number
+}
+
+/**
+ * Хроника убийств: по одной строке на босса, у которого есть отметка.
+ *
+ * В карточке уже есть история последних убийств, а здесь нужен общий список:
+ * кто убит и когда в последний раз. Поэтому повторные убийства не размножают
+ * строку, а двигают босса наверх с более свежей датой.
+ */
+export function raidKillChronicle(
+  bosses: readonly RaidBoss[],
+  kills: Readonly<Record<string, readonly string[] | undefined>>,
+): RaidKillRecord[] {
+  const rows: RaidKillRecord[] = []
+  for (const boss of bosses) {
+    const ts = lastRaidKill(kills[String(boss.id)])
+    if (ts !== null) rows.push({ boss, ts })
+  }
+  return rows.sort((a, b) => b.ts - a.ts)
+}
+
 /**
  * Окно следующего респауна.
  *
@@ -426,12 +451,16 @@ export function raidWindowLabel(window: RaidWindow | null): string {
 
 /* ------------------------------------------------------------------- фильтры */
 
+/** Какие боссы показывать по наличию палилки. */
+export type RaidPalkaFilter = 'all' | 'with' | 'without'
+
 export interface RaidFilters {
   from: number | null
   to: number | null
   band: string | null
   query: string
   onlyTracked: boolean
+  palka: RaidPalkaFilter
 }
 
 /** Предметы из дропа всех боссов — для поиска. */
@@ -447,11 +476,14 @@ export function raidMatches(
   boss: RaidBoss,
   filters: RaidFilters,
   hasKill: boolean,
+  hasPalka = false,
 ): boolean {
   if (filters.from !== null && (boss.level ?? 0) < filters.from) return false
   if (filters.to !== null && (boss.level ?? 999) > filters.to) return false
   if (filters.band && boss.band?.key !== filters.band) return false
   if (filters.onlyTracked && !(hasKill && boss.respawn?.type === 'interval')) return false
+  if (filters.palka === 'with' && !hasPalka) return false
+  if (filters.palka === 'without' && hasPalka) return false
   const query = normalize(filters.query)
   if (query) {
     const hit =
