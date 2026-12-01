@@ -7,6 +7,7 @@ import { SyncBar } from './components/SyncBar'
 import { WarehouseView } from './components/Warehouse'
 import { GoalsView } from './components/Goals'
 import { ScheduleView } from './components/Schedule'
+import { RaidsView } from './components/Raids'
 import { SummaryView } from './components/Summary'
 import { Tagline } from './components/Tagline'
 import { AppTitle } from './components/AppTitle'
@@ -25,12 +26,13 @@ startCatalogLoad()
 // Палитру ставим до первой отрисовки, иначе на тёмном фоне мелькнёт светлый.
 applyPalette(loadPalette())
 
-type Tab = 'summary' | 'chars' | 'schedule' | 'warehouse' | 'wishes'
+type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'warehouse' | 'wishes'
 
 const TABS: { key: Tab; label: string; short: string }[] = [
   { key: 'summary', label: 'Сводка', short: 'Сводка' },
   { key: 'chars', label: 'Персонажи', short: 'Персонажи' },
   { key: 'schedule', label: 'Расписание', short: 'Расписание' },
+  { key: 'raids', label: 'Рейды', short: 'Рейды' },
   { key: 'warehouse', label: 'Общая казна', short: 'Казна' },
   { key: 'wishes', label: 'Цели', short: 'Цели' },
 ]
@@ -103,6 +105,13 @@ function TabIcon({ name }: { name: Tab }) {
             <path d="M7.5 13h3M13.5 13h3M7.5 17h3M13.5 17h3" />
           </>
         )}
+        {name === 'raids' && (
+          <>
+            <path d="M4 4.5 15.5 16M4 4.5h3.4M4 4.5v3.4" />
+            <path d="M20 4.5 8.5 16M20 4.5h-3.4M20 4.5v3.4" />
+            <path d="m9.5 14.5-4.2 4.2M14.5 14.5l4.2 4.2" />
+          </>
+        )}
         {name === 'warehouse' && (
           <>
             <path d="M3.5 8.5 12 4l8.5 4.5v8.8L12 21l-8.5-3.7z" />
@@ -148,6 +157,10 @@ function заметка(ключ: Tab, s: Summary, db: Db): string {
       return s.setsTotal === 0
         ? казна
         : `${казна} · компл. ${s.setsDone} из ${s.setsTotal}`
+    }
+    case 'raids': {
+      const отмечено = Object.keys(db.raids.kills).length
+      return отмечено ? `${отмечено} отмечено` : 'Lu4: Gamma'
     }
     case 'wishes':
       return `${s.goalsOpen} ${plural(s.goalsOpen, 'активная', 'активные', 'активных')}`
@@ -316,6 +329,7 @@ export default function App() {
         )}
         {tab === 'chars' && <CharsView catalog={catalog} />}
         {tab === 'schedule' && <ScheduleView />}
+        {tab === 'raids' && <RaidsView />}
         {tab === 'warehouse' && <WarehouseView catalog={catalog} />}
         {tab === 'wishes' && <GoalsView catalog={catalog} />}
       </main>

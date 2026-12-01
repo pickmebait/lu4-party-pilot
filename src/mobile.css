@@ -6,8 +6,8 @@
  * после него и ничего не меняет выше 760 пикселей.
  *
  * Разделы идут в том же порядке, что и вкладки: оболочка, персонажи, сводка,
- * расписание. Внутри каждого раздела сначала раскладка, потом мелочи вроде
- * отступов и кегля.
+ * расписание, рейды. Внутри каждого раздела сначала раскладка, потом мелочи
+ * вроде отступов и кегля.
  */
 
 @media (max-width: 760px) {
@@ -138,7 +138,7 @@
   }
 
   /*
-   * Нижняя навигация. Пять разделов делят ширину поровну, значки помогают
+   * Нижняя навигация. Шесть разделов делят ширину поровну, значки помогают
    * находить вкладку не читая, а подписи остаются короткими: «Казна» вместо
    * «Общей казны» экономит место на самом узком телефоне.
    */
@@ -1382,6 +1382,253 @@
   .side-empty {
     padding: 10px 2px;
   }
+
+  /* ------------------------------------------------------------------ рейды */
+
+  /*
+   * «Пульт» на телефоне остаётся той же колонкой: цифры, фильтры, ростер,
+   * карта, карточка, очередь. Вкладки внутри панелей больше не делят ширину
+   * с соседями, а карта и очередь по-прежнему сворачиваются.
+   */
+  .raids-head {
+    align-items: flex-start;
+    gap: 4px 8px;
+  }
+
+  .raids-head h2 {
+    font-size: 18px;
+  }
+
+  .raids-head-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .raids-stamp,
+  .raids-source-link {
+    font-size: 10px;
+  }
+
+  .raids-filters {
+    padding: 8px;
+    margin-bottom: 10px;
+  }
+
+  .raids-filter-row {
+    gap: 6px;
+  }
+
+  /*
+   * Поиск занимает всю строку. Уровень и галочка делят следующую, а полосы
+   * уровней прокручиваются вбок: перенос на три строки отнимал у карты
+   * почти сто пикселей высоты.
+   */
+  .raids-search {
+    flex: 1 1 100%;
+    max-width: none;
+    height: 34px;
+  }
+
+  .raids-range {
+    flex: none;
+    font-size: 10px;
+  }
+
+  .raids-level-input {
+    width: 48px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .raids-check {
+    flex: 1 1 auto;
+    min-height: 30px;
+    font-size: 10.5px;
+  }
+
+  .raids-chips {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    order: 3;
+    padding-bottom: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .raids-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .raids-chip {
+    flex: none;
+    height: 26px;
+    line-height: 24px;
+  }
+
+  .raids-filter-count {
+    margin-left: 0;
+    align-self: center;
+  }
+
+  .raids-main {
+    gap: 10px;
+  }
+
+  /*
+   * Ростер остаётся самостоятельной прокручиваемой панелью, но не выше
+   * половины экрана: иначе карта и карточка выбранного босса уезжают вниз,
+   * и до них нужно долго листать.
+   */
+  .raids-roster {
+    max-height: min(420px, 52vh);
+  }
+
+  .raids-roster-list {
+    padding: 4px;
+  }
+
+  .raids-row {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 5px 4px;
+  }
+
+  .raids-thumb {
+    width: 34px;
+    height: 34px;
+  }
+
+  .raids-row-name {
+    font-size: 12.5px;
+  }
+
+  .raids-quick-kill {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  /*
+   * В шапке карты семь элементов: название, счётчик, три кнопки масштаба,
+   * «1:1» и «Свернуть». На узком экране они переносятся на вторую строку,
+   * а не выдавливают название за край.
+   */
+  .raids-map-panel .raids-panel-head {
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+
+  .raids-map-tools {
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+
+  .raids-tool {
+    height: 26px;
+    min-width: 26px;
+    font-size: 11px;
+  }
+
+  .raids-map-body {
+    padding: 6px;
+  }
+
+  .raids-map-legend {
+    gap: 6px 10px;
+    padding: 0 9px 8px;
+    font-size: 9.5px;
+  }
+
+  .raids-legend-note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .raids-card-info {
+    padding: 10px 12px;
+  }
+
+  .raids-card-info h2 {
+    font-size: 20px;
+  }
+
+  .raids-actions {
+    gap: 5px;
+  }
+
+  .raids-actions .btn {
+    flex: 1 1 auto;
+    min-height: 34px;
+    padding: 7px 8px;
+  }
+
+  .raids-card-col {
+    padding: 11px 12px;
+  }
+
+  .raids-stats {
+    gap: 4px 10px;
+  }
+
+  /*
+   * Вложенные прокрутки на телефоне мешают: карточка тянется вместе со
+   * страницей, а не запирает навыки и дроп в маленьком окошке.
+   */
+  .raids-skills,
+  .raids-drops {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .raids-timeline {
+    padding: 8px 8px 3px;
+  }
+
+  .raids-axis {
+    font-size: 8px;
+  }
+
+  .raids-track {
+    height: 48px;
+  }
+
+  .raids-queue-list {
+    max-height: 360px;
+    padding: 0 8px 6px;
+  }
+
+  .raids-qitem {
+    min-height: 44px;
+    padding: 8px 4px;
+  }
+
+  .raids-qname b {
+    font-size: 11px;
+  }
+
+  .raids-qtime b {
+    font-size: 9px;
+  }
+
+  .raids-hint {
+    padding: 6px 9px 8px;
+    font-size: 9px;
+  }
+
+  .raids-field .input {
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .raids-colors {
+    gap: 8px;
+  }
+
+  .raids-swatch {
+    width: 30px;
+    height: 30px;
+  }
 }
 
 /*
@@ -1482,9 +1729,50 @@
     height: 16px;
     min-width: 16px;
   }
+
+  /*
+   * Пять полос уровня на 320 пикселях не помещаются в строку, а незаметная
+   * прокрутка под фильтрами выглядит как обрезанная последняя полоса.
+   * Пусть лучше переносятся: две короткие строки читаются сразу.
+   */
+  .raids-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  /*
+   * Кнопки карты вместе с «Свернуть» на пару пикселей шире шапки, и «1:1»
+   * уезжает под край панели. Отдаём инструментам отдельную строку.
+   */
+  .raids-map-tools {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
 }
 
 @media (max-width: 340px) {
+  /*
+   * Шесть вкладок на 320 пикселях уже не оставляют места длинным подписям.
+   * Убираем боковые поля у кнопок и на полпикселя ужимаем кегль: «Персонажи»
+   * и «Расписание» должны читаться целиком, а не обрываться многоточием.
+   */
+  .tabs {
+    gap: 1px;
+    padding-right: 4px;
+    padding-left: 4px;
+  }
+
+  .tabs button {
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+
+  .tab-short {
+    font-size: 9px;
+    letter-spacing: -0.1px;
+  }
+
   .dash-head .view-actions.affil .seg-pill-switch button {
     padding: 4px 5px;
     font-size: 11px;
@@ -1493,9 +1781,5 @@
   .chars-filters .seg-pill-switch button {
     padding: 4px 6px;
     font-size: 11px;
-  }
-
-  .tab-short {
-    font-size: 9.5px;
   }
 }

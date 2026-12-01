@@ -10130,3 +10130,1594 @@ a.mx-link:hover {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------- рейды */
+
+/*
+ * Пульт рейдов: слева ростер, в центре карта и карточка, справа очередь.
+ * Цифры и фильтры стоят над раскладкой, как в «Штабе»: сначала видно, что
+ * происходит, потом — где и когда.
+ */
+
+.raids-view {
+  padding-bottom: 14px;
+}
+
+.raids-head-actions {
+  gap: 10px;
+}
+
+.raids-stamp {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.raids-source-link {
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.raids-source-link:hover {
+  color: var(--accent-2);
+}
+
+.raids-kpis {
+  margin-bottom: 10px;
+}
+
+/* --------------------------------------------------------------- фильтры */
+
+.raids-filters {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 20;
+}
+
+.raids-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.raids-search {
+  flex: 1 1 240px;
+  max-width: 440px;
+  height: 32px;
+  font-size: 13px;
+}
+
+.raids-range {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.raids-level-input {
+  width: 52px;
+  height: 30px;
+  padding: 4px 5px;
+  text-align: center;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 12px;
+}
+
+/*
+ * Стрелки числа убираем на всех движках: уровень вводится руками, а
+ * спиннер в тесной строке фильтров только перекрывает цифры.
+ */
+.raids-level-input::-webkit-outer-spin-button,
+.raids-level-input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.raids-level-input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.raids-chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.raids-chip {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 10.5px;
+  line-height: 22px;
+  color: var(--muted);
+  background: transparent;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.raids-chip:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.raids-chip span {
+  margin-left: 4px;
+  color: var(--muted-dim);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.raids-chip.on {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
+
+.raids-chip.on span {
+  color: var(--accent-2);
+  opacity: 0.7;
+}
+
+.raids-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.raids-check input {
+  accent-color: var(--accent);
+}
+
+.raids-filter-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- раскладка */
+
+.raids-main {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr) 340px;
+  grid-template-areas:
+    'roster map queue'
+    'roster card queue';
+  align-items: start;
+  gap: 12px;
+}
+
+.raids-panel {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-lit), var(--surface));
+  overflow: hidden;
+}
+
+.raids-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.55;
+  z-index: 2;
+}
+
+.raids-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 38%, transparent);
+}
+
+.raids-panel-head b {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.raids-accent {
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.raids-map-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.raids-tool {
+  height: 22px;
+  min-width: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+}
+
+.raids-tool:hover:not(:disabled) {
+  color: var(--accent-2);
+  border-color: var(--accent-line);
+}
+
+.raids-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.raids-collapse {
+  padding: 0 7px;
+}
+
+.raids-zoom {
+  min-width: 32px;
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  text-align: center;
+}
+
+.raids-tool-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: var(--line);
+}
+
+/* ------------------------------------------------------------------ ростер */
+
+.raids-roster {
+  grid-area: roster;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 132px);
+}
+
+.raids-roster-list {
+  flex: 1 1 auto;
+  min-height: 90px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+}
+
+.raids-band-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 8px 6px 4px;
+  color: var(--accent);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.raids-band-row span {
+  color: var(--muted-dim);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.raids-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.raids-row:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.raids-row.selected {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.raids-row.selected::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: -1px;
+  width: 2px;
+  background: var(--accent);
+}
+
+.raids-row:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.raids-thumb {
+  display: block;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.raids-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.raids-row-main {
+  min-width: 0;
+}
+
+.raids-row-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.raids-lv {
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.raids-type {
+  overflow: hidden;
+  color: var(--muted-dim);
+  font-size: 9px;
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-row-name {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  color: var(--muted-dim);
+  font-size: 9px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-dot,
+.raids-qdot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted-dim);
+}
+
+.raids-dot.waiting,
+.raids-qdot.waiting {
+  background: var(--ok);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--ok) 60%, transparent);
+}
+
+.raids-dot.open,
+.raids-qdot.open {
+  background: var(--warn);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--warn) 65%, transparent);
+}
+
+.raids-dot.overdue,
+.raids-qdot.overdue {
+  background: var(--err);
+}
+
+.raids-dot.fixed,
+.raids-qdot.fixed {
+  background: var(--in);
+}
+
+.raids-quick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.raids-quick-time {
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.raids-quick-kill {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-dim);
+  font: inherit;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.raids-quick-kill:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--line-2));
+  color: var(--ok);
+}
+
+.raids-quick-kill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.raids-roster-empty {
+  padding: 26px 10px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.raids-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-top: 1px solid var(--line);
+  color: var(--muted-dim);
+  font-size: 8.5px;
+}
+
+.raids-foot a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.raids-foot a:hover {
+  color: var(--accent-2);
+}
+
+/* ------------------------------------------------------------------- карта */
+
+.raids-map-panel {
+  grid-area: map;
+}
+
+.raids-map-body {
+  padding: 8px;
+}
+
+/*
+ * Карта квадратная и не растягивается на всю ширину колонки: в 3004 px
+ * исходника мелкие точки иначе теряются. Внутри — отдельная прокрутка,
+ * поэтому приближение не двигает страницу.
+ */
+.raids-map-scroll {
+  position: relative;
+  width: min(100%, 620px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: #04060a;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.7);
+}
+
+.raids-map-canvas {
+  position: relative;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+.raids-map-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.72) brightness(0.66) contrast(1.08);
+  user-select: none;
+}
+
+.raids-map-canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 28%, rgba(0, 0, 0, 0.34) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 24%, transparent 76%, rgba(0, 0, 0, 0.32));
+  pointer-events: none;
+}
+
+.raids-map-markers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.raids-marker {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, #000 55%, transparent);
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #000 22%, transparent);
+  cursor: pointer;
+  transform: translate(-50%, -50%) scale(var(--inv, 1));
+  transition: box-shadow 0.12s;
+}
+
+/*
+ * Точка на карте маленькая нарочно: иначе скопления боссов сливаются в
+ * пятно. Палец в неё не попадёт, поэтому зона нажатия расширена невидимым
+ * кругом вокруг, а сам маркер остаётся прежнего размера.
+ */
+.raids-marker::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.raids-marker:hover {
+  z-index: 50;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, #000 22%, transparent),
+    0 0 10px 3px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.raids-marker.waiting {
+  background: var(--ok);
+}
+
+.raids-marker.open {
+  background: var(--warn);
+  animation: raids-marker-pulse 1.6s infinite;
+}
+
+.raids-marker.overdue {
+  background: var(--err);
+}
+
+.raids-marker.fixed {
+  background: var(--in);
+}
+
+.raids-marker.untracked,
+.raids-marker.unknown {
+  background: color-mix(in srgb, var(--muted) 80%, var(--bg));
+}
+
+.raids-marker.selected {
+  z-index: 60;
+  width: 12px;
+  height: 12px;
+  background: var(--text);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 16px 4px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.raids-marker-tip {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 80;
+  min-width: 150px;
+  max-width: 240px;
+  padding: 7px 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.raids-marker-tip b {
+  display: block;
+  font-size: 11.5px;
+}
+
+.raids-marker-tip small {
+  display: block;
+  color: var(--muted);
+}
+
+.raids-marker:hover .raids-marker-tip,
+.raids-marker:focus-visible .raids-marker-tip {
+  display: block;
+}
+
+.raids-marker:hover .raids-map-tag,
+.raids-marker:focus-visible .raids-map-tag {
+  display: none;
+}
+
+.raids-map-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 70;
+  padding: 3px 6px;
+  border: 1px solid var(--accent-line);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.raids-map-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+
+.raids-map-legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  padding: 0 11px 9px;
+  color: var(--muted-dim);
+  font-size: 9px;
+}
+
+.raids-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.raids-map-legend i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted-dim);
+}
+
+.raids-map-legend .waiting i {
+  background: var(--ok);
+}
+
+.raids-map-legend .open i {
+  background: var(--warn);
+}
+
+.raids-map-legend .overdue i {
+  background: var(--err);
+}
+
+.raids-map-legend .fixed i {
+  background: var(--in);
+}
+
+.raids-legend-note {
+  margin-left: auto;
+}
+
+@keyframes raids-marker-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 60%, transparent);
+  }
+  60% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+/* ---------------------------------------------------------------- карточка */
+
+.raids-card {
+  grid-area: card;
+}
+
+.raids-card-empty {
+  padding: 60px 30px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.raids-card-empty b {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.raids-card-head {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+
+.raids-card-art {
+  position: relative;
+  flex: none;
+  width: 168px;
+  min-height: 118px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.raids-card-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  opacity: 0.85;
+}
+
+.raids-card-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 55%, var(--surface) 100%);
+  pointer-events: none;
+}
+
+.raids-card-info {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px 10px 12px;
+}
+
+.raids-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.raids-level {
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.raids-card-info h2 {
+  margin: 4px 0 3px;
+  font-size: 22px;
+  line-height: 1.08;
+  letter-spacing: 0.01em;
+}
+
+.raids-sub {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-desc {
+  margin: 7px 0 0;
+  max-height: 62px;
+  overflow: auto;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+  overscroll-behavior: contain;
+}
+
+.raids-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.raids-actions .btn {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  border-radius: 7px;
+}
+
+.raids-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.raids-card-col {
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.raids-card-col + .raids-card-col {
+  border-left: 1px solid var(--line);
+}
+
+.raids-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  color: var(--accent);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.raids-label span {
+  overflow: hidden;
+  color: var(--muted-dim);
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-label-gap {
+  margin-top: 12px;
+}
+
+.raids-respawn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 7px 8px;
+  margin-bottom: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+}
+
+.raids-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--bg-3);
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.raids-status.waiting {
+  border-color: var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--ok-text);
+}
+
+.raids-status.open {
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+
+.raids-status.overdue {
+  border-color: var(--err-line);
+  background: var(--err-deep);
+  color: var(--err-text);
+}
+
+.raids-status.fixed {
+  border-color: color-mix(in srgb, var(--in) 45%, transparent);
+  background: color-mix(in srgb, var(--in) 14%, transparent);
+  color: var(--in);
+}
+
+.raids-window {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.raids-window b {
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.raids-kill-log {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  color: var(--muted-dim);
+  font-size: 9px;
+}
+
+.raids-kill-log b {
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.raids-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px 8px;
+}
+
+.raids-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--line);
+}
+
+.raids-stat small {
+  overflow: hidden;
+  color: var(--muted-dim);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-stat b {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.raids-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.raids-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 230px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.raids-skill {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-deep);
+}
+
+.raids-skill summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.raids-skill summary::-webkit-details-marker {
+  display: none;
+}
+
+.raids-skill summary::after {
+  content: '?';
+  flex: none;
+  color: var(--muted-dim);
+  font-size: 9px;
+}
+
+.raids-skill[open] summary::after {
+  content: '?';
+}
+
+.raids-skill b {
+  overflow: hidden;
+  min-width: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-skill summary span {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted-dim);
+  font-size: 8.5px;
+}
+
+.raids-skill-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.raids-skill p {
+  margin: 0;
+  padding: 0 8px 7px 36px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.raids-skill a {
+  display: inline-block;
+  margin: 0 8px 7px 36px;
+  color: var(--muted);
+  font-size: 9.5px;
+  text-decoration: none;
+}
+
+.raids-skill a:hover {
+  color: var(--accent-2);
+}
+
+.raids-account {
+  position: relative;
+  padding: 7px 8px;
+  border: 1px dashed color-mix(in srgb, var(--line-2) 80%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 35%, transparent);
+  font-size: 10.5px;
+}
+
+.raids-account.empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted-dim);
+}
+
+.raids-account-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.7;
+}
+
+.raids-account-row > span:first-child {
+  flex: none;
+  width: 44px;
+  color: var(--muted-dim);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.raids-account-row b {
+  overflow: hidden;
+  min-width: 0;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-pass {
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.raids-nick {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--nick, var(--accent-2));
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.raids-nick::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--nick, var(--accent-2));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--nick, var(--accent-2)) 60%, transparent);
+}
+
+.raids-account-edit {
+  float: right;
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.raids-drops {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 300px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.raids-drop-group + .raids-drop-group {
+  margin-top: 5px;
+}
+
+.raids-drop-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+  color: var(--muted-dim);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.raids-drop-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 0;
+  border-bottom: 1px dotted var(--line);
+  color: var(--text);
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.raids-drop-row:hover {
+  color: var(--accent-2);
+}
+
+.raids-drop-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.raids-drop-name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-drop-row small {
+  margin-left: auto;
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.raids-drop-row .tag {
+  padding: 0 4px;
+  font-size: 8px;
+  line-height: 13px;
+}
+
+/* ------------------------------------------------------------------ очередь */
+
+.raids-queue {
+  grid-area: queue;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 132px);
+}
+
+.raids-timeline {
+  padding: 10px 10px 4px;
+}
+
+.raids-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+}
+
+.raids-track {
+  position: relative;
+  height: 52px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(25% - 1px),
+      color-mix(in srgb, var(--line) 70%, transparent) calc(25% - 1px),
+      color-mix(in srgb, var(--line) 70%, transparent) 25%
+    ),
+    color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+.raids-bar {
+  position: absolute;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ok);
+  opacity: 0.78;
+}
+
+.raids-bar.open {
+  background: var(--warn);
+}
+
+.raids-bar.overdue {
+  background: var(--err);
+}
+
+.raids-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.raids-queue-list {
+  flex: 1 1 auto;
+  min-height: 60px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px 8px;
+}
+
+.raids-qitem {
+  display: grid;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  gap: 7px;
+  align-items: center;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.raids-qitem:hover {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.raids-qitem:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.raids-qname b {
+  display: block;
+  overflow: hidden;
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-qname small {
+  display: block;
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  line-height: 1.3;
+}
+
+.raids-qtime {
+  min-width: 0;
+  text-align: right;
+}
+
+.raids-qtime b {
+  display: block;
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.raids-qtime small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 8.5px;
+}
+
+.raids-qempty {
+  padding: 24px 12px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.raids-hint {
+  padding: 6px 11px 9px;
+  border-top: 1px solid var(--line);
+  color: var(--muted-dim);
+  font-size: 8.5px;
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------- модалки */
+
+.raids-field {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.raids-field span {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.raids-field .input {
+  color-scheme: dark;
+}
+
+.raids-error {
+  margin: 8px 0 0;
+  color: var(--err-text);
+  font-size: 11px;
+}
+
+.raids-colors-field {
+  margin-top: 2px;
+}
+
+.raids-colors-field > span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.raids-colors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.raids-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  background: var(--sw);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.12s, box-shadow 0.12s;
+}
+
+.raids-swatch:hover {
+  opacity: 1;
+}
+
+.raids-swatch.on {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--bg-2), 0 0 0 3px var(--sw);
+}
+
+/* ------------------------------------------------------------ адаптивность */
+
+/*
+ * Очередь уходит под карточку только там, где три колонки уже не оставляют
+ * карте места. На 1366 пикселях «Пульт» ещё держит очередь справа, как в
+ * макете; раньше она пропадала уже на 1420.
+ */
+@media (max-width: 1180px) {
+  .raids-main {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-areas:
+      'roster map'
+      'roster card'
+      'queue queue';
+  }
+
+  .raids-queue {
+    position: static;
+    max-height: none;
+  }
+
+  .raids-queue-list {
+    max-height: 320px;
+  }
+}
+
+/*
+ * Пять цифр на планшете.
+ *
+ * Автосетка при ширине около 900 пикселей оставляла пятую плитку одну в
+ * ряду: четыре колонки помещаются, пятая уже нет. Здесь сетка намеренно
+ * трёхколоночная, а «Ближайший» занимает две колонки во втором ряду —
+ * ровный прямоугольник вместо обрывка.
+ */
+@media (min-width: 761px) and (max-width: 980px) {
+  .raids-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .raids-kpis > .dash-kpi:last-child {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 980px) {
+  .raids-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'roster'
+      'map'
+      'card'
+      'queue';
+  }
+
+  .raids-roster {
+    position: static;
+    max-height: 420px;
+  }
+
+  .raids-card-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .raids-card-col + .raids-card-col {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .raids-filter-count {
+    margin-left: 0;
+  }
+
+  .raids-card-head {
+    flex-direction: column;
+  }
+
+  .raids-card-art {
+    width: 100%;
+    height: 130px;
+    min-height: 0;
+  }
+
+  .raids-card-art::after {
+    background: linear-gradient(180deg, transparent 45%, var(--surface) 100%);
+  }
+
+  .raids-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .raids-card-info h2 {
+    font-size: 19px;
+  }
+
+  .raids-map-scroll {
+    width: 100%;
+  }
+}
+
+/* Карта и очередь не дёргаются при системном «меньше движения». */
+@media (prefers-reduced-motion: reduce) {
+  .raids-marker.open {
+    animation: none;
+  }
+
+  .raids-row,
+  .raids-qitem,
+  .raids-chip {
+    transition: none;
+  }
+}

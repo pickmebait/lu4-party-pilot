@@ -22,6 +22,8 @@ import {
   type MoveLog,
   type Pa,
   type PrimeWindow,
+  type RaidAccount,
+  type RaidsState,
   type Schedule,
   type SetDef,
   type ItemEffectChoice,
@@ -66,8 +68,11 @@ import {
 import { uid } from './util'
 import { привестиНик } from './nick'
 import { migrateTwoHanded, twoHandedIds } from './migrations'
+import { DEFAULT_NICK_COLOR, safeNickColor } from './raids'
 
 /**
+ * Версия 12: у базы появились рейды — отметки убийств и аккаунты боссов.
+ *
  * Версия 11: у дней расписания появилась короткая тема прайма.
  *
  * Версия 10: у персонажа и саба появились дополнительные наборы оружия.
@@ -88,7 +93,7 @@ import { migrateTwoHanded, twoHandedIds } from './migrations'
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 11
+export const DB_VERSION = 12
 
 /**
  * Сколько записей об изменении хранится.
@@ -144,12 +149,55 @@ export function emptyDb(): Db {
     customNames: {},
     schedule: emptySchedule(),
     history: [],
+    raids: { kills: {}, accounts: {} },
   }
 }
 
 /** Расписание без праймов — чтобы правила создания не расходились. */
 export function emptySchedule(): Schedule {
   return { prime: {}, primeTheme: {}, offs: [], checklist: [] }
+}
+
+/**
+ * Рейды из общей базы.
+ *
+ * Ключи — id боссов, но база приходит из сети, поэтому проверяется всё:
+ * числовой ли ключ, массив ли отметки, настоящие ли в них даты. Старые
+ * отметки обрезаются: история нужна для «когда убили в прошлый раз», а не
+ * для архива на годы.
+ */
+function normalizeRaids(raw: unknown): RaidsState {
+  const итог: RaidsState = { kills: {}, accounts: {} }
+  if (!raw || typeof raw !== 'object') return итог
+  const r = raw as { kills?: unknown; accounts?: unknown }
+
+  if (r.kills && typeof r.kills === 'object' && !Array.isArray(r.kills)) {
+    for (const [key, value] of Object.entries(r.kills as Record<string, unknown>)) {
+      if (!/^\d+$/.test(key) || !Array.isArray(value)) continue
+      const времена = value
+        .filter((v): v is string => typeof v === 'string')
+        .map((v) => Date.parse(v))
+        .filter((t) => Number.isFinite(t))
+        .sort((a, b) => a - b)
+      const уникальные = [...new Set(времена)].slice(-50)
+      if (!уникальные.length) continue
+      итог.kills[key] = уникальные.map((t) => new Date(t).toISOString())
+    }
+  }
+
+  if (r.accounts && typeof r.accounts === 'object' && !Array.isArray(r.accounts)) {
+    for (const [key, value] of Object.entries(r.accounts as Record<string, unknown>)) {
+      if (!/^\d+$/.test(key) || !value || typeof value !== 'object') continue
+      const a = value as Partial<RaidAccount>
+      const login = typeof a.login === 'string' ? a.login.trim().slice(0, 80) : ''
+      const password = typeof a.password === 'string' ? a.password.slice(0, 120) : ''
+      const nick = typeof a.nick === 'string' ? a.nick.trim().slice(0, 40) : ''
+      if (!login && !password && !nick) continue
+      итог.accounts[key] = { login, password, nick, color: safeNickColor(a.color) }
+    }
+  }
+
+  return итог
 }
 
 function normalizeDb(raw: unknown): Db {
@@ -191,6 +239,7 @@ function normalizeDb(raw: unknown): Db {
         : {},
     schedule: normalizeSchedule(d.schedule),
     history: normalizeHistory(d.history),
+    raids: normalizeRaids((d as { raids?: unknown }).raids),
   }
 }
 
@@ -1725,6 +1774,66 @@ export function saveChecklist(items: readonly { id?: string; text: string }[]): 
     пункты.push({ id, text })
   }
   commit({ ...db, schedule: { ...db.schedule, checklist: пункты } })
+}
+
+/* ------------------------------------------------------------------- рейды */
+
+/** Сколько отметок одного босса хранится. */
+const RAID_KILLS_LIMIT = 50
+
+/**
+ * Отметка убийства босса.
+ *
+ * Время можно передать любое, в том числе из прошлого: окно респауна
+ * считается от него. Повторная отметка тем же временем не дублируется.
+ */
+export function markRaidKill(bossId: number, at: number = Date.now()): void {
+  if (!Number.isFinite(at)) return
+  const key = String(bossId)
+  const было = db.raids.kills[key] ?? []
+  const iso = new Date(at).toISOString()
+  if (было.includes(iso)) return
+  const kills = {
+    ...db.raids.kills,
+    [key]: [...было, iso].sort().slice(-RAID_KILLS_LIMIT),
+  }
+  commit({ ...db, raids: { ...db.raids, kills } })
+}
+
+/** Снимает последнюю отметку — на случай, если убили не того или не тогда. */
+export function removeLastRaidKill(bossId: number): void {
+  const key = String(bossId)
+  const было = db.raids.kills[key] ?? []
+  if (!было.length) return
+  const kills = { ...db.raids.kills }
+  const осталось = было.slice(0, -1)
+  if (осталось.length) kills[key] = осталось
+  else delete kills[key]
+  commit({ ...db, raids: { ...db.raids, kills } })
+}
+
+/**
+ * Аккаунт босса: логин, пароль и ник.
+ *
+ * Пустой аккаунт удаляется, а не остаётся пустой записью: карточка должна
+ * снова предложить «добавить», а не показывать прочерки.
+ */
+export function setRaidAccount(bossId: number, account: RaidAccount | null): void {
+  const accounts = { ...db.raids.accounts }
+  const key = String(bossId)
+  if (!account) {
+    delete accounts[key]
+  } else {
+    const чистый: RaidAccount = {
+      login: account.login.trim().slice(0, 80),
+      password: account.password.slice(0, 120),
+      nick: account.nick.trim().slice(0, 40),
+      color: safeNickColor(account.color || DEFAULT_NICK_COLOR),
+    }
+    if (!чистый.login && !чистый.password && !чистый.nick) delete accounts[key]
+    else accounts[key] = чистый
+  }
+  commit({ ...db, raids: { ...db.raids, accounts } })
 }
 
 /* -------------------------------------------------------------------- казна */

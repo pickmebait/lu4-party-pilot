@@ -19,3 +19,9 @@ secrets*
 items-prev.json
 .git/wiki-data/
 data/parties/
+
+# HTML-кэш скрейпера рейдов: в репозитории нужны list.json и parsed.json
+data/masterwork/raids/raw/npc/
+data/masterwork/raids/raw/spawn/
+data/masterwork/raids/raw/*.html
+data/masterwork/raids/raw/test*.json

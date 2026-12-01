@@ -1,0 +1,200 @@
+/**
+ * Проверка модели рейдов: окно респауна, статусы, фильтры и карта.
+ *
+ * Раздел не сохраняет собственных данных: справочник статический, а отметки
+ * и аккаунты лежат в общей базе. Поэтому ошибка здесь не роняет сохранение,
+ * а просто показывает неверное окно — и до неё нужно добраться проверкой,
+ * а не глазами через шесть часов после убийства.
+ */
+import { build } from 'esbuild'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const ТЕСТ = `
+import {
+  DEFAULT_NICK_COLOR,
+  flatRaidDrops,
+  lastRaidKill,
+  raidDuration,
+  raidItemIndex,
+  raidMarkerLayout,
+  raidMatches,
+  raidStatus,
+  raidWindow,
+  raidWindowDay,
+  raidWindowLabel,
+  safeNickColor,
+} from '@/lib/raids.ts'
+
+let пройдено = 0
+const ошибки = []
+const равно = (подпись, получили, ждём) => {
+  пройдено++
+  const a = JSON.stringify(получили)
+  const b = JSON.stringify(ждём)
+  if (a !== b) ошибки.push(подпись + '\\n      получили: ' + a + '\\n      ждём:     ' + b)
+}
+const правда = (подпись, условие) => {
+  пройдено++
+  if (!условие) ошибки.push(подпись)
+}
+
+const ЧАС = 3_600_000
+const НАЧАЛО = Date.UTC(2026, 0, 10, 12)
+const item = (name, chance = '10%') => ({ name, grade: '', icon: null, count: '1', chance, chanceValue: 10, effectiveChance: 10, url: null })
+const boss = {
+  id: 25375,
+  name: 'Zombie Lord Ferkel',
+  nameEn: 'Zombie Lord Ferkel Raid Boss',
+  type: 'Нежить',
+  level: 20,
+  band: { key: '20-39', label: '20–39', from: 20, to: 39 },
+  section: 'Боссы 20-24 ур.',
+  respawn: { type: 'interval', text: '6 часов ± 2 часа', hours: 6, varianceHours: 2 },
+  stats: { hp: 87695 },
+  skills: [],
+  drops: {
+    groups: [
+      { chance: 100, id: null, items: [item('Ring Mail Breastplate')] },
+      { chance: 100, id: null, items: [item('Ring Mail Breastplate'), item('Bone Staff')] },
+    ],
+    uniqueCount: 2,
+    top: [],
+  },
+  description: '',
+  icon: null,
+  image: null,
+  map: { image: '', width: 3004, height: 3004, point: { x: 10, y: 20 } },
+  url: 'https://masterwork.wiki/lu4-gamma/npc/25375-zombie-lord-ferkel',
+  spawnUrl: 'https://masterwork.wiki/lu4-gamma/npc/spawn/25375-zombie-lord-ferkel',
+}
+
+/* ------------------------------------------------------------- респаун */
+
+равно(
+  'окно с разбросом начинается раньше среднего',
+  raidWindow(boss, НАЧАЛО),
+  { start: НАЧАЛО + 4 * ЧАС, end: НАЧАЛО + 8 * ЧАС },
+)
+равно(
+  'без разброса окно — точное время',
+  raidWindow({ ...boss, respawn: { ...boss.respawn, varianceHours: null } }, НАЧАЛО),
+  { start: НАЧАЛО + 6 * ЧАС, end: НАЧАЛО + 6 * ЧАС },
+)
+равно('без отметки окна нет', raidWindow(boss, null), null)
+
+const местное = (день, час) => new Date(2026, 0, день, час).getTime()
+const дневное = raidWindow(boss, местное(10, 10))
+равно('окно внутри суток подписано временем', raidWindowLabel(дневное), '14:00–18:00')
+равно('у окна внутри суток есть день', raidWindowDay(дневное), '10 янв')
+const ночное = raidWindow(
+  { ...boss, respawn: { ...boss.respawn, varianceHours: 4 } },
+  местное(10, 18),
+)
+равно('окно через полночь подписано датами', raidWindowLabel(ночное), '10 янв, 20:00 — 11 янв, 04:00')
+равно('у окна через полночь день не дублируется', raidWindowDay(ночное), '')
+равно('у фиксированного респауна окна нет', raidWindow(
+  { ...boss, respawn: { type: 'fixed', text: 'каждый вторник', hours: null, varianceHours: null } },
+  НАЧАЛО,
+), null)
+
+/* -------------------------------------------------------------- статусы */
+
+равно('без отметки — не отслеживается', raidStatus(boss, null, НАЧАЛО).kind, 'untracked')
+равно('за час до окна — ждём', raidStatus(boss, НАЧАЛО, НАЧАЛО + 3 * ЧАС).kind, 'waiting')
+равно('в начале окна — открыто', raidStatus(boss, НАЧАЛО, НАЧАЛО + 4 * ЧАС).kind, 'open')
+равно('в конце окна — ещё открыто', raidStatus(boss, НАЧАЛО, НАЧАЛО + 8 * ЧАС).kind, 'open')
+равно('после окна — просрочено', raidStatus(boss, НАЧАЛО, НАЧАЛО + 9 * ЧАС).kind, 'overdue')
+равно(
+  'у фиксированного статус не считается',
+  raidStatus({ ...boss, respawn: { type: 'fixed', text: 'вторник', hours: null, varianceHours: null } }, НАЧАЛО, НАЧАЛО),
+  { kind: 'fixed', label: 'фиксированный респаун', short: 'фикс', window: null, kill: null },
+)
+
+const последняя = lastRaidKill([
+  '2026-01-10T15:00:00.000Z',
+  'ерунда',
+  '2026-01-10T13:00:00.000Z',
+])
+равно('последняя отметка выбирается по времени, а не по порядку', последняя, НАЧАЛО + 3 * ЧАС)
+равно('пустой список отметок', lastRaidKill(undefined), null)
+
+равно('двадцать секунд — меньше минуты', raidDuration(20_000), 'меньше минуты')
+равно('пять минут', raidDuration(5 * 60_000), '5 мин')
+равно('час и пять минут', raidDuration(65 * 60_000), '1 ч 5 мин')
+равно('сутки и два часа', raidDuration(26 * ЧАС), '1 д 2 ч')
+
+/* -------------------------------------------------------------- фильтры */
+
+const фильтр = (patch = {}) => ({ from: null, to: null, band: null, query: '', onlyTracked: false, ...patch })
+правда('пустой фильтр пропускает', raidMatches(boss, фильтр(), false))
+правда('нижняя граница уровня', !raidMatches(boss, фильтр({ from: 21 }), false))
+правда('верхняя граница уровня', !raidMatches(boss, фильтр({ to: 19 }), false))
+правда('свой диапазон пропускает', raidMatches(boss, фильтр({ from: 20, to: 20 }), false))
+правда('полоса уровня', raidMatches(boss, фильтр({ band: '20-39' }), false))
+правда('чужая полоса не проходит', !raidMatches(boss, фильтр({ band: '40-51' }), false))
+правда('поиск по имени', raidMatches(boss, фильтр({ query: 'ferkel' }), false))
+правда('поиск по английскому имени', raidMatches(boss, фильтр({ query: 'raid boss' }), false))
+правда('поиск по типу', raidMatches(boss, фильтр({ query: 'нежить' }), false))
+правда('поиск по дропу', raidMatches(boss, фильтр({ query: 'ring mail' }), false))
+правда('неизвестный запрос не проходит', !raidMatches(boss, фильтр({ query: 'нет такого' }), false))
+правда('без отметки фильтр отсекает', !raidMatches(boss, фильтр({ onlyTracked: true }), false))
+правда('с отметкой фильтр пропускает', raidMatches(boss, фильтр({ onlyTracked: true }), true))
+
+равно('плоский список дропа склеивает группы', flatRaidDrops(boss).length, 3)
+
+const второй = { ...boss, id: 2, name: 'Madness Beast', drops: { ...boss.drops, groups: [
+  { chance: 100, id: null, items: [item('Ring Mail Breastplate')] },
+] } }
+const индекс = raidItemIndex([boss, второй])
+равно('предмет считается по боссам, а не по строкам', индекс.find((row) => row.name === 'Ring Mail Breastplate')?.count, 2)
+равно('редкий предмет считается один раз', индекс.find((row) => row.name === 'Bone Staff')?.count, 1)
+
+/* ----------------------------------------------------------------- карта */
+
+const третий = { ...boss, id: 3, map: { ...boss.map, point: { x: 10.1, y: 20 } } }
+const четвёртый = { ...boss, id: 4, map: { ...boss.map, point: { x: 50, y: 50 } } }
+const точки = raidMarkerLayout([boss, третий, четвёртый])
+равно('на карте три точки', точки.length, 3)
+const одиночная = точки.find((row) => row.boss.id === 4)
+равно('одиночная точка стоит на месте', [одиночная.x, одиночная.y, одиночная.offset], [50, 50, false])
+const совпавшие = точки.filter((row) => row.boss.id !== 4)
+правда('совпавшие точки разведены', совпавшие[0].offset && совпавшие[1].offset)
+правда('совпавшие точки не стоят друг на друге', совпавшие[0].x !== совпавшие[1].x || совпавшие[0].y !== совпавшие[1].y)
+
+равно('цвет ника принимается в нижнем регистре', safeNickColor('#7EE0A3'), '#7ee0a3')
+равно('не hex — золотой по умолчанию', safeNickColor('red'), DEFAULT_NICK_COLOR)
+равно('пустой цвет — золотой по умолчанию', safeNickColor(null), DEFAULT_NICK_COLOR)
+
+export default { пройдено, ошибки }
+`
+
+const папка = mkdtempSync(join(tmpdir(), 'рейды-'))
+const вход = join(папка, 'тест.mts')
+const выход = join(папка, 'тест.mjs')
+writeFileSync(вход, ТЕСТ, 'utf8')
+
+try {
+  await build({
+    entryPoints: [вход],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    target: 'node22',
+    outfile: выход,
+    logLevel: 'silent',
+    alias: { '@': new URL('../src', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') },
+  })
+  const модуль = await import(pathToFileURL(выход).href)
+  const { пройдено, ошибки } = модуль.default
+  if (ошибки.length) {
+    console.error(`ПРОВАЛЕНО ${ошибки.length} из ${пройдено}:`)
+    for (const о of ошибки) console.error('  ✗ ' + о)
+    process.exit(1)
+  }
+  console.log(`ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ (${пройдено})`)
+} finally {
+  rmSync(папка, { recursive: true, force: true })
+}
