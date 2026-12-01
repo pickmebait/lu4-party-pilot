@@ -12,13 +12,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+// Тесты времени не должны зависеть от пояса машины, на которой их запустили.
+process.env.TZ = 'Europe/Moscow'
+
 const ТЕСТ = `
 import {
   DEFAULT_NICK_COLOR,
   flatRaidDrops,
   lastRaidKill,
+  raidClock,
   raidDuration,
-  raidItemIndex,
+  raidInputInstant,
+  raidInputValue,
   raidMarkerLayout,
   raidCanMark,
   raidMatches,
@@ -155,12 +160,14 @@ const фильтр = (patch = {}) => ({ from: null, to: null, band: null, query:
 
 равно('плоский список дропа склеивает группы', flatRaidDrops(boss).length, 3)
 
-const второй = { ...boss, id: 2, name: 'Madness Beast', drops: { ...boss.drops, groups: [
-  { chance: 100, id: null, items: [item('Ring Mail Breastplate')] },
-] } }
-const индекс = raidItemIndex([boss, второй])
-равно('предмет считается по боссам, а не по строкам', индекс.find((row) => row.name === 'Ring Mail Breastplate')?.count, 2)
-равно('редкий предмет считается один раз', индекс.find((row) => row.name === 'Bone Staff')?.count, 1)
+/* ------------------------------------------------------ пояс и ввод времени */
+
+равно('время показывается в поясе пользователя', raidClock(НАЧАЛО), '15:00')
+равно('поле даты заполняется в поясе пользователя', raidInputValue(НАЧАЛО), '2026-01-10T15:00')
+равно('ввод даты разбирается в поясе пользователя', raidInputInstant('2026-01-10T15:00'), НАЧАЛО)
+равно('несуществующая дата не проходит', raidInputInstant('2026-02-30T15:00'), null)
+равно('несуществующий час не проходит', raidInputInstant('2026-01-10T25:00'), null)
+равно('пустое значение не проходит', raidInputInstant(''), null)
 
 /* ----------------------------------------------------------------- карта */
 

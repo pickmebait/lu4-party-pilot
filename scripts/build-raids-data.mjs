@@ -10,6 +10,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PARSED = join(ROOT, 'data/masterwork/raids/parsed.json')
 const LIST = join(ROOT, 'data/masterwork/raids/raw/list.json')
 const OUT_APP = join(ROOT, 'public/raids.json')
+const MAP_FILE = join(ROOT, 'public/raids/map.jpg')
 const LIST_URL = 'https://masterwork.wiki/lu4-gamma/posts/post/385-raid-bosses'
 
 if (!existsSync(PARSED)) {
@@ -17,8 +18,69 @@ if (!existsSync(PARSED)) {
   process.exit(1)
 }
 
+if (!existsSync(MAP_FILE)) {
+  console.error(`No local map at ${MAP_FILE}. Run scripts/fetch-raid-assets.mjs first.`)
+  process.exit(1)
+}
+
 const parsed = JSON.parse(readFileSync(PARSED, 'utf8'))
 const bosses = Object.values(parsed)
+
+/*
+ * Картинки в справочнике должны быть локальными: раздел не ходит на вики за
+ * иконками. Исходные адреса остаются в parsed.json и в ссылках на источники,
+ * а здесь они переводятся в пути внутри public/.
+ */
+const missingAssets = new Set()
+
+function localAsset(url) {
+  if (!url || typeof url !== 'string') return null
+
+  let relative = ''
+  if (/^https?:\/\//i.test(url)) {
+    let parsedUrl
+    try {
+      parsedUrl = new URL(url)
+    } catch {
+      missingAssets.add(url)
+      return null
+    }
+    if (parsedUrl.hostname !== 'masterwork.wiki') {
+      missingAssets.add(url)
+      return null
+    }
+
+    const path = decodeURIComponent(parsedUrl.pathname)
+    if (path.startsWith('/i64/')) relative = `icons-mw/${path.slice('/i64/'.length)}`
+    else if (path.startsWith('/file/')) relative = `raids/npc/${path.slice('/file/'.length)}`
+  } else {
+    // Относительный путь — уже локальный. Всё остальное (data:, //host)
+    // считается внешней ссылкой и валит сборку.
+    if (url.startsWith('//')) {
+      missingAssets.add(url)
+      return null
+    }
+    relative = url.replace(/^\.?\/+/, '')
+  }
+
+  if (
+    !relative ||
+    /^[a-z][a-z0-9+.-]*:/i.test(relative) ||
+    relative.startsWith('//') ||
+    !/^[A-Za-z0-9._/-]+$/.test(relative) ||
+    relative.split('/').includes('..') ||
+    relative.endsWith('/')
+  ) {
+    missingAssets.add(url)
+    return null
+  }
+
+  if (!existsSync(join(ROOT, 'public', relative))) {
+    missingAssets.add(url)
+    return null
+  }
+  return relative
+}
 
 const GRADE_RANK = { S: 6, A: 5, B: 4, C: 3, D: 2, NG: 1 }
 
@@ -57,7 +119,7 @@ function normalizeDrops(rawGroups) {
       const normalized = {
         name,
         grade: cleanText(item.grade),
-        icon: item.icon || null,
+        icon: localAsset(item.icon),
         count: cleanText(item.count),
         chance: cleanText(item.chance),
         chanceValue: chance,
@@ -106,16 +168,16 @@ const normalized = bosses
         name: cleanText(skill.name),
         level: cleanText(skill.level),
         description: cleanText(skill.description).replace(/\n{3,}/g, '\n\n'),
-        icon: skill.icon || null,
+        icon: localAsset(skill.icon),
         url: skill.url || null,
       })),
       drops,
       description: cleanText(boss.description),
-      icon: boss.icon || null,
-      image: boss.image || null,
+      icon: localAsset(boss.icon),
+      image: localAsset(boss.image),
       map: boss.map
         ? {
-            image: boss.map.image,
+            image: 'raids/map.jpg',
             width: boss.map.width,
             height: boss.map.height,
             point: point ? { x: point.x, y: point.y } : null,
@@ -149,7 +211,7 @@ if (existsSync(LIST)) {
 
 const appData = {
   generatedAt,
-  version: 1,
+  version: 2,
   source,
   count: normalized.length,
   total,
@@ -162,6 +224,15 @@ const appData = {
   ],
   bosses: normalized,
 }
+
+if (missingAssets.size) {
+  console.error(`Не хватает локальных картинок: ${missingAssets.size}`)
+  for (const url of [...missingAssets].slice(0, 20)) console.error('  ' + url)
+  if (missingAssets.size > 20) console.error(`  … ещё ${missingAssets.size - 20}`)
+  console.error('Запустите npm run raids:assets и повторите сборку.')
+  process.exit(1)
+}
+
 writeFileSync(OUT_APP, JSON.stringify(appData))
 
 console.log(`bosses: ${normalized.length} of ${total}`)

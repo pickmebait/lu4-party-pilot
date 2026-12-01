@@ -8,8 +8,8 @@ import {
   raidCanMark,
   raidClock,
   raidDateTime,
+  raidInputInstant,
   raidInputValue,
-  raidItemIndex,
   raidMarkerLayout,
   raidMatches,
   raidStatus,
@@ -22,6 +22,7 @@ import {
   type RaidStatus,
 } from '@/lib/raids'
 import { markRaidKill, removeLastRaidKill, setRaidAccount, useDb } from '@/lib/store'
+import { browserTimeZone, zoneLabel } from '@/lib/timezone'
 import { plural } from '@/lib/util'
 import { Kpi } from './summary/bits'
 import { ReadOnlyNote } from './ReadOnlyNote'
@@ -66,7 +67,16 @@ function levelOf(value: string): number | null {
   return Math.min(80, Math.max(0, Number(digits)))
 }
 
-/** Картинка с буквой-заглушкой: часть иконок вики может не отдаться. */
+/** Локальная картинка справочника: внешние адреса не подставляем. */
+function raidAsset(path?: string | null): string | null {
+  if (!path) return null
+  // В справочнике только локальные пути. Если туда попал внешний адрес,
+  // лучше показать букву, чем снова тянуть картинку с вики.
+  if (/^(?:[a-z]+:)?\/\//i.test(path) || path.startsWith('data:')) return null
+  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
+}
+
+/** Картинка с буквой-заглушкой: часть иконок может не отдаться. */
 function RaidImage({
   src,
   name,
@@ -77,12 +87,13 @@ function RaidImage({
   className?: string
 }) {
   const [failed, setFailed] = useState(false)
+  const url = raidAsset(src)
 
   useEffect(() => {
     setFailed(false)
   }, [src])
 
-  if (!src || failed) {
+  if (!url || failed) {
     return (
       <span className={`raids-img-fallback ${className}`} aria-hidden="true">
         {(name.trim().charAt(0) || '?').toUpperCase()}
@@ -93,11 +104,10 @@ function RaidImage({
   return (
     <img
       className={className}
-      src={src}
+      src={url}
       alt=""
       loading="lazy"
       decoding="async"
-      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
   )
@@ -121,8 +131,8 @@ function KillModal({ boss, onClose }: { boss: RaidBoss; onClose: () => void }) {
   useEscape(onClose)
 
   const save = () => {
-    const ts = value ? new Date(value).getTime() : NaN
-    if (!Number.isFinite(ts)) {
+    const ts = raidInputInstant(value)
+    if (ts === null) {
       setError('Укажите дату и время.')
       return
     }
@@ -454,7 +464,6 @@ export function RaidsView() {
     return counts
   }, [bosses])
 
-  const items = useMemo(() => raidItemIndex(bosses), [bosses])
   const markers = useMemo(
     () => raidMarkerLayout(visible.filter((boss) => boss.map?.point)),
     [visible],
@@ -494,11 +503,19 @@ export function RaidsView() {
         </h2>
         <div className="view-actions raids-head-actions">
           {data && (
-            <span className="raids-stamp">
-              {bosses.length} из {total} РБ
-              {data.generatedAt && Number.isFinite(Date.parse(data.generatedAt))
-                ? ` · ${new Date(data.generatedAt).toLocaleDateString('ru-RU')}`
-                : ''}
+            <span className="raids-head-meta">
+              <span className="raids-stamp">
+                {bosses.length} из {total} РБ
+                {data.generatedAt && Number.isFinite(Date.parse(data.generatedAt))
+                  ? ` · ${new Date(data.generatedAt).toLocaleDateString('ru-RU')}`
+                  : ''}
+              </span>
+              <span
+                className="raids-zone"
+                title="Время респаунов и отметок показано в вашем часовом поясе."
+              >
+                {zoneLabel(browserTimeZone())}
+              </span>
             </span>
           )}
           <a
@@ -570,19 +587,11 @@ export function RaidsView() {
               <input
                 className="input raids-search"
                 type="search"
-                list="raids-item-list"
                 placeholder="Поиск по дропу или боссу…"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 autoComplete="off"
               />
-              <datalist id="raids-item-list">
-                {items.slice(0, 400).map((item) => (
-                  <option key={item.name} value={item.name}>
-                    {item.count} босс(ов)
-                  </option>
-                ))}
-              </datalist>
 
               <div className="raids-range">
                 <span>уровень</span>

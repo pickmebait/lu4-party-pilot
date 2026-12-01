@@ -6,6 +6,7 @@
  * наоборот, живут в общей базе пати, поэтому здесь их нет.
  */
 import { useEffect, useState } from 'react'
+import { instantOfWallTime, userTimeZone, wallTimeAt } from './timezone'
 import { normalize } from './util'
 
 const RAIDS_URL = new URL(
@@ -346,16 +347,17 @@ export function raidStatus(boss: RaidBoss, killTs: number | null, now = Date.now
 const МЕСЯЦЫ = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
 const pad = (value: number): string => String(value).padStart(2, '0')
 
-/** «15:42» в поясе браузера. */
+/** «15:42» в поясе пользователя — так же, как время в расписании. */
 export function raidClock(ts: number): string {
-  const d = new Date(ts)
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const { minutes } = wallTimeAt(ts, userTimeZone())
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
 }
 
 /** «1 дек». */
 export function raidDay(ts: number): string {
-  const d = new Date(ts)
-  return `${d.getDate()} ${МЕСЯЦЫ[d.getMonth()] ?? ''}`
+  const { key } = wallTimeAt(ts, userTimeZone())
+  const [, month, day] = key.split('-').map(Number)
+  return `${day} ${МЕСЯЦЫ[(month ?? 1) - 1] ?? ''}`
 }
 
 /** «1 дек, 15:42». */
@@ -363,19 +365,46 @@ export function raidDateTime(ts: number): string {
   return `${raidDay(ts)}, ${raidClock(ts)}`
 }
 
-/** Значение для input[type=datetime-local] в местном поясе. */
+/** Значение для input[type=datetime-local] в поясе пользователя. */
 export function raidInputValue(ts: number): string {
-  const d = new Date(ts)
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const { key, minutes } = wallTimeAt(ts, userTimeZone())
+  return `${key}T${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
+}
+
+/**
+ * Момент из значения datetime-local.
+ *
+ * Поле не знает про пояс, поэтому разбираем его как стенные часы
+ * пользователя, а не как локальное время браузера. Проверка обратным
+ * переводом отсекает несуществующее время перехода на летнее время и даты
+ * вроде 30 февраля, которые Date молча переносит.
+ */
+export function raidInputInstant(value: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value)
+  if (!match) return null
+  const [, year, month, day, hour, minute] = match.map(Number)
+  if (
+    !Number.isFinite(year) ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31 ||
+    hour > 23 ||
+    minute > 59
+  ) {
+    return null
+  }
+  const key = `${String(year).padStart(4, '0')}-${pad(month)}-${pad(day)}`
+  const minutes = hour * 60 + minute
+  const zone = userTimeZone()
+  const instant = instantOfWallTime({ key, minutes }, zone)
+  const back = wallTimeAt(instant, zone)
+  return back.key === key && back.minutes === minutes ? instant : null
 }
 
 function sameRaidDay(window: RaidWindow): boolean {
-  const start = new Date(window.start)
-  const end = new Date(window.end)
   return (
-    start.getFullYear() === end.getFullYear() &&
-    start.getMonth() === end.getMonth() &&
-    start.getDate() === end.getDate()
+    wallTimeAt(window.start, userTimeZone()).key === wallTimeAt(window.end, userTimeZone()).key
   )
 }
 
@@ -405,33 +434,13 @@ export interface RaidFilters {
   onlyTracked: boolean
 }
 
-/** Предметы из дропа всех боссов — для поиска и подсказки. */
-export interface RaidItemRef {
-  name: string
-  count: number
-}
-
+/** Предметы из дропа всех боссов — для поиска. */
 export function flatRaidDrops(boss: RaidBoss): RaidDropItem[] {
   const out: RaidDropItem[] = []
   for (const group of boss.drops?.groups ?? []) {
     for (const item of group.items ?? []) out.push(item)
   }
   return out
-}
-
-export function raidItemIndex(bosses: readonly RaidBoss[]): RaidItemRef[] {
-  const counts = new Map<string, number>()
-  for (const boss of bosses) {
-    const seen = new Set<string>()
-    for (const item of flatRaidDrops(boss)) {
-      if (seen.has(item.name)) continue
-      seen.add(item.name)
-      counts.set(item.name, (counts.get(item.name) ?? 0) + 1)
-    }
-  }
-  return [...counts.entries()]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'en'))
 }
 
 export function raidMatches(

@@ -264,12 +264,14 @@ SA, 129 редких, 138 бонусов заточки. Если статья �
 Справочник РБ собран с masterwork.wiki: список и уровни берутся из статьи
 [«Рейдовые боссы»](https://masterwork.wiki/lu4-gamma/posts/post/385-raid-bosses),
 характеристики, умения и дроп — со страниц NPC, точки спавна — со страниц
-`/npc/spawn/`. У каждого босса сохранены ссылки на источник. Карта лежит
-локально в `public/raids/map.jpg`, чтобы не зависеть от hotlink; иконки,
-портреты и картинки дропа по-прежнему грузятся с вики.
+`/npc/spawn/`. У каждого босса сохранены ссылки на источник. Время
+респаунов показывается в поясе пользователя — так же, как в «Расписании».
+Карта, иконки, портреты и картинки дропа лежат локально: раздел не зависит
+от hotlink и не ходит на вики за картинками.
 
 ```sh
 npm run raids:scrape   # добрать недостающих боссов
+npm run raids:assets   # скачать недостающие картинки в public/
 npm run raids:build    # собрать public/raids.json
 ```
 
@@ -288,6 +290,8 @@ npm run raids:build    # собрать public/raids.json
 | `data/masterwork/raids/parsed.json` | разобранные карточки боссов |
 | `public/raids.json` | справочник для приложения |
 | `public/raids/map.jpg` | карта спавнов |
+| `public/raids/npc/` | портреты боссов |
+| `public/icons-mw/` | иконки умений, дропа и предметов |
 
 Пока собраны не все боссы, приложение показывает фактическое число и
 подпись «N из 158» — справочник не выдаёт себя за полный.
@@ -313,13 +317,16 @@ public/items.json       справочник предметов и компле�
 public/icons-mw/        локальные иконки предметов
 public/raids.json       справочник рейдовых боссов
 public/raids/map.jpg    карта спавнов
+public/raids/npc/       портреты боссов
 data/masterwork/posts/  три разобранные статьи вики
 data/masterwork/raids/  список и разобранные карточки РБ
 scripts/build-catalog.mjs    сборка справочника и загрузка иконок
 scripts/check-catalog.mjs    проверки справочника
 scripts/check-items-ui.mjs   проверки пикера и ячеек
 scripts/scrape-raids.mjs     сбор карточек РБ через Chrome
+scripts/fetch-raid-assets.mjs загрузка картинок РБ
 scripts/build-raids-data.mjs сборка public/raids.json
+scripts/check-raids-assets.mjs проверка локальных картинок РБ
 ```
 
 ## Деплой на GitHub Pages
