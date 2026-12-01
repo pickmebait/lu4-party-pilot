@@ -6824,6 +6824,39 @@ a.mx-link:hover {
   font-size: 12px;
 }
 
+/*
+ * Окно правки чеклиста.
+ *
+ * Поля здесь видны сразу: в расписании пункт читался как текст, который
+ * можно поправить, а в отдельном окне та же невидимая рамка выглядела бы
+ * просто списком. Длинный список прокручивается, чтобы кнопки сохранения
+ * оставались на месте.
+ */
+.checklist-modal {
+  width: 520px;
+  /* В сетке модалки `max-width: 100%` не спасает: колонка тянется по
+     содержимому. На телефоне окно шире экрана и кнопки уезжают за край. */
+  max-width: calc(100vw - 40px);
+}
+
+.checklist-modal .checklist-items {
+  max-height: min(46vh, 340px);
+  overflow: auto;
+  margin: 8px 0 10px;
+}
+
+.checklist-modal .checklist-items li {
+  padding: 2px 0;
+}
+
+.checklist-modal .checklist-items .input,
+.checklist-modal .checklist-add .input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+
 
 /*
  * Сегодняшний день — рамкой по всей клетке. Круг вокруг номера стоит в

@@ -21,7 +21,6 @@ import { useAccess, useOwnCharName } from '@/lib/access'
 import { useКалендарь, type Режим } from '@/lib/useScheduleCalendar'
 import { РедакторДней } from './ScheduleEditor'
 import { ScheduleNote } from './ReadOnlyNote'
-import { Checklist } from './ScheduleChecklist'
 import { DayBox } from './ScheduleDay'
 import { DaySummary } from './ScheduleSummary'
 import { SegPill } from './SegPill'
@@ -68,7 +67,7 @@ export function ScheduleView() {
    */
   const свой = !мастер && свойId ? db.chars.find((c) => c.id === свойId) : undefined
   const [кто, setКто] = useState('')
-  const [вкладка, setВкладка] = useState<'день' | 'чеклист' | 'редактор'>('день')
+  const [вкладка, setВкладка] = useState<'день' | 'редактор'>('день')
   const календарь = useRef<HTMLDivElement>(null)
 
   /*
@@ -404,7 +403,7 @@ export function ScheduleView() {
 
         <aside className="schedule-side">
           {/*
-            Карточка дня и подготовка — две подвкладки одного блока. Раньше
+            Карточка дня и редактор — две подвкладки одного блока. Раньше
             они стояли друг под другом и делили высоту, из-за чего обе были
             тесными, а блок правки уезжал ниже экрана.
           */}
@@ -416,17 +415,6 @@ export function ScheduleView() {
               onClick={() => setВкладка('день')}
             >
               Карточка дня
-            </button>
-            <button
-              className={`side-tab${вкладка === 'чеклист' ? ' on' : ''}`}
-              role="tab"
-              aria-selected={вкладка === 'чеклист'}
-              onClick={() => setВкладка('чеклист')}
-            >
-              Подготовка
-              {db.schedule.checklist.length > 0 && (
-                <span className="side-tab-count">{db.schedule.checklist.length}</span>
-              )}
             </button>
             {мастер && (
               <button
@@ -441,8 +429,8 @@ export function ScheduleView() {
           </div>
 
           {/*
-            Правка живёт вкладкой рядом с карточкой и подготовкой. Выбрал
-            дни в календаре — перешёл в «Редактор», и форма уже на экране;
+            Правка живёт вкладкой рядом с карточкой дня. Выбрал дни в
+            календаре — перешёл в «Редактор», и форма уже на экране;
             ширина колонки при этом не меняется.
           */}
           <div className="side-scroll" role="tabpanel">
@@ -455,8 +443,6 @@ export function ScheduleView() {
                 timeZone={пояс}
               />
             )}
-
-            {вкладка === 'чеклист' && <Checklist />}
 
             {вкладка === 'редактор' &&
               мастер &&

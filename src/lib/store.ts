@@ -1704,35 +1704,27 @@ export function clearAwayAll(days: string[]): void {
 
 /* -------------------------------------------------------------- чеклист */
 
-/** Добавляет пункт в конец — в том порядке, в котором проверяют. */
-export function addChecklistItem(text: string): void {
-  const t = text.trim()
-  if (!t) return
-  const s = db.schedule
-  const пункт: ChecklistItem = { id: uid('ck'), text: t }
-  commit({ ...db, schedule: { ...s, checklist: [...s.checklist, пункт] } })
-}
-
-/** Правка пункта: пока только текст — отметки живут в текущей вкладке. */
-export function updateChecklistItem(id: string, patch: Partial<ChecklistItem>): void {
-  const s = db.schedule
-  if (!s.checklist.some((i) => i.id === id)) return
-  commit({
-    ...db,
-    schedule: {
-      ...s,
-      checklist: s.checklist.map((i) => {
-        if (i.id !== id) return i
-        const текст = typeof patch.text === 'string' ? patch.text.trim() : i.text
-        return { ...i, text: текст }
-      }),
-    },
-  })
-}
-
-export function removeChecklistItem(id: string): void {
-  const s = db.schedule
-  commit({ ...db, schedule: { ...s, checklist: s.checklist.filter((i) => i.id !== id) } })
+/**
+ * Сохраняет весь чеклист одной записью.
+ *
+ * Пункты с прежним id остаются собой: личные отметки в текущей вкладке
+ * привязаны к id, и пересоздание сбросило бы их. Новые строки получают id
+ * только при сохранении, пустые — отбрасываются.
+ */
+export function saveChecklist(items: readonly { id?: string; text: string }[]): void {
+  const известные = new Set(db.schedule.checklist.map((i) => i.id))
+  const занятые = new Set<string>()
+  const пункты: ChecklistItem[] = []
+  for (const item of items) {
+    const text = item.text.trim()
+    if (!text) continue
+    let id =
+      item.id && известные.has(item.id) && !занятые.has(item.id) ? item.id : uid('ck')
+    while (занятые.has(id)) id = uid('ck')
+    занятые.add(id)
+    пункты.push({ id, text })
+  }
+  commit({ ...db, schedule: { ...db.schedule, checklist: пункты } })
 }
 
 /* -------------------------------------------------------------------- казна */

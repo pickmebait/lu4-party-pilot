@@ -45,6 +45,7 @@ import type { СобытиеОси } from './model'
 import { Kpi, ОсьПрайма, Повод } from './bits'
 import { собратьВнимание, type ПоводВнимания } from './attention'
 import { SegPill } from '../SegPill'
+import { ChecklistModal } from '../ChecklistModal'
 
 /* ------------------------------------------------------------- «Штаб» */
 
@@ -181,6 +182,7 @@ export function Штаб({
   const { master, ownCharId } = useAccess()
   const [фильтр, setФильтр] = useState<'all' | 'me' | 'party'>('all')
   const видимыйФильтр = master && фильтр === 'me' ? 'all' : фильтр
+  const [чеклистОткрыт, setЧеклистОткрыт] = useState(false)
 
   const [сабы, setСабы] = useState(начальныеСабы ?? выбранныеСабы)
   const выбратьСабы = (новые: boolean) => {
@@ -590,7 +592,7 @@ export function Штаб({
 
         <section className="dash-card dash-check-card">
           <div className="dash-check-top">
-            <h3>Собраться к прайму</h3>
+            <h3>Подготовить к прайму</h3>
             <span className="dash-check-count">
               {готово} из {отметки.length}
             </span>
@@ -599,7 +601,11 @@ export function Штаб({
             <i style={{ width: `${прогресс}%` }} />
           </div>
           {отметки.length === 0 ? (
-            <p className="hint">Чеклист пуст. Пункты задаются в расписании.</p>
+            <p className="hint">
+              {master
+                ? 'Чеклист пуст. Нажмите «Изменить», чтобы добавить пункты.'
+                : 'Чеклист пока пуст.'}
+            </p>
           ) : (
             <ul className="dash-check-list">
               {отметки.slice(0, 6).map((п) => {
@@ -626,10 +632,14 @@ export function Штаб({
             <p className="dash-mini">и ещё {отметки.length - 6}</p>
           )}
           <div className="dash-check-foot">
-            Общий чеклист из расписания
-            {onOpenSchedule && (
-              <button className="btn dash-btn" type="button" onClick={onOpenSchedule}>
-                Открыть
+            <span>Общий чеклист пати</span>
+            {master && (
+              <button
+                className="btn tiny"
+                type="button"
+                onClick={() => setЧеклистОткрыт(true)}
+              >
+                Изменить
               </button>
             )}
           </div>
@@ -935,6 +945,10 @@ export function Штаб({
           )}
         </section>
       </div>
+
+      {master && чеклистОткрыт && (
+        <ChecklistModal onClose={() => setЧеклистОткрыт(false)} />
+      )}
     </>
   )
 }
