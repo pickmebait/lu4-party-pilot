@@ -64,7 +64,7 @@
       "charId": "cmwq61oy41h41b9",
       "charName": "Murzyaka",
       "createdAt": "2026-11-21T08:59:02.721Z",
-      "lastUsedAt": "2026-12-01T08:47:27.436Z"
+      "lastUsedAt": "2026-12-01T08:47:34.076Z"
     },
     {
       "id": "4xxhbu3ug2",
@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 11,
-    "updatedAt": "2026-12-01T08:47:27.436Z",
+    "updatedAt": "2026-12-01T08:47:34.076Z",
     "updatedBy": "Murzyaka",
     "chars": [
       {
@@ -1928,7 +1928,9 @@
             }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 641
+            }
           ],
           "head": [
             {
@@ -2160,7 +2162,7 @@
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-01T08:47:24.023Z"
+        "updatedAt": "2026-12-01T08:47:30.536Z"
       },
       {
         "id": "cmwq66t2r1qd67x",
