@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 13,
-    "updatedAt": "2026-12-02T15:58:51.430Z",
+    "updatedAt": "2026-12-02T15:59:36.037Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -12424,7 +12424,9 @@
           "color": "#7ee0a3"
         }
       },
-      "favorites": []
+      "favorites": [
+        "25524"
+      ]
     }
   }
 }
