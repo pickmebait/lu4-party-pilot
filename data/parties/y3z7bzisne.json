@@ -48,7 +48,7 @@
       "charId": "cmvjpene6hj7ony",
       "charName": "Sargor",
       "createdAt": "2026-10-22T15:36:38.235Z",
-      "lastUsedAt": "2026-11-22T21:00:54.762Z"
+      "lastUsedAt": "2026-12-02T10:33:56.486Z"
     },
     {
       "id": "gdi2rq6s3n",
@@ -101,8 +101,8 @@
   ],
   "db": {
     "version": 12,
-    "updatedAt": "2026-12-01T20:43:55.470Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-02T10:33:56.486Z",
+    "updatedBy": "Sargor",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -1617,9 +1617,10 @@
         ],
         "away": {},
         "pa": {
-          "from": "2026-08-08",
+          "from": "2026-11-23",
           "days": 100
-        }
+        },
+        "updatedAt": "2026-12-02T10:33:54.875Z"
       },
       {
         "id": "cmw4zandl1adneg",
