@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-02T20:26:38.599Z",
+    "updatedAt": "2026-12-02T20:26:54.144Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -12402,20 +12402,6 @@
           {
             "ts": "2026-12-02T12:08:00.000Z",
             "recalc": 1
-          }
-        ],
-        "25415": [
-          {
-            "ts": "2026-12-02T15:53:31.429Z",
-            "ours": true,
-            "drops": [
-              {
-                "name": "Staff of Life Shaft",
-                "count": 111,
-                "icon": "icons-mw/etc_branch_gold_i00.png",
-                "grade": "NG"
-              }
-            ]
           }
         ],
         "25524": [
