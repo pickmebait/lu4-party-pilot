@@ -1562,6 +1562,7 @@
    * и до них нужно долго листать.
    */
   .raids-roster {
+    height: auto;
     max-height: min(420px, 52vh);
   }
 
@@ -1689,6 +1690,26 @@
     font-size: 21px;
   }
 
+  .raids-hero-side {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .raids-hero-stats {
+    min-width: 0;
+    width: 100%;
+    gap: 2px 5px;
+    padding: 5px 7px;
+  }
+
+  .raids-hero-stats .raids-stat small {
+    font-size: 7.5px;
+  }
+
+  .raids-hero-stats .raids-stat b {
+    font-size: 9px;
+  }
+
   .raids-card-hero .raids-actions {
     align-self: stretch;
     justify-content: flex-start;
@@ -1729,10 +1750,6 @@
 
   .raids-tab-section {
     padding: 11px 12px 13px;
-  }
-
-  .raids-stats {
-    gap: 4px 10px;
   }
 
   /*

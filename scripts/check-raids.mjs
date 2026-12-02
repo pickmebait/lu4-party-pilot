@@ -22,6 +22,8 @@ import {
   lastRaidKill,
   raidClock,
   raidDuration,
+  raidEpicNext,
+  raidEpicPhase,
   raidInputInstant,
   raidInputValue,
   raidKillChronicle,
@@ -160,6 +162,39 @@ const ночное = raidWindow(
   'фиксированного можно отметить',
   raidCanMark({ ...boss, respawn: { type: 'fixed', text: 'вторник', hours: null, varianceHours: null } }),
 )
+
+/* ------------------------------------------------------- эпики и пульсация */
+
+{
+  const эпик = {
+    ...boss,
+    id: 29001,
+    name: 'Ant Queen',
+    respawn: { type: 'fixed', text: 'каждую неделю, 22:00', hours: null, varianceHours: null },
+  }
+  // Ant Queen: ближайший якорь 26 октября 2026, 22:00 по Москве = 19:00 UTC.
+  const респ = Date.UTC(2026, 9, 26, 19, 0)
+  const ближайший = raidEpicNext(эпик, Date.UTC(2026, 9, 26, 10, 0))
+  равно('в ростре у эпика время респа, а не «эпик»', ближайший?.label, 'сегодня, 22:00')
+  равно('ближайший респ отдаёт точный момент', ближайший?.at, респ)
+  равно('днём до респа эпик ещё не пульсирует', raidEpicPhase(эпик, респ - 2 * ЧАС), 'today')
+  равно('за час до респа начинается пульс', raidEpicPhase(эпик, респ - ЧАС), 'pulse')
+  равно('в момент респа пульс продолжается', raidEpicPhase(эпик, респ), 'pulse')
+  равно('через час после респа пульс ещё идёт', raidEpicPhase(эпик, респ + ЧАС), 'pulse')
+  равно('через час и минуту эпик снова серый', raidEpicPhase(эпик, респ + ЧАС + 60_000), 'off')
+  равно('в чужой день респа нет — серый', raidEpicPhase(эпик, респ - 24 * ЧАС), 'off')
+  равно(
+    'во время пульса ростер показывает сегодняшний респ',
+    raidEpicNext(эпик, респ + 30 * 60_000)?.label,
+    'сегодня, 22:00',
+  )
+  равно(
+    'после пульса ростер показывает следующий круг',
+    raidEpicNext(эпик, респ + ЧАС + 60_000)?.label,
+    'через 7 дн, 22:00',
+  )
+  равно('у обычного босса фазы эпика нет', raidEpicPhase(boss, респ), 'off')
+}
 правда(
   'неизвестного отметить нельзя',
   !raidCanMark({ ...boss, respawn: { type: 'unknown', text: '', hours: null, varianceHours: null } }),

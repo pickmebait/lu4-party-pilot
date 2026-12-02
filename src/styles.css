@@ -10178,8 +10178,8 @@ a.mx-link:hover {
 
 /*
  * Фильтры свёрнуты в кнопку: в строке остаются только поиск и счётчик
- * активных условий. Так на телефоне фильтры больше не отнимают высоту
- * у карты, а на ПК панель раскрыта по умолчанию.
+ * активных условий. Панель по умолчанию закрыта и на телефоне, и на ПК —
+ * карта и ростер не отнимают высоту у списка боссов.
  */
 .raids-filter-toggle {
   flex: none;
@@ -10254,7 +10254,7 @@ a.mx-link:hover {
 
 .raids-filter-sheet {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 0.8fr));
   gap: 10px 18px;
   margin-top: 9px;
   padding: 10px 11px;
@@ -10287,7 +10287,7 @@ a.mx-link:hover {
 }
 
 .raids-filter-group .raids-range {
-  margin-top: 2px;
+  margin-bottom: 7px;
 }
 
 .raids-filter-sheet-foot {
@@ -10644,11 +10644,11 @@ a.mx-link:hover {
 
 .raids-roster {
   grid-area: roster;
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 132px);
+  height: var(--raids-col-height, auto);
+  /* До первого измерения не растягиваемся на все 158 строк. */
+  max-height: var(--raids-col-height, calc(100dvh - 132px));
 }
 
 .raids-roster-list {
@@ -11118,7 +11118,8 @@ a.mx-link:hover {
 /*
  * Эпик — корона в тонком ореоле с точкой-пином снизу. Это не кнопка и не
  * плашка: маркер остаётся частью карты, но ореол отделяет его от травы и
- * обычных точек. Пульс включается только в день респауна по расписанию.
+ * обычных точек. Пульс включается за час до респа и гаснет через час после;
+ * в остальное время корона серая и без ореола.
  */
 .raids-marker.epic {
   display: grid;
@@ -11185,11 +11186,41 @@ a.mx-link:hover {
     0 0 18px 7px color-mix(in srgb, var(--raid-epic) 60%, transparent);
 }
 
-.raids-marker.epic.resp-day .raids-epic-halo {
+/*
+ * Вне окна респа эпик не обещает событие: корона теряет цвет, ореол
+ * исчезает. Выбранный серый эпик всё равно подсвечиваем, иначе на карте
+ * не видно, какая точка открыта в карточке.
+ */
+.raids-marker.epic.epic-off {
+  --marker: var(--muted);
+  color: color-mix(in srgb, var(--muted) 72%, var(--bg));
+}
+
+.raids-marker.epic.epic-off .raids-epic-halo {
+  display: none;
+}
+
+.raids-marker.epic.epic-off .raids-epic-dot {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.raids-marker.epic.epic-off .raids-crown-icon {
+  opacity: 0.8;
+  filter: none;
+}
+
+.raids-marker.epic.epic-off.selected {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px color-mix(in srgb, #000 62%, transparent);
+}
+
+.raids-marker.epic.epic-pulse .raids-epic-halo {
   animation: raids-epic-pulse 1.5s ease-out infinite;
 }
 
-.raids-marker.epic.resp-day .raids-crown-icon {
+.raids-marker.epic.epic-pulse .raids-crown-icon {
   animation: raids-crown-glow 1.5s ease-in-out infinite;
 }
 
@@ -11507,11 +11538,60 @@ a.mx-link:hover {
   color: var(--muted);
 }
 
+.raids-hero-side {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  align-self: stretch;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.raids-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px 9px;
+  min-width: 240px;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--line-2) 80%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.raids-hero-stats .raids-stat {
+  display: block;
+  padding: 1px 0;
+  border: 0;
+  text-align: left;
+}
+
+.raids-hero-stats .raids-stat small {
+  display: block;
+  font-size: 8px;
+  line-height: 1.25;
+}
+
+.raids-hero-stats .raids-stat b {
+  display: block;
+  overflow: hidden;
+  font-size: 9.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+[data-palette='light'] .raids-hero-stats {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+}
+
 .raids-hero-actions {
   position: relative;
   z-index: 2;
-  margin: 0 0 1px auto;
-  align-self: flex-end;
+  margin: 0;
   justify-content: flex-end;
 }
 
@@ -11537,18 +11617,19 @@ a.mx-link:hover {
   white-space: nowrap;
 }
 
+/*
+ * Вкладки не заводят собственную горизонтальную прокрутку. Иначе колесо
+ * над «Дропом» и «Умениями» остаётся в полосе вкладок и не листает карточку:
+ * браузер считает её прокручиваемой областью. Четыре подписи помещаются
+ * в строку даже на телефоне, а на совсем узком экране переносятся.
+ */
 .raids-card-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 0 10px;
-  overflow-x: auto;
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--bg) 30%, transparent);
-  scrollbar-width: none;
-}
-
-.raids-card-tabs::-webkit-scrollbar {
-  display: none;
 }
 
 .raids-card-tabs button {
@@ -11617,14 +11698,6 @@ a.mx-link:hover {
 
 .raids-tab-section > .raids-label:first-child {
   margin-top: 0;
-}
-
-.raids-tab-section .raids-drops {
-  max-height: 420px;
-}
-
-.raids-tab-section .raids-skills {
-  max-height: 380px;
 }
 
 .raids-about-text {
@@ -11797,12 +11870,6 @@ a.mx-link:hover {
   font-weight: 500;
 }
 
-.raids-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px 8px;
-}
-
 .raids-stat {
   display: flex;
   align-items: baseline;
@@ -11835,14 +11902,14 @@ a.mx-link:hover {
   line-height: 1.45;
 }
 
+/*
+ * Списки умений и дропа не запирают колесо в собственной прокрутке: карточка
+ * растёт вместе с содержимым, а страница прокручивается как обычно.
+ */
 .raids-skills {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-height: 230px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding-right: 2px;
 }
 
 .raids-skill {
@@ -11906,18 +11973,6 @@ a.mx-link:hover {
   font-size: 11px;
   line-height: 1.45;
   white-space: pre-line;
-}
-
-.raids-skill a {
-  display: inline-block;
-  margin: 0 8px 7px 36px;
-  color: var(--muted);
-  font-size: 9.5px;
-  text-decoration: none;
-}
-
-.raids-skill a:hover {
-  color: var(--accent-2);
 }
 
 .raids-account {
@@ -11998,10 +12053,6 @@ a.mx-link:hover {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-height: 300px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding-right: 2px;
 }
 
 .raids-drop-group + .raids-drop-group {
@@ -12281,11 +12332,11 @@ a.mx-link:hover {
 
 .raids-queue {
   grid-area: queue;
-  position: sticky;
-  top: 0;
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 132px);
+  height: var(--raids-col-height, auto);
+  /* Та же страховка до измерения центральной колонки. */
+  max-height: var(--raids-col-height, calc(100dvh - 132px));
 }
 
 .raids-timeline {
@@ -12553,6 +12604,9 @@ a.mx-link:hover {
 .raids-qitem .raids-qactions {
   grid-area: actions;
   align-self: start;
+  /* Колонка действий может быть шире кнопки из-за статуса внизу — держим
+     удаление у самого правого края строки, а не у начала этой колонки. */
+  justify-self: end;
 }
 
 .raids-qname,
@@ -12899,7 +12953,12 @@ a.mx-link:hover {
       'queue queue';
   }
 
+  /*
+   * Очередь ушла из правой колонки в отдельную строку — высоту центра ей
+   * больше не задаём, иначе под списком останется пустое поле.
+   */
   .raids-queue {
+    height: auto;
     position: static;
     max-height: none;
   }
@@ -12929,8 +12988,14 @@ a.mx-link:hover {
   }
 
   .raids-roster {
+    height: auto;
     position: static;
     max-height: 420px;
+  }
+
+  /* Четыре колонки фильтров на планшете уже не помещаются в строку. */
+  .raids-filter-sheet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .raids-card-grid {
@@ -12944,8 +13009,11 @@ a.mx-link:hover {
 }
 
 @media (max-width: 720px) {
-  .raids-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .raids-hero-stats {
+    min-width: 0;
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px 5px;
   }
 
   .raids-map-scroll {
@@ -12956,8 +13024,8 @@ a.mx-link:hover {
 /* Карта и очередь не дёргаются при системном «меньше движения». */
 @media (prefers-reduced-motion: reduce) {
   .raids-marker::after,
-  .raids-marker.epic.resp-day .raids-epic-halo,
-  .raids-marker.epic.resp-day .raids-crown-icon {
+  .raids-marker.epic.epic-pulse .raids-epic-halo,
+  .raids-marker.epic.epic-pulse .raids-crown-icon {
     animation: none;
   }
 

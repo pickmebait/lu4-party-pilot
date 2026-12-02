@@ -628,9 +628,14 @@ export function raidEpicEvent(boss: RaidBoss): GameEvent | null {
 export interface RaidEpicRespawn {
   /** Респаун выпадает на текущий день пользователя. */
   today: boolean
+  /** Момент респауна: по нему считается пульсация и подпись в ростре. */
+  at: number
   /** «сегодня, 22:00», «через 6 дн, 22:00». */
   label: string
 }
+
+/** Пульс эпика начинается за час до респа и гаснет через час после. */
+export const RAID_EPIC_PULSE = 60 * 60_000
 
 /**
  * Ближайший респаун эпика по расписанию.
@@ -647,28 +652,36 @@ export function raidEpicNext(boss: RaidBoss, now = Date.now()): RaidEpicRespawn 
     const key = addDaysKey(today, offset)
     const wall = eventAt(event, key, zone)
     if (!wall) continue
-    // Сегодняшний респаун после полуночи уже в прошлом: подпись «сегодня»
-    // на нём врала бы, поэтому показываем следующий круг расписания.
+    // Час после респа ещё считается окном: в это время маркер пульсирует,
+    // и подпись должна показывать сегодняшнее событие, а не следующий круг.
     const at = instantOfWallTime(wall, zone)
-    if (at + 60_000 < now) continue
+    if (at + RAID_EPIC_PULSE < now) continue
     const prefix = offset === 0 ? 'сегодня' : offset === 1 ? 'завтра' : `через ${offset} дн`
-    return { today: offset === 0, label: `${prefix}, ${formatClock(wall.minutes)}` }
+    return { today: offset === 0, at, label: `${prefix}, ${formatClock(wall.minutes)}` }
   }
   return null
 }
 
 /**
- * Респаун эпика сегодня: только в этот день маркер пульсирует.
+ * Фаза эпика на карте.
  *
- * Проверяем день пользователя напрямую, а не «ближайший» респаун: вечером
- * после убийства сегодняшнее событие уже прошло, но корона должна дожить
- * до полуночи.
+ * `today` — сегодня по расписанию есть респ, но до пульса ещё далеко.
+ * `pulse` — час до и час после респа: корона зовёт на бой.
+ * `off` — сегодня респа нет или он уже прошёл больше часа назад: маркер
+ * серый и без ореола, чтобы не обещать событие, которого не будет.
  */
-export function raidEpicToday(boss: RaidBoss, now = Date.now()): boolean {
+export type RaidEpicPhase = 'off' | 'today' | 'pulse'
+
+export function raidEpicPhase(boss: RaidBoss, now = Date.now()): RaidEpicPhase {
   const event = raidEpicEvent(boss)
-  if (!event) return false
+  if (!event) return 'off'
   const zone = userTimeZone()
-  return eventAt(event, wallTimeAt(now, zone).key, zone) !== null
+  const wall = eventAt(event, wallTimeAt(now, zone).key, zone)
+  if (!wall) return 'off'
+  const at = instantOfWallTime(wall, zone)
+  if (now > at + RAID_EPIC_PULSE) return 'off'
+  if (now >= at - RAID_EPIC_PULSE) return 'pulse'
+  return 'today'
 }
 
 /* -------------------------------------------------------------- форматирование */
