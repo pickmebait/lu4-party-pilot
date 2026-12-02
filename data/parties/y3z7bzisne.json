@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 13,
-    "updatedAt": "2026-12-02T15:55:15.569Z",
+    "updatedAt": "2026-12-02T15:58:51.430Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -12408,6 +12408,11 @@
               "icon": "icons-mw/etc_branch_gold_i00.png",
               "grade": "NG"
             }
+          }
+        ],
+        "25524": [
+          {
+            "ts": "2026-12-02T15:58:49.802Z"
           }
         ]
       },
