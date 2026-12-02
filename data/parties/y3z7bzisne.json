@@ -101,8 +101,8 @@
   ],
   "db": {
     "version": 12,
-    "updatedAt": "2026-12-02T10:33:56.486Z",
-    "updatedBy": "Sargor",
+    "updatedAt": "2026-12-02T12:06:55.288Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -208,7 +208,7 @@
           {
             "id": "smvjolwxp1w64im",
             "cls": "Bounty Hunter",
-            "level": 59,
+            "level": 60,
             "slots": {
               "rhand": [
                 {
@@ -427,7 +427,8 @@
         "pa": {
           "from": "2026-10-29",
           "days": 100
-        }
+        },
+        "updatedAt": "2026-12-02T12:06:50.946Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
