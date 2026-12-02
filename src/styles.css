@@ -10687,7 +10687,7 @@ a.mx-link:hover {
 .raids-map-scroll {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 1;
   margin: 0;
   overflow: auto;
   overscroll-behavior: contain;
@@ -10711,10 +10711,17 @@ a.mx-link:hover {
   cursor: pointer;
 }
 
+/*
+ * Холст остаётся квадратным, как исходная карта: ширина задаётся масштабом,
+ * высоту выводит aspect-ratio. Если растянуть его по высоте короткого окна,
+ * картинка обрежется, а проценты маркеров разъедутся с точками спавна.
+ */
 .raids-map-canvas {
   position: relative;
   min-width: 100%;
   min-height: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
 }
 
 .raids-map-img {

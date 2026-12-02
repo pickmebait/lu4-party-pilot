@@ -463,7 +463,6 @@ export function RaidsView() {
 
     mapZoomRef.current = clamped
     canvas.style.width = `${clamped * 100}%`
-    canvas.style.height = `${clamped * 100}%`
 
     el.scrollLeft = fx * el.scrollWidth - cx
     el.scrollTop = fy * el.scrollHeight - cy
@@ -1014,7 +1013,6 @@ export function RaidsView() {
                         ref={mapCanvasRef}
                         style={{
                           width: `${zoom * 100}%`,
-                          height: `${zoom * 100}%`,
                         } as CSSProperties}
                       >
                         <img
