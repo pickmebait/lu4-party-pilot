@@ -100,8 +100,8 @@
     }
   ],
   "db": {
-    "version": 13,
-    "updatedAt": "2026-12-02T16:09:15.409Z",
+    "version": 14,
+    "updatedAt": "2026-12-02T19:26:20.238Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -12413,17 +12413,20 @@
           {
             "ts": "2026-12-02T15:53:31.429Z",
             "ours": true,
-            "drop": {
-              "name": "Staff of Life Shaft",
-              "count": 111,
-              "icon": "icons-mw/etc_branch_gold_i00.png",
-              "grade": "NG"
-            }
+            "drops": [
+              {
+                "name": "Staff of Life Shaft",
+                "count": 111,
+                "icon": "icons-mw/etc_branch_gold_i00.png",
+                "grade": "NG"
+              }
+            ]
           }
         ],
         "25524": [
           {
-            "ts": "2026-12-02T15:58:49.802Z"
+            "ts": "2026-12-02T15:58:49.802Z",
+            "ours": true
           }
         ],
         "29001": [
