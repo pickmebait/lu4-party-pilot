@@ -1410,18 +1410,107 @@
   }
 
   .raids-filter-row {
+    flex-wrap: nowrap;
     gap: 6px;
   }
 
   /*
-   * Поиск занимает всю строку. Уровень и галочка делят следующую, а полосы
-   * уровней прокручиваются вбок: перенос на три строки отнимал у карты
-   * почти сто пикселей высоты.
+   * Поиск и кнопка фильтров делят одну строку: раскрытая панель ушла в
+   * нижнюю шторку, поэтому в шапке фильтрам больше нечего занимать.
    */
   .raids-search {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    min-width: 0;
     max-width: none;
     height: 34px;
+  }
+
+  .raids-filter-toggle {
+    height: 34px;
+    padding: 0 11px;
+  }
+
+  .raids-filter-active {
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .raids-active-chip {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .raids-filter-count {
+    margin-left: auto;
+    align-self: center;
+    font-size: 9.5px;
+  }
+
+  /* Шторка фильтров должна перекрывать нижнюю навигацию. */
+  .raids-filters.sheet-open {
+    z-index: 200;
+  }
+
+  .raids-filter-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 139;
+    border: 0;
+    background: rgba(4, 6, 10, 0.58);
+    backdrop-filter: blur(2px);
+  }
+
+  .raids-filter-sheet {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 140;
+    display: block;
+    max-height: 78dvh;
+    margin: 0;
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line-2);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  .raids-filter-sheet::before {
+    content: '';
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 2px;
+    background: var(--line-2);
+  }
+
+  .raids-filter-group + .raids-filter-group {
+    margin-top: 12px;
+  }
+
+  .raids-filter-group > b {
+    margin-bottom: 7px;
+    font-size: 9px;
+  }
+
+  .raids-filter-group .raids-chips {
+    flex-wrap: wrap;
+    order: 0;
+    margin-bottom: 7px;
+    padding-bottom: 0;
+    overflow: visible;
+  }
+
+  .raids-filter-group .raids-check {
+    flex: none;
+    min-height: 30px;
+    font-size: 11px;
   }
 
   .raids-range {
@@ -1435,34 +1524,28 @@
     font-size: 12px;
   }
 
-  .raids-check {
-    flex: 1 1 auto;
-    min-height: 30px;
-    font-size: 10.5px;
-  }
-
-  .raids-chips {
-    flex: 1 1 100%;
-    flex-wrap: nowrap;
-    order: 3;
-    padding-bottom: 2px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .raids-chips::-webkit-scrollbar {
-    display: none;
-  }
-
   .raids-chip {
     flex: none;
     height: 26px;
     line-height: 24px;
   }
 
-  .raids-filter-count {
-    margin-left: 0;
-    align-self: center;
+  .raids-filter-sheet-foot {
+    display: flex;
+    position: sticky;
+    bottom: calc(-14px - env(safe-area-inset-bottom));
+    margin: 12px -14px calc(-14px - env(safe-area-inset-bottom));
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: var(--surface);
+  }
+
+  .raids-filter-sheet-foot .btn {
+    flex: 1;
+    height: 36px;
+  }
+
+  .raids-filter-note {
+    font-size: 9.5px;
   }
 
   .raids-main {
@@ -1552,13 +1635,23 @@
   }
 
   .raids-marker.epic {
-    width: 24px;
-    height: 19px;
+    width: 26px;
+    height: 24px;
+  }
+
+  .raids-epic-halo {
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+  }
+
+  .raids-epic-dot {
+    bottom: -5px;
   }
 
   .raids-crown-icon {
-    width: 22px;
-    height: 17px;
+    width: 18px;
+    height: 14px;
   }
 
   .raids-marker.selected {
@@ -1566,13 +1659,6 @@
       0 0 0 2.5px #fff,
       0 0 0 4px color-mix(in srgb, #000 62%, transparent),
       0 0 14px 3px color-mix(in srgb, var(--marker) 55%, transparent);
-  }
-
-  .raids-marker.epic.selected {
-    box-shadow:
-      0 0 0 2.5px #fff,
-      0 0 0 4px color-mix(in srgb, #000 62%, transparent),
-      0 0 16px 5px color-mix(in srgb, var(--raid-epic) 60%, transparent);
   }
 
   .raids-map-legend {
@@ -1586,12 +1672,27 @@
     margin-left: 0;
   }
 
-  .raids-card-info {
-    padding: 10px 12px;
+  .raids-card-hero {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 178px;
+    padding: 12px;
   }
 
-  .raids-card-info h2 {
-    font-size: 20px;
+  .raids-card-hero-body {
+    padding: 0;
+  }
+
+  .raids-card-hero-body h2 {
+    font-size: 21px;
+  }
+
+  .raids-card-hero .raids-actions {
+    align-self: stretch;
+    justify-content: flex-start;
+    margin: 0;
   }
 
   .raids-actions {
@@ -1604,8 +1705,30 @@
     padding: 7px 8px;
   }
 
-  .raids-card-col {
+  .raids-card-tabs {
+    padding: 0 6px;
+  }
+
+  .raids-card-tabs button {
+    padding: 9px 9px 8px;
+    font-size: 10.5px;
+  }
+
+  .raids-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .raids-card-grid .raids-card-col {
     padding: 11px 12px;
+  }
+
+  .raids-card-grid .raids-card-col + .raids-card-col {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .raids-tab-section {
+    padding: 11px 12px 13px;
   }
 
   .raids-stats {
@@ -1626,7 +1749,17 @@
     padding: 8px 8px 3px;
   }
 
-  .raids-axis {
+  .raids-tl-tabs {
+    gap: 3px;
+    margin-bottom: 7px;
+  }
+
+  .raids-tl-tabs button {
+    padding: 3px 7px;
+    font-size: 9.5px;
+  }
+
+  .raids-tl-axis {
     font-size: 8px;
   }
 
@@ -1640,8 +1773,7 @@
   }
 
   .raids-qitem {
-    min-height: 44px;
-    padding: 8px 4px;
+    padding: 7px 4px;
   }
 
   .raids-qname b {
@@ -1661,9 +1793,23 @@
     max-height: 240px;
   }
 
-  .raids-drop-pick {
+  .modal.raids-drop-modal {
+    width: 100%;
+    max-width: none;
+  }
+
+  .raids-drop-groups {
+    max-height: 46vh;
+  }
+
+  .raids-drop-group-items {
     grid-template-columns: minmax(0, 1fr);
-    max-height: 220px;
+  }
+
+  .raids-drop-qty .input {
+    width: 50px;
+    height: 30px;
+    font-size: 12px;
   }
 
   .raids-field .input {

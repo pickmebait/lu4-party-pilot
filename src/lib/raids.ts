@@ -280,7 +280,14 @@ export interface RaidKillRecord {
   /** Сама отметка: в ней лежат «наши», дроп и пересчёты. */
   kill: RaidKill
   ours: boolean
-  drop: RaidKillDrop | null
+  drops: RaidKillDrop[]
+}
+
+/** Дроп отметки: новый массив плюс старое одиночное поле. */
+export function raidKillDrops(kill: RaidKill | null | undefined): RaidKillDrop[] {
+  if (!kill) return []
+  if (Array.isArray(kill.drops) && kill.drops.length) return kill.drops
+  return kill.drop ? [kill.drop] : []
 }
 
 /**
@@ -305,7 +312,7 @@ export function raidKillChronicle(
       ts,
       kill,
       ours: kill.ours === true,
-      drop: kill.ours && kill.drop ? kill.drop : null,
+      drops: kill.ours ? raidKillDrops(kill) : [],
     })
   }
   return rows.sort((a, b) => b.ts - a.ts)
@@ -457,6 +464,144 @@ export function raidCanRecalc(status: RaidStatus): boolean {
     status.cycles < RAID_RECALC_MAX &&
     status.window.end - status.window.start < RAID_RECALC_RANGE
   )
+}
+
+/** Окно двигали пересчётом: это потенциальный респ, а не точный диапазон. */
+export function raidIsPotential(status: RaidStatus): boolean {
+  return status.cycles > 1
+}
+
+/* ------------------------------------------------------------- таймлайн */
+
+/** Масштаб очереди: ближайшие 4/12/24 часа или весь список. */
+export type RaidQueueRange = '4h' | '12h' | '24h' | 'all'
+
+export const RAID_QUEUE_RANGES: readonly {
+  key: RaidQueueRange
+  label: string
+  short: string
+  hours: number | null
+}[] = [
+  { key: '4h', label: '4 часа', short: '4 ч', hours: 4 },
+  { key: '12h', label: '12 часов', short: '12 ч', hours: 12 },
+  { key: '24h', label: 'Ближайший день', short: '24 ч', hours: 24 },
+  { key: 'all', label: 'Всё время', short: 'Все', hours: null },
+]
+
+/**
+ * Строки очереди в выбранном масштабе.
+ *
+ * Просроченные остаются в любом масштабе: это не «прошлое», а босс, которого
+ * ещё нужно проверить или пересчитать. Окно, начавшееся до конца горизонта,
+ * показываем целиком, даже если оно в него не помещается.
+ */
+export function raidQueueRange<T extends { status: RaidStatus }>(
+  rows: readonly T[],
+  range: RaidQueueRange,
+  now = Date.now(),
+): T[] {
+  const meta = RAID_QUEUE_RANGES.find((item) => item.key === range)
+  if (!meta?.hours) return [...rows]
+  const end = now + meta.hours * 3_600_000
+  return rows.filter(({ status }) => {
+    if (status.kind === 'overdue') return true
+    return status.window !== null && status.window.start <= end
+  })
+}
+
+/** Длина шкалы: фиксированная для масштаба, для «всё» — по дальнему окну. */
+export function raidTimelineSpan(
+  range: RaidQueueRange,
+  rows: readonly { status: RaidStatus }[],
+  now = Date.now(),
+): number {
+  const meta = RAID_QUEUE_RANGES.find((item) => item.key === range)
+  if (meta?.hours) return meta.hours * 3_600_000
+  let end = now + 24 * 3_600_000
+  for (const row of rows) {
+    if (row.status.window && row.status.window.end > end) end = row.status.window.end
+  }
+  return Math.max(3_600_000, end - now)
+}
+
+const TIMELINE_STEPS = [
+  15 * 60_000,
+  30 * 60_000,
+  3_600_000,
+  2 * 3_600_000,
+  3 * 3_600_000,
+  4 * 3_600_000,
+  6 * 3_600_000,
+  12 * 3_600_000,
+  24 * 3_600_000,
+  2 * 24 * 3_600_000,
+  3 * 24 * 3_600_000,
+  7 * 24 * 3_600_000,
+  14 * 24 * 3_600_000,
+  30 * 24 * 3_600_000,
+]
+
+/** Шаг делений: 4–5 отметок на шкалу, от часов до дней. */
+export function raidTimelineStep(span: number): number {
+  const ideal = Math.max(1, span) / 4
+  return TIMELINE_STEPS.find((step) => step >= ideal) ?? TIMELINE_STEPS[TIMELINE_STEPS.length - 1]
+}
+
+export interface RaidTimelineTick {
+  at: number
+  /** Дата отметки: «3 дек». В подписи она стоит над временем. */
+  day: string
+  /** Время отметки по поясу пользователя или «сейчас» у левого края. */
+  time: string
+  /** Левый край шкалы: подпись «сейчас». */
+  now: boolean
+}
+
+/**
+ * Деления шкалы по круглым часам.
+ *
+ * Первая отметка — «сейчас», дальше ближайший ровный час или день. Иначе при
+ * открытии в 18:37 шкала была бы из 18:37, 19:37 и 20:37, и по ней нельзя
+ * было бы быстро понять время.
+ */
+export function raidTimelineTicks(start: number, span: number): RaidTimelineTick[] {
+  const safeSpan = Math.max(60_000, span)
+  const step = raidTimelineStep(safeSpan)
+  const zone = userTimeZone()
+  const startWall = wallTimeAt(start, zone)
+  const stepMinutes = Math.max(1, Math.round(step / 60_000))
+  let minutes = Math.ceil((startWall.minutes + 1) / stepMinutes) * stepMinutes
+  let key = startWall.key
+  while (minutes >= 1440) {
+    minutes -= 1440
+    key = addDaysKey(key, 1)
+  }
+
+  const ticks: RaidTimelineTick[] = [
+    { at: start, day: raidDay(start), time: 'сейчас', now: true },
+  ]
+  const end = start + safeSpan
+  const minGap = safeSpan * 0.1
+  let at = instantOfWallTime({ key, minutes }, zone)
+  let guard = 0
+  while (at <= start && guard++ < 200) at += step
+
+  for (; at <= end + 1 && ticks.length < 9; at += step) {
+    /*
+     * Подпись «сейчас» занимает левый край. Деление, которое попадает
+     * почти вплотную к нему (например, ближайшая полночь), сдвигаем на
+     * следующий шаг: иначе две подписи наезжают друг на друга.
+     */
+    if (at - start < minGap) continue
+    const wall = wallTimeAt(at, zone)
+    ticks.push({
+      at,
+      day: raidDay(at),
+      time: formatClock(wall.minutes),
+      now: false,
+    })
+  }
+  return ticks
 }
 
 /* --------------------------------------------------------------- эпики */

@@ -11,8 +11,8 @@
   --ok: #3fbf7f;
   --err: #ef5f5f;
   --in: #4aa3ff;
-  /* Эпические РБ с фиксированным респом: корона на карте и плашки «Эпик». */
-  --raid-epic: #b18cff;
+  /* Эпические РБ: тот же синий, что у событий в расписании. */
+  --raid-epic: var(--event-epic);
   /* События сервера: боссы и осады. Не зависят от палитры: по цвету должно
      быть видно, что это, а не какой сегодня оттенок интерфейса. */
   --event-epic: #7db8ff;
@@ -188,7 +188,7 @@
   --ok: #2e8b57;
   --err: #c62f2f;
   --in: #2563eb;
-  --raid-epic: #7a4bbf;
+  --raid-epic: var(--event-epic);
   --glow: #e8eef9;
   --accent-deep: #e8efff;
   --accent-line: #b9ccf3;
@@ -10176,6 +10176,154 @@ a.mx-link:hover {
   flex-wrap: wrap;
 }
 
+/*
+ * Фильтры свёрнуты в кнопку: в строке остаются только поиск и счётчик
+ * активных условий. Так на телефоне фильтры больше не отнимают высоту
+ * у карты, а на ПК панель раскрыта по умолчанию.
+ */
+.raids-filter-toggle {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.raids-filter-toggle.on {
+  border-color: var(--accent-line);
+  color: var(--accent-2);
+}
+
+.raids-filter-toggle span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 5px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.raids-filter-active {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.raids-filter-active-empty {
+  color: var(--muted-dim);
+  font-size: 10.5px;
+}
+
+.raids-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.raids-active-chip:hover {
+  border-color: var(--accent);
+}
+
+.raids-active-chip span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.raids-active-chip:hover span {
+  color: var(--text);
+}
+
+.raids-filter-sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+  gap: 10px 18px;
+  margin-top: 9px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 34%, transparent);
+}
+
+.raids-filter-group {
+  min-width: 0;
+}
+
+.raids-filter-group > b {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.raids-filter-group .raids-chips {
+  margin-bottom: 6px;
+}
+
+.raids-filter-group .raids-check {
+  display: flex;
+  margin-bottom: 4px;
+}
+
+.raids-filter-group .raids-range {
+  margin-top: 2px;
+}
+
+.raids-filter-sheet-foot {
+  display: none;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.raids-filter-sheet-foot .btn {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 11.5px;
+}
+
+.raids-filter-note {
+  margin-right: auto;
+  color: var(--muted-dim);
+  font-size: 10px;
+}
+
+.raids-filter-backdrop {
+  display: none;
+}
+
+.raids-filter-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
 .raids-search {
   flex: 1 1 240px;
   max-width: 440px;
@@ -10270,14 +10418,6 @@ a.mx-link:hover {
 
 .raids-check input {
   accent-color: var(--accent);
-}
-
-.raids-filter-count {
-  margin-left: auto;
-  color: var(--muted);
-  font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 10px;
-  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------- раскладка */
@@ -10519,24 +10659,6 @@ a.mx-link:hover {
   padding: 5px;
 }
 
-.raids-band-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 8px 6px 4px;
-  color: var(--accent);
-  font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.raids-band-row span {
-  color: var(--muted-dim);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
 .raids-row {
   position: relative;
   display: grid;
@@ -10619,9 +10741,10 @@ a.mx-link:hover {
 }
 
 /*
- * Звезда избранного. В покое — тихий контур, чтобы не спорить с уровнем
- * и палилкой; в избранном — золотая заливка. Кнопка стоит в строке роста,
- * поэтому клик по ней не выбирает босса.
+ * Звезда избранного. Стоит перед уровнем — это первый признак строки,
+ * поэтому избранное видно, даже когда имя обрезано. В покое — тихий контур,
+ * в избранном — золотая заливка. Кнопка живёт в строке роста, поэтому клик
+ * по ней не выбирает босса.
  */
 .raids-fav {
   flex: none;
@@ -10672,7 +10795,6 @@ a.mx-link:hover {
  */
 .raids-palka {
   flex: none;
-  margin-left: auto;
   padding: 0 5px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -10994,35 +11116,56 @@ a.mx-link:hover {
 }
 
 /*
- * Эпик — не точка, а корона: она крупнее обычных маркеров и всегда
- * фиолетовая. Пульс включается только в день респауна по расписанию,
- * чтобы корона не отвлекала все две недели ожидания.
+ * Эпик — корона в тонком ореоле с точкой-пином снизу. Это не кнопка и не
+ * плашка: маркер остаётся частью карты, но ореол отделяет его от травы и
+ * обычных точек. Пульс включается только в день респауна по расписанию.
  */
 .raids-marker.epic {
   display: grid;
   place-items: center;
   width: 28px;
-  height: 22px;
+  height: 26px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 50%;
   background: transparent;
   color: var(--raid-epic);
   box-shadow: none;
 }
 
 .raids-marker.epic::before {
-  inset: -8px;
+  inset: -5px;
 }
 
 .raids-marker.epic::after {
-  inset: -7px;
-  border: 0;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--raid-epic) 48%, transparent) 0%,
-    transparent 68%
-  );
-  animation: none;
+  display: none;
+}
+
+.raids-epic-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid color-mix(in srgb, var(--raid-epic) 55%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--raid-epic) 9%, transparent),
+    0 0 12px color-mix(in srgb, var(--raid-epic) 38%, transparent);
+  pointer-events: none;
+}
+
+.raids-epic-dot {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--raid-epic) 55%, transparent);
+  pointer-events: none;
 }
 
 .raids-marker.epic:hover:not(.selected) {
@@ -11031,13 +11174,18 @@ a.mx-link:hover {
 }
 
 .raids-marker.epic.selected {
+  box-shadow: none;
+}
+
+.raids-marker.epic.selected .raids-epic-halo {
+  border-color: color-mix(in srgb, #fff 78%, var(--raid-epic));
   box-shadow:
     0 0 0 2px #fff,
     0 0 0 4px color-mix(in srgb, #000 62%, transparent),
     0 0 18px 7px color-mix(in srgb, var(--raid-epic) 60%, transparent);
 }
 
-.raids-marker.epic.resp-day::after {
+.raids-marker.epic.resp-day .raids-epic-halo {
   animation: raids-epic-pulse 1.5s ease-out infinite;
 }
 
@@ -11047,10 +11195,10 @@ a.mx-link:hover {
 
 .raids-crown-icon {
   display: block;
-  width: 26px;
-  height: 20px;
+  width: 20px;
+  height: 15px;
   fill: currentColor;
-  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--raid-epic) 70%, transparent));
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--raid-epic) 70%, transparent));
 }
 
 .raids-crown-base {
@@ -11268,41 +11416,103 @@ a.mx-link:hover {
   font-size: 15px;
 }
 
-.raids-card-head {
-  display: flex;
-  align-items: stretch;
-  border-bottom: 1px solid var(--line);
-}
-
-.raids-card-art {
+/*
+ * Досье: арт-шапка, строка вкладок и один раздел под ней. Высота карточки
+ * больше не зависит от длины описания и числа дропа — до них добираются
+ * вкладкой, а не прокруткой всей карточки.
+ */
+.raids-card-hero {
   position: relative;
-  flex: none;
-  width: 168px;
-  min-height: 118px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  min-height: 152px;
+  padding: 14px 16px;
   overflow: hidden;
-  background: var(--bg);
+  background: var(--bg-2);
 }
 
-.raids-card-art-img {
+.raids-card-hero-img,
+.raids-card-hero-img.raids-img-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
-  opacity: 0.85;
+  object-position: center 50%;
+  opacity: 0.9;
 }
 
-.raids-card-art::after {
+.raids-card-hero::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent 55%, var(--surface) 100%);
+  z-index: 1;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) 12%, transparent) 0%,
+      color-mix(in srgb, var(--bg-2) 82%, transparent) 40%,
+      var(--surface) 78%
+    ),
+    linear-gradient(0deg, color-mix(in srgb, var(--bg) 62%, transparent), transparent 58%);
   pointer-events: none;
 }
 
-.raids-card-info {
-  flex: 1;
+.raids-card-hero-body {
+  position: relative;
+  z-index: 2;
   min-width: 0;
-  padding: 11px 14px 10px 12px;
+  padding-bottom: 2px;
+}
+
+.raids-card-hero-body h2 {
+  margin: 4px 0 3px;
+  font-size: 26px;
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 14px color-mix(in srgb, #000 60%, transparent);
+}
+
+.raids-card-hero .raids-sub {
+  color: color-mix(in srgb, var(--text) 64%, transparent);
+}
+
+/*
+ * На светлой палитре арт-шапка должна оставаться светлой: иначе тёмный
+ * заголовок спорит с картинкой. Приглушаем арт и усиливаем белую вуаль
+ * слева, сохраняя текстуру.
+ */
+[data-palette='light'] .raids-card-hero-img {
+  opacity: 0.5;
+}
+
+[data-palette='light'] .raids-card-hero::after {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--surface) 58%, transparent) 0%,
+      color-mix(in srgb, var(--surface) 88%, transparent) 42%,
+      var(--surface) 78%
+    ),
+    linear-gradient(0deg, color-mix(in srgb, var(--surface) 55%, transparent), transparent 55%);
+}
+
+[data-palette='light'] .raids-card-hero-body h2 {
+  text-shadow: 0 1px 12px color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+[data-palette='light'] .raids-card-hero .raids-sub {
+  color: var(--muted);
+}
+
+.raids-hero-actions {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 1px auto;
+  align-self: flex-end;
+  justify-content: flex-end;
 }
 
 .raids-kicker {
@@ -11319,13 +11529,6 @@ a.mx-link:hover {
   font-weight: 700;
 }
 
-.raids-card-info h2 {
-  margin: 4px 0 3px;
-  font-size: 24px;
-  line-height: 1.08;
-  letter-spacing: 0.01em;
-}
-
 .raids-sub {
   overflow: hidden;
   color: var(--muted);
@@ -11334,14 +11537,134 @@ a.mx-link:hover {
   white-space: nowrap;
 }
 
-.raids-desc {
-  margin: 7px 0 0;
-  max-height: 72px;
-  overflow: auto;
-  color: var(--muted);
+.raids-card-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 10px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 30%, transparent);
+  scrollbar-width: none;
+}
+
+.raids-card-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.raids-card-tabs button {
+  position: relative;
+  flex: none;
+  padding: 9px 10px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted-dim);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.raids-card-tabs button:hover {
+  color: var(--text);
+}
+
+.raids-card-tabs button.on {
+  color: var(--accent-2);
+}
+
+.raids-card-tabs button.on::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 2px;
+  background: var(--accent);
+}
+
+.raids-card-tabs button span {
+  margin-left: 4px;
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+}
+
+.raids-card-tabs button.on span {
+  color: var(--accent-2);
+  opacity: 0.7;
+}
+
+.raids-card-tabbody {
+  min-height: 130px;
+}
+
+.raids-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.raids-card-grid .raids-card-col {
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+.raids-card-grid .raids-card-col + .raids-card-col {
+  border-left: 1px solid var(--line);
+}
+
+.raids-tab-section {
+  padding: 12px 14px 14px;
+}
+
+.raids-tab-section > .raids-label:first-child {
+  margin-top: 0;
+}
+
+.raids-tab-section .raids-drops {
+  max-height: 420px;
+}
+
+.raids-tab-section .raids-skills {
+  max-height: 380px;
+}
+
+.raids-about-text {
+  margin: 0;
+  max-width: 780px;
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.raids-about-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 9px 16px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.raids-about-facts span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.raids-about-facts small {
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.raids-about-facts b {
+  overflow: hidden;
   font-size: 11.5px;
-  line-height: 1.45;
-  overscroll-behavior: contain;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .raids-actions {
@@ -11356,20 +11679,6 @@ a.mx-link:hover {
   padding: 6px 10px;
   font-size: 12.5px;
   border-radius: 7px;
-}
-
-.raids-card-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-}
-
-.raids-card-col {
-  min-width: 0;
-  padding: 12px 14px;
-}
-
-.raids-card-col + .raids-card-col {
-  border-left: 1px solid var(--line);
 }
 
 .raids-label {
@@ -11766,18 +12075,143 @@ a.mx-link:hover {
 }
 
 /*
- * Выбор дропа в окне «убит нами». Предметы идут сеткой с иконками:
- * так список из десятков строк не превращается в длинную простыню.
+ * Выбор дропа в окне «убит нами». Группы идут карточками: в каждой можно
+ * выбрать только один предмет, поэтому поле количества стоит рядом с
+ * выбранным, а не отдельной строкой внизу. Сетка держит десятки предметов
+ * компактно, но на телефоне превращается в один столбец.
  */
-.raids-drop-pick {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 5px;
-  max-height: 280px;
-  margin-top: 8px;
+.modal.raids-drop-modal {
+  width: min(780px, 100%);
+  max-width: 780px;
+}
+
+.raids-drop-none {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.raids-drop-none:hover {
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.raids-drop-none.on {
+  border-color: color-mix(in srgb, #f2c14e 70%, transparent);
+  background: color-mix(in srgb, #f2c14e 10%, transparent);
+}
+
+.raids-drop-none b {
+  display: block;
+  font-size: 11.5px;
+}
+
+.raids-drop-none small {
+  display: block;
+  color: var(--muted-dim);
+  font-size: 9.5px;
+}
+
+.raids-drop-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: min(50vh, 420px);
   overflow: auto;
   overscroll-behavior: contain;
   padding-right: 2px;
+}
+
+.raids-drop-group-card {
+  padding: 6px 7px 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg-2) 52%, transparent);
+}
+
+.raids-drop-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.raids-drop-group-head span {
+  color: var(--accent-2);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.raids-drop-group-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.raids-drop-slot {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+
+.raids-drop-slot .raids-drop-choice {
+  flex: 1;
+}
+
+/*
+ * Выбранный предмет занимает две колонки: рядом с ним появляется поле
+ * количества, и в одной колонке длинное имя обрезалось бы многоточием.
+ */
+@media (min-width: 721px) {
+  .raids-drop-slot.on {
+    grid-column: span 2;
+  }
+}
+
+.raids-drop-qty {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, #f2c14e 55%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, #f2c14e 8%, transparent);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.raids-drop-qty .input {
+  width: 54px;
+  height: 27px;
+  padding: 0 4px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.raids-drop-summary {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
 }
 
 .raids-drop-choice {
@@ -11843,10 +12277,6 @@ a.mx-link:hover {
   font-size: 12px;
 }
 
-.raids-ours-count {
-  max-width: 140px;
-}
-
 /* ------------------------------------------------------------------ очередь */
 
 .raids-queue {
@@ -11859,16 +12289,120 @@ a.mx-link:hover {
 }
 
 .raids-timeline {
-  padding: 10px 10px 4px;
+  padding: 9px 10px 5px;
 }
 
-.raids-axis {
+/*
+ * Масштаб очереди. Цифры в кнопках считаются сразу для всех видов, чтобы
+ * было видно, где что появится, не переключаясь туда-обратно. Это тот же
+ * приём, что у вкладок хроники.
+ */
+.raids-tl-tabs {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 4px;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.raids-tl-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
   color: var(--muted-dim);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.raids-tl-tabs button span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--muted);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
   font-size: 8.5px;
+  line-height: 1;
+}
+
+.raids-tl-tabs button:hover {
+  color: var(--muted);
+}
+
+.raids-tl-tabs button.on {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-2);
+}
+
+.raids-tl-tabs button.on span {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent-2);
+}
+
+/*
+ * Ось в две строки: сверху дата, снизу время. Одна строка «3 дек 18:00»
+ * на узкой панели сталкивалась с соседним делением; двухстрочная подпись
+ * вдвое уже и читается как настоящая шкала.
+ */
+.raids-tl-axis {
+  position: relative;
+  height: 25px;
+  margin-bottom: 4px;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+}
+
+.raids-tl-tick {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  line-height: 1.05;
+}
+
+.raids-tl-tick small {
+  min-height: 9px;
+  color: var(--muted-dim);
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+}
+
+.raids-tl-tick b {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.raids-tl-tick.start {
+  align-items: flex-start;
+  transform: none;
+}
+
+.raids-tl-tick.end {
+  align-items: flex-end;
+  transform: translateX(-100%);
+}
+
+.raids-tl-tick.now small {
+  color: var(--accent);
+  opacity: 0.72;
+}
+
+.raids-tl-tick.now b {
+  color: var(--accent-2);
+  font-weight: 700;
 }
 
 .raids-track {
@@ -11877,23 +12411,32 @@ a.mx-link:hover {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 5px;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent calc(25% - 1px),
-      color-mix(in srgb, var(--line) 70%, transparent) calc(25% - 1px),
-      color-mix(in srgb, var(--line) 70%, transparent) 25%
-    ),
-    color-mix(in srgb, var(--bg) 60%, transparent);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+
+.raids-tl-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--line) 78%, transparent);
 }
 
 .raids-bar {
   position: absolute;
-  height: 6px;
-  border-radius: 3px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
   background: var(--warn);
   opacity: 0.78;
+  cursor: pointer;
+  transition: opacity 0.12s, filter 0.12s;
+}
+
+.raids-bar:hover {
+  opacity: 1;
+  filter: brightness(1.25);
 }
 
 .raids-bar.open {
@@ -11902,6 +12445,37 @@ a.mx-link:hover {
 
 .raids-bar.overdue {
   background: var(--err);
+}
+
+/*
+ * Пересчитанное окно — не точный диапазон, а догадка. Полоса становится
+ * полупрозрачной и штрихованной, чтобы её нельзя было спутать с обычной.
+ */
+.raids-bar.potential {
+  border: 1px dashed color-mix(in srgb, var(--text) 45%, transparent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, #fff 38%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+  opacity: 0.62;
+}
+
+.raids-bar.selected {
+  outline: 1px solid #fff;
+  outline-offset: 1px;
+}
+
+.raids-bar-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
 }
 
 .raids-now {
@@ -11914,6 +12488,21 @@ a.mx-link:hover {
   box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
+.raids-tl-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  color: var(--muted-dim);
+  font-size: 9px;
+}
+
+.raids-tl-due {
+  color: var(--err);
+  font-weight: 600;
+}
+
 .raids-queue-list {
   flex: 1 1 auto;
   min-height: 60px;
@@ -11922,10 +12511,19 @@ a.mx-link:hover {
   padding: 0 8px 8px;
 }
 
+/*
+ * Строка очереди в три полосы: имя, окно целиком и служебная строка.
+ * Раньше окно стояло справа и отнимало у имени половину ширины — длинные
+ * названия и «8 часов ± 2 часа» переносились на вторую строку и путались.
+ */
 .raids-qitem {
   display: grid;
-  grid-template-columns: 6px minmax(0, 1fr) auto auto;
-  gap: 7px;
+  grid-template-columns: 6px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'dot name actions'
+    'dot window window'
+    'dot meta status';
+  gap: 1px 7px;
   align-items: center;
   padding: 7px 4px;
   border-bottom: 1px solid var(--line);
@@ -11937,46 +12535,112 @@ a.mx-link:hover {
   background: color-mix(in srgb, var(--accent) 5%, transparent);
 }
 
+.raids-qitem.potential {
+  background: color-mix(in srgb, var(--warn) 4%, transparent);
+}
+
 .raids-qitem:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: -1px;
 }
 
+.raids-qitem .raids-qdot {
+  grid-area: dot;
+  align-self: start;
+  margin-top: 6px;
+}
+
+.raids-qitem .raids-qactions {
+  grid-area: actions;
+  align-self: start;
+}
+
+.raids-qname,
+.raids-qtime {
+  display: contents;
+}
+
 .raids-qname b {
+  grid-area: name;
   display: block;
   overflow: hidden;
   font-size: 12px;
+  line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .raids-qname small {
+  grid-area: meta;
   display: block;
+  min-width: 0;
+  overflow: hidden;
   color: var(--muted-dim);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
   font-size: 9.5px;
-  line-height: 1.3;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.raids-qtime {
-  min-width: 0;
-  text-align: right;
-}
-
-.raids-qtime b {
-  display: block;
-  color: var(--accent-2);
-  font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 10.5px;
+/*
+ * Пересчитанное окно в списке: подпись и лёгкая плашка. Красная точка
+ * остаётся, потому что босс всё ещё просрочен, но «≈» и «потенц. респ»
+ * не дают принять диапазон за точное окно.
+ */
+.raids-qpotential {
+  margin-left: 4px;
+  padding: 0 5px;
+  border: 1px dashed color-mix(in srgb, var(--warn) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--warn);
+  font-family: inherit;
+  font-size: 8.5px;
+  font-style: normal;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.raids-qtime small {
+.raids-qitem.potential .raids-qtime b {
+  color: var(--warn);
+}
+
+.raids-potential-note {
+  margin: 7px 0 0;
+  padding: 5px 8px;
+  border-left: 2px solid var(--warn);
+  border-radius: 0 5px 5px 0;
+  background: color-mix(in srgb, var(--warn) 10%, transparent);
+  color: var(--warn);
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.raids-qtime b {
+  grid-area: window;
   display: block;
-  margin-top: 2px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-qtime small {
+  grid-area: status;
+  display: block;
+  overflow: hidden;
   color: var(--muted);
   font-size: 9.5px;
+  line-height: 1.3;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .raids-qempty {
@@ -12269,41 +12933,19 @@ a.mx-link:hover {
     max-height: 420px;
   }
 
-  .raids-card-body {
+  .raids-card-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .raids-card-col + .raids-card-col {
+  .raids-card-grid .raids-card-col + .raids-card-col {
     border-top: 1px solid var(--line);
     border-left: 0;
   }
 }
 
 @media (max-width: 720px) {
-  .raids-filter-count {
-    margin-left: 0;
-  }
-
-  .raids-card-head {
-    flex-direction: column;
-  }
-
-  .raids-card-art {
-    width: 100%;
-    height: 130px;
-    min-height: 0;
-  }
-
-  .raids-card-art::after {
-    background: linear-gradient(180deg, transparent 45%, var(--surface) 100%);
-  }
-
   .raids-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .raids-card-info h2 {
-    font-size: 19px;
   }
 
   .raids-map-scroll {
@@ -12314,6 +12956,7 @@ a.mx-link:hover {
 /* Карта и очередь не дёргаются при системном «меньше движения». */
 @media (prefers-reduced-motion: reduce) {
   .raids-marker::after,
+  .raids-marker.epic.resp-day .raids-epic-halo,
   .raids-marker.epic.resp-day .raids-crown-icon {
     animation: none;
   }

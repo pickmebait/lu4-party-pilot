@@ -73,6 +73,9 @@ import { migrateTwoHanded, twoHandedIds } from './migrations'
 import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
 
 /**
+ * Версия 14: у отметки рейда может быть несколько дропов — по одному из
+ * каждой группы. Старое поле drop переносится в drops при чтении.
+ *
  * Версия 13: у отметок рейдов появились «убит нами», дроп и пересчёт окна,
  * а у пати — избранные боссы.
  *
@@ -98,7 +101,7 @@ import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 13
+export const DB_VERSION = 14
 
 /**
  * Сколько записей об изменении хранится.
@@ -185,6 +188,28 @@ function normalizeRaidDrop(raw: unknown): RaidKillDrop | null {
   return { name, count, icon, grade }
 }
 
+/**
+ * Список дропа из базы: новый массив плюс старое одиночное поле.
+ *
+ * Один предмет не может выпасть дважды из разных групп, поэтому дубли по
+ * названию склеиваются. Потолок в 50 предметов защищает от испорченной базы
+ * и совпадает с лимитом истории убийств.
+ */
+function normalizeRaidDrops(rawDrops: unknown, rawDrop?: unknown): RaidKillDrop[] {
+  const source = Array.isArray(rawDrops) ? [...rawDrops] : []
+  if (rawDrop !== undefined) source.push(rawDrop)
+  const out: RaidKillDrop[] = []
+  const seen = new Set<string>()
+  for (const raw of source) {
+    const drop = normalizeRaidDrop(raw)
+    if (!drop || seen.has(drop.name)) continue
+    seen.add(drop.name)
+    out.push(drop)
+    if (out.length >= 50) break
+  }
+  return out
+}
+
 function normalizeRaids(raw: unknown): RaidsState {
   const итог: RaidsState = { kills: {}, accounts: {}, favorites: [] }
   if (!raw || typeof raw !== 'object') return итог
@@ -205,10 +230,10 @@ function normalizeRaids(raw: unknown): RaidsState {
           const k = item as Partial<RaidKill>
           const ts = typeof k.ts === 'string' ? Date.parse(k.ts) : Number.NaN
           if (Number.isFinite(ts)) {
-            const drop = normalizeRaidDrop(k.drop)
+            const drops = normalizeRaidDrops(k.drops, k.drop)
             запись = { ts: new Date(ts).toISOString() }
-            if (k.ours === true || drop) запись.ours = true
-            if (drop) запись.drop = drop
+            if (k.ours === true || drops.length) запись.ours = true
+            if (drops.length) запись.drops = drops
             const пересчёт = Math.trunc(Number(k.recalc))
             if (Number.isFinite(пересчёт) && пересчёт > 0) {
               запись.recalc = Math.min(RAID_RECALC_MAX, пересчёт)
@@ -223,7 +248,16 @@ function normalizeRaids(raw: unknown): RaidsState {
           continue
         }
         if (запись.ours) было.ours = true
-        if (запись.drop) было.drop = запись.drop
+        if (запись.drops?.length) {
+          const имена = new Set((было.drops ?? []).map((drop) => drop.name))
+          for (const drop of запись.drops) {
+            if (имена.has(drop.name)) continue
+            имена.add(drop.name)
+            if (!было.drops) было.drops = []
+            было.drops.push(drop)
+            if (было.drops.length >= 50) break
+          }
+        }
         const пересчёт = Math.max(было.recalc ?? 0, запись.recalc ?? 0)
         if (пересчёт > 0) было.recalc = пересчёт
       }
@@ -1893,6 +1927,20 @@ function cleanRaidDrop(drop: RaidKillDrop): RaidKillDrop | null {
   }
 }
 
+/** Список дропа перед записью: чистим и склеиваем повторы по названию. */
+function cleanRaidDrops(drops: readonly RaidKillDrop[]): RaidKillDrop[] {
+  const out: RaidKillDrop[] = []
+  const seen = new Set<string>()
+  for (const drop of drops) {
+    const clean = cleanRaidDrop(drop)
+    if (!clean || seen.has(clean.name)) continue
+    seen.add(clean.name)
+    out.push(clean)
+    if (out.length >= 50) break
+  }
+  return out
+}
+
 /**
  * Отметить убийство как «наше» и запомнить выпавший дроп.
  *
@@ -1903,7 +1951,7 @@ function cleanRaidDrop(drop: RaidKillDrop): RaidKillDrop | null {
 export function setRaidKillOurs(
   bossId: number,
   ts: string,
-  drop: RaidKillDrop | null,
+  drops: readonly RaidKillDrop[],
 ): void {
   const key = String(bossId)
   const было = db.raids.kills[key] ?? []
@@ -1912,8 +1960,8 @@ export function setRaidKillOurs(
   const старый = было[index]
   const запись: RaidKill = { ts: старый.ts, ours: true }
   if (старый.recalc) запись.recalc = старый.recalc
-  const чистый = drop ? cleanRaidDrop(drop) : null
-  if (чистый) запись.drop = чистый
+  const чистые = cleanRaidDrops(drops)
+  if (чистые.length) запись.drops = чистые
   const kills = {
     ...db.raids.kills,
     [key]: было.map((kill, i) => (i === index ? запись : kill)),

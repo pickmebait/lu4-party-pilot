@@ -12,7 +12,6 @@ import { useAccess, useOwnCharName } from '@/lib/access'
 import {
   DEFAULT_NICK_COLOR,
   RAID_NICK_COLORS,
-  flatRaidDrops,
   isRaidEpic,
   lastRaidKill,
   raidCanMark,
@@ -23,17 +22,25 @@ import {
   raidEpicToday,
   raidInputInstant,
   raidInputValue,
+  raidIsPotential,
   raidKillChronicle,
+  raidKillDrops,
   raidMarkerLayout,
   raidMatches,
+  raidQueueRange,
   raidStatus,
+  raidTimelineSpan,
+  raidTimelineTicks,
   raidWindowDay,
   raidWindowLabel,
   safeNickColor,
   useRaids,
+  RAID_QUEUE_RANGES,
   type RaidBoss,
   type RaidDropGroup,
+  type RaidDropItem,
   type RaidPalkaFilter,
+  type RaidQueueRange,
   type RaidStatus,
 } from '@/lib/raids'
 import {
@@ -86,6 +93,9 @@ const MAP_ZOOM_MIN = 1
 const MAP_ZOOM_MAX = 5
 const MAP_ZOOM_DEFAULT = 3
 const MAP_ZOOM_STEP = 0.5
+
+/** Вкладки карточки: досье не растёт в высоту, а листается разделами. */
+type RaidCardTab = 'respawn' | 'drops' | 'skills' | 'about'
 
 /** Прицел для быстрой отметки убийства в ростре. */
 function CrosshairIcon() {
@@ -149,6 +159,25 @@ function statLabel(value: unknown): string {
   return typeof value === 'number' && Number.isFinite(value)
     ? value.toLocaleString('ru-RU')
     : '—'
+}
+
+/** Компактный респаун для очереди: «8 ± 2 ч» вместо «8 часов ± 2 часа». */
+function respawnShort(boss: RaidBoss): string {
+  const respawn = boss.respawn
+  if (respawn?.type === 'interval' && respawn.hours) {
+    return respawn.varianceHours
+      ? `${respawn.hours} ± ${respawn.varianceHours} ч`
+      : `${respawn.hours} ч`
+  }
+  return respawn?.text || '—'
+}
+
+/** Короткая строка дропа: «Sword × 2, Ring +1». */
+function dropLine(drops: readonly RaidKillDrop[], max = 2): string {
+  const shown = drops
+    .slice(0, max)
+    .map((drop) => `${drop.name}${drop.count > 1 ? ` × ${drop.count}` : ''}`)
+  return `${shown.join(', ')}${drops.length > max ? ` +${drops.length - max}` : ''}`
 }
 
 /** Уровень из поля: только цифры, 0–80. Пустое поле — фильтра нет. */
@@ -277,10 +306,12 @@ function KillModal({ boss, onClose }: { boss: RaidBoss; onClose: () => void }) {
 }
 
 /**
- * Окно «убит нами»: выбрать выпавший дроп и его количество.
+ * Окно «убит нами»: выбрать дроп по группам и его количество.
  *
- * Список предметов — из справочника босса. Ссылки на вики здесь не нужны:
- * в хронике важен сам дроп, а URL остаётся в `raids.json` для сбора данных.
+ * В каждой группе может выпасть только один предмет, поэтому выбор идёт
+ * радиокнопками внутри группы, а не общим списком. Количество задаётся у
+ * выбранного предмета. «Без дропа» очищает весь выбор, но отметка остаётся
+ * нашей и попадает в KPI.
  */
 function OursModal({
   boss,
@@ -291,52 +322,100 @@ function OursModal({
   kill: RaidKill
   onClose: () => void
 }) {
-  const items = useMemo(() => {
-    const seen = new Set<string>()
-    const out: { name: string; icon: string | null; grade: string; chance: string }[] = []
-    for (const item of flatRaidDrops(boss)) {
-      if (!item.name || seen.has(item.name)) continue
-      seen.add(item.name)
-      out.push({ name: item.name, icon: item.icon, grade: item.grade, chance: item.chance })
+  /*
+   * Группы справочника плюс предметы из старой отметки, которых уже нет в
+   * списке: иначе при редактировании сохранённый дроп молча исчез бы.
+   */
+  const groups = useMemo(() => {
+    const base: { index: number; chance: number | null; items: RaidDropItem[] }[] = []
+    for (const group of boss.drops?.groups ?? []) {
+      if (!group.items?.length) continue
+      base.push({ index: base.length, chance: group.chance, items: group.items })
+    }
+    const known = new Set(base.flatMap((group) => group.items.map((item) => item.name)))
+    const extra = raidKillDrops(kill).filter((drop) => drop.name && !known.has(drop.name))
+    if (extra.length) {
+      base.push({
+        index: base.length,
+        chance: null,
+        items: extra.map((drop) => ({
+          name: drop.name,
+          grade: drop.grade,
+          icon: drop.icon,
+          count: '',
+          chance: '',
+          chanceValue: null,
+          effectiveChance: null,
+          url: null,
+        })),
+      })
+    }
+    return base
+  }, [boss, kill])
+
+  interface Pick {
+    name: string
+    count: string
+  }
+  type Picks = Record<number, Pick>
+
+  const [picks, setPicks] = useState<Picks>(() => {
+    const out: Picks = {}
+    for (const drop of raidKillDrops(kill)) {
+      const group = groups.find(
+        (item) => !out[item.index] && item.items.some((entry) => entry.name === drop.name),
+      )
+      if (group) out[group.index] = { name: drop.name, count: String(drop.count) }
     }
     return out
-  }, [boss])
-
-  const [dropName, setDropName] = useState(kill.drop?.name ?? '')
-  const [count, setCount] = useState(() => String(kill.drop?.count ?? 1))
+  })
   const [error, setError] = useState('')
   useEscape(onClose)
 
-  const выбранный = items.find((item) => item.name === dropName) ?? null
+  const chosen = groups.flatMap((group) => {
+    const pick = picks[group.index]
+    if (!pick) return []
+    const item = group.items.find((entry) => entry.name === pick.name)
+    return item ? [{ group, item, pick }] : []
+  })
+  const total = chosen.reduce((sum, row) => sum + (Number(row.pick.count) || 0), 0)
+
+  const choose = (groupIndex: number, item: RaidDropItem) => {
+    setPicks((prev) => {
+      const current = prev[groupIndex]
+      if (current?.name === item.name) {
+        const next = { ...prev }
+        delete next[groupIndex]
+        return next
+      }
+      return { ...prev, [groupIndex]: { name: item.name, count: '1' } }
+    })
+    setError('')
+  }
 
   const save = () => {
-    if (dropName && !выбранный && kill.drop?.name !== dropName) {
-      setError('Выберите дроп из списка или отметьте «Без дропа».')
-      return
-    }
-    const число = Math.trunc(Number(count))
-    if (dropName && (!Number.isFinite(число) || число < 1)) {
-      setError('Количество должно быть больше нуля.')
-      return
-    }
-    let drop: RaidKillDrop | null = null
-    if (dropName) {
-      const источник = выбранный ?? kill.drop
-      drop = {
-        name: dropName,
-        count: Math.max(1, Math.min(99_999, число || 1)),
-        icon: источник?.icon ?? null,
-        grade: источник?.grade ?? '',
+    const drops: RaidKillDrop[] = []
+    for (const { item, pick } of chosen) {
+      const number = Math.trunc(Number(pick.count))
+      if (!Number.isFinite(number) || number < 1) {
+        setError(`Укажите количество для «${item.name}».`)
+        return
       }
+      drops.push({
+        name: item.name,
+        count: Math.max(1, Math.min(99_999, number)),
+        icon: item.icon,
+        grade: item.grade,
+      })
     }
-    setRaidKillOurs(boss.id, kill.ts, drop)
+    setRaidKillOurs(boss.id, kill.ts, drops)
     onClose()
   }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
-        className="modal small"
+        className="modal small raids-drop-modal"
         role="dialog"
         aria-modal="true"
         aria-label="Убит нами"
@@ -344,56 +423,98 @@ function OursModal({
       >
         <h3>Убит нами — {boss.name}</h3>
         <p className="hint">
-          Отметьте дроп, который выпал пати. Такие убийства подсвечиваются в хронике и
+          В каждой группе можно выбрать только один предмет. Количество — то,
+          что реально выпало пати. Такие убийства подсвечиваются в хронике и
           попадают в KPI «Убито РБ».
         </p>
 
-        <div className="raids-drop-pick">
-          <button
-            type="button"
-            className={`raids-drop-choice${!dropName ? ' on' : ''}`}
-            onClick={() => {
-              setDropName('')
-              setError('')
-            }}
-          >
-            <span className="raids-drop-choice-fallback">—</span>
-            <span>Без дропа</span>
-          </button>
-          {items.map((item) => (
-            <button
-              key={item.name}
-              type="button"
-              className={`raids-drop-choice${dropName === item.name ? ' on' : ''}`}
-              onClick={() => {
-                setDropName(item.name)
-                setError('')
-              }}
-              title={`${item.name}${item.chance ? ` · ${item.chance}` : ''}`}
-            >
-              <RaidImage src={item.icon} name={item.name} className="raids-drop-choice-icon" />
-              <span>{item.name}</span>
-              {item.chance && <small>{item.chance}</small>}
-            </button>
+        <button
+          type="button"
+          className={`raids-drop-none${chosen.length ? '' : ' on'}`}
+          aria-pressed={!chosen.length}
+          onClick={() => {
+            setPicks({})
+            setError('')
+          }}
+        >
+          <span className="raids-drop-choice-fallback">—</span>
+          <span>
+            <b>Без дропа</b>
+            <small>Сохранить отметку без предметов</small>
+          </span>
+        </button>
+
+        <div className="raids-drop-groups">
+          {groups.map((group, index) => (
+            <section key={group.index} className="raids-drop-group-card">
+              <div className="raids-drop-group-head">
+                Группа {index + 1}
+                {group.chance !== null && <span>{group.chance}%</span>}
+              </div>
+              <div className="raids-drop-group-items">
+                {group.items.map((item) => {
+                  const pick = picks[group.index]
+                  const isPicked = pick?.name === item.name
+                  return (
+                    <div
+                      key={`${item.name}-${item.grade}`}
+                      className={`raids-drop-slot${isPicked ? ' on' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        className={`raids-drop-choice${isPicked ? ' on' : ''}`}
+                        aria-pressed={isPicked}
+                        onClick={() => choose(group.index, item)}
+                        title={`${item.name}${item.chance ? ` · ${item.chance}` : ''}`}
+                      >
+                        <RaidImage
+                          src={item.icon}
+                          name={item.name}
+                          className="raids-drop-choice-icon"
+                        />
+                        <span>{item.name}</span>
+                        {item.chance && <small>{item.chance}</small>}
+                      </button>
+                      {isPicked && (
+                        <label className="raids-drop-qty">
+                          <span>шт.</span>
+                          <input
+                            className="input"
+                            type="number"
+                            min={1}
+                            max={99_999}
+                            inputMode="numeric"
+                            value={pick.count}
+                            onChange={(event) => {
+                              const value = event.target.value
+                              setPicks((prev) => ({
+                                ...prev,
+                                [group.index]: { name: item.name, count: value },
+                              }))
+                              setError('')
+                            }}
+                          />
+                        </label>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            </section>
           ))}
-          {!items.length && <p className="raids-note">У этого босса дроп не указан.</p>}
+          {!groups.length && (
+            <p className="raids-note">
+              У этого босса дроп не указан — сохраните отметку без дропа.
+            </p>
+          )}
         </div>
 
-        {dropName && (
-          <label className="raids-field">
-            <span>Количество</span>
-            <input
-              className="input raids-ours-count"
-              type="number"
-              min={1}
-              max={99_999}
-              value={count}
-              onChange={(event) => {
-                setCount(event.target.value)
-                setError('')
-              }}
-            />
-          </label>
+        {chosen.length > 0 && (
+          <p className="raids-drop-summary">
+            Выбрано: {chosen.length}{' '}
+            {chosen.length === 1 ? 'предмет' : chosen.length < 5 ? 'предмета' : 'предметов'}
+            {total > 0 ? ` · ${total} шт.` : ''}
+          </p>
         )}
         {error && <p className="raids-error">{error}</p>}
 
@@ -609,8 +730,14 @@ export function RaidsView() {
   const [query, setQuery] = useState('')
   const [onlyTracked, setOnlyTracked] = useState(false)
   const [palka, setPalka] = useState<RaidPalkaFilter>('all')
+  const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [onlyEpic, setOnlyEpic] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(
+    () => typeof window === 'undefined' || window.matchMedia('(min-width: 761px)').matches,
+  )
 
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [cardTab, setCardTab] = useState<RaidCardTab>('respawn')
   const [mapOpen, setMapOpen] = useState(true)
   const [queueOpen, setQueueOpen] = useState(true)
   const [zoom, setZoom] = useState(MAP_ZOOM_DEFAULT)
@@ -620,6 +747,7 @@ export function RaidsView() {
   const [killBoss, setKillBoss] = useState<RaidBoss | null>(null)
   const [accountBoss, setAccountBoss] = useState<RaidBoss | null>(null)
   const [chronicleTab, setChronicleTab] = useState<'all' | 'ours'>('all')
+  const [queueRange, setQueueRange] = useState<RaidQueueRange>('24h')
   const [oursKill, setOursKill] = useState<{ boss: RaidBoss; kill: RaidKill } | null>(null)
 
   const cardRef = useRef<HTMLElement | null>(null)
@@ -777,17 +905,112 @@ export function RaidsView() {
     }
   }, [bosses, kills, now])
 
+  /*
+   * Масштаб очереди. Счётчики считаются для всех четырёх видов сразу: они
+   * стоят в переключателе, и человек должен видеть, где что появится, не
+   * переключаясь туда-обратно. Просроченные в цифру не входят: они видны
+   * в любом масштабе и считаются отдельно под шкалой, иначе все четыре
+   * вкладки показывали бы одно и то же число.
+   */
+  const rangeCounts = useMemo(() => {
+    const counts = {} as Record<RaidQueueRange, number>
+    for (const meta of RAID_QUEUE_RANGES) {
+      const end = meta.hours ? now + meta.hours * 3_600_000 : Number.POSITIVE_INFINITY
+      counts[meta.key] = derived.queue.filter(
+        ({ status }) =>
+          status.kind !== 'overdue' &&
+          status.window !== null &&
+          status.window.start <= end,
+      ).length
+    }
+    return counts
+  }, [derived.queue, now])
+
+  const queueRows = useMemo(
+    () => raidQueueRange(derived.queue, queueRange, now),
+    [derived.queue, queueRange, now],
+  )
+
+  const timelineSpan = useMemo(
+    () => raidTimelineSpan(queueRange, derived.queue, now),
+    [queueRange, derived.queue, now],
+  )
+
+  const timelineTicks = useMemo(
+    () => raidTimelineTicks(now, timelineSpan),
+    [now, timelineSpan],
+  )
+
+  /*
+   * Полосы на шкале. Окно, начавшееся до «сейчас», показываем от левого края;
+   * полосы раскладываем по дорожкам, чтобы соседние окна не перекрывались.
+   * Просроченные сюда не попадают: для них в списке есть красная отметка и
+   * кнопка пересчёта, а рисовать окно в прошлом на шкале «вперёд» нельзя.
+   */
+  const timelineBars = useMemo(() => {
+    const end = now + timelineSpan
+    const laneEnds: number[] = []
+    const bars: {
+      boss: RaidBoss
+      status: RaidStatus
+      left: number
+      width: number
+      lane: number
+    }[] = []
+    for (const { boss, status } of queueRows) {
+      const window = status.window
+      if (!window) continue
+      const start = Math.max(now, window.start)
+      const stop = Math.min(end, window.end)
+      if (stop <= start) continue
+      const gap = Math.max(15 * 60_000, timelineSpan * 0.004)
+      let lane = laneEnds.findIndex((last) => last + gap <= start)
+      if (lane < 0) {
+        lane = laneEnds.length
+        laneEnds.push(stop)
+      } else {
+        laneEnds[lane] = stop
+      }
+      bars.push({
+        boss,
+        status,
+        left: ((start - now) / timelineSpan) * 100,
+        width: Math.max(0.9, ((stop - start) / timelineSpan) * 100),
+        lane,
+      })
+    }
+    return { bars, lanes: Math.max(1, laneEnds.length) }
+  }, [queueRows, now, timelineSpan])
+
+  const overdueCount = queueRows.filter((row) => row.status.kind === 'overdue').length
+
   const visible = useMemo(
     () =>
-      bosses.filter((boss) =>
-        raidMatches(
-          boss,
-          { from, to, band, query, onlyTracked, palka },
-          derived.statuses.get(boss.id)?.kill != null,
-          Boolean(accounts[String(boss.id)]),
-        ),
+      bosses.filter(
+        (boss) =>
+          (!onlyFavorites || favoriteSet.has(String(boss.id))) &&
+          (!onlyEpic || isRaidEpic(boss)) &&
+          raidMatches(
+            boss,
+            { from, to, band, query, onlyTracked, palka },
+            derived.statuses.get(boss.id)?.kill != null,
+            Boolean(accounts[String(boss.id)]),
+          ),
       ),
-    [bosses, from, to, band, query, onlyTracked, palka, accounts, derived.statuses],
+    [
+      bosses,
+      from,
+      to,
+      band,
+      query,
+      onlyTracked,
+      palka,
+      onlyFavorites,
+      onlyEpic,
+      favoriteSet,
+      accounts,
+      derived.statuses,
+    ],
   )
 
   /*
@@ -805,22 +1028,6 @@ export function RaidsView() {
       }),
     [visible, favoriteSet],
   )
-
-  const groups = useMemo(() => {
-    const out: { key: string; label: string; bosses: RaidBoss[] }[] = []
-    for (const boss of sortedVisible) {
-      const favorite = favoriteSet.has(String(boss.id))
-      const key = favorite ? '__favorites' : (boss.band?.key ?? 'unknown')
-      const label = favorite ? 'Избранное' : (boss.band?.label ?? 'Без уровня')
-      const last = out[out.length - 1]
-      if (!last || last.key !== key) {
-        out.push({ key, label, bosses: [boss] })
-      } else {
-        last.bosses.push(boss)
-      }
-    }
-    return out
-  }, [sortedVisible, favoriteSet])
 
   const bandCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -878,7 +1085,19 @@ export function RaidsView() {
     setQuery('')
     setOnlyTracked(false)
     setPalka('all')
+    setOnlyFavorites(false)
+    setOnlyEpic(false)
   }
+
+  const activeFilterCount =
+    (band !== null || from !== null || to !== null ? 1 : 0) +
+    (onlyTracked ? 1 : 0) +
+    (palka !== 'all' ? 1 : 0) +
+    (onlyFavorites ? 1 : 0) +
+    (onlyEpic ? 1 : 0)
+
+  /* Esc закрывает панель фильтров; на телефоне она ведёт себя как шторка. */
+  useEscape(() => setFiltersOpen(false))
 
   const choose = (id: number) => {
     setSelectedId(id)
@@ -1001,7 +1220,7 @@ export function RaidsView() {
             />
           </div>
 
-          <div className="raids-filters">
+          <div className={`raids-filters${filtersOpen ? ' sheet-open' : ''}`}>
             <div className="raids-filter-row">
               <input
                 className="input raids-search"
@@ -1012,86 +1231,232 @@ export function RaidsView() {
                 autoComplete="off"
               />
 
-              <div className="raids-range">
-                <span>уровень</span>
-                <input
-                  className="input raids-level-input"
-                  inputMode="numeric"
-                  aria-label="Уровень от"
-                  placeholder="от"
-                  value={from ?? ''}
-                  onChange={(event) => {
-                    setFrom(levelOf(event.target.value))
-                    setBand(null)
+              <button
+                type="button"
+                className={`btn raids-filter-toggle${filtersOpen ? ' on' : ''}`}
+                aria-expanded={filtersOpen}
+                aria-controls="raids-filters"
+                onClick={() => setFiltersOpen((value) => !value)}
+              >
+                Фильтры
+                {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
+              </button>
+            </div>
+
+            <div className="raids-filter-active">
+              {band && (
+                <button
+                  type="button"
+                  className="raids-active-chip"
+                  title="Убрать фильтр по уровню"
+                  onClick={() => setBand(null)}
+                >
+                  {data.bands?.find((item) => item.key === band)?.label ?? band}
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+              {(from !== null || to !== null) && (
+                <button
+                  type="button"
+                  className="raids-active-chip"
+                  title="Убрать диапазон уровней"
+                  onClick={() => {
+                    setFrom(null)
+                    setTo(null)
                   }}
-                />
-                <span>—</span>
-                <input
-                  className="input raids-level-input"
-                  inputMode="numeric"
-                  aria-label="Уровень до"
-                  placeholder="до"
-                  value={to ?? ''}
-                  onChange={(event) => {
-                    setTo(levelOf(event.target.value))
-                    setBand(null)
-                  }}
-                />
-              </div>
-
-              <div className="raids-chips">
-                {(data.bands ?? []).map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    className={`chip raids-chip${band === item.key ? ' on' : ''}`}
-                    onClick={() => {
-                      setBand(band === item.key ? null : item.key)
-                      setFrom(null)
-                      setTo(null)
-                    }}
-                    title={`${item.label}: ${bandCounts.get(item.key) ?? 0} боссов`}
-                  >
-                    {item.label}
-                    <span>{bandCounts.get(item.key) ?? 0}</span>
-                  </button>
-                ))}
-              </div>
-
-              <label className="raids-check">
-                <input
-                  type="checkbox"
-                  checked={onlyTracked}
-                  onChange={(event) => setOnlyTracked(event.target.checked)}
-                />
-                Есть данные
-              </label>
-
-              <label className="raids-check">
-                <input
-                  type="checkbox"
-                  checked={palka === 'with'}
-                  onChange={(event) => setPalka(event.target.checked ? 'with' : 'all')}
-                />
-                с палилкой
-              </label>
-
-              <label className="raids-check">
-                <input
-                  type="checkbox"
-                  checked={palka === 'without'}
-                  onChange={(event) => setPalka(event.target.checked ? 'without' : 'all')}
-                />
-                без палилки
-              </label>
-
+                >
+                  {from ?? '…'}–{to ?? '…'}
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+              {onlyTracked && (
+                <button
+                  type="button"
+                  className="raids-active-chip"
+                  title="Показывать всех, не только отмеченных"
+                  onClick={() => setOnlyTracked(false)}
+                >
+                  Есть данные
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+              {palka === 'with' && (
+                <button
+                  type="button"
+                  className="raids-active-chip"
+                  title="Убрать фильтр палилки"
+                  onClick={() => setPalka('all')}
+                >
+                  С палилкой
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+              {palka === 'without' && (
+                <button
+                  type="button"
+                  className="raids-active-chip"
+                  title="Убрать фильтр палилки"
+                  onClick={() => setPalka('all')}
+                >
+                  Без палилки
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+              {onlyFavorites && (
+                <button
+                  type="button"
+                  className="raids-active-chip"
+                  title="Показать всех, не только избранных"
+                  onClick={() => setOnlyFavorites(false)}
+                >
+                  Только избранное
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+              {onlyEpic && (
+                <button
+                  type="button"
+                  className="raids-active-chip"
+                  title="Показать всех, не только эпиков"
+                  onClick={() => setOnlyEpic(false)}
+                >
+                  Только эпики
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+              {!activeFilterCount && (
+                <span className="raids-filter-active-empty">Фильтры не заданы</span>
+              )}
               <span className="raids-filter-count">
                 {visible.length} / {bosses.length}
               </span>
-              <button type="button" className="link-btn" onClick={resetFilters}>
-                сбросить
-              </button>
+              {activeFilterCount > 0 && (
+                <button type="button" className="link-btn" onClick={resetFilters}>
+                  сбросить
+                </button>
+              )}
             </div>
+
+            {filtersOpen && (
+              <>
+                <button
+                  type="button"
+                  className="raids-filter-backdrop"
+                  aria-label="Закрыть фильтры"
+                  onClick={() => setFiltersOpen(false)}
+                />
+                <div className="raids-filter-sheet" id="raids-filters">
+                  <div className="raids-filter-group">
+                    <b>Уровень</b>
+                    <div className="raids-chips">
+                      {(data.bands ?? []).map((item) => (
+                        <button
+                          key={item.key}
+                          type="button"
+                          className={`chip raids-chip${band === item.key ? ' on' : ''}`}
+                          onClick={() => {
+                            setBand(band === item.key ? null : item.key)
+                            setFrom(null)
+                            setTo(null)
+                          }}
+                          title={`${item.label}: ${bandCounts.get(item.key) ?? 0} боссов`}
+                        >
+                          {item.label}
+                          <span>{bandCounts.get(item.key) ?? 0}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <div className="raids-range">
+                      <span>от</span>
+                      <input
+                        className="input raids-level-input"
+                        inputMode="numeric"
+                        aria-label="Уровень от"
+                        placeholder="—"
+                        value={from ?? ''}
+                        onChange={(event) => {
+                          setFrom(levelOf(event.target.value))
+                          setBand(null)
+                        }}
+                      />
+                      <span>до</span>
+                      <input
+                        className="input raids-level-input"
+                        inputMode="numeric"
+                        aria-label="Уровень до"
+                        placeholder="—"
+                        value={to ?? ''}
+                        onChange={(event) => {
+                          setTo(levelOf(event.target.value))
+                          setBand(null)
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="raids-filter-group">
+                    <b>Данные</b>
+                    <label className="raids-check">
+                      <input
+                        type="checkbox"
+                        checked={onlyTracked}
+                        onChange={(event) => setOnlyTracked(event.target.checked)}
+                      />
+                      Есть данные
+                    </label>
+                    <label className="raids-check">
+                      <input
+                        type="checkbox"
+                        checked={palka === 'with'}
+                        onChange={(event) => setPalka(event.target.checked ? 'with' : 'all')}
+                      />
+                      с палилкой
+                    </label>
+                    <label className="raids-check">
+                      <input
+                        type="checkbox"
+                        checked={palka === 'without'}
+                        onChange={(event) => setPalka(event.target.checked ? 'without' : 'all')}
+                      />
+                      без палилки
+                    </label>
+                  </div>
+
+                  <div className="raids-filter-group">
+                    <b>Особые</b>
+                    <label className="raids-check">
+                      <input
+                        type="checkbox"
+                        checked={onlyFavorites}
+                        onChange={(event) => setOnlyFavorites(event.target.checked)}
+                      />
+                      Только избранное
+                    </label>
+                    <label className="raids-check">
+                      <input
+                        type="checkbox"
+                        checked={onlyEpic}
+                        onChange={(event) => setOnlyEpic(event.target.checked)}
+                      />
+                      Только эпики
+                    </label>
+                  </div>
+
+                  <div className="raids-filter-sheet-foot">
+                    <span className="raids-filter-note">
+                      Найдено {visible.length} из {bosses.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="btn primary"
+                      onClick={() => setFiltersOpen(false)}
+                    >
+                      Показать {visible.length}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="raids-main">
@@ -1101,113 +1466,105 @@ export function RaidsView() {
                 <span className="raids-accent">{visible.length}</span>
               </div>
               <div className="raids-roster-list">
-                {groups.map((group) => (
-                  <div key={group.key}>
-                    <div className="raids-band-row">
-                      {group.label}
-                      <span>{group.bosses.length}</span>
-                    </div>
-                    {group.bosses.map((boss) => {
-                      const status = derived.statuses.get(boss.id)
-                      const isSelected = selected?.id === boss.id
-                      const palkaAccount = accounts[String(boss.id)] ?? null
-                      const favorite = favoriteSet.has(String(boss.id))
-                      return (
-                        <div
-                          key={boss.id}
-                          className={`raids-row${isSelected ? ' selected' : ''}`}
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => choose(boss.id)}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault()
-                              choose(boss.id)
+                {sortedVisible.map((boss) => {
+                  const status = derived.statuses.get(boss.id)
+                  const isSelected = selected?.id === boss.id
+                  const palkaAccount = accounts[String(boss.id)] ?? null
+                  const favorite = favoriteSet.has(String(boss.id))
+                  return (
+                    <div
+                      key={boss.id}
+                      className={`raids-row${isSelected ? ' selected' : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => choose(boss.id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault()
+                          choose(boss.id)
+                        }
+                      }}
+                    >
+                      <span className="raids-thumb">
+                        <RaidImage
+                          src={boss.image ?? boss.icon}
+                          name={boss.name}
+                          className="raids-thumb-img"
+                        />
+                      </span>
+                      <span className="raids-row-main">
+                        <span className="raids-row-top">
+                          <button
+                            type="button"
+                            className={`raids-fav${favorite ? ' on' : ''}`}
+                            title={
+                              canEditParty
+                                ? favorite
+                                  ? 'Убрать из избранного'
+                                  : 'Добавить в избранное'
+                                : 'Избранное вносит мастер пати'
                             }
+                            aria-label={
+                              favorite
+                                ? `Убрать из избранного: ${boss.name}`
+                                : `Добавить в избранное: ${boss.name}`
+                            }
+                            aria-pressed={favorite}
+                            disabled={!canEditParty}
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              toggleRaidFavorite(boss.id)
+                            }}
+                            onKeyDown={(event) => event.stopPropagation()}
+                          >
+                            <StarIcon />
+                          </button>
+                          <i className="raids-lv">Lv. {boss.level ?? '—'}</i>
+                          {boss.type && <i className="raids-type">{boss.type}</i>}
+                          <i
+                            className={`raids-palka${palkaAccount ? ' on' : ''}`}
+                            title={
+                              palkaAccount
+                                ? `Палилка: ${palkaAccount.nick || palkaAccount.login || 'указана'}`
+                                : 'Палилка не указана'
+                            }
+                          >
+                            {palkaAccount ? 'палилка' : 'без палилки'}
+                          </i>
+                        </span>
+                        <span className="raids-row-name">{boss.name}</span>
+                        <span className="raids-row-sub">
+                          <i className={`raids-dot ${status?.kind ?? 'unknown'}`} />
+                          {status?.label ?? 'нет данных'} · {boss.respawn?.text || '—'}
+                        </span>
+                      </span>
+                      <span className="raids-quick">
+                        <span className="raids-quick-time">
+                          {status?.window
+                            ? `${raidClock(status.window.start)}–${raidClock(status.window.end)}`
+                            : (status?.short ?? '—')}
+                        </span>
+                        <button
+                          type="button"
+                          className="raids-quick-kill"
+                          title={
+                            canEditParty
+                              ? 'Отметить убийство сейчас'
+                              : 'Отметки вносит мастер пати'
+                          }
+                          aria-label={`Отметить убийство: ${boss.name}`}
+                          disabled={!canEditParty || !raidCanMark(boss)}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            markRaidKill(boss.id)
                           }}
                         >
-                          <span className="raids-thumb">
-                            <RaidImage
-                              src={boss.image ?? boss.icon}
-                              name={boss.name}
-                              className="raids-thumb-img"
-                            />
-                          </span>
-                          <span className="raids-row-main">
-                            <span className="raids-row-top">
-                              <i className="raids-lv">Lv. {boss.level ?? '—'}</i>
-                              {boss.type && <i className="raids-type">{boss.type}</i>}
-                              <button
-                                type="button"
-                                className={`raids-fav${favorite ? ' on' : ''}`}
-                                title={
-                                  canEditParty
-                                    ? favorite
-                                      ? 'Убрать из избранного'
-                                      : 'Добавить в избранное'
-                                    : 'Избранное вносит мастер пати'
-                                }
-                                aria-label={
-                                  favorite
-                                    ? `Убрать из избранного: ${boss.name}`
-                                    : `Добавить в избранное: ${boss.name}`
-                                }
-                                aria-pressed={favorite}
-                                disabled={!canEditParty}
-                                onClick={(event) => {
-                                  event.stopPropagation()
-                                  toggleRaidFavorite(boss.id)
-                                }}
-                                onKeyDown={(event) => event.stopPropagation()}
-                              >
-                                <StarIcon />
-                              </button>
-                              <i
-                                className={`raids-palka${palkaAccount ? ' on' : ''}`}
-                                title={
-                                  palkaAccount
-                                    ? `Палилка: ${palkaAccount.nick || palkaAccount.login || 'указана'}`
-                                    : 'Палилка не указана'
-                                }
-                              >
-                                {palkaAccount ? 'палилка' : 'без палилки'}
-                              </i>
-                            </span>
-                            <span className="raids-row-name">{boss.name}</span>
-                            <span className="raids-row-sub">
-                              <i className={`raids-dot ${status?.kind ?? 'unknown'}`} />
-                              {status?.label ?? 'нет данных'} · {boss.respawn?.text || '—'}
-                            </span>
-                          </span>
-                          <span className="raids-quick">
-                            <span className="raids-quick-time">
-                              {status?.window
-                                ? `${raidClock(status.window.start)}–${raidClock(status.window.end)}`
-                                : (status?.short ?? '—')}
-                            </span>
-                            <button
-                              type="button"
-                              className="raids-quick-kill"
-                              title={
-                                canEditParty
-                                  ? 'Отметить убийство сейчас'
-                                  : 'Отметки вносит мастер пати'
-                              }
-                              aria-label={`Отметить убийство: ${boss.name}`}
-                              disabled={!canEditParty || !raidCanMark(boss)}
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                markRaidKill(boss.id)
-                              }}
-                            >
-                              <CrosshairIcon />
-                            </button>
-                          </span>
-                        </div>
-                      )
-                    })}
-                  </div>
-                ))}
+                          <CrosshairIcon />
+                        </button>
+                      </span>
+                    </div>
+                  )
+                })}
                 {!visible.length && (
                   <div className="raids-roster-empty">
                     Ничего не нашлось.
@@ -1333,7 +1690,13 @@ export function RaidsView() {
                                 onClick={() => choose(boss.id)}
                                 aria-label={`${boss.name} — ${status?.label ?? 'нет данных'}`}
                               >
-                                {epic && <CrownIcon />}
+                                {epic && (
+                                  <>
+                                    <span className="raids-epic-halo" aria-hidden="true" />
+                                    <CrownIcon />
+                                    <span className="raids-epic-dot" aria-hidden="true" />
+                                  </>
+                                )}
                                 <span className="raids-marker-tip">
                                   <b>{boss.name}</b>
                                   <small>
@@ -1400,15 +1763,13 @@ export function RaidsView() {
                 </div>
               ) : (
                 <>
-                  <div className="raids-card-head">
-                    <div className="raids-card-art">
-                      <RaidImage
-                        src={selected.image ?? selected.icon}
-                        name={selected.name}
-                        className="raids-card-art-img"
-                      />
-                    </div>
-                    <div className="raids-card-info">
+                  <div className="raids-card-hero">
+                    <RaidImage
+                      src={selected.image ?? selected.icon}
+                      name={selected.name}
+                      className="raids-card-hero-img"
+                    />
+                    <div className="raids-card-hero-body">
                       <div className="raids-kicker">
                         <span className="raids-level">Lv. {selected.level ?? '—'}</span>
                         {selected.type && <span className="chip">{selected.type}</span>}
@@ -1419,172 +1780,275 @@ export function RaidsView() {
                       </div>
                       <h2>{selected.name}</h2>
                       <div className="raids-sub">{selected.section}</div>
-                      {selected.description && (
-                        <p className="raids-desc">{selected.description}</p>
-                      )}
-                      <div className="raids-actions">
-                        <button
-                          className="btn primary"
-                          disabled={!canEditParty || !raidCanMark(selected)}
-                          title={
-                            canEditParty
-                              ? 'Отметить убийство текущим временем'
-                              : 'Отметки вносит мастер пати'
-                          }
-                          onClick={() => markRaidKill(selected.id)}
-                        >
-                          Отметить убийство
-                        </button>
-                        <button
-                          className="btn"
-                          disabled={!canEditParty || !raidCanMark(selected)}
-                          onClick={() => setKillBoss(selected)}
-                        >
-                          Время в прошлом
-                        </button>
-                      </div>
+                    </div>
+                    <div className="raids-actions raids-hero-actions">
+                      <button
+                        className="btn primary"
+                        disabled={!canEditParty || !raidCanMark(selected)}
+                        title={
+                          canEditParty
+                            ? 'Отметить убийство текущим временем'
+                            : 'Отметки вносит мастер пати'
+                        }
+                        onClick={() => markRaidKill(selected.id)}
+                      >
+                        Отметить убийство
+                      </button>
+                      <button
+                        className="btn"
+                        disabled={!canEditParty || !raidCanMark(selected)}
+                        onClick={() => setKillBoss(selected)}
+                      >
+                        Время в прошлом
+                      </button>
                     </div>
                   </div>
 
-                  <div className="raids-card-body">
-                    <div className="raids-card-col">
-                      <div className="raids-label">
-                        Респаун <span>{selected.respawn?.text || 'неизвестен'}</span>
-                      </div>
-                      <div className="raids-respawn">
-                        <span className={`raids-status ${selectedStatus?.kind ?? 'unknown'}`}>
-                          {selectedStatus?.label ?? 'нет данных'}
-                        </span>
-                        {selectedStatus?.window ? (
-                          <span className="raids-window">
-                            окно <b>{raidWindowLabel(selectedStatus.window)}</b>{' '}
-                            {raidWindowDay(selectedStatus.window)}
-                          </span>
-                        ) : selectedEpicNext ? (
-                          <span className="raids-window">
-                            респ <b>{selectedEpicNext.label}</b>
-                          </span>
-                        ) : (
-                          <span className="raids-window">
-                            {selected.respawn?.type === 'interval'
-                              ? 'отметьте убийство, чтобы увидеть окно'
-                              : 'время не рассчитывается'}
-                          </span>
-                        )}
-                      </div>
+                  <div className="raids-card-tabs" role="tablist" aria-label="Разделы карточки">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={cardTab === 'respawn'}
+                      className={cardTab === 'respawn' ? 'on' : ''}
+                      onClick={() => setCardTab('respawn')}
+                    >
+                      Респаун
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={cardTab === 'drops'}
+                      className={cardTab === 'drops' ? 'on' : ''}
+                      onClick={() => setCardTab('drops')}
+                    >
+                      Дроп <span>{selected.drops?.uniqueCount ?? 0}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={cardTab === 'skills'}
+                      className={cardTab === 'skills' ? 'on' : ''}
+                      onClick={() => setCardTab('skills')}
+                    >
+                      Умения <span>{(selected.skills ?? []).length}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={cardTab === 'about'}
+                      className={cardTab === 'about' ? 'on' : ''}
+                      onClick={() => setCardTab('about')}
+                    >
+                      Описание
+                    </button>
+                  </div>
 
-                      {bossKills.length > 0 && (
-                        <div className="raids-kill-log">
-                          <span>последние:</span>
-                          {[...bossKills]
-                            .slice(-3)
-                            .reverse()
-                            .map((kill) => (
-                              <b key={kill.ts}>{raidDateTime(Date.parse(kill.ts))}</b>
-                            ))}
-                          {canEditParty && (
-                            <button
-                              type="button"
-                              className="link-btn"
-                              onClick={() => {
-                                if (window.confirm('Удалить последнюю отметку убийства?')) {
-                                  removeLastRaidKill(selected.id)
-                                }
-                              }}
-                            >
-                              снять
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      <div className="raids-label raids-label-gap">
-                        Характеристики
-                      </div>
-                      <div className="raids-stats">
-                        {STATS.map((stat) => (
-                          <span key={stat.key} className="raids-stat">
-                            <small>{stat.label}</small>
-                            <b>{statLabel(selected.stats?.[stat.key])}</b>
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="raids-label raids-label-gap">
-                        Умения <span>{(selected.skills ?? []).length}</span>
-                      </div>
-                      <Skills boss={selected} />
-                    </div>
-
-                    <div className="raids-card-col">
-                      <div className="raids-label">
-                        Аккаунт
-                        {account && <span>{account.nick || account.login}</span>}
-                      </div>
-                      {account ? (
-                        <div className="raids-account">
-                          <div className="raids-account-row">
-                            <span>акк</span>
-                            <b>{account.login || '—'}</b>
+                  <div className="raids-card-tabbody" role="tabpanel">
+                    {cardTab === 'respawn' && (
+                      <div className="raids-card-grid">
+                        <div className="raids-card-col">
+                          <div className="raids-label">
+                            Респаун <span>{selected.respawn?.text || 'неизвестен'}</span>
                           </div>
-                          <div className="raids-account-row">
-                            <span>пароль</span>
-                            <b className="raids-pass">
-                              {account.password
-                                ? revealed
-                                  ? account.password
-                                  : '••••••••'
-                                : '—'}
-                            </b>
-                            {account.password && (
-                              <button
-                                type="button"
-                                className="link-btn"
-                                onClick={() => setRevealed((value) => !value)}
-                              >
-                                {revealed ? 'скрыть' : 'показать'}
-                              </button>
+                          <div className="raids-respawn">
+                            <span className={`raids-status ${selectedStatus?.kind ?? 'unknown'}`}>
+                              {selectedStatus?.label ?? 'нет данных'}
+                            </span>
+                            {selectedStatus?.window ? (
+                              <span className="raids-window">
+                                окно <b>{raidWindowLabel(selectedStatus.window)}</b>{' '}
+                                {raidWindowDay(selectedStatus.window)}
+                              </span>
+                            ) : selectedEpicNext ? (
+                              <span className="raids-window">
+                                респ <b>{selectedEpicNext.label}</b>
+                              </span>
+                            ) : (
+                              <span className="raids-window">
+                                {selected.respawn?.type === 'interval'
+                                  ? 'отметьте убийство, чтобы увидеть окно'
+                                  : 'время не рассчитывается'}
+                              </span>
                             )}
                           </div>
-                          <div className="raids-account-row">
-                            <span>ник</span>
-                            <b
-                              className="raids-nick"
-                              style={{ '--nick': account.color } as CSSProperties}
-                            >
-                              {account.nick || '—'}
-                            </b>
-                          </div>
-                          {canEditParty && (
-                            <button
-                              type="button"
-                              className="link-btn raids-account-edit"
-                              onClick={() => setAccountBoss(selected)}
-                            >
-                              изменить
-                            </button>
+                          {selectedStatus && raidIsPotential(selectedStatus) && (
+                            <p className="raids-potential-note">
+                              Окно пересчитано: это потенциальный респ, а не точный диапазон.
+                            </p>
                           )}
-                        </div>
-                      ) : (
-                        <div className="raids-account empty">
-                          <span>аккаунт не указан</span>
-                          {canEditParty && (
-                            <button
-                              type="button"
-                              className="link-btn"
-                              onClick={() => setAccountBoss(selected)}
-                            >
-                              добавить
-                            </button>
-                          )}
-                        </div>
-                      )}
 
-                      <div className="raids-label raids-label-gap">
-                        Дроп <span>{selected.drops?.uniqueCount ?? 0}</span>
+                          {bossKills.length > 0 && (
+                            <div className="raids-kill-log">
+                              <span>последние:</span>
+                              {[...bossKills]
+                                .slice(-3)
+                                .reverse()
+                                .map((kill) => (
+                                  <b key={kill.ts}>{raidDateTime(Date.parse(kill.ts))}</b>
+                                ))}
+                              {canEditParty && (
+                                <button
+                                  type="button"
+                                  className="link-btn"
+                                  onClick={() => {
+                                    if (window.confirm('Удалить последнюю отметку убийства?')) {
+                                      removeLastRaidKill(selected.id)
+                                    }
+                                  }}
+                                >
+                                  снять
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="raids-label raids-label-gap">Характеристики</div>
+                          <div className="raids-stats">
+                            {STATS.map((stat) => (
+                              <span key={stat.key} className="raids-stat">
+                                <small>{stat.label}</small>
+                                <b>{statLabel(selected.stats?.[stat.key])}</b>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="raids-card-col">
+                          <div className="raids-label">
+                            Аккаунт
+                            {account && <span>{account.nick || account.login}</span>}
+                          </div>
+                          {account ? (
+                            <div className="raids-account">
+                              <div className="raids-account-row">
+                                <span>акк</span>
+                                <b>{account.login || '—'}</b>
+                              </div>
+                              <div className="raids-account-row">
+                                <span>пароль</span>
+                                <b className="raids-pass">
+                                  {account.password
+                                    ? revealed
+                                      ? account.password
+                                      : '••••••••'
+                                    : '—'}
+                                </b>
+                                {account.password && (
+                                  <button
+                                    type="button"
+                                    className="link-btn"
+                                    onClick={() => setRevealed((value) => !value)}
+                                  >
+                                    {revealed ? 'скрыть' : 'показать'}
+                                  </button>
+                                )}
+                              </div>
+                              <div className="raids-account-row">
+                                <span>ник</span>
+                                <b
+                                  className="raids-nick"
+                                  style={{ '--nick': account.color } as CSSProperties}
+                                >
+                                  {account.nick || '—'}
+                                </b>
+                              </div>
+                              {canEditParty && (
+                                <button
+                                  type="button"
+                                  className="link-btn raids-account-edit"
+                                  onClick={() => setAccountBoss(selected)}
+                                >
+                                  изменить
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="raids-account empty">
+                              <span>аккаунт не указан</span>
+                              {canEditParty && (
+                                <button
+                                  type="button"
+                                  className="link-btn"
+                                  onClick={() => setAccountBoss(selected)}
+                                >
+                                  добавить
+                                </button>
+                              )}
+                            </div>
+                          )}
+
+                          {selectedEpic && (
+                            <>
+                              <div className="raids-label raids-label-gap">Расписание</div>
+                              <p className="raids-note">
+                                {selectedEpicNext
+                                  ? `Ближайший респ: ${selectedEpicNext.label}.`
+                                  : 'Ближайший респ по расписанию не рассчитан.'}
+                              </p>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <Drops groups={selected.drops?.groups} />
-                    </div>
+                    )}
+
+                    {cardTab === 'drops' && (
+                      <div className="raids-tab-section">
+                        <div className="raids-label">
+                          Дроп <span>{selected.drops?.uniqueCount ?? 0}</span>
+                        </div>
+                        <Drops groups={selected.drops?.groups} />
+                      </div>
+                    )}
+
+                    {cardTab === 'skills' && (
+                      <div className="raids-tab-section">
+                        <div className="raids-label">
+                          Умения <span>{(selected.skills ?? []).length}</span>
+                        </div>
+                        <Skills boss={selected} />
+                      </div>
+                    )}
+
+                    {cardTab === 'about' && (
+                      <div className="raids-tab-section raids-about">
+                        {selected.description ? (
+                          <p className="raids-about-text">{selected.description}</p>
+                        ) : (
+                          <p className="raids-note">Описание в справочнике не указано.</p>
+                        )}
+                        <div className="raids-about-facts">
+                          <span>
+                            <small>Раздел</small>
+                            <b>{selected.section || '—'}</b>
+                          </span>
+                          <span>
+                            <small>Тип</small>
+                            <b>{selected.type || '—'}</b>
+                          </span>
+                          <span>
+                            <small>Уровень</small>
+                            <b>
+                              {selected.level ?? '—'}
+                              {selected.band?.label ? ` · ${selected.band.label}` : ''}
+                            </b>
+                          </span>
+                          <span>
+                            <small>Респаун</small>
+                            <b>{selected.respawn?.text || '—'}</b>
+                          </span>
+                          {selectedEpic && (
+                            <span>
+                              <small>Ближайший респ</small>
+                              <b>{selectedEpicNext?.label ?? '—'}</b>
+                            </span>
+                          )}
+                          <span>
+                            <small>Дроп</small>
+                            <b>{selected.drops?.uniqueCount ?? 0} предметов</b>
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </>
               )}
@@ -1609,7 +2073,6 @@ export function RaidsView() {
                       {derived.recalc.length > 1 && <span>{derived.recalc.length}</span>}
                     </button>
                   )}
-                  <span className="raids-accent">{derived.queue.length}</span>
                   <button
                     type="button"
                     className="raids-tool raids-collapse"
@@ -1624,100 +2087,174 @@ export function RaidsView() {
               {queueOpen && (
                 <>
                   <div className="raids-timeline">
-                    <div className="raids-axis">
-                      <span>сейчас</span>
-                      <span>{raidClock(now + 12 * 3_600_000)}</span>
-                      <span>{raidClock(now + 24 * 3_600_000)}</span>
+                    <div className="raids-tl-tabs" role="tablist" aria-label="Масштаб очереди">
+                      {RAID_QUEUE_RANGES.map((meta) => (
+                        <button
+                          key={meta.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={queueRange === meta.key}
+                          className={queueRange === meta.key ? 'on' : ''}
+                          title={`${meta.label}: ${rangeCounts[meta.key]} ${plural(
+                            rangeCounts[meta.key],
+                            'окно',
+                            'окна',
+                            'окон',
+                          )} впереди`}
+                          onClick={() => setQueueRange(meta.key)}
+                        >
+                          {meta.short} <span>{rangeCounts[meta.key]}</span>
+                        </button>
+                      ))}
                     </div>
-                    <div className="raids-track">
-                      {derived.queue.map((row, index) => {
-                        if (!row.status.window) return null
-                        const span = 24 * 3_600_000
-                        const start = Math.max(now, row.status.window.start)
-                        const stop = Math.min(now + span, row.status.window.end)
-                        if (stop <= start) return null
-                        const left = ((start - now) / span) * 100
-                        const width = Math.max(0.5, ((stop - start) / span) * 100)
+
+                    <div className="raids-tl-axis" aria-hidden="true">
+                      {timelineTicks.map((tick, index) => {
+                        const left = ((tick.at - now) / timelineSpan) * 100
+                        const edge =
+                          index === 0 ? ' start' : left > 90 ? ' end' : ''
+                        const showDay =
+                          index === 0 || timelineTicks[index - 1]?.day !== tick.day
                         return (
                           <span
-                            key={row.boss.id}
-                            className={`raids-bar ${row.status.kind}`}
-                            style={{
-                              left: `${left}%`,
-                              width: `${width}%`,
-                              top: `${5 + (index % 4) * 11}px`,
-                            }}
-                            title={`${row.boss.name} · ${raidWindowLabel(row.status.window)}`}
+                            key={tick.at}
+                            className={`raids-tl-tick${tick.now ? ' now' : ''}${edge}`}
+                            style={{ left: `${left}%` }}
+                          >
+                            <small>{showDay ? tick.day : '\u00a0'}</small>
+                            <b>{tick.time}</b>
+                          </span>
+                        )
+                      })}
+                    </div>
+
+                    <div
+                      className="raids-track"
+                      style={{ height: `${Math.max(46, 12 + timelineBars.lanes * 11)}px` }}
+                    >
+                      {timelineTicks.map((tick) =>
+                        tick.now ? null : (
+                          <span
+                            key={tick.at}
+                            className="raids-tl-line"
+                            style={{ left: `${((tick.at - now) / timelineSpan) * 100}%` }}
                           />
+                        ),
+                      )}
+                      {timelineBars.bars.map((bar) => {
+                        const potential = raidIsPotential(bar.status)
+                        return (
+                          <button
+                            key={bar.boss.id}
+                            type="button"
+                            className={`raids-bar ${bar.status.kind}${potential ? ' potential' : ''}${selected?.id === bar.boss.id ? ' selected' : ''}`}
+                            style={{
+                              left: `${bar.left}%`,
+                              width: `${bar.width}%`,
+                              top: `${5 + bar.lane * 11}px`,
+                            }}
+                            title={`${bar.boss.name} · ${raidWindowLabel(bar.status.window)}${potential ? ' · потенциальный респ после пересчёта' : ''}`}
+                            aria-label={`${bar.boss.name}: ${raidWindowLabel(bar.status.window)}`}
+                            onClick={() => choose(bar.boss.id)}
+                          >
+                            {potential && <span className="raids-bar-mark">≈</span>}
+                          </button>
                         )
                       })}
                       <span className="raids-now" />
                     </div>
+
+                    <div className="raids-tl-foot">
+                      <span>
+                        {RAID_QUEUE_RANGES.find((item) => item.key === queueRange)?.label ??
+                          'Всё время'}
+                      </span>
+                      {overdueCount > 0 && (
+                        <span className="raids-tl-due">
+                          просрочено: {overdueCount}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="raids-queue-list">
-                    {derived.queue.length ? (
-                      derived.queue.map(({ boss, status }) => (
-                        <div
-                          key={boss.id}
-                          className="raids-qitem"
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => choose(boss.id)}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault()
-                              choose(boss.id)
-                            }
-                          }}
-                        >
-                          <i className={`raids-qdot ${status.kind}`} />
-                          <span className="raids-qname">
-                            <b>{boss.name}</b>
-                            <small>
-                              Lv. {boss.level ?? '—'} · {boss.respawn?.text || '—'}
-                            </small>
-                          </span>
-                          <span className="raids-qtime">
-                            <b>{status.window ? raidWindowLabel(status.window) : '—'}</b>
-                            <small>{status.short}</small>
-                          </span>
-                          <span className="raids-qactions">
-                            <button
-                              type="button"
-                              className="raids-icon-btn del"
-                              title="Удалить последнюю отметку"
-                              aria-label={`Удалить последнюю отметку: ${boss.name}`}
-                              disabled={!canEditParty}
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                if (
-                                  window.confirm(
-                                    `Удалить последнюю отметку убийства «${boss.name}»?`,
-                                  )
-                                ) {
-                                  removeLastRaidKill(boss.id)
-                                }
-                              }}
-                              onKeyDown={(event) => event.stopPropagation()}
-                            >
-                              ×
-                            </button>
-                          </span>
-                        </div>
-                      ))
+                    {queueRows.length ? (
+                      queueRows.map(({ boss, status }) => {
+                        const potential = raidIsPotential(status)
+                        return (
+                          <div
+                            key={boss.id}
+                            className={`raids-qitem${potential ? ' potential' : ''}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => choose(boss.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault()
+                                choose(boss.id)
+                              }
+                            }}
+                          >
+                            <i className={`raids-qdot ${status.kind}`} />
+                            <span className="raids-qname">
+                              <b>{boss.name}</b>
+                              <small>
+                                Lv. {boss.level ?? '—'} · {respawnShort(boss)}
+                                {potential && (
+                                  <i
+                                    className="raids-qpotential"
+                                    title="Потенциальный респ после пересчёта: окно приблизительное"
+                                  >
+                                    потенц. респ
+                                  </i>
+                                )}
+                              </small>
+                            </span>
+                            <span className="raids-qtime">
+                              <b>
+                                {potential && '≈ '}
+                                {status.window ? raidWindowLabel(status.window) : '—'}
+                              </b>
+                              <small>{status.short}</small>
+                            </span>
+                            <span className="raids-qactions">
+                              <button
+                                type="button"
+                                className="raids-icon-btn del"
+                                title="Удалить последнюю отметку"
+                                aria-label={`Удалить последнюю отметку: ${boss.name}`}
+                                disabled={!canEditParty}
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  if (
+                                    window.confirm(
+                                      `Удалить последнюю отметку убийства «${boss.name}»?`,
+                                    )
+                                  ) {
+                                    removeLastRaidKill(boss.id)
+                                  }
+                                }}
+                                onKeyDown={(event) => event.stopPropagation()}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          </div>
+                        )
+                      })
                     ) : (
                       <div className="raids-qempty">
-                        Нет отмеченных боссов.
+                        В этом масштабе окон нет.
                         <br />
-                        Поставьте прицел в ростре — здесь появится окно.
+                        Выберите «Все» или поставьте прицел в ростре.
                       </div>
                     )}
                   </div>
 
                   <div className="raids-hint">
-                    Отметка убийства считает окно от указанного времени. Просроченное окно
-                    можно пересчитать на следующий цикл кнопкой в шапке очереди.
+                    Просроченные остаются в списке при любом масштабе. Полоса с «≈» и
+                    пометкой «потенц.» — респ после пересчёта, а не точное окно.
+                    Пересчитать можно кнопкой в шапке.
                   </div>
                 </>
               )}
@@ -1732,7 +2269,7 @@ export function RaidsView() {
                       className={chronicleTab === 'all' ? 'on' : ''}
                       onClick={() => setChronicleTab('all')}
                     >
-                      Все <span>{chronicle.length}</span>
+                      Вся хроника <span>{chronicle.length}</span>
                     </button>
                     <button
                       type="button"
@@ -1741,13 +2278,13 @@ export function RaidsView() {
                       className={chronicleTab === 'ours' ? 'on' : ''}
                       onClick={() => setChronicleTab('ours')}
                     >
-                      Наши <span>{oursChronicle.length}</span>
+                      Наши убийства <span>{oursChronicle.length}</span>
                     </button>
                   </div>
                 </div>
                 <div className="raids-chronicle-list">
                   {chronicleRows.length ? (
-                    chronicleRows.map(({ boss, ts, kill, ours, drop }) => (
+                    chronicleRows.map(({ boss, ts, kill, ours, drops }) => (
                       <div
                         key={boss.id}
                         className={`raids-chronicle-item${ours ? ' ours' : ''}`}
@@ -1755,9 +2292,9 @@ export function RaidsView() {
                         tabIndex={0}
                         title={
                           ours
-                            ? drop
-                              ? `${boss.name} · наш дроп: ${drop.name} × ${drop.count}`
-                              : `${boss.name} · убит нами`
+                            ? `${boss.name} · наш дроп: ${
+                                drops.length ? dropLine(drops, 8) : 'без дропа'
+                              }`
                             : undefined
                         }
                         onClick={() => choose(boss.id)}
@@ -1773,8 +2310,8 @@ export function RaidsView() {
                           <b>{boss.name}</b>
                           <small>
                             Lv. {boss.level ?? '—'}
-                            {ours && drop
-                              ? ` · ${drop.name}${drop.count > 1 ? ` × ${drop.count}` : ''}`
+                            {ours && drops.length
+                              ? ` · ${dropLine(drops)}`
                               : ours
                                 ? ' · убит нами'
                                 : ''}

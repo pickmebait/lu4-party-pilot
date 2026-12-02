@@ -25,11 +25,17 @@ import {
   raidInputInstant,
   raidInputValue,
   raidKillChronicle,
+  raidKillDrops,
   raidMarkerLayout,
   raidCanMark,
   raidCanRecalc,
+  raidIsPotential,
   raidMatches,
+  raidQueueRange,
   raidStatus,
+  raidTimelineSpan,
+  raidTimelineStep,
+  raidTimelineTicks,
   raidWindow,
   raidWindowDay,
   raidWindowLabel,
@@ -210,10 +216,11 @@ const фильтр = (patch = {}) => ({
 /* -------------------------------------------------------------- хроника */
 
 const дроп = { name: 'Bone Staff', count: 2, icon: null, grade: '' }
+const второйДроп = { name: 'Bone Shield', count: 1, icon: null, grade: '' }
 const хроника = raidKillChronicle([boss, { ...boss, id: 2, name: 'Второй' }], {
   25375: [
     { ts: '2026-01-10T13:00:00.000Z' },
-    { ts: '2026-01-10T15:00:00.000Z', ours: true, drop: дроп },
+    { ts: '2026-01-10T15:00:00.000Z', ours: true, drops: [дроп, второйДроп] },
   ],
   2: [{ ts: '2026-01-10T16:00:00.000Z' }],
 })
@@ -221,7 +228,10 @@ const хроника = raidKillChronicle([boss, { ...boss, id: 2, name: 'Вто�
 равно('свежий босс идёт первым', хроника[0].boss.id, 2)
 равно('у босса берётся последнее убийство', хроника[1].ts, Date.parse('2026-01-10T15:00:00.000Z'))
 равно('наше убийство помечено', хроника[1].ours, true)
-равно('дроп попадает в хронику', хроника[1].drop, дроп)
+равно('дропы попадают в хронику', хроника[1].drops, [дроп, второйДроп])
+равно('старое одиночное поле читается', raidKillDrops({ ts: '2026-01-10T15:00:00.000Z', drop: дроп }), [дроп])
+равно('новый массив важнее старого поля', raidKillDrops({ ts: '2026-01-10T15:00:00.000Z', drops: [второйДроп], drop: дроп }), [второйДроп])
+равно('без дропа список пуст', raidKillDrops({ ts: '2026-01-10T15:00:00.000Z', ours: true }), [])
 равно('чужое убийство без дропа', хроника[0].ours, false)
 равно('без отметок хроника пуста', raidKillChronicle([boss], {}).length, 0)
 
@@ -233,6 +243,55 @@ const хроника = raidKillChronicle([boss, { ...boss, id: 2, name: 'Вто�
 равно('несуществующая дата не проходит', raidInputInstant('2026-02-30T15:00'), null)
 равно('несуществующий час не проходит', raidInputInstant('2026-01-10T25:00'), null)
 равно('пустое значение не проходит', raidInputInstant(''), null)
+
+/* ------------------------------------------------------------- таймлайн */
+
+равно('4 часа — деления по часу', raidTimelineStep(4 * ЧАС), ЧАС)
+равно('12 часов — деления по три часа', raidTimelineStep(12 * ЧАС), 3 * ЧАС)
+равно('сутки — деления по шесть часов', raidTimelineStep(24 * ЧАС), 6 * ЧАС)
+равно('шкала суток ровно сутки', raidTimelineSpan('24h', [], НАЧАЛО), 24 * ЧАС)
+
+const тики = raidTimelineTicks(НАЧАЛО, 24 * ЧАС)
+равно('первая отметка — сейчас', тики[0], {
+  at: НАЧАЛО,
+  day: '10 янв',
+  time: 'сейчас',
+  now: true,
+})
+равно('дальше ровные часы', тики.slice(1).map((tick) => tick.time), [
+  '18:00',
+  '00:00',
+  '06:00',
+  '12:00',
+])
+равно('полночь подписана новым днём', тики[2].day, '11 янв')
+
+const близко = raidTimelineTicks(Date.UTC(2026, 0, 10, 20, 50), 4 * ЧАС)
+равно(
+  'деление вплотную к «сейчас» пропускается',
+  близко.slice(1).map((tick) => tick.time),
+  ['01:00', '02:00', '03:00'],
+)
+
+const строкиОчереди = [
+  { id: 'просрочка', status: { kind: 'overdue', window: { start: НАЧАЛО - 2 * ЧАС, end: НАЧАЛО - ЧАС } } },
+  { id: 'близко', status: { kind: 'waiting', window: { start: НАЧАЛО + 2 * ЧАС, end: НАЧАЛО + 3 * ЧАС } } },
+  { id: 'далеко', status: { kind: 'waiting', window: { start: НАЧАЛО + 10 * ЧАС, end: НАЧАЛО + 11 * ЧАС } } },
+]
+равно(
+  'в четырёх часах остаются просрочка и близкое окно',
+  raidQueueRange(строкиОчереди, '4h', НАЧАЛО).map((row) => row.id),
+  ['просрочка', 'близко'],
+)
+
+правда(
+  'пересчитанное окно — потенциальный респ',
+  raidIsPotential(raidStatus(boss, НАЧАЛО, НАЧАЛО + 20 * ЧАС, 2)),
+)
+правда(
+  'обычное окно не потенциальное',
+  !raidIsPotential(raidStatus(boss, НАЧАЛО, НАЧАЛО + 20 * ЧАС, 1)),
+)
 
 /* ----------------------------------------------------------------- карта */
 
