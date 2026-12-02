@@ -5,8 +5,16 @@
  * masterwork.wiki, а приложение только читает. Отметки убийств и аккаунты —
  * наоборот, живут в общей базе пати, поэтому здесь их нет.
  */
+import type { RaidKill, RaidKillDrop } from '@/types'
 import { useEffect, useState } from 'react'
-import { instantOfWallTime, userTimeZone, wallTimeAt } from './timezone'
+import { GAME_EVENTS, eventAt, type GameEvent } from './l2events'
+import {
+  addDaysKey,
+  formatClock,
+  instantOfWallTime,
+  userTimeZone,
+  wallTimeAt,
+} from './timezone'
 import { normalize } from './util'
 
 const RAIDS_URL = new URL(
@@ -216,7 +224,7 @@ export function useRaids(): RaidsState {
 /* ------------------------------------------------------------------ статусы */
 
 export type RaidStatusKind =
-  | 'fixed'
+  | 'epic'
   | 'unknown'
   | 'untracked'
   | 'waiting'
@@ -234,23 +242,45 @@ export interface RaidStatus {
   short: string
   window: RaidWindow | null
   kill: number | null
+  /** Номер цикла респауна: 1 — первое окно после убийства. */
+  cycles: number
 }
 
+/**
+ * Сколько раз одно окно можно отодвинуть пересчётом.
+ *
+ * Основное правило — ширина диапазона меньше суток; у боссов без разброса
+ * она не растёт вовсе, поэтому пересчитывать можно долго. Большой потолок
+ * нужен только для испорченных данных и защиты от случайного зажатия.
+ */
+export const RAID_RECALC_MAX = 240
+
+/** После суток неопределённости двигать окно уже бессмысленно. */
+const RAID_RECALC_RANGE = 24 * 3_600_000
+
 /** Последняя отметка убийства: в базе список может быть не отсортирован. */
-export function lastRaidKill(kills: readonly string[] | undefined): number | null {
+export function lastRaidKill(kills: readonly RaidKill[] | undefined): RaidKill | null {
   if (!kills?.length) return null
+  let best: RaidKill | null = null
   let max = 0
-  for (const iso of kills) {
-    const t = Date.parse(iso)
-    if (Number.isFinite(t) && t > max) max = t
+  for (const kill of kills) {
+    const t = Date.parse(kill.ts)
+    if (Number.isFinite(t) && t > max) {
+      max = t
+      best = kill
+    }
   }
-  return max || null
+  return best
 }
 
 export interface RaidKillRecord {
   boss: RaidBoss
   /** Время последнего убийства, мс. */
   ts: number
+  /** Сама отметка: в ней лежат «наши», дроп и пересчёты. */
+  kill: RaidKill
+  ours: boolean
+  drop: RaidKillDrop | null
 }
 
 /**
@@ -262,12 +292,21 @@ export interface RaidKillRecord {
  */
 export function raidKillChronicle(
   bosses: readonly RaidBoss[],
-  kills: Readonly<Record<string, readonly string[] | undefined>>,
+  kills: Readonly<Record<string, readonly RaidKill[] | undefined>>,
 ): RaidKillRecord[] {
   const rows: RaidKillRecord[] = []
   for (const boss of bosses) {
-    const ts = lastRaidKill(kills[String(boss.id)])
-    if (ts !== null) rows.push({ boss, ts })
+    const kill = lastRaidKill(kills[String(boss.id)])
+    if (!kill) continue
+    const ts = Date.parse(kill.ts)
+    if (!Number.isFinite(ts)) continue
+    rows.push({
+      boss,
+      ts,
+      kill,
+      ours: kill.ours === true,
+      drop: kill.ours && kill.drop ? kill.drop : null,
+    })
   }
   return rows.sort((a, b) => b.ts - a.ts)
 }
@@ -275,16 +314,22 @@ export function raidKillChronicle(
 /**
  * Окно следующего респауна.
  *
- * У интервального босса оно начинается за `varianceHours` до среднего и
- * заканчивается через столько же после. Без разброса начало и конец
- * совпадают — это не ошибка, а точное время.
+ * Первый цикл — `часы ± разброс`. Каждый пересчёт добавляет ещё один цикл:
+ * у босса 4 ± 2 ч второе окно будет 8 ± 4 ч, то есть +4…+12 часов от
+ * убийства. Это не сдвиг старого окна, а сумма неопределённостей: босс мог
+ * не появиться в первом диапазоне и ждать следующего.
  */
-export function raidWindow(boss: RaidBoss, killTs: number | null): RaidWindow | null {
+export function raidWindow(
+  boss: RaidBoss,
+  killTs: number | null,
+  cycles = 1,
+): RaidWindow | null {
   if (!killTs || boss.respawn?.type !== 'interval') return null
   const hours = Number(boss.respawn.hours)
   if (!Number.isFinite(hours) || hours <= 0) return null
-  const span = hours * 3_600_000
-  const variance = Math.max(0, Number(boss.respawn.varianceHours) || 0) * 3_600_000
+  const cycle = Math.max(1, Math.trunc(cycles) || 1)
+  const span = hours * cycle * 3_600_000
+  const variance = Math.max(0, Number(boss.respawn.varianceHours) || 0) * cycle * 3_600_000
   return { start: killTs + span - variance, end: killTs + span + variance }
 }
 
@@ -316,55 +361,169 @@ export function raidCanMark(boss: RaidBoss): boolean {
 /**
  * Состояние босса на момент now.
  *
- * У fixed окна нет: время задаёт сервер, а не отметка. Но саму отметку
- * сохраняем и показываем в истории, чтобы фиксированного босса тоже можно
- * было отметить. У unknown нечего считать.
+ * Жёлтое ожидание — данные есть, но диапазон ещё не начался. Зелёное окно —
+ * диапазон уже открыт и не закончился. Красная просрочка — окно прошло.
+ * Серый — данных нет. У эпиков окна нет: время задаёт расписание сервера.
  */
-export function raidStatus(boss: RaidBoss, killTs: number | null, now = Date.now()): RaidStatus {
+export function raidStatus(
+  boss: RaidBoss,
+  killTs: number | null,
+  now = Date.now(),
+  cycles = 1,
+): RaidStatus {
+  const cycle = Math.max(1, Math.trunc(cycles) || 1)
   if (boss.respawn?.type === 'fixed') {
-    return { kind: 'fixed', label: 'фиксированный респаун', short: 'фикс', window: null, kill: killTs }
+    return {
+      kind: 'epic',
+      label: 'эпический босс',
+      short: 'эпик',
+      window: null,
+      kill: killTs,
+      cycles: 1,
+    }
   }
   if (boss.respawn?.type !== 'interval' || !boss.respawn.hours) {
     return {
       kind: 'unknown',
-      label: boss.respawn?.text || 'респаун неизвестен',
+      label: 'нет данных',
       short: '?',
       window: null,
       kill: null,
+      cycles: 1,
     }
   }
   if (!killTs) {
-    return { kind: 'untracked', label: 'без отметки', short: '—', window: null, kill: null }
+    return {
+      kind: 'untracked',
+      label: 'нет данных',
+      short: '—',
+      window: null,
+      kill: null,
+      cycles: 1,
+    }
   }
-  const window = raidWindow(boss, killTs)
+  const window = raidWindow(boss, killTs, cycle)
   if (!window) {
-    return { kind: 'untracked', label: 'без отметки', short: '—', window: null, kill: killTs }
+    return {
+      kind: 'untracked',
+      label: 'нет данных',
+      short: '—',
+      window: null,
+      kill: killTs,
+      cycles: cycle,
+    }
   }
   if (now < window.start) {
     return {
       kind: 'waiting',
-      label: `через ${raidDuration(window.start - now)}`,
-      short: raidDuration(window.start - now),
+      label: 'ожидание',
+      short: `через ${raidDuration(window.start - now)}`,
       window,
       kill: killTs,
+      cycles: cycle,
     }
   }
   if (now <= window.end) {
     return {
       kind: 'open',
-      label: `окно открыто ${raidDuration(now - window.start)}`,
+      label: 'окно возрождения',
       short: 'окно',
       window,
       kill: killTs,
+      cycles: cycle,
     }
   }
   return {
     kind: 'overdue',
-    label: `просрочено ${raidDuration(now - window.end)}`,
-    short: 'просрочено',
+    label: 'просрочено',
+    short: `просрочено ${raidDuration(now - window.end)}`,
     window,
     kill: killTs,
+    cycles: cycle,
   }
+}
+
+/**
+ * Можно ли пересчитать просроченное окно.
+ *
+ * Пока ширина диапазона меньше суток, следующий цикл добавляет ещё немного
+ * определённости и помогает не потерять босса. Когда диапазон дорос до суток,
+ * двигать его дальше уже нельзя — это будет угадывание.
+ */
+export function raidCanRecalc(status: RaidStatus): boolean {
+  return (
+    status.kind === 'overdue' &&
+    status.window !== null &&
+    status.cycles < RAID_RECALC_MAX &&
+    status.window.end - status.window.start < RAID_RECALC_RANGE
+  )
+}
+
+/* --------------------------------------------------------------- эпики */
+
+/** Сопоставление боссов справочника с событиями расписания. */
+const EPIC_EVENT_IDS: Readonly<Record<number, GameEvent['id']>> = {
+  29001: 'ant-queen',
+  29006: 'core',
+  29014: 'orfen',
+}
+
+/** Фиксированный респаун в справочнике — это эпический босс. */
+export function isRaidEpic(boss: RaidBoss): boolean {
+  return boss.respawn?.type === 'fixed'
+}
+
+/** Событие расписания, если у босса оно есть. */
+export function raidEpicEvent(boss: RaidBoss): GameEvent | null {
+  const id = EPIC_EVENT_IDS[boss.id]
+  if (!id) return null
+  return GAME_EVENTS.find((event) => event.id === id) ?? null
+}
+
+export interface RaidEpicRespawn {
+  /** Респаун выпадает на текущий день пользователя. */
+  today: boolean
+  /** «сегодня, 22:00», «через 6 дн, 22:00». */
+  label: string
+}
+
+/**
+ * Ближайший респаун эпика по расписанию.
+ *
+ * События заданы по Москве, но день и время показываем в поясе пользователя:
+ * у восточных поясов вечерний респаун может попасть на следующие сутки.
+ */
+export function raidEpicNext(boss: RaidBoss, now = Date.now()): RaidEpicRespawn | null {
+  const event = raidEpicEvent(boss)
+  if (!event) return null
+  const zone = userTimeZone()
+  const today = wallTimeAt(now, zone).key
+  for (let offset = 0; offset <= event.everyDays; offset++) {
+    const key = addDaysKey(today, offset)
+    const wall = eventAt(event, key, zone)
+    if (!wall) continue
+    // Сегодняшний респаун после полуночи уже в прошлом: подпись «сегодня»
+    // на нём врала бы, поэтому показываем следующий круг расписания.
+    const at = instantOfWallTime(wall, zone)
+    if (at + 60_000 < now) continue
+    const prefix = offset === 0 ? 'сегодня' : offset === 1 ? 'завтра' : `через ${offset} дн`
+    return { today: offset === 0, label: `${prefix}, ${formatClock(wall.minutes)}` }
+  }
+  return null
+}
+
+/**
+ * Респаун эпика сегодня: только в этот день маркер пульсирует.
+ *
+ * Проверяем день пользователя напрямую, а не «ближайший» респаун: вечером
+ * после убийства сегодняшнее событие уже прошло, но корона должна дожить
+ * до полуночи.
+ */
+export function raidEpicToday(boss: RaidBoss, now = Date.now()): boolean {
+  const event = raidEpicEvent(boss)
+  if (!event) return false
+  const zone = userTimeZone()
+  return eventAt(event, wallTimeAt(now, zone).key, zone) !== null
 }
 
 /* -------------------------------------------------------------- форматирование */

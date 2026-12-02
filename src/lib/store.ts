@@ -23,6 +23,8 @@ import {
   type Pa,
   type PrimeWindow,
   type RaidAccount,
+  type RaidKill,
+  type RaidKillDrop,
   type RaidsState,
   type Schedule,
   type SetDef,
@@ -68,9 +70,12 @@ import {
 import { uid } from './util'
 import { привестиНик } from './nick'
 import { migrateTwoHanded, twoHandedIds } from './migrations'
-import { DEFAULT_NICK_COLOR, safeNickColor } from './raids'
+import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
 
 /**
+ * Версия 13: у отметок рейдов появились «убит нами», дроп и пересчёт окна,
+ * а у пати — избранные боссы.
+ *
  * Версия 12: у базы появились рейды — отметки убийств и аккаунты боссов.
  *
  * Версия 11: у дней расписания появилась короткая тема прайма.
@@ -93,7 +98,7 @@ import { DEFAULT_NICK_COLOR, safeNickColor } from './raids'
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 12
+export const DB_VERSION = 13
 
 /**
  * Сколько записей об изменении хранится.
@@ -149,7 +154,7 @@ export function emptyDb(): Db {
     customNames: {},
     schedule: emptySchedule(),
     history: [],
-    raids: { kills: {}, accounts: {} },
+    raids: { kills: {}, accounts: {}, favorites: [] },
   }
 }
 
@@ -166,22 +171,67 @@ export function emptySchedule(): Schedule {
  * отметки обрезаются: история нужна для «когда убили в прошлый раз», а не
  * для архива на годы.
  */
+/** Снимок выбранного дропа: принимаем только то, что умеем показать. */
+function normalizeRaidDrop(raw: unknown): RaidKillDrop | null {
+  if (!raw || typeof raw !== 'object') return null
+  const d = raw as Partial<RaidKillDrop>
+  const name = typeof d.name === 'string' ? d.name.trim().slice(0, 120) : ''
+  if (!name) return null
+  const число = Math.trunc(Number(d.count))
+  const count = Number.isFinite(число) ? Math.min(99_999, Math.max(1, число)) : 1
+  const icon =
+    typeof d.icon === 'string' && d.icon.trim() ? d.icon.trim().slice(0, 300) : null
+  const grade = typeof d.grade === 'string' ? d.grade.trim().slice(0, 8) : ''
+  return { name, count, icon, grade }
+}
+
 function normalizeRaids(raw: unknown): RaidsState {
-  const итог: RaidsState = { kills: {}, accounts: {} }
+  const итог: RaidsState = { kills: {}, accounts: {}, favorites: [] }
   if (!raw || typeof raw !== 'object') return итог
-  const r = raw as { kills?: unknown; accounts?: unknown }
+  const r = raw as { kills?: unknown; accounts?: unknown; favorites?: unknown }
 
   if (r.kills && typeof r.kills === 'object' && !Array.isArray(r.kills)) {
     for (const [key, value] of Object.entries(r.kills as Record<string, unknown>)) {
       if (!/^\d+$/.test(key) || !Array.isArray(value)) continue
-      const времена = value
-        .filter((v): v is string => typeof v === 'string')
-        .map((v) => Date.parse(v))
-        .filter((t) => Number.isFinite(t))
-        .sort((a, b) => a - b)
-      const уникальные = [...new Set(времена)].slice(-50)
-      if (!уникальные.length) continue
-      итог.kills[key] = уникальные.map((t) => new Date(t).toISOString())
+      const поВремени = new Map<string, RaidKill>()
+      for (const item of value) {
+        let запись: RaidKill | null = null
+        if (typeof item === 'string') {
+          const ts = Date.parse(item)
+          if (Number.isFinite(ts)) {
+            запись = { ts: new Date(ts).toISOString() }
+          }
+        } else if (item && typeof item === 'object') {
+          const k = item as Partial<RaidKill>
+          const ts = typeof k.ts === 'string' ? Date.parse(k.ts) : Number.NaN
+          if (Number.isFinite(ts)) {
+            const drop = normalizeRaidDrop(k.drop)
+            запись = { ts: new Date(ts).toISOString() }
+            if (k.ours === true || drop) запись.ours = true
+            if (drop) запись.drop = drop
+            const пересчёт = Math.trunc(Number(k.recalc))
+            if (Number.isFinite(пересчёт) && пересчёт > 0) {
+              запись.recalc = Math.min(RAID_RECALC_MAX, пересчёт)
+            }
+          }
+        }
+        if (!запись) continue
+
+        const было = поВремени.get(запись.ts)
+        if (!было) {
+          поВремени.set(запись.ts, запись)
+          continue
+        }
+        if (запись.ours) было.ours = true
+        if (запись.drop) было.drop = запись.drop
+        const пересчёт = Math.max(было.recalc ?? 0, запись.recalc ?? 0)
+        if (пересчёт > 0) было.recalc = пересчёт
+      }
+
+      const список = [...поВремени.values()]
+        .sort((a, b) => a.ts.localeCompare(b.ts))
+        .slice(-50)
+      if (список.length) итог.kills[key] = список
     }
   }
 
@@ -195,6 +245,22 @@ function normalizeRaids(raw: unknown): RaidsState {
       if (!login && !password && !nick) continue
       итог.accounts[key] = { login, password, nick, color: safeNickColor(a.color) }
     }
+  }
+
+  if (Array.isArray(r.favorites)) {
+    const seen = new Set<string>()
+    for (const value of r.favorites) {
+      const id =
+        typeof value === 'number' && Number.isInteger(value)
+          ? String(value)
+          : typeof value === 'string' && /^\d+$/.test(value)
+            ? value
+            : null
+      if (!id || seen.has(id)) continue
+      seen.add(id)
+      if (seen.size >= 2000) break
+    }
+    итог.favorites = [...seen]
   }
 
   return итог
@@ -1786,16 +1852,18 @@ const RAID_KILLS_LIMIT = 50
  *
  * Время можно передать любое, в том числе из прошлого: окно респауна
  * считается от него. Повторная отметка тем же временем не дублируется.
+ * Новая отметка начинает первый цикл окна и не наследует пересчёты старой.
  */
 export function markRaidKill(bossId: number, at: number = Date.now()): void {
   if (!Number.isFinite(at)) return
   const key = String(bossId)
   const было = db.raids.kills[key] ?? []
   const iso = new Date(at).toISOString()
-  if (было.includes(iso)) return
+  if (было.some((kill) => kill.ts === iso)) return
+  const запись: RaidKill = { ts: iso }
   const kills = {
     ...db.raids.kills,
-    [key]: [...было, iso].sort().slice(-RAID_KILLS_LIMIT),
+    [key]: [...было, запись].sort((a, b) => a.ts.localeCompare(b.ts)).slice(-RAID_KILLS_LIMIT),
   }
   commit({ ...db, raids: { ...db.raids, kills } })
 }
@@ -1810,6 +1878,100 @@ export function removeLastRaidKill(bossId: number): void {
   if (осталось.length) kills[key] = осталось
   else delete kills[key]
   commit({ ...db, raids: { ...db.raids, kills } })
+}
+
+/** Снимок дропа перед записью: пустое название не сохраняем. */
+function cleanRaidDrop(drop: RaidKillDrop): RaidKillDrop | null {
+  const name = drop.name.trim().slice(0, 120)
+  if (!name) return null
+  const число = Math.trunc(Number(drop.count))
+  return {
+    name,
+    count: Number.isFinite(число) ? Math.min(99_999, Math.max(1, число)) : 1,
+    icon: drop.icon ? String(drop.icon).slice(0, 300) : null,
+    grade: drop.grade ? String(drop.grade).trim().slice(0, 8) : '',
+  }
+}
+
+/**
+ * Отметить убийство как «наше» и запомнить выпавший дроп.
+ *
+ * Дроп можно не указывать: тогда отметка всё равно считается нашей, но в
+ * хронике не будет подписи предмета. Снятие отметки — отдельной функцией,
+ * чтобы «без дропа» не превращалось в «не наше».
+ */
+export function setRaidKillOurs(
+  bossId: number,
+  ts: string,
+  drop: RaidKillDrop | null,
+): void {
+  const key = String(bossId)
+  const было = db.raids.kills[key] ?? []
+  const index = было.findIndex((kill) => kill.ts === ts)
+  if (index < 0) return
+  const старый = было[index]
+  const запись: RaidKill = { ts: старый.ts, ours: true }
+  if (старый.recalc) запись.recalc = старый.recalc
+  const чистый = drop ? cleanRaidDrop(drop) : null
+  if (чистый) запись.drop = чистый
+  const kills = {
+    ...db.raids.kills,
+    [key]: было.map((kill, i) => (i === index ? запись : kill)),
+  }
+  commit({ ...db, raids: { ...db.raids, kills } })
+}
+
+/** Снять отметку «убит нами» вместе с выбранным дропом. */
+export function clearRaidKillOurs(bossId: number, ts: string): void {
+  const key = String(bossId)
+  const было = db.raids.kills[key] ?? []
+  const index = было.findIndex((kill) => kill.ts === ts)
+  if (index < 0) return
+  const старый = было[index]
+  const запись: RaidKill = { ts: старый.ts }
+  if (старый.recalc) запись.recalc = старый.recalc
+  const kills = {
+    ...db.raids.kills,
+    [key]: было.map((kill, i) => (i === index ? запись : kill)),
+  }
+  commit({ ...db, raids: { ...db.raids, kills } })
+}
+
+/**
+ * Пересчитать просроченные окна на следующий цикл.
+ *
+ * Меняется только последняя отметка каждого босса: старые убийства остаются
+ * историей. Ограничение по циклам повторяет правило из `raidCanRecalc`.
+ */
+export function recalcRaidWindows(bossIds: readonly number[]): void {
+  if (!bossIds.length) return
+  const keys = new Set(bossIds.filter((id) => Number.isFinite(id)).map(String))
+  const kills = { ...db.raids.kills }
+  let changed = false
+
+  for (const key of keys) {
+    const было = kills[key]
+    if (!было?.length) continue
+    const последняя = было[было.length - 1]
+    const пересчёт = Math.max(0, Math.trunc(последняя.recalc ?? 0))
+    if (пересчёт >= RAID_RECALC_MAX) continue
+    kills[key] = [
+      ...было.slice(0, -1),
+      { ...последняя, recalc: пересчёт + 1 },
+    ]
+    changed = true
+  }
+
+  if (changed) commit({ ...db, raids: { ...db.raids, kills } })
+}
+
+/** Избранное босса: повторное нажатие убирает звезду. */
+export function toggleRaidFavorite(bossId: number): void {
+  const key = String(bossId)
+  const favorites = db.raids.favorites.includes(key)
+    ? db.raids.favorites.filter((id) => id !== key)
+    : [...db.raids.favorites, key]
+  commit({ ...db, raids: { ...db.raids, favorites } })
 }
 
 /**

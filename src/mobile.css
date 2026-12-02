@@ -1498,7 +1498,7 @@
   }
 
   .raids-row-name {
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   .raids-palka {
@@ -1543,12 +1543,22 @@
   }
 
   .raids-marker {
-    width: 11px;
-    height: 11px;
+    width: 14px;
+    height: 14px;
   }
 
   .raids-marker::before {
-    inset: -7px;
+    inset: -9px;
+  }
+
+  .raids-marker.epic {
+    width: 24px;
+    height: 19px;
+  }
+
+  .raids-crown-icon {
+    width: 22px;
+    height: 17px;
   }
 
   .raids-marker.selected {
@@ -1556,6 +1566,13 @@
       0 0 0 2.5px #fff,
       0 0 0 4px color-mix(in srgb, #000 62%, transparent),
       0 0 14px 3px color-mix(in srgb, var(--marker) 55%, transparent);
+  }
+
+  .raids-marker.epic.selected {
+    box-shadow:
+      0 0 0 2.5px #fff,
+      0 0 0 4px color-mix(in srgb, #000 62%, transparent),
+      0 0 16px 5px color-mix(in srgb, var(--raid-epic) 60%, transparent);
   }
 
   .raids-map-legend {
@@ -1628,11 +1645,11 @@
   }
 
   .raids-qname b {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .raids-qtime b {
-    font-size: 9px;
+    font-size: 10.5px;
   }
 
   .raids-hint {
@@ -1642,6 +1659,11 @@
 
   .raids-chronicle-list {
     max-height: 240px;
+  }
+
+  .raids-drop-pick {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 220px;
   }
 
   .raids-field .input {

@@ -11,6 +11,8 @@
   --ok: #3fbf7f;
   --err: #ef5f5f;
   --in: #4aa3ff;
+  /* Эпические РБ с фиксированным респом: корона на карте и плашки «Эпик». */
+  --raid-epic: #b18cff;
   /* События сервера: боссы и осады. Не зависят от палитры: по цвету должно
      быть видно, что это, а не какой сегодня оттенок интерфейса. */
   --event-epic: #7db8ff;
@@ -186,6 +188,7 @@
   --ok: #2e8b57;
   --err: #c62f2f;
   --in: #2563eb;
+  --raid-epic: #7a4bbf;
   --glow: #e8eef9;
   --accent-deep: #e8efff;
   --accent-line: #b9ccf3;
@@ -10334,7 +10337,7 @@ a.mx-link:hover {
 .raids-panel-head b {
   min-width: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -10401,6 +10404,102 @@ a.mx-link:hover {
   background: var(--line);
 }
 
+/* Пересчёт просроченных окон: заметная кнопка со счётчиком. */
+.raids-recalc {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--warn-text);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+}
+
+.raids-recalc:hover:not(:disabled) {
+  color: var(--warn-text);
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.raids-recalc span {
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.raids-recalc-icon {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Кнопки-иконки в очереди и хронике: удалить, «убит нами». */
+.raids-qactions,
+.raids-chronicle-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.raids-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-dim);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.raids-icon-btn:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.raids-icon-btn.del:hover:not(:disabled) {
+  color: var(--err-text);
+  border-color: color-mix(in srgb, var(--err-text) 65%, transparent);
+  background: color-mix(in srgb, var(--err-text) 12%, transparent);
+}
+
+.raids-icon-btn.ours:hover:not(:disabled) {
+  color: #ffd76a;
+  border-color: color-mix(in srgb, #f2c14e 65%, transparent);
+  background: color-mix(in srgb, #f2c14e 10%, transparent);
+}
+
+.raids-icon-btn.ours.on {
+  color: #f2c14e;
+  border-color: color-mix(in srgb, #f2c14e 70%, transparent);
+  background: color-mix(in srgb, #f2c14e 14%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, #f2c14e 22%, transparent);
+}
+
+.raids-icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.raids-trophy-icon {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ------------------------------------------------------------------ ростер */
 
 .raids-roster {
@@ -10427,7 +10526,7 @@ a.mx-link:hover {
   padding: 8px 6px 4px;
   color: var(--accent);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -10505,7 +10604,7 @@ a.mx-link:hover {
 .raids-lv {
   color: var(--accent-2);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 9px;
+  font-size: 10px;
   font-style: normal;
   font-weight: 700;
 }
@@ -10513,10 +10612,58 @@ a.mx-link:hover {
 .raids-type {
   overflow: hidden;
   color: var(--muted-dim);
-  font-size: 9px;
+  font-size: 10px;
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/*
+ * Звезда избранного. В покое — тихий контур, чтобы не спорить с уровнем
+ * и палилкой; в избранном — золотая заливка. Кнопка стоит в строке роста,
+ * поэтому клик по ней не выбирает босса.
+ */
+.raids-fav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted-dim);
+  cursor: pointer;
+  opacity: 0.55;
+  transition: color 0.12s, opacity 0.12s, transform 0.12s;
+}
+
+.raids-fav:hover:not(:disabled) {
+  color: #ffd76a;
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.raids-fav.on {
+  color: #f2c14e;
+  opacity: 1;
+}
+
+.raids-fav:disabled {
+  cursor: default;
+}
+
+.raids-star-icon {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.raids-fav.on .raids-star-icon {
+  fill: currentColor;
 }
 
 /*
@@ -10530,10 +10677,10 @@ a.mx-link:hover {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted-dim);
-  font-size: 8px;
+  font-size: 9px;
   font-style: normal;
   font-weight: 600;
-  line-height: 13px;
+  line-height: 14px;
   white-space: nowrap;
 }
 
@@ -10546,7 +10693,7 @@ a.mx-link:hover {
 .raids-row-name {
   display: block;
   overflow: hidden;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -10559,7 +10706,7 @@ a.mx-link:hover {
   gap: 4px;
   overflow: hidden;
   color: var(--muted-dim);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -10576,14 +10723,14 @@ a.mx-link:hover {
 
 .raids-dot.waiting,
 .raids-qdot.waiting {
-  background: var(--ok);
-  box-shadow: 0 0 5px color-mix(in srgb, var(--ok) 60%, transparent);
+  background: var(--warn);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--warn) 65%, transparent);
 }
 
 .raids-dot.open,
 .raids-qdot.open {
-  background: var(--warn);
-  box-shadow: 0 0 5px color-mix(in srgb, var(--warn) 65%, transparent);
+  background: var(--ok);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--ok) 75%, transparent);
 }
 
 .raids-dot.overdue,
@@ -10591,9 +10738,17 @@ a.mx-link:hover {
   background: var(--err);
 }
 
-.raids-dot.fixed,
-.raids-qdot.fixed {
-  background: var(--in);
+.raids-dot.epic,
+.raids-qdot.epic {
+  background: var(--raid-epic);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--raid-epic) 65%, transparent);
+}
+
+.raids-dot.untracked,
+.raids-dot.unknown,
+.raids-qdot.untracked,
+.raids-qdot.unknown {
+  background: var(--muted-dim);
 }
 
 .raids-quick {
@@ -10606,7 +10761,7 @@ a.mx-link:hover {
 .raids-quick-time {
   color: var(--muted);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 8.5px;
+  font-size: 9.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -10687,7 +10842,7 @@ a.mx-link:hover {
 .raids-map-scroll {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 2.7 / 1;
   margin: 0;
   overflow: auto;
   overscroll-behavior: contain;
@@ -10756,13 +10911,13 @@ a.mx-link:hover {
 .raids-marker {
   --marker: var(--muted);
   position: absolute;
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   padding: 0;
-  border: 1.5px solid color-mix(in srgb, #000 58%, transparent);
+  border: 2px solid color-mix(in srgb, #000 62%, transparent);
   border-radius: 50%;
   background: var(--marker);
-  box-shadow: 0 0 0 2px color-mix(in srgb, #000 28%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, #000 32%, transparent);
   cursor: pointer;
   transform: translate(-50%, -50%);
   transition: box-shadow 0.12s, filter 0.12s;
@@ -10777,49 +10932,132 @@ a.mx-link:hover {
 .raids-marker::before {
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: -10px;
   border-radius: 50%;
 }
 
+/*
+ * Пульс по статусу: у ожидания едва заметный, у открытого окна —
+ * настойчивее, у просрочки и «нет данных» его нет совсем. Так карта не
+ * мигает сотней точек, а зовёт только туда, где окно уже началось.
+ */
 .raids-marker::after {
   content: '';
   position: absolute;
-  inset: -3px;
-  border: 1.5px solid var(--marker);
+  inset: -4px;
+  border: 2px solid var(--marker);
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
-  animation: raids-marker-pulse 2.6s ease-out infinite;
+  animation: raids-marker-pulse 3.2s ease-out infinite;
   animation-delay: var(--pulse-delay, 0s);
+}
+
+.raids-marker.overdue::after,
+.raids-marker.untracked::after,
+.raids-marker.unknown::after {
+  animation: none;
 }
 
 .raids-marker:hover:not(.selected) {
   z-index: 50;
   filter: brightness(1.35);
   box-shadow:
-    0 0 0 2px color-mix(in srgb, #000 28%, transparent),
-    0 0 12px 3px color-mix(in srgb, var(--marker) 65%, transparent);
+    0 0 0 2px color-mix(in srgb, #000 32%, transparent),
+    0 0 14px 4px color-mix(in srgb, var(--marker) 70%, transparent);
 }
 
 .raids-marker.waiting {
-  --marker: var(--ok);
+  --marker: var(--warn);
 }
 
 .raids-marker.open {
-  --marker: var(--warn);
+  --marker: var(--ok);
+}
+
+.raids-marker.open::after {
+  animation-name: raids-marker-pulse-strong;
+  animation-duration: 1.9s;
 }
 
 .raids-marker.overdue {
   --marker: var(--err);
 }
 
-.raids-marker.fixed {
-  --marker: var(--in);
+.raids-marker.epic {
+  --marker: var(--raid-epic);
 }
 
 .raids-marker.untracked,
 .raids-marker.unknown {
   --marker: color-mix(in srgb, var(--muted) 80%, var(--bg));
+}
+
+/*
+ * Эпик — не точка, а корона: она крупнее обычных маркеров и всегда
+ * фиолетовая. Пульс включается только в день респауна по расписанию,
+ * чтобы корона не отвлекала все две недели ожидания.
+ */
+.raids-marker.epic {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 22px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--raid-epic);
+  box-shadow: none;
+}
+
+.raids-marker.epic::before {
+  inset: -8px;
+}
+
+.raids-marker.epic::after {
+  inset: -7px;
+  border: 0;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--raid-epic) 48%, transparent) 0%,
+    transparent 68%
+  );
+  animation: none;
+}
+
+.raids-marker.epic:hover:not(.selected) {
+  filter: brightness(1.3);
+  box-shadow: none;
+}
+
+.raids-marker.epic.selected {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px color-mix(in srgb, #000 62%, transparent),
+    0 0 18px 7px color-mix(in srgb, var(--raid-epic) 60%, transparent);
+}
+
+.raids-marker.epic.resp-day::after {
+  animation: raids-epic-pulse 1.5s ease-out infinite;
+}
+
+.raids-marker.epic.resp-day .raids-crown-icon {
+  animation: raids-crown-glow 1.5s ease-in-out infinite;
+}
+
+.raids-crown-icon {
+  display: block;
+  width: 26px;
+  height: 20px;
+  fill: currentColor;
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--raid-epic) 70%, transparent));
+}
+
+.raids-crown-base {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 /*
@@ -10925,26 +11163,33 @@ a.mx-link:hover {
 }
 
 .raids-map-legend i {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--muted-dim);
 }
 
 .raids-map-legend .waiting i {
-  background: var(--ok);
+  background: var(--warn);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--warn) 55%, transparent);
 }
 
 .raids-map-legend .open i {
-  background: var(--warn);
+  background: var(--ok);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--ok) 70%, transparent);
 }
 
 .raids-map-legend .overdue i {
   background: var(--err);
 }
 
-.raids-map-legend .fixed i {
-  background: var(--in);
+.raids-map-legend .epic i {
+  background: var(--raid-epic);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--raid-epic) 65%, transparent);
+}
+
+.raids-map-legend .untracked i {
+  background: var(--muted-dim);
 }
 
 .raids-legend-note {
@@ -10953,16 +11198,57 @@ a.mx-link:hover {
 
 @keyframes raids-marker-pulse {
   0% {
-    transform: scale(0.72);
-    opacity: 0.62;
+    transform: scale(0.78);
+    opacity: 0.5;
   }
-  70% {
-    transform: scale(1.85);
+  75% {
+    transform: scale(1.6);
     opacity: 0;
   }
   100% {
-    transform: scale(1.85);
+    transform: scale(1.6);
     opacity: 0;
+  }
+}
+
+@keyframes raids-marker-pulse-strong {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  75% {
+    transform: scale(2.55);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.55);
+    opacity: 0;
+  }
+}
+
+@keyframes raids-epic-pulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.95;
+  }
+  80% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes raids-crown-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--raid-epic) 70%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--raid-epic) 95%, transparent))
+      brightness(1.4);
   }
 }
 
@@ -11035,7 +11321,7 @@ a.mx-link:hover {
 
 .raids-card-info h2 {
   margin: 4px 0 3px;
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1.08;
   letter-spacing: 0.01em;
 }
@@ -11043,17 +11329,17 @@ a.mx-link:hover {
 .raids-sub {
   overflow: hidden;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .raids-desc {
   margin: 7px 0 0;
-  max-height: 62px;
+  max-height: 72px;
   overflow: auto;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.45;
   overscroll-behavior: contain;
 }
@@ -11068,7 +11354,7 @@ a.mx-link:hover {
 
 .raids-actions .btn {
   padding: 6px 10px;
-  font-size: 11.5px;
+  font-size: 12.5px;
   border-radius: 7px;
 }
 
@@ -11094,7 +11380,7 @@ a.mx-link:hover {
   margin-bottom: 7px;
   color: var(--accent);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -11104,7 +11390,7 @@ a.mx-link:hover {
   overflow: hidden;
   color: var(--muted-dim);
   font-family: inherit;
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -11131,26 +11417,26 @@ a.mx-link:hover {
 .raids-status {
   display: inline-flex;
   align-items: center;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--bg-3);
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 10.5px;
   line-height: 1.4;
   white-space: nowrap;
 }
 
 .raids-status.waiting {
-  border-color: var(--ok-line);
-  background: var(--ok-soft);
-  color: var(--ok-text);
+  border-color: color-mix(in srgb, var(--warn) 42%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn-text);
 }
 
 .raids-status.open {
-  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
-  background: var(--warn-soft);
-  color: var(--warn-text);
+  border-color: var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--ok-text);
 }
 
 .raids-status.overdue {
@@ -11159,22 +11445,29 @@ a.mx-link:hover {
   color: var(--err-text);
 }
 
-.raids-status.fixed {
-  border-color: color-mix(in srgb, var(--in) 45%, transparent);
-  background: color-mix(in srgb, var(--in) 14%, transparent);
-  color: var(--in);
+.raids-status.epic {
+  border-color: color-mix(in srgb, var(--raid-epic) 45%, transparent);
+  background: color-mix(in srgb, var(--raid-epic) 14%, transparent);
+  color: var(--raid-epic);
+}
+
+.raids-epic-chip {
+  border-color: color-mix(in srgb, var(--raid-epic) 50%, transparent);
+  background: color-mix(in srgb, var(--raid-epic) 13%, transparent);
+  color: var(--raid-epic);
+  font-weight: 600;
 }
 
 .raids-window {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
 .raids-window b {
   color: var(--accent-2);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -11185,13 +11478,13 @@ a.mx-link:hover {
   flex-wrap: wrap;
   margin-top: 6px;
   color: var(--muted-dim);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .raids-kill-log b {
   color: var(--muted);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 500;
 }
 
@@ -11214,14 +11507,14 @@ a.mx-link:hover {
 .raids-stat small {
   overflow: hidden;
   color: var(--muted-dim);
-  font-size: 9px;
+  font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .raids-stat b {
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -11229,7 +11522,7 @@ a.mx-link:hover {
 .raids-note {
   margin: 0;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 11.5px;
   line-height: 1.45;
 }
 
@@ -11276,7 +11569,7 @@ a.mx-link:hover {
 .raids-skill b {
   overflow: hidden;
   min-width: 0;
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -11286,7 +11579,7 @@ a.mx-link:hover {
   flex: none;
   margin-left: auto;
   color: var(--muted-dim);
-  font-size: 8.5px;
+  font-size: 9.5px;
 }
 
 .raids-skill-icon {
@@ -11301,7 +11594,7 @@ a.mx-link:hover {
   margin: 0;
   padding: 0 8px 7px 36px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   white-space: pre-line;
 }
@@ -11324,7 +11617,7 @@ a.mx-link:hover {
   border: 1px dashed color-mix(in srgb, var(--line-2) 80%, transparent);
   border-radius: 7px;
   background: color-mix(in srgb, var(--bg) 35%, transparent);
-  font-size: 10.5px;
+  font-size: 11.5px;
 }
 
 .raids-account.empty {
@@ -11347,7 +11640,7 @@ a.mx-link:hover {
   flex: none;
   width: 44px;
   color: var(--muted-dim);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -11356,7 +11649,7 @@ a.mx-link:hover {
   overflow: hidden;
   min-width: 0;
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 10.5px;
+  font-size: 11.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -11413,7 +11706,7 @@ a.mx-link:hover {
   gap: 8px;
   margin-bottom: 2px;
   color: var(--muted-dim);
-  font-size: 8.5px;
+  font-size: 9.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -11423,10 +11716,10 @@ a.mx-link:hover {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding: 2px 0;
+  padding: 3px 0;
   border-bottom: 1px dotted var(--line);
   color: var(--text);
-  font-size: 10px;
+  font-size: 11px;
   text-decoration: none;
 }
 
@@ -11453,7 +11746,7 @@ a.mx-link:hover {
   margin-left: auto;
   color: var(--muted-dim);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 8.5px;
+  font-size: 9.5px;
   white-space: nowrap;
 }
 
@@ -11461,6 +11754,97 @@ a.mx-link:hover {
   padding: 0 4px;
   font-size: 8px;
   line-height: 13px;
+}
+
+/* Заглушка картинки: буква вместо иконки, если файл не отдался. */
+.raids-img-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--bg-3);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/*
+ * Выбор дропа в окне «убит нами». Предметы идут сеткой с иконками:
+ * так список из десятков строк не превращается в длинную простыню.
+ */
+.raids-drop-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 5px;
+  max-height: 280px;
+  margin-top: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+.raids-drop-choice {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.raids-drop-choice:hover {
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.raids-drop-choice.on {
+  border-color: color-mix(in srgb, #f2c14e 70%, transparent);
+  background: color-mix(in srgb, #f2c14e 10%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, #f2c14e 16%, transparent);
+}
+
+.raids-drop-choice > span:nth-child(2) {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-drop-choice small {
+  flex: none;
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+}
+
+.raids-drop-choice-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.raids-drop-choice-fallback {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px dashed var(--line-2);
+  border-radius: 4px;
+  color: var(--muted-dim);
+  font-size: 12px;
+}
+
+.raids-ours-count {
+  max-width: 140px;
 }
 
 /* ------------------------------------------------------------------ очередь */
@@ -11508,12 +11892,12 @@ a.mx-link:hover {
   position: absolute;
   height: 6px;
   border-radius: 3px;
-  background: var(--ok);
+  background: var(--warn);
   opacity: 0.78;
 }
 
 .raids-bar.open {
-  background: var(--warn);
+  background: var(--ok);
 }
 
 .raids-bar.overdue {
@@ -11540,7 +11924,7 @@ a.mx-link:hover {
 
 .raids-qitem {
   display: grid;
-  grid-template-columns: 6px minmax(0, 1fr) auto;
+  grid-template-columns: 6px minmax(0, 1fr) auto auto;
   gap: 7px;
   align-items: center;
   padding: 7px 4px;
@@ -11561,7 +11945,7 @@ a.mx-link:hover {
 .raids-qname b {
   display: block;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -11570,7 +11954,7 @@ a.mx-link:hover {
   display: block;
   color: var(--muted-dim);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 8.5px;
+  font-size: 9.5px;
   line-height: 1.3;
 }
 
@@ -11583,7 +11967,7 @@ a.mx-link:hover {
   display: block;
   color: var(--accent-2);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -11592,7 +11976,7 @@ a.mx-link:hover {
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 9.5px;
 }
 
 .raids-qempty {
@@ -11637,6 +12021,48 @@ a.mx-link:hover {
   text-transform: uppercase;
 }
 
+.raids-chronicle-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.raids-chronicle-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted-dim);
+  font: inherit;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.raids-chronicle-tabs button span {
+  color: var(--muted-dim);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+}
+
+.raids-chronicle-tabs button:hover {
+  color: var(--muted);
+}
+
+.raids-chronicle-tabs button.on {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-2);
+}
+
+.raids-chronicle-tabs button.on span {
+  color: var(--accent-2);
+}
+
 .raids-chronicle-list {
   min-height: 0;
   max-height: 280px;
@@ -11647,7 +12073,7 @@ a.mx-link:hover {
 
 .raids-chronicle-item {
   display: grid;
-  grid-template-columns: 6px minmax(0, 1fr) auto;
+  grid-template-columns: 6px minmax(0, 1fr) auto auto;
   gap: 7px;
   align-items: center;
   padding: 6px 4px;
@@ -11658,6 +12084,29 @@ a.mx-link:hover {
 
 .raids-chronicle-item:hover {
   background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/*
+ * Наше убийство выделяется золотой полосой слева: в общем списке сразу
+ * видно, что запись отмечена и идёт в KPI. Дроп показывается подписью
+ * и во всплывающей подсказке, а не отдельной строкой — иначе хроника
+ * разъезжается по высоте.
+ */
+.raids-chronicle-item.ours {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #f2c14e 9%, transparent),
+    transparent 55%
+  );
+  box-shadow: inset 2px 0 #f2c14e;
+}
+
+.raids-chronicle-item.ours:hover {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #f2c14e 14%, transparent),
+    color-mix(in srgb, var(--accent) 5%, transparent) 70%
+  );
 }
 
 .raids-chronicle-item:focus-visible {
@@ -11672,23 +12121,30 @@ a.mx-link:hover {
 .raids-chronicle-name b {
   display: block;
   overflow: hidden;
-  font-size: 10.5px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .raids-chronicle-name small {
   display: block;
+  overflow: hidden;
   color: var(--muted-dim);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 8.5px;
+  font-size: 9.5px;
   line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-chronicle-item.ours .raids-chronicle-name small {
+  color: color-mix(in srgb, #f2c14e 80%, var(--muted));
 }
 
 .raids-chronicle-date {
   color: var(--accent-2);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
-  font-size: 8.5px;
+  font-size: 9.5px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -11696,7 +12152,7 @@ a.mx-link:hover {
 .raids-chronicle-empty {
   padding: 18px 10px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   text-align: center;
 }
@@ -11857,7 +12313,8 @@ a.mx-link:hover {
 
 /* Карта и очередь не дёргаются при системном «меньше движения». */
 @media (prefers-reduced-motion: reduce) {
-  .raids-marker::after {
+  .raids-marker::after,
+  .raids-marker.epic.resp-day .raids-crown-icon {
     animation: none;
   }
 
