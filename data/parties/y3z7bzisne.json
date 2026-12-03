@@ -16,7 +16,8 @@
       "hash": "81b77770aa70ae767bde5c45c3e2c3eccf7586393c1eade5ca1561cfaeebf476",
       "charId": "cmvjp83fc32841q",
       "charName": "DaintyWilder",
-      "createdAt": "2026-10-22T15:31:36.092Z"
+      "createdAt": "2026-10-22T15:31:36.092Z",
+      "lastUsedAt": "2026-12-03T19:58:44.351Z"
     },
     {
       "id": "e7ycp7tf6w",
@@ -101,8 +102,8 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T19:58:25.804Z",
-    "updatedBy": "band1tos",
+    "updatedAt": "2026-12-03T19:58:44.351Z",
+    "updatedBy": "DaintyWilder",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -569,69 +570,68 @@
         "id": "cmvjp83fc32841q",
         "name": "DaintyWilder",
         "cls": "Gladiator",
-        "level": 25,
+        "level": 55,
         "affil": "roster",
         "slots": {
           "rhand": [
             {
-              "itemId": 297,
-              "mod": 4,
-              "sa": "Guidance"
+              "itemId": 34903,
+              "mod": 4
             }
           ],
           "lhand": [
             {
-              "itemId": 297,
-              "mod": 4,
+              "itemId": 34903,
               "spans": true,
-              "sa": "Guidance"
+              "mod": 4
             }
           ],
           "head": [
             {
-              "itemId": 2411
+              "itemId": 2416
             }
           ],
           "chest": [
             {
-              "itemId": 396
+              "itemId": 358
             }
           ],
           "legs": [
             {
-              "itemId": 396,
-              "spans": true
+              "itemId": 2380
             }
           ],
           "gloves": [
             {
-              "itemId": 607
+              "itemId": 5718
             }
           ],
           "feet": [
             {
-              "itemId": 2427
+              "itemId": 5734
             }
           ],
           "neck": [
-            {
-              "itemId": 914
-            }
+            null
           ],
           "ear": [
             {
-              "itemId": 851
+              "itemId": 864,
+              "mod": 3
             },
             {
-              "itemId": 851
+              "itemId": 864,
+              "mod": 3
             }
           ],
           "ring": [
             {
-              "itemId": 882
+              "itemId": 895,
+              "mod": 5
             },
             {
-              "itemId": 882
+              "itemId": 895,
+              "mod": 5
             }
           ]
         },
@@ -768,7 +768,8 @@
         "pa": {
           "from": "2026-09-24",
           "days": 100
-        }
+        },
+        "updatedAt": "2026-12-03T19:58:42.321Z"
       },
       {
         "id": "cmvjpcbwzbar5dm",
