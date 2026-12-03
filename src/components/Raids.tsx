@@ -410,14 +410,15 @@ function DropStrip({
   )
 }
 
-function useEscape(onClose: () => void) {
+function useEscape(onClose: () => void, enabled = true) {
   useEffect(() => {
+    if (!enabled) return
     const handler = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [onClose])
+  }, [enabled, onClose])
 }
 
 /** Медиазапрос без внешних библиотек: нужен только один порог раскладки. */
@@ -530,6 +531,7 @@ function ChronicleModal({
   onMarkOurs,
   onDelete,
   onClose,
+  suspended = false,
 }: {
   all: readonly RaidKillRecord[]
   ours: readonly RaidKillRecord[]
@@ -540,8 +542,10 @@ function ChronicleModal({
   onMarkOurs: (record: RaidKillRecord) => void
   onDelete: (record: RaidKillRecord) => void
   onClose: () => void
+  /** Поверх окна открыт редактор дропа или подтверждение: Escape не закрывает хронику. */
+  suspended?: boolean
 }) {
-  useEscape(onClose)
+  useEscape(onClose, !suspended)
 
   const [tab, setTab] = useState<ChronicleTab>(initialTab)
   const [page, setPage] = useState(0)
@@ -2026,8 +2030,6 @@ export function RaidsView() {
     setChroniclePage((page) => Math.min(page, chroniclePages - 1))
   }, [chroniclePages])
 
-  useEscape(() => setChronicleOpen(false))
-
   /*
    * Дележ высоты правой колонки.
    *
@@ -3477,12 +3479,16 @@ export function RaidsView() {
           canEdit={canEditParty}
           initialTab={chronicleTab}
           onChoose={choose}
+          /*
+           * Редактор дропа и подтверждение удаления открываются поверх
+           * хроники: после «Сохранить», «Отмена» или удаления человек
+           * возвращается к тому же списку с фильтрами и страницей.
+           */
+          suspended={Boolean(oursKill || killToDelete || oursToClear)}
           onMarkOurs={(record) => {
-            setChronicleOpen(false)
             setOursKill({ boss: record.boss, kill: record.kill })
           }}
           onDelete={(record) => {
-            setChronicleOpen(false)
             setKillToDelete({ boss: record.boss, kill: record.kill })
           }}
           onClose={() => setChronicleOpen(false)}
