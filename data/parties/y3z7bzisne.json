@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T18:24:32.098Z",
+    "updatedAt": "2026-12-03T18:46:18.531Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -12407,7 +12407,40 @@
         ],
         "25202": [
           {
-            "ts": "2026-12-03T09:35:50.664Z"
+            "ts": "2026-12-03T09:35:50.664Z",
+            "ours": true,
+            "drops": [
+              {
+                "name": "Proof of Loyalty",
+                "count": 1,
+                "icon": "icons-mw/etc_broken_crystal_red_i00.png",
+                "grade": "NG"
+              },
+              {
+                "name": "Ancient Book: Divine Inspiration (Manuscript)",
+                "count": 1,
+                "icon": "icons-mw/etc_add_buffslot_i02.png",
+                "grade": "NG"
+              },
+              {
+                "name": "Spellbook: Fighter's Will",
+                "count": 1,
+                "icon": "icons-mw/br_spell_books_sword_i00.png",
+                "grade": "NG"
+              },
+              {
+                "name": "Unidentified Sealed Majestic Gauntlets",
+                "count": 1,
+                "icon": "icons-mw/armor_t83_g_i02.png",
+                "grade": "A"
+              },
+              {
+                "name": "Sealed Majestic Boots Lining",
+                "count": 1,
+                "icon": "icons-mw/etc_piece_of_cloth_black_i00.png",
+                "grade": "NG"
+              }
+            ]
           }
         ],
         "25354": [
