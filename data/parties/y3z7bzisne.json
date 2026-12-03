@@ -65,7 +65,7 @@
       "charId": "cmwq61oy41h41b9",
       "charName": "Murzyaka",
       "createdAt": "2026-11-21T08:59:02.721Z",
-      "lastUsedAt": "2026-12-01T08:47:39.281Z"
+      "lastUsedAt": "2026-12-03T20:44:51.787Z"
     },
     {
       "id": "4xxhbu3ug2",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T20:07:24.108Z",
-    "updatedBy": "band1tos",
+    "updatedAt": "2026-12-03T20:44:51.787Z",
+    "updatedBy": "Murzyaka",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -2009,7 +2009,7 @@
         "id": "cmwq61oy41h41b9",
         "name": "Murzyaka",
         "cls": "Shillien Elder",
-        "level": 70,
+        "level": 71,
         "affil": "roster",
         "slots": {
           "rhand": [
@@ -2140,7 +2140,7 @@
           {
             "id": "smwrv65yp1cs5w4",
             "cls": "Bounty Hunter",
-            "level": 44,
+            "level": 48,
             "slots": {
               "rhand": [
                 {
@@ -2160,29 +2160,36 @@
               ],
               "chest": [
                 {
-                  "itemId": 396
+                  "itemId": 399
                 }
               ],
               "legs": [
                 {
-                  "itemId": 396,
-                  "spans": true
+                  "itemId": 419
                 }
               ],
               "gloves": [
-                null
+                {
+                  "itemId": 2458
+                }
               ],
               "feet": [
                 {
-                  "itemId": 2427
+                  "itemId": 2434
                 }
               ],
               "neck": [
-                null
+                {
+                  "itemId": 914
+                }
               ],
               "ear": [
-                null,
-                null
+                {
+                  "itemId": 855
+                },
+                {
+                  "itemId": 855
+                }
               ],
               "ring": [
                 {
@@ -2204,6 +2211,21 @@
                   {
                     "itemId": 297,
                     "spans": true
+                  }
+                ]
+              },
+              {
+                "rhand": [
+                  {
+                    "itemId": 34901,
+                    "mod": 3
+                  }
+                ],
+                "lhand": [
+                  {
+                    "itemId": 34901,
+                    "spans": true,
+                    "mod": 3
                   }
                 ]
               }
@@ -2254,7 +2276,7 @@
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-01T08:47:35.474Z"
+        "updatedAt": "2026-12-03T20:39:44.900Z"
       },
       {
         "id": "cmwq66t2r1qd67x",
