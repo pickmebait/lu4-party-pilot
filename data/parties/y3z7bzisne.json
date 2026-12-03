@@ -24,7 +24,7 @@
       "charId": "cmvjpcbwzbar5dm",
       "charName": "band1tos",
       "createdAt": "2026-10-22T15:34:51.134Z",
-      "lastUsedAt": "2026-12-03T19:56:03.770Z"
+      "lastUsedAt": "2026-12-03T19:56:23.170Z"
     },
     {
       "id": "7kbrbef2xw",
@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T19:56:03.770Z",
+    "updatedAt": "2026-12-03T19:56:23.170Z",
     "updatedBy": "band1tos",
     "chars": [
       {
@@ -1015,7 +1015,26 @@
                 null,
                 null
               ]
-            }
+            },
+            "extraArmorSets": [
+              {
+                "head": [
+                  null
+                ],
+                "chest": [
+                  null
+                ],
+                "legs": [
+                  null
+                ],
+                "gloves": [
+                  null
+                ],
+                "feet": [
+                  null
+                ]
+              }
+            ]
           },
           {
             "id": "smvkstegi20atel",
@@ -1065,7 +1084,7 @@
           "from": "2026-11-13",
           "days": 100
         },
-        "updatedAt": "2026-12-03T19:56:02.057Z"
+        "updatedAt": "2026-12-03T19:56:21.477Z"
       },
       {
         "id": "cmvjpcx8wdx14b9",
