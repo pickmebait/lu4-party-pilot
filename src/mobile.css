@@ -1657,8 +1657,7 @@
 
   .raids-marker.selected {
     box-shadow:
-      0 0 0 2.5px #fff,
-      0 0 0 4px color-mix(in srgb, #000 62%, transparent),
+      0 0 0 2px color-mix(in srgb, #000 32%, transparent),
       0 0 14px 3px color-mix(in srgb, var(--marker) 55%, transparent);
   }
 
@@ -1753,8 +1752,8 @@
   }
 
   /*
-   * Вложенные прокрутки на телефоне мешают: карточка тянется вместе со
-   * страницей, а не запирает навыки и дроп в маленьком окошке.
+   * На телефоне список не заводит вторую прокрутку: карточка держит
+   * фиксированную высоту, а содержимое листается в .raids-card-tabbody.
    */
   .raids-skills,
   .raids-drops {
@@ -1806,8 +1805,12 @@
     font-size: 9px;
   }
 
+  /*
+   * Восемь строк хроники — столько же, сколько на десктопе. Дальше список
+   * прокручивается внутри, не растягивая страницу.
+   */
   .raids-chronicle-list {
-    max-height: 240px;
+    max-height: 352px;
   }
 
   .modal.raids-drop-modal {

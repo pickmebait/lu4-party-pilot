@@ -1272,7 +1272,7 @@ export function RaidsView() {
                 aria-controls="raids-filters"
                 onClick={() => setFiltersOpen((value) => !value)}
               >
-                Фильтры
+                {filtersOpen ? 'Скрыть фильтры' : 'Раскрыть фильтр'}
                 {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
               </button>
             </div>
@@ -1615,7 +1615,7 @@ export function RaidsView() {
                       <span className="raids-quick">
                         <span className="raids-quick-time">
                           {epicNext
-                            ? raidClock(epicNext.at)
+                            ? raidDateTime(epicNext.at)
                             : status?.window
                               ? `${raidClock(status.window.start)}–${raidClock(status.window.end)}`
                               : (status?.short ?? '—')}

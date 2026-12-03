@@ -11116,21 +11116,22 @@ a.mx-link:hover {
 }
 
 /*
- * Эпик — корона в тонком ореоле с точкой-пином снизу. Это не кнопка и не
- * плашка: маркер остаётся частью карты, но ореол отделяет его от травы и
- * обычных точек. Пульс включается за час до респа и гаснет через час после;
- * в остальное время корона серая и без ореола.
+ * Эпик — корона в тонком ореоле с точкой-пином снизу. Под короной та же
+ * серая плашка, что у точек без данных: она мягко затемняет карту, но не
+ * превращается в чёрное пятно. Пульс включается за час до респа и гаснет
+ * через час после; в остальное время корона серая и без ореола.
  */
 .raids-marker.epic {
   display: grid;
   place-items: center;
   width: 28px;
   height: 26px;
-  border: 0;
+  border: 2px solid color-mix(in srgb, #000 62%, transparent);
   border-radius: 50%;
-  background: transparent;
+  /* Та же подложка, что у серых точек без данных. */
+  background: color-mix(in srgb, var(--muted) 80%, var(--bg));
   color: var(--raid-epic);
-  box-shadow: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #000 32%, transparent);
 }
 
 .raids-marker.epic::before {
@@ -11174,26 +11175,34 @@ a.mx-link:hover {
   box-shadow: none;
 }
 
+/*
+ * Выбранная корона получает такую же белую окантовку по размеру плашки,
+ * как обычные точки. Ореол остаётся атмосферным свечением и не раздувает
+ * белую рамку.
+ */
 .raids-marker.epic.selected {
-  box-shadow: none;
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, #000 32%, transparent),
+    0 0 16px 4px color-mix(in srgb, var(--raid-epic) 45%, transparent);
 }
 
 .raids-marker.epic.selected .raids-epic-halo {
-  border-color: color-mix(in srgb, #fff 78%, var(--raid-epic));
+  border-color: color-mix(in srgb, #fff 36%, var(--raid-epic));
   box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 4px color-mix(in srgb, #000 62%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--raid-epic) 9%, transparent),
     0 0 18px 7px color-mix(in srgb, var(--raid-epic) 60%, transparent);
 }
 
 /*
  * Вне окна респа эпик не обещает событие: корона теряет цвет, ореол
- * исчезает. Выбранный серый эпик всё равно подсвечиваем, иначе на карте
+ * исчезает. На серой плашке корону оставляем светлой, иначе она сливается
+ * с подложкой. Выбранный серый эпик всё равно подсвечиваем, иначе на карте
  * не видно, какая точка открыта в карточке.
  */
 .raids-marker.epic.epic-off {
   --marker: var(--muted);
-  color: color-mix(in srgb, var(--muted) 72%, var(--bg));
+  color: color-mix(in srgb, var(--muted) 38%, #fff);
 }
 
 .raids-marker.epic.epic-off .raids-epic-halo {
@@ -11211,9 +11220,8 @@ a.mx-link:hover {
 }
 
 .raids-marker.epic.epic-off.selected {
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 4px color-mix(in srgb, #000 62%, transparent);
+  border-color: #fff;
+  box-shadow: 0 0 0 2px color-mix(in srgb, #000 32%, transparent);
 }
 
 .raids-marker.epic.epic-pulse .raids-epic-halo {
@@ -11241,14 +11249,15 @@ a.mx-link:hover {
 
 /*
  * Выбранная точка не меняет размер, иначе карта «дышала» бы при каждом
- * клике. Её выдаёт толстая белая окантовка с тёмным контуром снаружи.
+ * клике. Белая окантовка рисуется внутри самой точки, а не кольцом вокруг
+ * неё: маркер остаётся ровно того же диаметра.
  */
 .raids-marker.selected {
   z-index: 60;
+  border-color: #fff;
   box-shadow:
-    0 0 0 3px #fff,
-    0 0 0 5px color-mix(in srgb, #000 62%, transparent),
-    0 0 16px 4px color-mix(in srgb, var(--marker) 55%, transparent);
+    0 0 0 2px color-mix(in srgb, #000 32%, transparent),
+    0 0 14px 4px color-mix(in srgb, var(--marker) 55%, transparent);
 }
 
 .raids-marker-tip {
@@ -11674,8 +11683,16 @@ a.mx-link:hover {
   opacity: 0.7;
 }
 
+/*
+ * Высота подобрана по дропу Serpent Demon Bifrons: он помещается целиком
+ * без прокрутки. Остальные карточки и вкладки получают тот же размер,
+ * а длинные списки прокручиваются внутри этой области.
+ */
 .raids-card-tabbody {
-  min-height: 130px;
+  height: 424px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 .raids-card-grid {
@@ -11903,8 +11920,9 @@ a.mx-link:hover {
 }
 
 /*
- * Списки умений и дропа не запирают колесо в собственной прокрутке: карточка
- * растёт вместе с содержимым, а страница прокручивается как обычно.
+ * Списки умений и дропа не заводят вторую прокрутку: карточка держит
+ * фиксированную высоту, а длинное содержимое листается целиком в
+ * .raids-card-tabbody.
  */
 .raids-skills {
   display: flex;
@@ -12716,6 +12734,8 @@ a.mx-link:hover {
 /* --------------------------------------------------------------- хроника */
 
 .raids-chronicle {
+  /* Хроника не сжимается под очередь: ей всегда нужны свои восемь строк. */
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -12781,9 +12801,14 @@ a.mx-link:hover {
   color: var(--accent-2);
 }
 
+/*
+ * Восемь строк по 43px плюс нижний отступ: девятую запись уже прокручиваем
+ * внутри хроники, не отнимая место у очереди респауна.
+ */
 .raids-chronicle-list {
+  flex: 0 0 auto;
   min-height: 0;
-  max-height: 280px;
+  max-height: 352px;
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0 8px 8px;
