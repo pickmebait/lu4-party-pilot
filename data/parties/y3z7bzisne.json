@@ -25,7 +25,7 @@
       "charId": "cmvjpcbwzbar5dm",
       "charName": "band1tos",
       "createdAt": "2026-10-22T15:34:51.134Z",
-      "lastUsedAt": "2026-12-03T20:04:57.051Z"
+      "lastUsedAt": "2026-12-03T20:05:08.240Z"
     },
     {
       "id": "7kbrbef2xw",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T20:04:57.051Z",
+    "updatedAt": "2026-12-03T20:05:08.240Z",
     "updatedBy": "band1tos",
     "chars": [
       {
@@ -991,16 +991,16 @@
               "rhand": [
                 {
                   "itemId": 92,
-                  "sa": "Acumen",
-                  "mod": 4
+                  "mod": 4,
+                  "sa": "Acumen"
                 }
               ],
               "lhand": [
                 {
                   "itemId": 92,
-                  "sa": "Acumen",
+                  "mod": 4,
                   "spans": true,
-                  "mod": 4
+                  "sa": "Acumen"
                 }
               ],
               "head": [
@@ -1133,7 +1133,7 @@
           "from": "2026-11-13",
           "days": 100
         },
-        "updatedAt": "2026-12-03T20:04:55.091Z"
+        "updatedAt": "2026-12-03T20:05:07.292Z"
       },
       {
         "id": "cmvjpcx8wdx14b9",
