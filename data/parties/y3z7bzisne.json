@@ -25,7 +25,7 @@
       "charId": "cmvjpcbwzbar5dm",
       "charName": "band1tos",
       "createdAt": "2026-10-22T15:34:51.134Z",
-      "lastUsedAt": "2026-12-03T19:58:25.804Z"
+      "lastUsedAt": "2026-12-03T20:02:18.344Z"
     },
     {
       "id": "7kbrbef2xw",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T20:01:46.126Z",
-    "updatedBy": "DaintyWilder",
+    "updatedAt": "2026-12-03T20:02:18.344Z",
+    "updatedBy": "band1tos",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -1030,7 +1030,10 @@
                 }
               ],
               "neck": [
-                null
+                {
+                  "itemId": 926,
+                  "mod": 4
+                }
               ],
               "ear": [
                 null,
@@ -1109,7 +1112,7 @@
           "from": "2026-11-13",
           "days": 100
         },
-        "updatedAt": "2026-12-03T19:58:23.819Z"
+        "updatedAt": "2026-12-03T20:02:16.300Z"
       },
       {
         "id": "cmvjpcx8wdx14b9",
