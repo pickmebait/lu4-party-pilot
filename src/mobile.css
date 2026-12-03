@@ -1410,7 +1410,7 @@
   }
 
   .raids-filter-row {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 6px;
   }
 
@@ -1431,8 +1431,9 @@
   }
 
   .raids-filter-active {
+    flex: 1 1 100%;
     gap: 5px;
-    margin-top: 7px;
+    margin-top: 0;
   }
 
   .raids-active-chip {
@@ -1702,11 +1703,11 @@
   }
 
   .raids-hero-stats .raids-stat small {
-    font-size: 7.5px;
+    font-size: 9px;
   }
 
   .raids-hero-stats .raids-stat b {
-    font-size: 9px;
+    font-size: 9.5px;
   }
 
   .raids-card-hero .raids-actions {
@@ -1784,8 +1785,20 @@
   }
 
   .raids-queue-list {
-    max-height: 360px;
+    flex: none;
+    overflow: visible;
     padding: 0 8px 6px;
+  }
+
+  .raids-queue-main,
+  .raids-chronicle {
+    flex: none;
+    min-height: 0;
+  }
+
+  .raids-chronicle-list {
+    flex: none;
+    overflow: visible;
   }
 
   .raids-qitem {
@@ -1805,12 +1818,72 @@
     font-size: 9px;
   }
 
+  .raids-chronicle-all {
+    font-size: 9.5px;
+  }
+
+  .raids-chron-modal-tabs {
+    gap: 3px;
+    margin: 0 14px 8px;
+    padding: 3px;
+  }
+
+  .raids-chron-modal-tabs button {
+    gap: 4px;
+    padding: 6px 4px;
+    font-size: 10.5px;
+  }
+
+  .raids-chron-modal-tabs button span {
+    min-width: 17px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 9px;
+  }
+
+  .raids-chron-filters {
+    padding: 0 14px 10px;
+  }
+
   /*
-   * Восемь строк хроники — столько же, сколько на десктопе. Дальше список
-   * прокручивается внутри, не растягивая страницу.
+   * На телефоне десять иконок не помещаются в одну строку с именем и датой.
+   * Поэтому дроп уходит во вторую строку на всю ширину: все предметы видны,
+   * а имя босса не сжимается до нечитаемого огрызка.
    */
-  .raids-chronicle-list {
-    max-height: 352px;
+  .raids-chron-modal-row {
+    grid-template-columns: 6px minmax(0, 1fr) 86px auto;
+    grid-template-areas:
+      'dot name date actions'
+      'drop drop drop drop';
+    row-gap: 5px;
+    padding: 8px 6px 9px;
+  }
+
+  .raids-chron-modal-row > .raids-qdot {
+    grid-area: dot;
+  }
+
+  .raids-chron-modal-row > .raids-chronicle-name {
+    grid-area: name;
+  }
+
+  .raids-chron-modal-row > .raids-chronicle-date {
+    grid-area: date;
+  }
+
+  .raids-chron-modal-row > .raids-drop-strip {
+    grid-area: drop;
+    width: 100%;
+    min-height: 0;
+    justify-content: flex-start;
+  }
+
+  .raids-chron-modal-row > .raids-drop-strip.is-empty {
+    display: none;
+  }
+
+  .raids-chron-modal-row > .raids-chronicle-actions {
+    grid-area: actions;
   }
 
   .modal.raids-drop-modal {

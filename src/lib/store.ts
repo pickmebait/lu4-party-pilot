@@ -1914,6 +1914,24 @@ export function removeLastRaidKill(bossId: number): void {
   commit({ ...db, raids: { ...db.raids, kills } })
 }
 
+/**
+ * Снимает конкретную отметку убийства.
+ *
+ * В окне «Вся хроника» видна вся история, поэтому удалять там последнюю
+ * запись по клику на старую строку было бы обманом: человек указывает на
+ * конкретное убийство, его и убираем.
+ */
+export function removeRaidKillAt(bossId: number, ts: string): void {
+  const key = String(bossId)
+  const было = db.raids.kills[key] ?? []
+  const осталось = было.filter((kill) => kill.ts !== ts)
+  if (осталось.length === было.length) return
+  const kills = { ...db.raids.kills }
+  if (осталось.length) kills[key] = осталось
+  else delete kills[key]
+  commit({ ...db, raids: { ...db.raids, kills } })
+}
+
 /** Снимок дропа перед записью: пустое название не сохраняем. */
 function cleanRaidDrop(drop: RaidKillDrop): RaidKillDrop | null {
   const name = drop.name.trim().slice(0, 120)

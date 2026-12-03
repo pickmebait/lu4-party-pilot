@@ -22,17 +22,21 @@ import {
   lastRaidKill,
   raidClock,
   raidDuration,
+  raidDropTotals,
   raidEpicNext,
   raidEpicPhase,
+  raidHistoryMatches,
   raidInputInstant,
   raidInputValue,
   raidKillChronicle,
   raidKillDrops,
+  raidKillHistory,
   raidMarkerLayout,
   raidCanMark,
   raidCanRecalc,
   raidIsPotential,
   raidMatches,
+  raidQueueOrder,
   raidQueueRange,
   raidStatus,
   raidTimelineSpan,
@@ -43,6 +47,12 @@ import {
   raidWindowLabel,
   safeNickColor,
 } from '@/lib/raids.ts'
+import {
+  RAID_SA_CONDITION_LABEL,
+  raidSaChanceLabel,
+  raidSaSteps,
+  raidSaTitle,
+} from '@/lib/raidSa.ts'
 
 let пройдено = 0
 const ошибки = []
@@ -270,6 +280,84 @@ const хроника = raidKillChronicle([boss, { ...boss, id: 2, name: 'Вто�
 равно('чужое убийство без дропа', хроника[0].ours, false)
 равно('без отметок хроника пуста', raidKillChronicle([boss], {}).length, 0)
 
+const история = raidKillHistory([boss, { ...boss, id: 2, name: 'Второй' }], {
+  25375: [
+    { ts: '2026-01-10T13:00:00.000Z' },
+    { ts: '2026-01-10T15:00:00.000Z', ours: true, drops: [дроп] },
+  ],
+  2: [{ ts: '2026-01-10T16:00:00.000Z' }],
+})
+равно('история не схлопывает повторные убийства', история.length, 3)
+равно('история отсортирована от свежих к старым', история.map((row) => row.boss.id), [2, 25375, 25375])
+равно('в истории видно наше убийство', история[1].ours, true)
+равно('в истории виден дроп', история[1].drops, [дроп])
+равно('без отметок история пуста', raidKillHistory([boss], {}).length, 0)
+
+const фильтрыХроники = (patch = {}) => ({
+  query: '',
+  from: null,
+  to: null,
+  band: null,
+  onlyEpic: false,
+  dateFrom: null,
+  dateTo: null,
+  ...patch,
+})
+
+правда('хроника: пустой фильтр пропускает', raidHistoryMatches(история[1], фильтрыХроники()))
+правда('хроника: поиск по боссу', raidHistoryMatches(история[1], фильтрыХроники({ query: 'ferkel' })))
+правда(
+  'хроника: поиск по дропу отметки',
+  raidHistoryMatches(история[1], фильтрыХроники({ query: 'bone staff' })),
+)
+правда(
+  'хроника: справочник дропа не участвует в поиске',
+  !raidHistoryMatches(история[2], фильтрыХроники({ query: 'ring mail' })),
+)
+правда('хроника: чужой запрос не проходит', !raidHistoryMatches(история[1], фильтрыХроники({ query: 'нет такого' })))
+правда('хроника: нижняя граница уровня', !raidHistoryMatches(история[1], фильтрыХроники({ from: 21 })))
+правда('хроника: верхняя граница уровня', !raidHistoryMatches(история[1], фильтрыХроники({ to: 19 })))
+правда('хроника: свой уровень на границах', raidHistoryMatches(история[1], фильтрыХроники({ from: 20, to: 20 })))
+правда('хроника: полоса уровня', raidHistoryMatches(история[1], фильтрыХроники({ band: '20-39' })))
+правда('хроника: чужая полоса', !raidHistoryMatches(история[1], фильтрыХроники({ band: '40-51' })))
+правда(
+  'хроника: диапазон дат включает обе границы',
+  raidHistoryMatches(история[1], фильтрыХроники({ dateFrom: история[1].ts, dateTo: история[1].ts })),
+)
+правда(
+  'хроника: запись до начала не проходит',
+  !raidHistoryMatches(история[1], фильтрыХроники({ dateTo: история[1].ts - 1 })),
+)
+правда(
+  'хроника: запись после конца не проходит',
+  !raidHistoryMatches(история[1], фильтрыХроники({ dateFrom: история[1].ts + 1 })),
+)
+
+const эпическийБосс = { ...boss, id: 9, respawn: { type: 'fixed', text: 'каждые 6 часов' } }
+const эпическаяЗапись = { ...история[1], boss: эпическийБосс }
+правда('хроника: обычный босс не эпик', !raidHistoryMatches(история[1], фильтрыХроники({ onlyEpic: true })))
+правда('хроника: эпик проходит', raidHistoryMatches(эпическаяЗапись, фильтрыХроники({ onlyEpic: true })))
+
+const сводДропа = raidDropTotals([
+  { ...история[1], drops: [дроп, второйДроп] },
+  {
+    ...история[1],
+    ts: история[1].ts + 1000,
+    drops: [{ ...дроп, count: 3, icon: 'staff.png' }],
+  },
+  { ...история[0], ours: false, drops: [] },
+])
+равно('свод дропа: разные предметы раздельно', сводДропа.length, 2)
+равно('свод дропа: количество суммируется', сводДропа.find((row) => row.name === 'Bone Staff')?.count, 5)
+равно('свод дропа: число убийств', сводДропа.find((row) => row.name === 'Bone Staff')?.kills, 2)
+равно('свод дропа: сортировка по количеству', сводДропа.map((row) => row.name), ['Bone Staff', 'Bone Shield'])
+равно(
+  'свод дропа: иконка берётся из любой записи',
+  сводДропа.find((row) => row.name === 'Bone Staff')?.icon,
+  'staff.png',
+)
+равно('свод дропа: пустая история', raidDropTotals([]), [])
+
 /* ------------------------------------------------------ пояс и ввод времени */
 
 равно('время показывается в поясе пользователя', raidClock(НАЧАЛО), '15:00')
@@ -319,6 +407,23 @@ const строкиОчереди = [
   ['просрочка', 'близко'],
 )
 
+const очередьБезПорядка = [
+  { id: 'далеко', status: { kind: 'waiting', window: { start: НАЧАЛО + 10 * ЧАС, end: НАЧАЛО + 11 * ЧАС } } },
+  { id: 'открыто', status: { kind: 'open', window: { start: НАЧАЛО - ЧАС, end: НАЧАЛО + ЧАС } } },
+  { id: 'близко', status: { kind: 'waiting', window: { start: НАЧАЛО + 2 * ЧАС, end: НАЧАЛО + 3 * ЧАС } } },
+  { id: 'просрочка', status: { kind: 'overdue', window: { start: НАЧАЛО - 4 * ЧАС, end: НАЧАЛО - 2 * ЧАС } } },
+]
+равно(
+  'просрочка и открытое окно стоят выше будущих',
+  raidQueueOrder(очередьБезПорядка).map((row) => row.id),
+  ['просрочка', 'открыто', 'близко', 'далеко'],
+)
+равно(
+  'сортировка очереди не меняет исходный массив',
+  очередьБезПорядка.map((row) => row.id),
+  ['далеко', 'открыто', 'близко', 'просрочка'],
+)
+
 правда(
   'пересчитанное окно — потенциальный респ',
   raidIsPotential(raidStatus(boss, НАЧАЛО, НАЧАЛО + 20 * ЧАС, 2)),
@@ -339,6 +444,27 @@ const одиночная = точки.find((row) => row.boss.id === 4)
 const совпавшие = точки.filter((row) => row.boss.id !== 4)
 правда('совпавшие точки разведены', совпавшие[0].offset && совпавшие[1].offset)
 правда('совпавшие точки не стоят друг на друге', совпавшие[0].x !== совпавшие[1].x || совпавшие[0].y !== совпавшие[1].y)
+
+/* ------------------------------------------------------------------- SA */
+
+const шаг = (from, to, chance, condition) => ({ from, to, chance, condition })
+const saQueen = raidSaSteps('Queen Ant')
+равно('Queen Ant качает SA на оба перехода', saQueen, [
+  шаг(10, 11, 100, 'party'),
+  шаг(11, 12, 100, 'party'),
+])
+равно('Fierce Tiger King Angel — только 10 → 11 и 3%', raidSaSteps('Fierce Tiger King Angel'), [
+  шаг(10, 11, 3, 'personal'),
+])
+равно('Tyrannosaurus — 10% за последний удар на оба перехода', raidSaSteps('Tyrannosaurus'), [
+  шаг(10, 11, 10, 'last-hit'),
+  шаг(11, 12, 10, 'last-hit'),
+])
+равно('обычный босс без SA', raidSaSteps('Zombie Lord Ferkel'), null)
+равно('дробный шанс печатается с запятой', raidSaChanceLabel(0.1), '0,1%')
+равно('целый шанс печатается как есть', raidSaChanceLabel(100), '100%')
+правда('подсказка перечисляет условие', raidSaTitle(saQueen).includes(RAID_SA_CONDITION_LABEL.party))
+правда('подсказка содержит оба перехода', raidSaTitle(saQueen).includes('10 → 11') && raidSaTitle(saQueen).includes('11 → 12'))
 
 равно('цвет ника принимается в нижнем регистре', safeNickColor('#7EE0A3'), '#7ee0a3')
 равно('не hex — золотой по умолчанию', safeNickColor('red'), DEFAULT_NICK_COLOR)

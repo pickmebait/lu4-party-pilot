@@ -319,6 +319,125 @@ export function raidKillChronicle(
 }
 
 /**
+ * Полная история убийств: каждая отметка отдельной строкой.
+ *
+ * В обычной хронике босс показывается один раз — по последнему убийству.
+ * Для окна «Вся хроника» нужны все записи без схлопывания: счётчики должны
+ * показывать реальное число убийств, а не число боссов.
+ */
+export function raidKillHistory(
+  bosses: readonly RaidBoss[],
+  kills: Readonly<Record<string, readonly RaidKill[] | undefined>>,
+): RaidKillRecord[] {
+  const rows: RaidKillRecord[] = []
+  for (const boss of bosses) {
+    for (const kill of kills[String(boss.id)] ?? []) {
+      const ts = Date.parse(kill.ts)
+      if (!Number.isFinite(ts)) continue
+      rows.push({
+        boss,
+        ts,
+        kill,
+        ours: kill.ours === true,
+        drops: kill.ours ? raidKillDrops(kill) : [],
+      })
+    }
+  }
+  return rows.sort((a, b) => b.ts - a.ts || a.boss.name.localeCompare(b.boss.name, 'ru'))
+}
+
+/**
+ * Условия отбора истории убийств для окна «Вся хроника».
+ *
+ * Даты приходят уже миллисекундами: границы дня считает браузер, чтобы
+ * «от» и «до» совпадали с тем, что человек видит в календаре, а не с UTC.
+ */
+export interface RaidHistoryFilters {
+  query: string
+  from: number | null
+  to: number | null
+  band: string | null
+  onlyEpic: boolean
+  dateFrom: number | null
+  dateTo: number | null
+}
+
+/**
+ * Подходит ли запись хроники под фильтры.
+ *
+ * Поиск по дропу смотрит только на предметы, реально отмеченные в убийстве,
+ * а не на справочник босса: иначе запрос находил бы все чужие отметки, где
+ * этот предмет лишь может выпасть.
+ */
+export function raidHistoryMatches(
+  record: RaidKillRecord,
+  filters: RaidHistoryFilters,
+): boolean {
+  const { boss, ts, drops } = record
+  if (filters.from !== null && (boss.level ?? 0) < filters.from) return false
+  if (filters.to !== null && (boss.level ?? 999) > filters.to) return false
+  if (filters.band && boss.band?.key !== filters.band) return false
+  if (filters.onlyEpic && !isRaidEpic(boss)) return false
+  if (filters.dateFrom !== null && ts < filters.dateFrom) return false
+  if (filters.dateTo !== null && ts > filters.dateTo) return false
+
+  const query = normalize(filters.query)
+  if (!query) return true
+  return (
+    normalize(boss.name).includes(query) ||
+    normalize(boss.nameEn).includes(query) ||
+    normalize(boss.type).includes(query) ||
+    drops.some((drop) => normalize(drop.name).includes(query))
+  )
+}
+
+/** Итог по предмету: сколько всего выпало и в скольких убийствах. */
+export interface RaidDropTotal {
+  name: string
+  count: number
+  icon: string | null
+  grade: string
+  kills: number
+}
+
+/**
+ * Свод дропа по записям хроники.
+ *
+ * Одинаковые предметы складываются по названию и грейду: в одной отметке
+ * он один, но за несколько убийств количество суммируется. Сортировка — от
+ * частого к редкому, чтобы верх списка отвечал на вопрос «что падает чаще».
+ */
+export function raidDropTotals(records: readonly RaidKillRecord[]): RaidDropTotal[] {
+  const map = new Map<string, RaidDropTotal>()
+  for (const record of records) {
+    for (const drop of record.drops) {
+      const key = `${drop.name}\u0000${drop.grade}`
+      const count = Number.isFinite(drop.count) ? Math.max(0, drop.count) : 0
+      const row = map.get(key)
+      if (row) {
+        row.count += count
+        row.kills += 1
+        if (!row.icon && drop.icon) row.icon = drop.icon
+      } else {
+        map.set(key, {
+          name: drop.name,
+          count,
+          icon: drop.icon,
+          grade: drop.grade,
+          kills: 1,
+        })
+      }
+    }
+  }
+  return [...map.values()].sort(
+    (a, b) =>
+      b.count - a.count ||
+      b.kills - a.kills ||
+      a.name.localeCompare(b.name, 'ru'),
+  )
+}
+
+/**
  * Окно следующего респауна.
  *
  * Первый цикл — `часы ± разброс`. Каждый пересчёт добавляет ещё один цикл:
@@ -506,6 +625,29 @@ export function raidQueueRange<T extends { status: RaidStatus }>(
   return rows.filter(({ status }) => {
     if (status.kind === 'overdue') return true
     return status.window !== null && status.window.start <= end
+  })
+}
+
+/**
+ * Порядок очереди: сверху то, что уже случилось, снизу — будущее.
+ *
+ * Просроченные и открытые окна не должны теряться среди будущих: это либо
+ * проверка босса, либо текущая возможность. Внутри каждой группы сортируем
+ * по началу окна, поэтому «чем позже респ, тем ниже».
+ */
+export function raidQueueOrder<T extends { status: RaidStatus }>(rows: readonly T[]): T[] {
+  const group = (status: RaidStatus) =>
+    status.kind === 'overdue' ? 0 : status.kind === 'open' ? 1 : 2
+  return [...rows].sort((a, b) => {
+    const groupA = group(a.status)
+    const groupB = group(b.status)
+    if (groupA !== groupB) return groupA - groupB
+    const windowA = a.status.window
+    const windowB = b.status.window
+    if (!windowA && !windowB) return 0
+    if (!windowA) return 1
+    if (!windowB) return -1
+    return windowA.start - windowB.start || windowA.end - windowB.end
   })
 }
 

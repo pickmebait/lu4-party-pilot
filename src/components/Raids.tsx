@@ -6,6 +6,7 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
 } from 'react'
 import type { RaidAccount, RaidKill, RaidKillDrop } from '@/types'
 import { useAccess, useOwnCharName } from '@/lib/access'
@@ -18,15 +19,19 @@ import {
   raidCanRecalc,
   raidClock,
   raidDateTime,
+  raidDropTotals,
   raidEpicNext,
   raidEpicPhase,
+  raidHistoryMatches,
   raidInputInstant,
   raidInputValue,
   raidIsPotential,
   raidKillChronicle,
   raidKillDrops,
+  raidKillHistory,
   raidMarkerLayout,
   raidMatches,
+  raidQueueOrder,
   raidQueueRange,
   raidStatus,
   raidTimelineSpan,
@@ -36,9 +41,12 @@ import {
   safeNickColor,
   useRaids,
   RAID_QUEUE_RANGES,
+  type RaidBand,
   type RaidBoss,
   type RaidDropGroup,
   type RaidDropItem,
+  type RaidHistoryFilters,
+  type RaidKillRecord,
   type RaidPalkaFilter,
   type RaidQueueRange,
   type RaidStatus,
@@ -48,15 +56,24 @@ import {
   markRaidKill,
   recalcRaidWindows,
   removeLastRaidKill,
+  removeRaidKillAt,
   setRaidAccount,
   setRaidKillOurs,
   toggleRaidFavorite,
   useDb,
 } from '@/lib/store'
+import {
+  RAID_SA_CONDITION_LABEL,
+  raidSaChanceLabel,
+  raidSaSteps,
+  raidSaTitle,
+  type RaidSaStep,
+} from '@/lib/raidSa'
 import { browserTimeZone, zoneLabel } from '@/lib/timezone'
 import { plural } from '@/lib/util'
 import { Kpi } from './summary/bits'
 import { ConfirmModal } from './ConfirmModal'
+import { IconChevron, IconClose, IconFilter, IconSearch } from './Icons'
 import { ReadOnlyNote } from './ReadOnlyNote'
 
 /*
@@ -104,8 +121,23 @@ const MAP_ZOOM_MAX = 5
 const MAP_ZOOM_DEFAULT = 3
 const MAP_ZOOM_STEP = 0.5
 
+/** Запасные страницы для раскладки в одну колонку, где высоту нечем мерить. */
+const QUEUE_PAGE_FALLBACK = 6
+const CHRONICLE_PAGE_FALLBACK = 6
+const CHRONICLE_MODAL_SIZES = [5, 10, 20] as const
+const CHRONICLE_HOUR = 3_600_000
+
 /** Вкладки карточки: досье не растёт в высоту, а листается разделами. */
 type RaidCardTab = 'respawn' | 'drops' | 'skills' | 'about'
+
+/** Вкладки окна «Вся хроника»: записи и сводный дроп. */
+type ChronicleTab = 'all' | 'ours' | 'drop'
+
+/** Удаление отметки: конкретной записи или последней у босса. */
+interface KillDeleteTarget {
+  boss: RaidBoss
+  kill: RaidKill | null
+}
 
 /** Прицел для быстрой отметки убийства в ростре. */
 function CrosshairIcon() {
@@ -154,6 +186,58 @@ function TrophyIcon() {
   )
 }
 
+/** Метка SA: фиолетовая, как редкий эффект в снаряжении. */
+function SaBadge({
+  steps,
+  large = false,
+}: {
+  steps: readonly RaidSaStep[]
+  large?: boolean
+}) {
+  const title = raidSaTitle(steps)
+  return (
+    <span
+      className={`raids-sa-badge${large ? ' lg' : ''}`}
+      title={title}
+      aria-label={title}
+    >
+      SA
+    </span>
+  )
+}
+
+/** Кристалл SA на карте: маленькая метка в правом верхнем углу точки. */
+function SaCrystalIcon() {
+  return (
+    <svg
+      className="raids-sa-crystal-icon"
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M6 0.8 10.7 4.2 9 10.9H3L1.3 4.2Z" fill="currentColor" />
+      <path
+        d="M6 0.8v10.1M1.3 4.2h9.4M3.5 4.2 6 0.8l2.5 3.4M3.5 4.2l1.2 6.7M8.5 4.2 7.3 10.9"
+        fill="none"
+        stroke="color-mix(in srgb, #000 48%, transparent)"
+        strokeWidth="0.55"
+      />
+    </svg>
+  )
+}
+
+function SaCrystal({ steps }: { steps: readonly RaidSaStep[] }) {
+  return (
+    <span
+      className="raids-sa-crystal"
+      title={raidSaTitle(steps)}
+      aria-hidden="true"
+    >
+      <SaCrystalIcon />
+    </span>
+  )
+}
+
 /** Стрелка по кругу: пересчёт просроченных окон. */
 function RecalcIcon() {
   return (
@@ -195,6 +279,35 @@ function levelOf(value: string): number | null {
   const digits = value.replace(/\D/g, '').slice(0, 3)
   if (!digits) return null
   return Math.min(80, Math.max(0, Number(digits)))
+}
+
+/**
+ * Границы выбранного дня в поясе браузера.
+ *
+ * `input[type=date]` отдаёт календарную дату без времени. Считаем её местной
+ * полночью, а «до» — последней миллисекундой дня, чтобы обе крайние даты
+ * входили в диапазон.
+ */
+function raidDateStart(value: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0)
+  return Number.isFinite(date.getTime()) ? date.getTime() : null
+}
+
+function raidDateEnd(value: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!match) return null
+  // Полночь следующего дня, а не «+24 часа»: в день перевода часов сутки
+  // могут быть короче или длиннее, и тогда крайняя дата теряла бы час.
+  const next = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1, 0, 0, 0, 0)
+  return Number.isFinite(next.getTime()) ? next.getTime() - 1 : null
+}
+
+/** Дата в подписи фильтра: «03.12.2026» вместо машинного «2026-12-03». */
+function raidDateLabel(value: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : value
 }
 
 /** Локальная картинка справочника: внешние адреса не подставляем. */
@@ -243,6 +356,60 @@ function RaidImage({
   )
 }
 
+/**
+ * Кубки дропа в строке хроники.
+ *
+ * Ширина постоянная, поэтому строки с дропом и без него не разъезжаются:
+ * пустой слот занимает столько же места, сколько предметы с «+N».
+ * Количество показывается во всплывающей подсказке — на узкой правой
+ * колонке цифры поверх иконок читались бы хуже самих предметов.
+ */
+function DropStrip({
+  drops,
+  max = 2,
+}: {
+  drops: readonly RaidKillDrop[]
+  max?: number
+}) {
+  // Если предметы не помещаются, последний слот отдаём счётчику «+N»:
+  // так строка не вылезает за фиксированную колонку и видно, что дроп есть.
+  const shown = drops.slice(0, drops.length > max ? Math.max(1, max - 1) : max)
+  const rest = drops.slice(shown.length)
+  const label = drops.length
+    ? `Дроп: ${drops.map((drop) => `${drop.name} × ${drop.count}`).join(', ')}`
+    : undefined
+
+  return (
+    <span
+      className={`raids-drop-strip${drops.length ? '' : ' is-empty'}`}
+      aria-label={label}
+      title={label}
+    >
+      {shown.map((drop, index) => (
+        <span
+          key={`${drop.name}-${drop.grade}-${index}`}
+          className="raids-drop-cube"
+          title={`${drop.name} · ${drop.count} шт.`}
+        >
+          <RaidImage
+            src={drop.icon}
+            name={drop.name}
+            className="raids-drop-cube-img"
+          />
+        </span>
+      ))}
+      {rest.length > 0 && (
+        <span
+          className="raids-drop-more"
+          title={rest.map((drop) => `${drop.name} × ${drop.count}`).join('\n')}
+        >
+          +{rest.length}
+        </span>
+      )}
+    </span>
+  )
+}
+
 function useEscape(onClose: () => void) {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
@@ -251,6 +418,696 @@ function useEscape(onClose: () => void) {
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [onClose])
+}
+
+/** Медиазапрос без внешних библиотек: нужен только один порог раскладки. */
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const media = window.matchMedia(query)
+    const update = () => setMatches(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [query])
+
+  return matches
+}
+
+/**
+ * Сколько строк помещается в контейнер без прокрутки.
+ *
+ * Список очереди и хроника занимают остаток панели, поэтому их высота
+ * известна только после раскладки. Меряем реальную строку, а не угадываем
+ * по CSS: тогда при свёрнутой карте, свёрнутой очереди и разном числе
+ * записей страница всегда заполняет доступное место.
+ */
+function useFitRows(
+  ref: RefObject<HTMLElement | null>,
+  selector: string,
+  fallback: number,
+  enabled: boolean,
+  version: number,
+): number {
+  const [count, setCount] = useState(fallback)
+
+  useEffect(() => {
+    if (!enabled) return
+    const el = ref.current
+    if (!el) return
+
+    let frame = 0
+
+    /*
+     * Строки растягиваются на всю высоту списка, поэтому мерить видимую
+     * строку нельзя: на последней странице она займёт весь список и собьёт
+     * расчёт. Клонируем строку без flex-grow и меряем её естественную высоту.
+     */
+    const rowHeight = () => {
+      const row = el.querySelector<HTMLElement>(selector)
+      if (!row) return 0
+      const probe = row.cloneNode(true) as HTMLElement
+      probe.setAttribute('aria-hidden', 'true')
+      probe.style.flex = '0 0 auto'
+      probe.style.visibility = 'hidden'
+      probe.style.pointerEvents = 'none'
+      el.appendChild(probe)
+      const height = probe.getBoundingClientRect().height
+      probe.remove()
+      return height
+    }
+
+    const measure = () => {
+      frame = 0
+      const styles = window.getComputedStyle(el)
+      const inner =
+        el.clientHeight -
+        (Number.parseFloat(styles.paddingTop) || 0) -
+        (Number.parseFloat(styles.paddingBottom) || 0)
+      const height = rowHeight()
+      if (height <= 0 || inner <= 0) return
+      const next = Math.max(1, Math.floor((inner + 0.5) / height))
+      setCount((prev) => (prev === next ? prev : next))
+    }
+
+    const schedule = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(measure)
+    }
+
+    measure()
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule)
+    observer?.observe(el)
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame)
+      observer?.disconnect()
+    }
+  }, [enabled, fallback, ref, selector, version])
+
+  return enabled ? count : fallback
+}
+
+/**
+ * Окно «Вся хроника»: полная история убийств, свод дропа и фильтры.
+ *
+ * Обычная хроника показывает по одной последней записи на босса, а здесь
+ * видны все отметки. Вёрстка повторяет окно выбора предмета: шапка, поиск,
+ * вкладки, список и подвал с пагинацией. Условия поиска живут внутри окна:
+ * при закрытии они сбрасываются вместе с ним.
+ */
+function ChronicleModal({
+  all,
+  ours,
+  bands,
+  canEdit,
+  initialTab,
+  onChoose,
+  onMarkOurs,
+  onDelete,
+  onClose,
+}: {
+  all: readonly RaidKillRecord[]
+  ours: readonly RaidKillRecord[]
+  bands: readonly RaidBand[]
+  canEdit: boolean
+  initialTab: 'all' | 'ours'
+  onChoose: (id: number) => void
+  onMarkOurs: (record: RaidKillRecord) => void
+  onDelete: (record: RaidKillRecord) => void
+  onClose: () => void
+}) {
+  useEscape(onClose)
+
+  const [tab, setTab] = useState<ChronicleTab>(initialTab)
+  const [page, setPage] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+  const [q, setQ] = useState('')
+  const [from, setFrom] = useState<number | null>(null)
+  const [to, setTo] = useState<number | null>(null)
+  const [band, setBand] = useState<string | null>(null)
+  const [onlyEpic, setOnlyEpic] = useState(false)
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  // Фильтры свёрнуты: в окне истории на первом плане список, а условия
+  // открываются кнопкой. Активные фильтры всё равно видны чипами.
+  const [filtersOpen, setFiltersOpen] = useState(false)
+
+  const filters: RaidHistoryFilters = useMemo(
+    () => ({
+      query: q,
+      from,
+      to,
+      band,
+      onlyEpic,
+      dateFrom: raidDateStart(dateFrom),
+      dateTo: raidDateEnd(dateTo),
+    }),
+    [q, from, to, band, onlyEpic, dateFrom, dateTo],
+  )
+
+  const filteredAll = useMemo(
+    () => all.filter((row) => raidHistoryMatches(row, filters)),
+    [all, filters],
+  )
+  const filteredOurs = useMemo(
+    () => filteredAll.filter((row) => row.ours),
+    [filteredAll],
+  )
+  const dropRows = useMemo(() => raidDropTotals(filteredAll), [filteredAll])
+
+  const rows: readonly RaidKillRecord[] = tab === 'ours' ? filteredOurs : filteredAll
+  const total = tab === 'drop' ? dropRows.length : rows.length
+  const pages = Math.max(1, Math.ceil(total / pageSize))
+  const safePage = Math.min(page, pages - 1)
+  const pageRows = rows.slice(safePage * pageSize, (safePage + 1) * pageSize)
+  const pageDrops = dropRows.slice(safePage * pageSize, (safePage + 1) * pageSize)
+  const first = total ? safePage * pageSize + 1 : 0
+  const last = Math.min((safePage + 1) * pageSize, total)
+
+  const activeChips: { key: string; label: string; clear: () => void }[] = []
+  if (band) {
+    const label = bands.find((item) => item.key === band)?.label ?? band
+    activeChips.push({
+      key: 'band',
+      label: `Уровень: ${label}`,
+      clear: () => setBand(null),
+    })
+  }
+  if (from !== null || to !== null) {
+    activeChips.push({
+      key: 'level',
+      label:
+        from !== null && to !== null
+          ? `Уровень: ${from}–${to}`
+          : from !== null
+            ? `Уровень: от ${from}`
+            : `Уровень: до ${to}`,
+      clear: () => {
+        setFrom(null)
+        setTo(null)
+      },
+    })
+  }
+  if (onlyEpic) {
+    activeChips.push({
+      key: 'epic',
+      label: 'Только эпики',
+      clear: () => setOnlyEpic(false),
+    })
+  }
+  if (dateFrom || dateTo) {
+    activeChips.push({
+      key: 'date',
+      label: `Дата: ${raidDateLabel(dateFrom) || '…'} — ${raidDateLabel(dateTo) || '…'}`,
+      clear: () => {
+        setDateFrom('')
+        setDateTo('')
+      },
+    })
+  }
+
+  const hasFilters = q.trim().length > 0 || activeChips.length > 0
+
+  const resetAll = () => {
+    setQ('')
+    setFrom(null)
+    setTo(null)
+    setBand(null)
+    setOnlyEpic(false)
+    setDateFrom('')
+    setDateTo('')
+  }
+
+  useEffect(() => {
+    setPage(0)
+  }, [tab, pageSize, q, from, to, band, onlyEpic, dateFrom, dateTo])
+
+  useEffect(() => {
+    setPage((value) => Math.min(value, pages - 1))
+  }, [pages])
+
+  return (
+    <div className="modal-backdrop picker-backdrop" onClick={onClose}>
+      <div
+        className="modal picker-modal raids-chron-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Вся хроника"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="picker-head">
+          <div className="picker-head-text">
+            <h3>Вся хроника</h3>
+            <p className="picker-sub">
+              {hasFilters
+                ? `В фильтре ${filteredAll.length} из ${all.length}`
+                : `Всего ${all.length} · наших убийств ${ours.length}`}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="icon-btn picker-close"
+            onClick={onClose}
+            aria-label="Закрыть"
+          >
+            ×
+          </button>
+        </header>
+
+        <div className="picker-search raids-chron-search">
+          <IconSearch size={15} />
+          <input
+            className="picker-search-input"
+            type="search"
+            placeholder="Поиск по боссу или дропу…"
+            aria-label="Поиск по боссу или дропу"
+            value={q}
+            onChange={(event) => setQ(event.target.value)}
+            autoComplete="off"
+          />
+          {q.length > 0 && (
+            <button
+              type="button"
+              className="picker-search-clear"
+              onClick={() => setQ('')}
+              aria-label="Очистить поиск"
+              title="Очистить поиск"
+            >
+              <IconClose size={9} />
+            </button>
+          )}
+        </div>
+
+        <div className="picker-toolbar raids-chron-toolbar">
+          <button
+            type="button"
+            className={`picker-filter-btn${filtersOpen ? ' on' : ''}`}
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((value) => !value)}
+          >
+            <IconFilter size={13} />
+            Фильтры
+            {activeChips.length > 0 && (
+              <span className="picker-filter-count">{activeChips.length}</span>
+            )}
+            <span className={`picker-caret${filtersOpen ? ' up' : ''}`} aria-hidden="true">
+              <IconChevron size={9} />
+            </span>
+          </button>
+
+          {activeChips.length > 0 && (
+            <div className="picker-active-chips">
+              {activeChips.map((chip) => (
+                <span className="picker-active-chip" key={chip.key}>
+                  {chip.label}
+                  <button
+                    type="button"
+                    onClick={chip.clear}
+                    aria-label={`Снять фильтр «${chip.label}»`}
+                    title="Снять фильтр"
+                  >
+                    <IconClose size={8} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {hasFilters && (
+            <button type="button" className="link-btn picker-reset" onClick={resetAll}>
+              Сбросить всё
+            </button>
+          )}
+        </div>
+
+        {filtersOpen && (
+          <div className="filters open raids-chron-filters">
+            <div className="filter-row">
+              <span className="filter-label">Уровень</span>
+              <div className="raids-chron-filter-body">
+                <div className="raids-chron-level">
+                  <input
+                    className="input raids-level-input"
+                    inputMode="numeric"
+                    aria-label="Уровень от"
+                    placeholder="—"
+                    value={from ?? ''}
+                    onChange={(event) => {
+                      setFrom(levelOf(event.target.value))
+                      setBand(null)
+                    }}
+                  />
+                  <span>—</span>
+                  <input
+                    className="input raids-level-input"
+                    inputMode="numeric"
+                    aria-label="Уровень до"
+                    placeholder="—"
+                    value={to ?? ''}
+                    onChange={(event) => {
+                      setTo(levelOf(event.target.value))
+                      setBand(null)
+                    }}
+                  />
+                </div>
+                <div className="raids-chips">
+                  {bands.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`chip raids-chip${band === item.key ? ' on' : ''}`}
+                      onClick={() => {
+                        setBand(band === item.key ? null : item.key)
+                        setFrom(null)
+                        setTo(null)
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="filter-row">
+              <span className="filter-label">Дата</span>
+              <div className="raids-chron-dates">
+                <label>
+                  <span>от</span>
+                  <input
+                    className="input raids-chron-date"
+                    type="date"
+                    aria-label="Дата от"
+                    value={dateFrom}
+                    onChange={(event) => setDateFrom(event.target.value)}
+                  />
+                </label>
+                <span className="raids-chron-dash">—</span>
+                <label>
+                  <span>до</span>
+                  <input
+                    className="input raids-chron-date"
+                    type="date"
+                    aria-label="Дата до"
+                    value={dateTo}
+                    onChange={(event) => setDateTo(event.target.value)}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="filter-row">
+              <span className="filter-label">Особые</span>
+              <label className="raids-check">
+                <input
+                  type="checkbox"
+                  checked={onlyEpic}
+                  onChange={(event) => setOnlyEpic(event.target.checked)}
+                />
+                Только эпики
+              </label>
+            </div>
+          </div>
+        )}
+
+        <div
+          className="raids-chronicle-tabs raids-chron-modal-tabs"
+          role="tablist"
+          aria-label="Вся хроника"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'all'}
+            className={tab === 'all' ? 'on' : ''}
+            onClick={() => setTab('all')}
+          >
+            Хроника <span>{filteredAll.length}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'ours'}
+            className={tab === 'ours' ? 'on' : ''}
+            onClick={() => setTab('ours')}
+          >
+            Наши убийства <span>{filteredOurs.length}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'drop'}
+            className={tab === 'drop' ? 'on' : ''}
+            onClick={() => setTab('drop')}
+          >
+            Дроп <span>{dropRows.length}</span>
+          </button>
+        </div>
+
+        <div className="picker-list">
+          {tab === 'drop' ? (
+            pageDrops.length ? (
+              pageDrops.map((drop) => (
+                <div key={`${drop.name}-${drop.grade}`} className="raids-chron-drop-row">
+                  <span className="raids-drop-cube raids-chron-drop-icon">
+                    <RaidImage
+                      src={drop.icon}
+                      name={drop.name}
+                      className="raids-drop-cube-img"
+                    />
+                  </span>
+                  <span className="raids-chronicle-name">
+                    <b>{drop.name}</b>
+                    <small>
+                      {drop.grade || 'без грейда'} · в {drop.kills}{' '}
+                      {plural(drop.kills, 'убийстве', 'убийствах', 'убийствах')}
+                    </small>
+                  </span>
+                  <span className="raids-chron-drop-total">× {drop.count}</span>
+                </div>
+              ))
+            ) : (
+              <div className="raids-chronicle-empty">
+                {hasFilters
+                  ? 'Под эти условия не подошёл ни один предмет.'
+                  : 'В отмеченных убийствах дропа пока нет.'}
+              </div>
+            )
+          ) : pageRows.length ? (
+            pageRows.map((record, index) => {
+              const { boss, ts, ours: own, drops } = record
+              const saSteps = raidSaSteps(boss.name)
+              return (
+                <div
+                  key={`${boss.id}-${ts}-${index}`}
+                  className={`raids-chronicle-item raids-chron-modal-row${own ? ' ours' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  title={
+                    own
+                      ? `${boss.name} · наш дроп: ${
+                          drops.length ? dropLine(drops, 8) : 'без дропа'
+                        }`
+                      : `${boss.name} · запись хроники`
+                  }
+                  onClick={() => {
+                    onChoose(boss.id)
+                    onClose()
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      onChoose(boss.id)
+                      onClose()
+                    }
+                  }}
+                >
+                  <i
+                    className={`raids-qdot ${
+                      boss.respawn?.type === 'fixed' ? 'epic' : 'unknown'
+                    }`}
+                  />
+                  <span className="raids-chronicle-name">
+                    <span className="raids-chron-title">
+                      {saSteps && <SaBadge steps={saSteps} />}
+                      <b title={boss.name}>{boss.name}</b>
+                    </span>
+                    <small>
+                      Lv. {boss.level ?? '—'}
+                      {own
+                        ? drops.length
+                          ? ' · есть дроп'
+                          : ' · без дропа'
+                        : ' · запись хроники'}
+                    </small>
+                  </span>
+                  <span className="raids-chronicle-date">{raidDateTime(ts)}</span>
+                  <DropStrip drops={drops} max={10} />
+                  <span className="raids-chronicle-actions">
+                    <button
+                      type="button"
+                      className={`raids-icon-btn ours${own ? ' on' : ''}`}
+                      title={
+                        own
+                          ? 'Изменить отметку «убит нами» и дроп'
+                          : 'Убит нами — указать дроп'
+                      }
+                      aria-label={`Убит нами: ${boss.name}`}
+                      aria-pressed={own}
+                      disabled={!canEdit}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onMarkOurs(record)
+                      }}
+                      onKeyDown={(event) => event.stopPropagation()}
+                    >
+                      <TrophyIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className="raids-icon-btn del"
+                      title="Удалить отметку"
+                      aria-label={`Удалить отметку: ${boss.name}`}
+                      disabled={!canEdit}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onDelete(record)
+                      }}
+                      onKeyDown={(event) => event.stopPropagation()}
+                    >
+                      ×
+                    </button>
+                  </span>
+                </div>
+              )
+            })
+          ) : (
+            <div className="raids-chronicle-empty">
+              {tab === 'ours'
+                ? hasFilters
+                  ? 'Под эти условия не подошло ни одного нашего убийства.'
+                  : 'Наших убийств пока нет.'
+                : hasFilters
+                  ? 'Под эти условия не подошла ни одна запись.'
+                  : 'В хронике пока нет ни одной отметки.'}
+            </div>
+          )}
+        </div>
+
+        <footer className="picker-footer">
+          <div className="picker-foot-main">
+            <span className="picker-foot-info">
+              {total
+                ? `${first}–${last} из ${total}`
+                : tab === 'drop'
+                  ? 'Предметов нет'
+                  : 'Записей нет'}
+            </span>
+            <div className="picker-pager">
+              <button
+                type="button"
+                className="pg"
+                onClick={() => setPage(safePage - 1)}
+                disabled={safePage <= 0}
+                aria-label="Предыдущая страница"
+                title="Предыдущая страница"
+              >
+                ‹
+              </button>
+              <span className="pg-num" aria-live="polite">
+                {safePage + 1} / {pages}
+              </span>
+              <button
+                type="button"
+                className="pg"
+                onClick={() => setPage(safePage + 1)}
+                disabled={safePage >= pages - 1}
+                aria-label="Следующая страница"
+                title="Следующая страница"
+              >
+                ›
+              </button>
+              <div
+                className="pg-size"
+                role="group"
+                aria-label={tab === 'drop' ? 'Предметов на странице' : 'Записей на странице'}
+              >
+                {CHRONICLE_MODAL_SIZES.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    className={`pg-size-btn${pageSize === size ? ' on' : ''}`}
+                    onClick={() => setPageSize(size)}
+                    title={`${size} ${
+                      tab === 'drop' ? 'предметов' : 'записей'
+                    } на странице`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+  )
+}
+
+/** Компактная пагинация очереди и хроники: диапазон и две стрелки. */
+function RaidsPager({
+  page,
+  pages,
+  total,
+  from,
+  to,
+  label,
+  onChange,
+}: {
+  page: number
+  pages: number
+  total: number
+  from: number
+  to: number
+  label: string
+  onChange: (page: number) => void
+}) {
+  if (total <= 0) return null
+  return (
+    <div className="raids-pager" aria-label={label}>
+      <span className="raids-pager-info">
+        {from}–{to} из {total}
+      </span>
+      <div className="raids-pager-buttons">
+        <button
+          type="button"
+          className="raids-pager-btn"
+          onClick={() => onChange(page - 1)}
+          disabled={page <= 0}
+          aria-label="Предыдущая страница"
+        >
+          ‹
+        </button>
+        <span className="raids-pager-num" aria-live="polite">
+          {page + 1} / {pages}
+        </span>
+        <button
+          type="button"
+          className="raids-pager-btn"
+          onClick={() => onChange(page + 1)}
+          disabled={page >= pages - 1}
+          aria-label="Следующая страница"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+  )
 }
 
 /* --------------------------------------------------------------- модалки */
@@ -749,11 +1606,18 @@ export function RaidsView() {
   const [accountBoss, setAccountBoss] = useState<RaidBoss | null>(null)
   const [chronicleTab, setChronicleTab] = useState<'all' | 'ours'>('all')
   const [queueRange, setQueueRange] = useState<RaidQueueRange>('24h')
+  const [hideOverdue, setHideOverdue] = useState(false)
+  const [queuePage, setQueuePage] = useState(0)
+  const [chroniclePage, setChroniclePage] = useState(0)
+  const [chronicleOpen, setChronicleOpen] = useState(false)
   const [oursKill, setOursKill] = useState<{ boss: RaidBoss; kill: RaidKill } | null>(null)
-  const [killToDelete, setKillToDelete] = useState<RaidBoss | null>(null)
+  const [killToDelete, setKillToDelete] = useState<KillDeleteTarget | null>(null)
   const [oursToClear, setOursToClear] = useState<{ boss: RaidBoss; kill: RaidKill } | null>(null)
   const [sideHeight, setSideHeight] = useState<number | null>(null)
 
+  const wideSideLayout = useMediaQuery('(min-width: 1181px)')
+  const queueListRef = useRef<HTMLDivElement | null>(null)
+  const chronicleListRef = useRef<HTMLDivElement | null>(null)
   const cardRef = useRef<HTMLElement | null>(null)
   const centerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<HTMLDivElement | null>(null)
@@ -909,13 +1773,13 @@ export function RaidsView() {
       (boss) => boss.respawn?.type === 'interval' && statuses.get(boss.id)?.kill != null,
     )
 
-    const queue = tracked
-      .flatMap((boss) => {
+    const queue = raidQueueOrder(
+      tracked.flatMap((boss) => {
         const status = statuses.get(boss.id)
         if (!status?.window) return []
         return [{ boss, status, start: status.window.start }]
-      })
-      .sort((a, b) => a.start - b.start)
+      }),
+    )
 
     return {
       statuses,
@@ -1003,8 +1867,6 @@ export function RaidsView() {
     }
     return { bars, lanes: Math.max(1, laneEnds.length) }
   }, [queueRows, now, timelineSpan])
-
-  const overdueCount = queueRows.filter((row) => row.status.kind === 'overdue').length
 
   const visible = useMemo(
     () =>
@@ -1099,10 +1961,91 @@ export function RaidsView() {
   const chronicle = useMemo(() => raidKillChronicle(bosses, kills), [bosses, kills])
   const oursChronicle = useMemo(() => chronicle.filter((row) => row.ours), [chronicle])
   const chronicleRows = chronicleTab === 'ours' ? oursChronicle : chronicle
+  const history = useMemo(() => raidKillHistory(bosses, kills), [bosses, kills])
+  const oursHistory = useMemo(() => history.filter((row) => row.ours), [history])
+
+  const queueVisibleRows = useMemo(
+    () => (hideOverdue ? queueRows.filter((row) => row.status.kind !== 'overdue') : queueRows),
+    [hideOverdue, queueRows],
+  )
+  const overdueCount = queueRows.filter((row) => row.status.kind === 'overdue').length
+
+  const queueFit = useFitRows(
+    queueListRef,
+    '.raids-qitem',
+    QUEUE_PAGE_FALLBACK,
+    wideSideLayout && queueOpen,
+    queueVisibleRows.length,
+  )
+  const chronicleFit = useFitRows(
+    chronicleListRef,
+    '.raids-chronicle-item',
+    CHRONICLE_PAGE_FALLBACK,
+    wideSideLayout,
+    chronicleRows.length,
+  )
+  const queuePageSize = wideSideLayout ? queueFit : QUEUE_PAGE_FALLBACK
+  const chroniclePageSize = wideSideLayout ? chronicleFit : CHRONICLE_PAGE_FALLBACK
+
+  const queuePages = Math.max(1, Math.ceil(queueVisibleRows.length / queuePageSize))
+  const queuePageSafe = Math.min(queuePage, queuePages - 1)
+  const queuePageRows = queueVisibleRows.slice(
+    queuePageSafe * queuePageSize,
+    (queuePageSafe + 1) * queuePageSize,
+  )
+  const queueFrom = queueVisibleRows.length ? queuePageSafe * queuePageSize + 1 : 0
+  const queueTo = Math.min((queuePageSafe + 1) * queuePageSize, queueVisibleRows.length)
+
+  const chroniclePages = Math.max(1, Math.ceil(chronicleRows.length / chroniclePageSize))
+  const chroniclePageSafe = Math.min(chroniclePage, chroniclePages - 1)
+  const chroniclePageRows = chronicleRows.slice(
+    chroniclePageSafe * chroniclePageSize,
+    (chroniclePageSafe + 1) * chroniclePageSize,
+  )
+  const chronicleFrom = chronicleRows.length
+    ? chroniclePageSafe * chroniclePageSize + 1
+    : 0
+  const chronicleTo = Math.min(
+    (chroniclePageSafe + 1) * chroniclePageSize,
+    chronicleRows.length,
+  )
+
+  useEffect(() => {
+    setQueuePage(0)
+  }, [queueRange, hideOverdue])
+
+  useEffect(() => {
+    setQueuePage((page) => Math.min(page, queuePages - 1))
+  }, [queuePages])
+
+  useEffect(() => {
+    setChroniclePage(0)
+  }, [chronicleTab])
+
+  useEffect(() => {
+    setChroniclePage((page) => Math.min(page, chroniclePages - 1))
+  }, [chroniclePages])
+
+  useEscape(() => setChronicleOpen(false))
+
+  /*
+   * Дележ высоты правой колонки.
+   *
+   * Считаем не «примерно по числу записей», а по площади, которую реально
+   * просят строки: очередь выше (68 px), хроника ниже (43 px). Поэтому
+   * длинная очередь получает больше места, чем короткая хроника, и наоборот.
+   * Минимумы в CSS гарантируют хотя бы одну строку плюс шапку и пагинатор.
+   */
+  const queueGrow = Math.max(1, queueVisibleRows.length) * 68
+  const chronicleGrow = Math.max(1, chronicleRows.length) * 43
 
   const mapCount = bosses.filter((boss) => boss.map?.point).length
   const intervalCount = bosses.filter((boss) => boss.respawn?.type === 'interval').length
   const nearest = derived.waiting[0] ?? null
+  const soonCount = derived.waiting.filter(
+    (row) => row.status.window !== null && row.status.window.start <= now + CHRONICLE_HOUR,
+  ).length
+  const overdueAll = derived.queue.filter((row) => row.status.kind === 'overdue').length
 
   const resetFilters = () => {
     setFrom(null)
@@ -1187,6 +2130,7 @@ export function RaidsView() {
   const account = selected ? (accounts[String(selected.id)] ?? null) : null
   const selectedEpic = selected ? isRaidEpic(selected) : false
   const selectedEpicNext = selected && selectedEpic ? raidEpicNext(selected, now) : null
+  const selectedSaSteps = selected ? raidSaSteps(selected.name) : null
 
   return (
     <section className="view raids-view">
@@ -1234,7 +2178,7 @@ export function RaidsView() {
             <Kpi
               label="Окно возрождения"
               value={derived.open.length}
-              sub={derived.open.length ? 'можно идти' : 'тихо'}
+              sub={`в течение часа: ${soonCount > 0 ? `+${soonCount}` : soonCount} · просрочено: ${overdueAll}`}
             />
             <Kpi
               label="Ближайший"
@@ -1249,8 +2193,8 @@ export function RaidsView() {
             />
             <Kpi
               label="Убито РБ"
-              value={oursChronicle.length}
-              sub={oursChronicle[0]?.boss.name ?? 'наших убийств нет'}
+              value={oursHistory.length}
+              sub={oursHistory[0]?.boss.name ?? 'наших убийств нет'}
             />
           </div>
 
@@ -1272,119 +2216,116 @@ export function RaidsView() {
                 aria-controls="raids-filters"
                 onClick={() => setFiltersOpen((value) => !value)}
               >
-                {filtersOpen ? 'Скрыть фильтры' : 'Раскрыть фильтр'}
+                {filtersOpen ? 'Скрыть фильтры' : 'Раскрыть фильтры'}
                 {activeFilterCount > 0 && <span>{activeFilterCount}</span>}
               </button>
-            </div>
 
-            <div className="raids-filter-active">
-              {band && (
-                <button
-                  type="button"
-                  className="raids-active-chip"
-                  title="Убрать фильтр по уровню"
-                  onClick={() => setBand(null)}
-                >
-                  {data.bands?.find((item) => item.key === band)?.label ?? band}
-                  <span aria-hidden="true">×</span>
-                </button>
-              )}
-              {(from !== null || to !== null) && (
-                <button
-                  type="button"
-                  className="raids-active-chip"
-                  title="Убрать диапазон уровней"
-                  onClick={() => {
-                    setFrom(null)
-                    setTo(null)
-                  }}
-                >
-                  {from ?? '…'}–{to ?? '…'}
-                  <span aria-hidden="true">×</span>
-                </button>
-              )}
-              {statusFilter.map((key) => {
-                const meta = STATUS_FILTERS.find((item) => item.key === key)
-                if (!meta) return null
-                return (
+              <div className="raids-filter-active">
+                {band && (
                   <button
-                    key={key}
                     type="button"
                     className="raids-active-chip"
-                    title={`Убрать статус «${meta.label}»`}
-                    onClick={() => toggleStatusFilter(key)}
+                    title="Убрать фильтр по уровню"
+                    onClick={() => setBand(null)}
                   >
-                    {meta.label}
+                    {data.bands?.find((item) => item.key === band)?.label ?? band}
                     <span aria-hidden="true">×</span>
                   </button>
-                )
-              })}
-              {onlyTracked && (
-                <button
-                  type="button"
-                  className="raids-active-chip"
-                  title="Показывать всех, не только отмеченных"
-                  onClick={() => setOnlyTracked(false)}
-                >
-                  Есть данные
-                  <span aria-hidden="true">×</span>
-                </button>
-              )}
-              {palka === 'with' && (
-                <button
-                  type="button"
-                  className="raids-active-chip"
-                  title="Убрать фильтр палилки"
-                  onClick={() => setPalka('all')}
-                >
-                  С палилкой
-                  <span aria-hidden="true">×</span>
-                </button>
-              )}
-              {palka === 'without' && (
-                <button
-                  type="button"
-                  className="raids-active-chip"
-                  title="Убрать фильтр палилки"
-                  onClick={() => setPalka('all')}
-                >
-                  Без палилки
-                  <span aria-hidden="true">×</span>
-                </button>
-              )}
-              {onlyFavorites && (
-                <button
-                  type="button"
-                  className="raids-active-chip"
-                  title="Показать всех, не только избранных"
-                  onClick={() => setOnlyFavorites(false)}
-                >
-                  Только избранное
-                  <span aria-hidden="true">×</span>
-                </button>
-              )}
-              {onlyEpic && (
-                <button
-                  type="button"
-                  className="raids-active-chip"
-                  title="Показать всех, не только эпиков"
-                  onClick={() => setOnlyEpic(false)}
-                >
-                  Только эпики
-                  <span aria-hidden="true">×</span>
-                </button>
-              )}
-              {!activeFilterCount && (
-                <span className="raids-filter-active-empty">Фильтры не заданы</span>
-              )}
-              <span className="raids-filter-count">
-                {visible.length} / {bosses.length}
-              </span>
-              {activeFilterCount > 0 && (
-                <button type="button" className="link-btn" onClick={resetFilters}>
-                  сбросить
-                </button>
-              )}
+                )}
+                {(from !== null || to !== null) && (
+                  <button
+                    type="button"
+                    className="raids-active-chip"
+                    title="Убрать диапазон уровней"
+                    onClick={() => {
+                      setFrom(null)
+                      setTo(null)
+                    }}
+                  >
+                    {from ?? '…'}–{to ?? '…'}
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
+                {statusFilter.map((key) => {
+                  const meta = STATUS_FILTERS.find((item) => item.key === key)
+                  if (!meta) return null
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className="raids-active-chip"
+                      title={`Убрать статус «${meta.label}»`}
+                      onClick={() => toggleStatusFilter(key)}
+                    >
+                      {meta.label}
+                      <span aria-hidden="true">×</span>
+                    </button>
+                  )
+                })}
+                {onlyTracked && (
+                  <button
+                    type="button"
+                    className="raids-active-chip"
+                    title="Показывать всех, не только отмеченных"
+                    onClick={() => setOnlyTracked(false)}
+                  >
+                    Есть данные
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
+                {palka === 'with' && (
+                  <button
+                    type="button"
+                    className="raids-active-chip"
+                    title="Убрать фильтр палилки"
+                    onClick={() => setPalka('all')}
+                  >
+                    С палилкой
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
+                {palka === 'without' && (
+                  <button
+                    type="button"
+                    className="raids-active-chip"
+                    title="Убрать фильтр палилки"
+                    onClick={() => setPalka('all')}
+                  >
+                    Без палилки
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
+                {onlyFavorites && (
+                  <button
+                    type="button"
+                    className="raids-active-chip"
+                    title="Показать всех, не только избранных"
+                    onClick={() => setOnlyFavorites(false)}
+                  >
+                    Только избранное
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
+                {onlyEpic && (
+                  <button
+                    type="button"
+                    className="raids-active-chip"
+                    title="Показать всех, не только эпиков"
+                    onClick={() => setOnlyEpic(false)}
+                  >
+                    Только эпики
+                    <span aria-hidden="true">×</span>
+                  </button>
+                )}
+                <span className="raids-filter-count">
+                  {visible.length} / {bosses.length}
+                </span>
+                {activeFilterCount > 0 && (
+                  <button type="button" className="link-btn" onClick={resetFilters}>
+                    сбросить
+                  </button>
+                )}
+              </div>
             </div>
 
             {filtersOpen && (
@@ -1543,6 +2484,7 @@ export function RaidsView() {
                   const palkaAccount = accounts[String(boss.id)] ?? null
                   const favorite = favoriteSet.has(String(boss.id))
                   const epicNext = isRaidEpic(boss) ? raidEpicNext(boss, now) : null
+                  const saSteps = raidSaSteps(boss.name)
                   return (
                     <div
                       key={boss.id}
@@ -1604,7 +2546,12 @@ export function RaidsView() {
                             {palkaAccount ? 'палилка' : 'без палилки'}
                           </i>
                         </span>
-                        <span className="raids-row-name">{boss.name}</span>
+                        <span className="raids-row-name">
+                          <span className="raids-row-name-text" title={boss.name}>
+                            {boss.name}
+                          </span>
+                          {saSteps && <SaBadge steps={saSteps} />}
+                        </span>
                         <span className="raids-row-sub">
                           <i className={`raids-dot ${status?.kind ?? 'unknown'}`} />
                           {epicNext
@@ -1751,6 +2698,7 @@ export function RaidsView() {
                             const epic = isRaidEpic(boss)
                             const epicPhase = epic ? raidEpicPhase(boss, now) : null
                             const epicNext = epic ? raidEpicNext(boss, now) : null
+                            const saSteps = raidSaSteps(boss.name)
                             return (
                               <button
                                 key={boss.id}
@@ -1773,6 +2721,7 @@ export function RaidsView() {
                                     <span className="raids-epic-dot" aria-hidden="true" />
                                   </>
                                 )}
+                                {saSteps && <SaCrystal steps={saSteps} />}
                                 <span className="raids-marker-tip">
                                   <b>{boss.name}</b>
                                   <small>
@@ -1854,7 +2803,10 @@ export function RaidsView() {
                         )}
                         {selectedEpic && <span className="chip raids-epic-chip">Эпик</span>}
                       </div>
-                      <h2>{selected.name}</h2>
+                      <h2>
+                        {selected.name}
+                        {selectedSaSteps && <SaBadge steps={selectedSaSteps} large />}
+                      </h2>
                       <div className="raids-sub">{selected.section}</div>
                     </div>
                     <div className="raids-hero-side">
@@ -1976,7 +2928,7 @@ export function RaidsView() {
                                 <button
                                   type="button"
                                   className="link-btn"
-                                  onClick={() => setKillToDelete(selected)}
+                                  onClick={() => setKillToDelete({ boss: selected, kill: null })}
                                 >
                                   снять
                                 </button>
@@ -1987,7 +2939,7 @@ export function RaidsView() {
 
                         <div className="raids-card-col">
                           <div className="raids-label">
-                            Аккаунт
+                            Аккаунт палилки
                             {account && <span>{account.nick || account.login}</span>}
                           </div>
                           {account ? (
@@ -2088,6 +3040,34 @@ export function RaidsView() {
                         ) : (
                           <p className="raids-note">Описание в справочнике не указано.</p>
                         )}
+                        {selectedSaSteps && (
+                          <div className="raids-sa-info">
+                            <div className="raids-label">
+                              SA · прокачка Soul Crystal
+                            </div>
+                            <p className="raids-note">
+                              Шанс повысить уровень Soul Crystal при убийстве босса.
+                            </p>
+                            <div className="raids-sa-list">
+                              {selectedSaSteps.map((step) => (
+                                <div
+                                  className="raids-sa-row"
+                                  key={`${step.from}-${step.to}`}
+                                >
+                                  <b className="raids-sa-level">
+                                    {step.from} → {step.to}
+                                  </b>
+                                  <span className="raids-sa-chance">
+                                    {raidSaChanceLabel(step.chance)}
+                                  </span>
+                                  <span className="raids-sa-cond">
+                                    {RAID_SA_CONDITION_LABEL[step.condition]}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                         <div className="raids-about-facts">
                           <span>
                             <small>Раздел</small>
@@ -2127,7 +3107,7 @@ export function RaidsView() {
             </section>
             </div>
 
-            <aside className="raids-panel raids-queue">
+            <aside className={`raids-panel raids-queue${queueOpen ? '' : ' queue-collapsed'}`}>
               <div className="raids-panel-head">
                 <b>Очередь респауна</b>
                 <div className="raids-map-tools">
@@ -2157,7 +3137,10 @@ export function RaidsView() {
               </div>
 
               {queueOpen && (
-                <>
+                <div
+                  className="raids-queue-main"
+                  style={wideSideLayout ? { flexGrow: queueGrow } : undefined}
+                >
                   <div className="raids-timeline">
                     <div className="raids-tl-tabs" role="tablist" aria-label="Масштаб очереди">
                       {RAID_QUEUE_RANGES.map((meta) => (
@@ -2242,17 +3225,26 @@ export function RaidsView() {
                           'Всё время'}
                       </span>
                       {overdueCount > 0 && (
-                        <span className="raids-tl-due">
-                          просрочено: {overdueCount}
+                        <span className="raids-tl-due-wrap">
+                          <span className="raids-tl-due">просрочено: {overdueCount}</span>
+                          <label className="raids-overdue-toggle">
+                            <input
+                              type="checkbox"
+                              checked={hideOverdue}
+                              onChange={(event) => setHideOverdue(event.target.checked)}
+                            />
+                            убрать просроченные
+                          </label>
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="raids-queue-list">
-                    {queueRows.length ? (
-                      queueRows.map(({ boss, status }) => {
+                  <div className="raids-queue-list" ref={queueListRef}>
+                    {queueVisibleRows.length ? (
+                      queuePageRows.map(({ boss, status }) => {
                         const potential = raidIsPotential(status)
+                        const saSteps = raidSaSteps(boss.name)
                         return (
                           <div
                             key={boss.id}
@@ -2269,7 +3261,10 @@ export function RaidsView() {
                           >
                             <i className={`raids-qdot ${status.kind}`} />
                             <span className="raids-qname">
-                              <b>{boss.name}</b>
+                              <span className="raids-qname-title">
+                                {saSteps && <SaBadge steps={saSteps} />}
+                                <b>{boss.name}</b>
+                              </span>
                               <small>
                                 Lv. {boss.level ?? '—'} · {respawnShort(boss)}
                                 {potential && (
@@ -2298,7 +3293,7 @@ export function RaidsView() {
                                 disabled={!canEditParty}
                                 onClick={(event) => {
                                   event.stopPropagation()
-                                  setKillToDelete(boss)
+                                  setKillToDelete({ boss, kill: null })
                                 }}
                                 onKeyDown={(event) => event.stopPropagation()}
                               >
@@ -2310,22 +3305,37 @@ export function RaidsView() {
                       })
                     ) : (
                       <div className="raids-qempty">
-                        В этом масштабе окон нет.
+                        {hideOverdue && overdueCount > 0
+                          ? 'Все окна в этом масштабе просрочены и скрыты фильтром.'
+                          : 'В этом масштабе окон нет.'}
                         <br />
                         Выберите «Все» или поставьте прицел в ростре.
                       </div>
                     )}
                   </div>
 
+                  <RaidsPager
+                    page={queuePageSafe}
+                    pages={queuePages}
+                    total={queueVisibleRows.length}
+                    from={queueFrom}
+                    to={queueTo}
+                    label="Страницы очереди респауна"
+                    onChange={setQueuePage}
+                  />
+
                   <div className="raids-hint">
                     Просроченные остаются в списке при любом масштабе. Полоса с «≈» и
                     пометкой «потенц.» — респ после пересчёта, а не точное окно.
                     Пересчитать можно кнопкой в шапке.
                   </div>
-                </>
+                </div>
               )}
 
-              <div className="raids-chronicle">
+              <div
+                className="raids-chronicle"
+                style={wideSideLayout ? { flexGrow: chronicleGrow } : undefined}
+              >
                 <div className="raids-chronicle-head">
                   <div className="raids-chronicle-tabs" role="tablist" aria-label="Хроника">
                     <button
@@ -2335,7 +3345,7 @@ export function RaidsView() {
                       className={chronicleTab === 'all' ? 'on' : ''}
                       onClick={() => setChronicleTab('all')}
                     >
-                      Вся хроника <span>{chronicle.length}</span>
+                      Хроника <span>{history.length}</span>
                     </button>
                     <button
                       type="button"
@@ -2344,13 +3354,23 @@ export function RaidsView() {
                       className={chronicleTab === 'ours' ? 'on' : ''}
                       onClick={() => setChronicleTab('ours')}
                     >
-                      Наши убийства <span>{oursChronicle.length}</span>
+                      Наши убийства <span>{oursHistory.length}</span>
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    className="raids-chronicle-all"
+                    onClick={() => setChronicleOpen(true)}
+                    title="Показать все записи хроники"
+                  >
+                    Все хроника
+                  </button>
                 </div>
-                <div className="raids-chronicle-list">
+                <div className="raids-chronicle-list" ref={chronicleListRef}>
                   {chronicleRows.length ? (
-                    chronicleRows.map(({ boss, ts, kill, ours, drops }) => (
+                    chroniclePageRows.map(({ boss, ts, kill, ours, drops }) => {
+                      const saSteps = raidSaSteps(boss.name)
+                      return (
                       <div
                         key={boss.id}
                         className={`raids-chronicle-item${ours ? ' ours' : ''}`}
@@ -2373,17 +3393,21 @@ export function RaidsView() {
                       >
                         <i className={`raids-qdot ${derived.statuses.get(boss.id)?.kind ?? 'unknown'}`} />
                         <span className="raids-chronicle-name">
-                          <b>{boss.name}</b>
+                          <span className="raids-chron-title">
+                            {saSteps && <SaBadge steps={saSteps} />}
+                            <b title={boss.name}>{boss.name}</b>
+                          </span>
                           <small>
                             Lv. {boss.level ?? '—'}
-                            {ours && drops.length
-                              ? ` · ${dropLine(drops)}`
-                              : ours
-                                ? ' · убит нами'
-                                : ''}
+                            {ours
+                              ? drops.length
+                                ? ' · есть дроп'
+                                : ' · без дропа'
+                              : ''}
                           </small>
                         </span>
                         <span className="raids-chronicle-date">{raidDateTime(ts)}</span>
+                        <DropStrip drops={drops} />
                         <span className="raids-chronicle-actions">
                           <button
                             type="button"
@@ -2412,7 +3436,7 @@ export function RaidsView() {
                             disabled={!canEditParty}
                             onClick={(event) => {
                               event.stopPropagation()
-                              setKillToDelete(boss)
+                              setKillToDelete({ boss, kill })
                             }}
                             onKeyDown={(event) => event.stopPropagation()}
                           >
@@ -2420,7 +3444,8 @@ export function RaidsView() {
                           </button>
                         </span>
                       </div>
-                    ))
+                      )
+                    })
                   ) : (
                     <div className="raids-chronicle-empty">
                       {chronicleTab === 'ours'
@@ -2429,12 +3454,40 @@ export function RaidsView() {
                     </div>
                   )}
                 </div>
+                <RaidsPager
+                  page={chroniclePageSafe}
+                  pages={chroniclePages}
+                  total={chronicleRows.length}
+                  from={chronicleFrom}
+                  to={chronicleTo}
+                  label="Страницы хроники"
+                  onChange={setChroniclePage}
+                />
               </div>
             </aside>
           </div>
         </>
       )}
 
+      {chronicleOpen && (
+        <ChronicleModal
+          all={history}
+          ours={oursHistory}
+          bands={data?.bands ?? []}
+          canEdit={canEditParty}
+          initialTab={chronicleTab}
+          onChoose={choose}
+          onMarkOurs={(record) => {
+            setChronicleOpen(false)
+            setOursKill({ boss: record.boss, kill: record.kill })
+          }}
+          onDelete={(record) => {
+            setChronicleOpen(false)
+            setKillToDelete({ boss: record.boss, kill: record.kill })
+          }}
+          onClose={() => setChronicleOpen(false)}
+        />
+      )}
       {killBoss && (
         <KillModal
           boss={killBoss}
@@ -2461,12 +3514,26 @@ export function RaidsView() {
       )}
       {killToDelete && (
         <ConfirmModal
-          заголовок={`Удалить отметку «${killToDelete.name}»?`}
-          текст="Последняя отметка убийства исчезнет из очереди и хроники. Окно респауна пересчитается по предыдущей отметке или пропадёт."
+          заголовок={
+            killToDelete.kill
+              ? `Удалить отметку «${killToDelete.boss.name}» от ${raidDateTime(
+                  Date.parse(killToDelete.kill.ts),
+                )}?`
+              : `Удалить отметку «${killToDelete.boss.name}»?`
+          }
+          текст={
+            killToDelete.kill
+              ? 'Эта отметка исчезнет из хроники. Если она последняя, окно респауна пересчитается по предыдущей отметке или пропадёт.'
+              : 'Последняя отметка убийства исчезнет из очереди и хроники. Окно респауна пересчитается по предыдущей отметке или пропадёт.'
+          }
           кнопка="Удалить отметку"
           пауза={0}
           onConfirm={() => {
-            removeLastRaidKill(killToDelete.id)
+            if (killToDelete.kill) {
+              removeRaidKillAt(killToDelete.boss.id, killToDelete.kill.ts)
+            } else {
+              removeLastRaidKill(killToDelete.boss.id)
+            }
             setKillToDelete(null)
           }}
           onCancel={() => setKillToDelete(null)}

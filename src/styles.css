@@ -10209,17 +10209,19 @@ a.mx-link:hover {
   font-weight: 600;
 }
 
+/*
+ * Активные условия стоят в одной строке с поиском и кнопкой фильтров.
+ * Отдельная строка под шапкой отнимала высоту у карты даже тогда, когда
+ * условие было одно; перенос включается только при нехватке ширины.
+ */
 .raids-filter-active {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 5px;
   flex-wrap: wrap;
-  margin-top: 8px;
-}
-
-.raids-filter-active-empty {
-  color: var(--muted-dim);
-  font-size: 10.5px;
+  min-width: 0;
+  margin-top: 0;
 }
 
 .raids-active-chip {
@@ -10321,6 +10323,11 @@ a.mx-link:hover {
   color: var(--muted);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
   font-size: 10px;
+  white-space: nowrap;
+}
+
+.raids-filter-active .link-btn {
+  flex: none;
   white-space: nowrap;
 }
 
@@ -10812,12 +10819,55 @@ a.mx-link:hover {
   color: var(--ok-text);
 }
 
+/*
+ * SA — фиолетовая метка, как редкий эффект в снаряжении. Цвет не зависит от
+ * палитры: это смысловая пометка, а не акцент интерфейса.
+ */
+.raids-sa-badge {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 14px;
+  padding: 0 4px;
+  border: 1px solid #6d4b86;
+  border-radius: 3px;
+  background: #241a2e;
+  color: #d7a8f2;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  cursor: help;
+}
+
+.raids-sa-badge.lg {
+  min-width: 27px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 10px;
+}
+
+[data-palette='light'] .raids-sa-badge {
+  border-color: #c9b0e0;
+  background: #f3ecfb;
+  color: #633b8c;
+}
+
 .raids-row-name {
-  display: block;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.3;
+}
+
+.raids-row-name-text {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -11043,6 +11093,40 @@ a.mx-link:hover {
   cursor: pointer;
   transform: translate(-50%, -50%);
   transition: box-shadow 0.12s, filter 0.12s;
+}
+
+/* Маленький кристалл SA в правом верхнем углу точки на карте. */
+.raids-sa-crystal {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  z-index: 4;
+  display: block;
+  width: 10px;
+  height: 10px;
+  color: #d7a8f2;
+  filter:
+    drop-shadow(0 1px 1px color-mix(in srgb, #000 80%, transparent))
+    drop-shadow(0 0 3px color-mix(in srgb, #d7a8f2 48%, transparent));
+  pointer-events: none;
+}
+
+.raids-sa-crystal-icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.raids-marker.epic .raids-sa-crystal {
+  top: -3px;
+  right: -4px;
+}
+
+[data-palette='light'] .raids-sa-crystal {
+  color: #633b8c;
+  filter:
+    drop-shadow(0 1px 1px color-mix(in srgb, #fff 65%, transparent))
+    drop-shadow(0 0 2px color-mix(in srgb, #633b8c 38%, transparent));
 }
 
 /*
@@ -11515,6 +11599,10 @@ a.mx-link:hover {
 }
 
 .raids-card-hero-body h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
   margin: 4px 0 3px;
   font-size: 26px;
   line-height: 1.06;
@@ -11588,14 +11676,17 @@ a.mx-link:hover {
 
 .raids-hero-stats .raids-stat small {
   display: block;
-  font-size: 8px;
-  line-height: 1.25;
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .raids-hero-stats .raids-stat b {
   display: block;
   overflow: hidden;
-  font-size: 9.5px;
+  font-size: 10.5px;
   line-height: 1.3;
   text-overflow: ellipsis;
 }
@@ -11730,6 +11821,73 @@ a.mx-link:hover {
   color: var(--text);
   font-size: 12.5px;
   line-height: 1.6;
+}
+
+/*
+ * Справка SA в описании: уровни, шанс и условие. Фиолетовый цвет тот же,
+ * что у метки и кристалла на карте, чтобы блок читался как одна сущность.
+ */
+.raids-sa-info {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #4d3760;
+  border-radius: 7px;
+  background: color-mix(in srgb, #241a2e 72%, transparent);
+}
+
+.raids-sa-info .raids-label {
+  margin-bottom: 4px;
+  color: #d7a8f2;
+}
+
+.raids-sa-info .raids-note {
+  margin: 0 0 8px;
+}
+
+.raids-sa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.raids-sa-row {
+  display: grid;
+  grid-template-columns: 64px 48px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.raids-sa-level {
+  color: #d7a8f2;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.raids-sa-chance {
+  color: var(--text);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.raids-sa-cond {
+  color: var(--muted);
+  min-width: 0;
+}
+
+[data-palette='light'] .raids-sa-info {
+  border-color: #d8c8e8;
+  background: #faf7fd;
+}
+
+[data-palette='light'] .raids-sa-info .raids-label,
+[data-palette='light'] .raids-sa-level {
+  color: #633b8c;
 }
 
 .raids-about-facts {
@@ -12362,6 +12520,20 @@ a.mx-link:hover {
   height: var(--raids-col-height, auto);
   /* Та же страховка до измерения центральной колонки. */
   max-height: var(--raids-col-height, calc(100dvh - 132px));
+  overflow: hidden;
+}
+
+/*
+ * Очередь и хроника делят высоту правой колонки. flexGrow каждой части
+ * считается по числу записей: короткий список не оставляет пустую дыру,
+ * а длинный получает больше строк на страницу.
+ */
+.raids-queue-main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  /* Шкала, пагинатор и подсказка плюс одна строка очереди. */
+  min-height: 320px;
 }
 
 .raids-timeline {
@@ -12574,17 +12746,44 @@ a.mx-link:hover {
   font-size: 9px;
 }
 
+.raids-tl-due-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .raids-tl-due {
   color: var(--err);
   font-weight: 600;
 }
 
+.raids-overdue-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted-dim);
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.raids-overdue-toggle input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .raids-queue-list {
-  flex: 1 1 auto;
-  min-height: 60px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 0 8px 8px;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 8px;
 }
 
 /*
@@ -12593,6 +12792,9 @@ a.mx-link:hover {
  * названия и «8 часов ± 2 часа» переносились на вторую строку и путались.
  */
 .raids-qitem {
+  /* Строка добирает остаток высоты списка, чтобы под последней записью
+     не оставалось пустого провала. */
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: 6px minmax(0, 1fr) auto;
   grid-template-areas:
@@ -12601,6 +12803,7 @@ a.mx-link:hover {
     'dot meta status';
   gap: 1px 7px;
   align-items: center;
+  align-content: center;
   padding: 7px 4px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
@@ -12637,6 +12840,19 @@ a.mx-link:hover {
 .raids-qname,
 .raids-qtime {
   display: contents;
+}
+
+.raids-qname-title {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.raids-qname-title b {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .raids-qname b {
@@ -12731,6 +12947,7 @@ a.mx-link:hover {
 }
 
 .raids-hint {
+  flex: none;
   padding: 6px 11px 9px;
   border-top: 1px solid var(--line);
   color: var(--muted-dim);
@@ -12738,23 +12955,91 @@ a.mx-link:hover {
   line-height: 1.45;
 }
 
+/* --------------------------------------------------------------- пагинация */
+
+.raids-pager {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 9px;
+  border-top: 1px solid var(--line);
+  color: var(--muted-dim);
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.raids-pager-info {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-pager-buttons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.raids-pager-btn {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 19px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+
+.raids-pager-btn:hover:not(:disabled) {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
+
+.raids-pager-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.raids-pager-num {
+  min-width: 34px;
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 9px;
+  text-align: center;
+  white-space: nowrap;
+}
+
 /* --------------------------------------------------------------- хроника */
 
 .raids-chronicle {
-  /* Хроника не сжимается под очередь: ей всегда нужны свои восемь строк. */
-  flex: 0 0 auto;
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
-  min-height: 0;
+  /* Шапка, пагинатор и одна строка хроники. */
+  min-height: 112px;
+  overflow: hidden;
   border-top: 1px solid var(--line);
 }
 
 .raids-chronicle-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 11px;
+  gap: 5px 8px;
+  padding: 7px 11px;
   background: color-mix(in srgb, var(--bg) 26%, transparent);
 }
 
@@ -12768,6 +13053,7 @@ a.mx-link:hover {
 
 .raids-chronicle-tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
 }
@@ -12808,23 +13094,46 @@ a.mx-link:hover {
   color: var(--accent-2);
 }
 
+.raids-chronicle-all {
+  margin-left: auto;
+  padding: 3px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.raids-chronicle-all:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
+
 /*
- * Восемь строк по 43px плюс нижний отступ: девятую запись уже прокручиваем
- * внутри хроники, не отнимая место у очереди респауна.
+ * Высота списка задаётся раскладкой, а число строк на странице считает
+ * useFitRows. Поэтому внутренней прокрутки нет: лишние записи уходят на
+ * следующую страницу, а не в невидимый хвост.
  */
 .raids-chronicle-list {
-  flex: 0 0 auto;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
   min-height: 0;
-  max-height: 352px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 0 8px 8px;
+  overflow: hidden;
+  padding: 0 8px 2px;
 }
 
 .raids-chronicle-item {
+  flex: 1 0 auto;
   display: grid;
-  grid-template-columns: 6px minmax(0, 1fr) auto auto;
-  gap: 7px;
+  grid-template-columns: 6px minmax(0, 1fr) auto 40px auto;
+  gap: 5px;
   align-items: center;
   padding: 6px 4px;
   border-bottom: 1px solid var(--line);
@@ -12868,6 +13177,18 @@ a.mx-link:hover {
   min-width: 0;
 }
 
+.raids-chron-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.raids-chron-title b {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 .raids-chronicle-name b {
   display: block;
   overflow: hidden;
@@ -12892,10 +13213,12 @@ a.mx-link:hover {
 }
 
 .raids-chronicle-date {
+  width: 13ch;
   color: var(--accent-2);
   font-family: var(--mono, ui-monospace, Consolas, monospace);
   font-size: 9.5px;
   font-weight: 600;
+  text-align: right;
   white-space: nowrap;
 }
 
@@ -12905,6 +13228,273 @@ a.mx-link:hover {
   font-size: 11px;
   line-height: 1.5;
   text-align: center;
+}
+
+.raids-chron-own {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid color-mix(in srgb, #f2c14e 70%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, #f2c14e 14%, transparent);
+  color: #f2c14e;
+}
+
+.raids-chron-own .raids-trophy-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/*
+ * Колонка дропа в строке хроники. Ширина фиксирована: пустая ячейка,
+ * предметы и «+N» занимают одно и то же место, поэтому даты, кубки и
+ * кнопки в соседних строках стоят строго друг под другом.
+ */
+.raids-drop-strip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 40px;
+  min-height: 18px;
+  overflow: hidden;
+}
+
+.raids-drop-cube,
+.raids-drop-more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: var(--bg-3);
+}
+
+.raids-drop-cube-img,
+.raids-drop-cube .raids-img-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  object-fit: cover;
+  font-size: 8px;
+  line-height: 1;
+}
+
+.raids-drop-more {
+  color: var(--muted);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+/* Окно «Вся хроника» повторяет пикер: список листается, подвал закреплён. */
+.modal.raids-chron-modal {
+  width: min(940px, 100%);
+}
+
+.raids-chron-modal .picker-list {
+  gap: 0;
+}
+
+/*
+ * Вкладки окна — сегментированный переключатель, а не три подписи в строке.
+ * Счётчик у каждой вкладки отделён плашкой: так видно и раздел, и объём.
+ */
+.raids-chron-modal-tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 18px 10px;
+  padding: 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.raids-chron-modal-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.raids-chron-modal-tabs button:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  color: var(--text);
+}
+
+.raids-chron-modal-tabs button.on {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.raids-chron-modal-tabs button span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line-2) 55%, transparent);
+  color: var(--muted-dim);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.raids-chron-modal-tabs button.on span {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent-2);
+}
+
+.raids-chron-modal-row {
+  flex: none;
+  /*
+   * Слева направо: точка, имя, общая колонка даты и только потом дроп.
+   * Под дроп до десяти иконок: 10 × 26px + 9 зазоров по 2px.
+   */
+  grid-template-columns: 6px minmax(0, 1fr) 86px 278px auto;
+  padding: 8px 6px;
+  border-radius: 6px;
+}
+
+.raids-chron-modal-row .raids-drop-strip {
+  width: 278px;
+}
+
+/* Кубики в модалке — как на вкладке «Дроп», а не мелкие, как на странице. */
+.raids-chron-modal-row .raids-drop-cube,
+.raids-chron-modal-row .raids-drop-more {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+
+.raids-chron-modal-row .raids-drop-cube-img,
+.raids-chron-modal-row .raids-drop-cube .raids-img-fallback {
+  border-radius: 5px;
+  font-size: 11px;
+}
+
+.raids-chron-modal-row .raids-drop-more {
+  font-size: 10px;
+}
+
+.raids-chron-modal-row .raids-chronicle-date {
+  width: auto;
+  font-size: 10.5px;
+  text-align: right;
+}
+
+.raids-chron-search {
+  margin-top: 1px;
+}
+
+.raids-chron-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.raids-chron-toolbar {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.raids-chron-filters {
+  padding: 0 18px 10px;
+}
+
+.raids-chron-filter-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.raids-chron-level,
+.raids-chron-dates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.raids-chron-level > span,
+.raids-chron-dash {
+  color: var(--muted-dim);
+  font-size: 10px;
+}
+
+.raids-chron-dates label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.raids-chron-dates label > span {
+  color: var(--muted-dim);
+  font-size: 10px;
+}
+
+.raids-chron-date {
+  width: 142px;
+  height: 30px;
+  padding: 3px 6px;
+  font-size: 11px;
+  color-scheme: dark;
+}
+
+.raids-chron-drop-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.raids-chron-drop-row:hover {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.raids-chron-drop-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+}
+
+.raids-chron-drop-icon .raids-drop-cube-img,
+.raids-chron-drop-icon .raids-img-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  font-size: 11px;
+}
+
+.raids-chron-drop-total {
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* --------------------------------------------------------------- модалки */
@@ -12993,10 +13583,23 @@ a.mx-link:hover {
     height: auto;
     position: static;
     max-height: none;
+    overflow: visible;
   }
 
-  .raids-queue-list {
-    max-height: 320px;
+  /*
+   * В отдельной строке высота панели не задана: делить нечего. Списки
+   * показывают фиксированную страницу целиком, без внутренней прокрутки.
+   */
+  .raids-queue-main,
+  .raids-chronicle {
+    flex: none;
+    min-height: 0;
+  }
+
+  .raids-queue-list,
+  .raids-chronicle-list {
+    flex: none;
+    overflow: visible;
   }
 }
 
