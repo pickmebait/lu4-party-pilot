@@ -24,7 +24,7 @@
       "charId": "cmvjpcbwzbar5dm",
       "charName": "band1tos",
       "createdAt": "2026-10-22T15:34:51.134Z",
-      "lastUsedAt": "2026-12-03T19:58:21.471Z"
+      "lastUsedAt": "2026-12-03T19:58:25.804Z"
     },
     {
       "id": "7kbrbef2xw",
@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T19:58:21.471Z",
+    "updatedAt": "2026-12-03T19:58:25.804Z",
     "updatedBy": "band1tos",
     "chars": [
       {
@@ -1014,12 +1014,15 @@
               "gloves": [
                 {
                   "itemId": 5716,
-                  "rare": true,
-                  "mod": 6
+                  "mod": 6,
+                  "rare": true
                 }
               ],
               "feet": [
-                null
+                {
+                  "itemId": 5732,
+                  "rare": true
+                }
               ],
               "neck": [
                 null
@@ -1101,7 +1104,7 @@
           "from": "2026-11-13",
           "days": 100
         },
-        "updatedAt": "2026-12-03T19:58:19.242Z"
+        "updatedAt": "2026-12-03T19:58:23.819Z"
       },
       {
         "id": "cmvjpcx8wdx14b9",
