@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T22:50:51.137Z",
+    "updatedAt": "2026-12-03T22:51:38.540Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -2224,8 +2224,8 @@
                 "lhand": [
                   {
                     "itemId": 34901,
-                    "spans": true,
-                    "mod": 3
+                    "mod": 3,
+                    "spans": true
                   }
                 ]
               }
@@ -12520,12 +12520,6 @@
           "login": "1111",
           "password": "",
           "nick": "",
-          "color": "#f0d264"
-        },
-        "29001": {
-          "login": "PLpalevo",
-          "password": "123",
-          "nick": "palilka1234",
           "color": "#f0d264"
         }
       },
