@@ -101,7 +101,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-03T18:46:18.531Z",
+    "updatedAt": "2026-12-03T18:46:46.576Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -12467,7 +12467,28 @@
         ],
         "25524": [
           {
-            "ts": "2026-12-03T09:27:35.225Z"
+            "ts": "2026-12-03T09:27:35.225Z",
+            "ours": true,
+            "drops": [
+              {
+                "name": "Proof of Loyalty",
+                "count": 1,
+                "icon": "icons-mw/etc_broken_crystal_red_i00.png",
+                "grade": "NG"
+              },
+              {
+                "name": "Ancient Book: Divine Inspiration (Original Version)",
+                "count": 1,
+                "icon": "icons-mw/etc_add_buffslot_i03.png",
+                "grade": "NG"
+              },
+              {
+                "name": "Spellbook: Archer's Will",
+                "count": 1,
+                "icon": "icons-mw/archer_will_book.png",
+                "grade": "NG"
+              }
+            ]
           }
         ]
       },
