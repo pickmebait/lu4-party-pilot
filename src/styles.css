@@ -11116,22 +11116,22 @@ a.mx-link:hover {
 }
 
 /*
- * Эпик — корона в тонком ореоле с точкой-пином снизу. Под короной та же
- * серая плашка, что у точек без данных: она мягко затемняет карту, но не
- * превращается в чёрное пятно. Пульс включается за час до респа и гаснет
- * через час после; в остальное время корона серая и без ореола.
+ * Эпик — только корона с точкой-пином снизу. Это не плашка: корона лежит
+ * прямо на карте, а цвет берётся из --marker по тем же правилам, что у
+ * обычных маркеров. Тёмная тень отделяет её от травы, не превращая в
+ * чёрное пятно. Пульс включается за час до респа и гаснет через час после;
+ * в остальное время корона серая и без ореола.
  */
 .raids-marker.epic {
   display: grid;
   place-items: center;
   width: 28px;
   height: 26px;
-  border: 2px solid color-mix(in srgb, #000 62%, transparent);
+  border: 2px solid transparent;
   border-radius: 50%;
-  /* Та же подложка, что у серых точек без данных. */
-  background: color-mix(in srgb, var(--muted) 80%, var(--bg));
-  color: var(--raid-epic);
-  box-shadow: 0 0 0 2px color-mix(in srgb, #000 32%, transparent);
+  background: transparent;
+  color: var(--marker);
+  box-shadow: none;
 }
 
 .raids-marker.epic::before {
@@ -11176,15 +11176,19 @@ a.mx-link:hover {
 }
 
 /*
- * Выбранная корона получает такую же белую окантовку по размеру плашки,
- * как обычные точки. Ореол остаётся атмосферным свечением и не раздувает
- * белую рамку.
+ * Выбранная корона не получает плашку или внешнее кольцо: её выделяет
+ * светлая обводка самого контура. Ореол остаётся атмосферным свечением.
  */
 .raids-marker.epic.selected {
-  border-color: #fff;
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, #000 32%, transparent),
-    0 0 16px 4px color-mix(in srgb, var(--raid-epic) 45%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.raids-marker.epic.selected .raids-crown-icon {
+  filter:
+    drop-shadow(0 0 1px #fff)
+    drop-shadow(0 1px 1px color-mix(in srgb, #000 55%, transparent))
+    drop-shadow(0 0 8px color-mix(in srgb, var(--raid-epic) 75%, transparent));
 }
 
 .raids-marker.epic.selected .raids-epic-halo {
@@ -11196,13 +11200,14 @@ a.mx-link:hover {
 
 /*
  * Вне окна респа эпик не обещает событие: корона теряет цвет, ореол
- * исчезает. На серой плашке корону оставляем светлой, иначе она сливается
- * с подложкой. Выбранный серый эпик всё равно подсвечиваем, иначе на карте
- * не видно, какая точка открыта в карточке.
+ * исчезает. Плашки нет, поэтому корону оставляем серой, но с той же
+ * тёмной тенью — иначе она растворяется в траве. Выбранный серый эпик
+ * всё равно подсвечиваем, иначе на карте не видно, какая точка открыта
+ * в карточке.
  */
 .raids-marker.epic.epic-off {
-  --marker: var(--muted);
-  color: color-mix(in srgb, var(--muted) 38%, #fff);
+  --marker: color-mix(in srgb, var(--muted) 80%, var(--bg));
+  color: var(--marker);
 }
 
 .raids-marker.epic.epic-off .raids-epic-halo {
@@ -11214,14 +11219,14 @@ a.mx-link:hover {
   box-shadow: none;
 }
 
-.raids-marker.epic.epic-off .raids-crown-icon {
-  opacity: 0.8;
-  filter: none;
+.raids-marker.epic.epic-off:not(.selected) .raids-crown-icon {
+  opacity: 0.9;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, #000 55%, transparent));
 }
 
 .raids-marker.epic.epic-off.selected {
-  border-color: #fff;
-  box-shadow: 0 0 0 2px color-mix(in srgb, #000 32%, transparent);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .raids-marker.epic.epic-pulse .raids-epic-halo {
@@ -11237,7 +11242,7 @@ a.mx-link:hover {
   width: 20px;
   height: 15px;
   fill: currentColor;
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--raid-epic) 70%, transparent));
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, #000 55%, transparent));
 }
 
 .raids-crown-base {
@@ -11432,11 +11437,13 @@ a.mx-link:hover {
 @keyframes raids-crown-glow {
   0%,
   100% {
-    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--raid-epic) 70%, transparent));
+    filter: drop-shadow(0 1px 1px color-mix(in srgb, #000 55%, transparent))
+      drop-shadow(0 0 3px color-mix(in srgb, var(--raid-epic) 55%, transparent));
   }
   50% {
-    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--raid-epic) 95%, transparent))
-      brightness(1.4);
+    filter: drop-shadow(0 1px 1px color-mix(in srgb, #000 55%, transparent))
+      drop-shadow(0 0 10px color-mix(in srgb, var(--raid-epic) 90%, transparent))
+      brightness(1.12);
   }
 }
 
