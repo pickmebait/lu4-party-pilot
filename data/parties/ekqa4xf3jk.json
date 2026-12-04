@@ -1,0 +1,20 @@
+{
+  "partyId": "ekqa4xf3jk",
+  "name": "DARAMs",
+  "createdAt": "2026-12-04T07:53:18.250Z",
+  "masterHash": "2bab989fd06aff9944f24ec836617263e3dfa96cb28613165cde5b9164d64d2a",
+  "tokens": [],
+  "db": {
+    "version": 1,
+    "updatedAt": "2026-12-04T07:53:18.250Z",
+    "updatedBy": "",
+    "chars": [],
+    "warehouse": {
+      "stacks": [],
+      "log": []
+    },
+    "goals": [],
+    "sets": [],
+    "customNames": {}
+  }
+}
