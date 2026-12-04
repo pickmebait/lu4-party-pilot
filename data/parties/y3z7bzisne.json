@@ -81,7 +81,7 @@
       "charId": "cmwq66t2r1qd67x",
       "charName": "MGR",
       "createdAt": "2026-11-21T09:00:05.320Z",
-      "lastUsedAt": "2026-11-23T12:20:31.485Z"
+      "lastUsedAt": "2026-12-04T17:58:13.521Z"
     },
     {
       "id": "sxztnw2dbw",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-04T10:17:15.929Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-04T17:58:13.521Z",
+    "updatedBy": "MGR",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -2481,7 +2481,7 @@
           {
             "id": "smwt731ae5nb3bb",
             "cls": "Phantom Ranger",
-            "level": 42,
+            "level": 52,
             "slots": {
               "rhand": [
                 null
@@ -2528,7 +2528,8 @@
             }
           }
         ],
-        "away": {}
+        "away": {},
+        "updatedAt": "2026-12-04T17:58:11.332Z"
       },
       {
         "id": "cmwq6720w3hg3bx",
