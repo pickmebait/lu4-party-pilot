@@ -81,7 +81,7 @@
       "charId": "cmwq66t2r1qd67x",
       "charName": "MGR",
       "createdAt": "2026-11-21T09:00:05.320Z",
-      "lastUsedAt": "2026-12-04T17:58:13.521Z"
+      "lastUsedAt": "2026-12-04T17:58:33.610Z"
     },
     {
       "id": "sxztnw2dbw",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-04T17:58:13.521Z",
+    "updatedAt": "2026-12-04T17:58:33.610Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -2413,7 +2413,7 @@
           {
             "id": "smwt6w6s7246f7f",
             "cls": "Warlord",
-            "level": 69,
+            "level": 71,
             "slots": {
               "rhand": [
                 {
@@ -2529,7 +2529,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-04T17:58:11.332Z"
+        "updatedAt": "2026-12-04T17:58:31.633Z"
       },
       {
         "id": "cmwq6720w3hg3bx",
