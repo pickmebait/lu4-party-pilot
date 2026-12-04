@@ -36,6 +36,7 @@ const НАЧАЛЬНЫЙ_РЕЖИМ: Режим = 'общая'
  */
 export function SummaryView({
   onOpenSchedule,
+  onOpenRaids,
   часовойПояс = userTimeZone(),
   момент,
   начальныйРежим,
@@ -43,6 +44,7 @@ export function SummaryView({
   catalog,
 }: {
   onOpenSchedule?: () => void
+  onOpenRaids?: () => void
   /** Пояс пользователя; параметр нужен проверкам и запасному пути. */
   часовойПояс?: string
   /** Начальный момент; в приложении не задаётся, нужен проверкам. */
@@ -146,6 +148,7 @@ export function SummaryView({
           премиум={премиум}
           catalog={catalog}
           onOpenSchedule={onOpenSchedule}
+          onOpenRaids={onOpenRaids}
           начальныеСабы={начальныеСабы}
         />
       ) : (

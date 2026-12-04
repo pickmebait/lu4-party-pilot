@@ -708,6 +708,28 @@
     margin-left: 0;
   }
 
+  .raid-strip {
+    padding-top: 8px;
+  }
+
+  .raid-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .raid-qcard,
+  .raid-qmore {
+    min-height: 0;
+  }
+
+  .raid-link {
+    padding: 5px 0;
+    font-size: 10.5px;
+  }
+
+  .raid-strip-empty .raid-link {
+    margin-left: 0;
+  }
+
   .dash-check-item {
     min-height: 32px;
     padding: 6px 5px;

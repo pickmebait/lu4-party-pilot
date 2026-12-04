@@ -164,6 +164,7 @@ interface RaidsState {
 }
 
 const EMPTY: RaidsState = { loading: true, data: null, error: null }
+const IDLE: RaidsState = { loading: false, data: null, error: null }
 let cache: RaidsState = EMPTY
 let started = false
 const subscribers = new Set<() => void>()
@@ -209,16 +210,24 @@ function subscribe(notify: () => void): () => void {
   return () => subscribers.delete(notify)
 }
 
-/** Справочник рейдов. Загрузка стартует при первом открытии раздела. */
-export function useRaids(): RaidsState {
+/**
+ * Справочник рейдов. Загрузка стартует при первом обращении, когда он нужен.
+ *
+ * `enabled = false` нужен сводке: лента респавнов без отметок убийств всё
+ * равно покажет подсказку, а тянуть ради неё справочник в пару мегабайт
+ * незачем. Ленивое включение не сбрасывает общий кэш: если раздел уже был
+ * открыт, данные останутся на месте.
+ */
+export function useRaids(enabled = true): RaidsState {
   const [state, setState] = useState(cache)
 
   useEffect(() => {
+    if (!enabled) return
     setState(cache)
     return subscribe(() => setState(cache))
-  }, [])
+  }, [enabled])
 
-  return state
+  return enabled ? state : IDLE
 }
 
 /* ------------------------------------------------------------------ статусы */

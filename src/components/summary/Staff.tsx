@@ -19,6 +19,16 @@ import { hideAttention, isAttentionHidden, useAttentionHides } from '@/lib/atten
 import type { CatalogApi } from '@/lib/catalog'
 import { isMarked, toggleChecklist, useChecklistMarks } from '@/lib/checklistSession'
 import { eventsOn, eventTitle, eventWindow } from '@/lib/l2events'
+import {
+  lastRaidKill,
+  raidClock,
+  raidQueueOrder,
+  raidStatus,
+  raidWindowLabel,
+  useRaids,
+  type RaidBoss,
+  type RaidStatus,
+} from '@/lib/raids'
 import { РОЛИ, РОЛЬ_ПОДПИСЬ, roleOfClass, rolesOfSubs } from '@/lib/roles'
 import {
   ДНИ_НЕДЕЛИ,
@@ -148,6 +158,197 @@ function СписокПоводов({
   )
 }
 
+/* ---------------------------------------------------- лента респавнов */
+
+type СтрокаРеспавна = {
+  boss: RaidBoss
+  status: RaidStatus
+}
+
+/**
+ * Карточка ближайшего окна: имя, время, статус и уровень.
+ *
+ * Это вариант B «Ленты респавнов»: одна карточка отвечает на вопрос «кто,
+ * когда и насколько скоро» без наведения на шкалу. Открытое окно получает
+ * зелёный акцент, ожидание остаётся золотым.
+ */
+function КарточкаРеспавна({ boss, status }: СтрокаРеспавна) {
+  const окно = status.window
+  if (!окно) return null
+
+  const открыто = status.kind === 'open'
+  const подпись = raidWindowLabel(окно)
+
+  return (
+    <article className={`raid-qcard${открыто ? ' open' : ''}`}>
+      <div className="raid-qcard-top">
+        <i className="raid-qcard-dot" aria-hidden="true" />
+        <span className="raid-qcard-name" title={boss.name}>
+          {boss.name}
+        </span>
+        <span className="raid-qcard-lv">{boss.level ?? '—'}</span>
+      </div>
+      <div className="raid-qcard-window" title={подпись}>
+        {подпись}
+      </div>
+      <div className="raid-qcard-meta">
+        <span>{открыто ? <b>открыто</b> : status.short}</span>
+        <span>{открыто ? `до ${raidClock(окно.end)}` : boss.level ? `Lv. ${boss.level}` : '—'}</span>
+      </div>
+    </article>
+  )
+}
+
+/** Строка сводной карточки «Ещё N»: короткое имя и начало окна. */
+function СледующееОкно({ boss, status }: СтрокаРеспавна) {
+  const окно = status.window
+  if (!окно) return null
+
+  return (
+    <span className="raid-qmore-row">
+      <b title={boss.name}>{boss.name}</b>
+      <span title={raidWindowLabel(окно)}>{raidClock(окно.start)}</span>
+    </span>
+  )
+}
+
+/**
+ * «Респавны рядом» — лента из трёх ближайших карточек и сводной.
+ *
+ * Очередь строится по тем же правилам, что в «Рейдах»: просроченные идут
+ * в подпись под лентой, открытые и будущие — в карточки. Если отметок нет,
+ * блок не исчезает совсем: короткая строка объясняет, откуда возьмутся окна.
+ */
+function ЛентаРеспавнов({
+  db,
+  сейчас,
+  onOpenRaids,
+}: {
+  db: Db
+  сейчас: Date
+  onOpenRaids?: () => void
+}) {
+  const естьОтметки = useMemo(
+    () => Object.keys(db.raids.kills).length > 0,
+    [db.raids.kills],
+  )
+  const { data, loading, error } = useRaids(естьОтметки)
+  const теперь = сейчас.getTime()
+
+  const очереди = useMemo(() => {
+    const bosses = data?.bosses ?? []
+    const строки: СтрокаРеспавна[] = []
+    for (const boss of bosses) {
+      if (boss.respawn?.type !== 'interval') continue
+      const kill = lastRaidKill(db.raids.kills[String(boss.id)])
+      if (!kill) continue
+      const ts = Date.parse(kill.ts)
+      if (!Number.isFinite(ts)) continue
+      const cycles = 1 + Math.max(0, Math.trunc(kill.recalc ?? 0))
+      const status = raidStatus(boss, ts, теперь, cycles)
+      if (status.window) строки.push({ boss, status })
+    }
+
+    const ordered = raidQueueOrder(строки)
+    return {
+      open: ordered.filter((row) => row.status.kind === 'open'),
+      waiting: ordered.filter((row) => row.status.kind === 'waiting'),
+      overdue: ordered.filter((row) => row.status.kind === 'overdue'),
+    }
+  }, [data, db.raids.kills, теперь])
+
+  const будущие = [...очереди.open, ...очереди.waiting]
+  const карточки = будущие.slice(0, 3)
+  const остальные = будущие.slice(3)
+  const всего = будущие.length + очереди.overdue.length
+  const ссылка = onOpenRaids ? (
+    <button className="raid-link" type="button" onClick={onOpenRaids}>
+      Все рейды →
+    </button>
+  ) : null
+
+  return (
+    <div className="raid-strip">
+      <div className="raid-strip-head">
+        <span className="raid-block-title">
+          <span className="raid-radar" aria-hidden="true" />
+          Респавны рядом
+        </span>
+        {всего > 0 && !loading && !error && (
+          <span className="raid-chips">
+            {очереди.open.length > 0 && (
+              <span className="raid-chip open">
+                <i aria-hidden="true" />
+                {очереди.open.length} открыто
+              </span>
+            )}
+            {очереди.waiting.length > 0 && (
+              <span className="raid-chip wait">
+                <i aria-hidden="true" />
+                {очереди.waiting.length} скоро
+              </span>
+            )}
+            {очереди.overdue.length > 0 && (
+              <span className="raid-chip late">
+                <i aria-hidden="true" />
+                {очереди.overdue.length} просрочено
+              </span>
+            )}
+          </span>
+        )}
+      </div>
+
+      {loading && !data ? (
+        <div className="raid-strip-empty">
+          <span>Считаем окна респауна…</span>
+        </div>
+      ) : error ? (
+        <div className="raid-strip-empty">
+          <span>Окна респауна сейчас недоступны.</span>
+          {ссылка}
+        </div>
+      ) : всего === 0 ? (
+        <div className="raid-strip-empty">
+          <span>Отметьте убийство в «Рейдах» — здесь появятся ближайшие окна.</span>
+          {ссылка}
+        </div>
+      ) : (
+        <>
+          {будущие.length > 0 && (
+            <div className="raid-cards">
+              {карточки.map(({ boss, status }) => (
+                <КарточкаРеспавна key={boss.id} boss={boss} status={status} />
+              ))}
+              {остальные.length > 0 && (
+                <article className="raid-qmore">
+                  <span className="raid-qmore-title">Ещё {остальные.length}</span>
+                  {остальные.slice(0, 2).map(({ boss, status }) => (
+                    <СледующееОкно key={boss.id} boss={boss} status={status} />
+                  ))}
+                </article>
+              )}
+            </div>
+          )}
+          <div className="raid-strip-foot">
+            {очереди.overdue.length > 0 ? (
+              <span>
+                Просрочено: <b>{очереди.overdue[0].boss.name}</b> ·{' '}
+                {raidWindowLabel(очереди.overdue[0].status.window)}
+              </span>
+            ) : (
+              <span className="raid-strip-note">Окна по отметкам убийств</span>
+            )}
+            {очереди.overdue.length > 1 && (
+              <span className="raid-strip-more">и ещё {очереди.overdue.length - 1}</span>
+            )}
+            {ссылка}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 export function Штаб({
   db,
   сегодня,
@@ -159,6 +360,7 @@ export function Штаб({
   премиум,
   catalog,
   onOpenSchedule,
+  onOpenRaids,
   начальныеСабы,
 }: {
   db: Db
@@ -174,6 +376,8 @@ export function Штаб({
   /** Справочник предметов для названий в целях; без него — «Предмет #id». */
   catalog?: CatalogApi
   onOpenSchedule?: () => void
+  /** Переход в «Рейды» из ленты респавнов. */
+  onOpenRaids?: () => void
   /** Начальная вкладка классов; в приложении не задаётся, нужна проверкам. */
   начальныеСабы?: boolean
 }) {
@@ -545,6 +749,8 @@ export function Штаб({
                 часовойПояс={часовойПояс}
                 события={событияОси}
               />
+
+              <ЛентаРеспавнов db={db} сейчас={сейчас} onOpenRaids={onOpenRaids} />
 
               <div className="dash-prime-foot">
                 {отсутствуют.length > 0 ? (

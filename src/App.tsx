@@ -324,6 +324,7 @@ export default function App() {
         {tab === 'summary' && (
           <SummaryView
             onOpenSchedule={() => сменитьВкладку('schedule')}
+            onOpenRaids={() => сменитьВкладку('raids')}
             catalog={catalog}
           />
         )}
