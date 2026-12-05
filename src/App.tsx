@@ -30,13 +30,13 @@ applyPalette(loadPalette())
 
 type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'warehouse' | 'wishes'
 
-const TABS: { key: Tab; label: string; short: string; badge?: 'new' }[] = [
+const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] = [
   { key: 'summary', label: 'Сводка', short: 'Сводка' },
   { key: 'chars', label: 'Персонажи', short: 'Персонажи' },
   { key: 'schedule', label: 'Расписание', short: 'Расписание' },
   { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
-  { key: 'warehouse', label: 'Общая казна', short: 'Казна' },
-  { key: 'wishes', label: 'Цели', short: 'Цели' },
+  { key: 'warehouse', label: 'Общая казна', short: 'Казна', badge: 'wip' },
+  { key: 'wishes', label: 'Цели', short: 'Цели', badge: 'wip' },
 ]
 
 /**
@@ -180,13 +180,14 @@ function заметка(ключ: Tab, s: Summary, db: Db): string {
 /**
  * Компактная пометка вкладки.
  *
- * Цифры разделов ушли в подсказку, но два случая должны быть видны сразу:
- * новый раздел и сегодняшний прайм, на который кто-то не придёт. Пометка
- * отвечает на вопрос «нужно ли что-то решать сейчас», а не считает все
- * отсутствия в календаре: прошедшие дни и дни без прайма её не зажигают.
+ * Цифры разделов ушли в подсказку, но заметные случаи должны быть видны
+ * сразу: новый раздел, раздел в разработке и сегодняшний прайм, на который
+ * кто-то не придёт. Пометка отвечает на вопрос «нужно ли что-то решать
+ * сейчас», а не считает все отсутствия в календаре: прошедшие дни и дни без
+ * прайма её не зажигают.
  */
-function бейдж(t: (typeof TABS)[number], db: Db): 'new' | '!' | null {
-  if (t.badge === 'new') return 'new'
+function бейдж(t: (typeof TABS)[number], db: Db): 'new' | 'wip' | '!' | null {
+  if (t.badge) return t.badge
   if (t.key === 'schedule') {
     const сегодня = isoToday()
     if (primeOf(db.schedule, сегодня).kind !== 'окно') return null
@@ -328,7 +329,7 @@ export default function App() {
         «Тихий пульт»: одна строка, разделы по центру, инструменты справа.
         Ссылка на Telegram стоит в строке названия, палитра ужата до одного
         кружка, а свежесть базы идёт перед ней. Цифры разделов ушли в
-        подсказки: на виду остаются только пометки «new» и «!».
+        подсказки: на виду остаются только пометки «new», «WIP» и «!».
       */}
       <header className="top">
         <div className="brand">
@@ -359,7 +360,7 @@ export default function App() {
                 <span className="tab-label">{t.label}</span>
                 <span className="tab-short">{t.short}</span>
                 {пометка && (
-                  <span className={`tab-badge ${пометка === 'new' ? 'new' : 'warn'}`}>
+                  <span className={`tab-badge ${пометка === '!' ? 'warn' : пометка}`}>
                     {пометка}
                   </span>
                 )}
@@ -429,7 +430,7 @@ export default function App() {
                       <small>{заметка(t.key, sum, db)}</small>
                     </span>
                     {пометка && (
-                      <em className={`tab-badge ${пометка === 'new' ? 'new' : 'warn'}`}>
+                      <em className={`tab-badge ${пометка === '!' ? 'warn' : пометка}`}>
                         {пометка}
                       </em>
                     )}

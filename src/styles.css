@@ -1645,7 +1645,8 @@ main {
   color: var(--warn-text);
 }
 
-.tab-badge.new {
+.tab-badge.new,
+.tab-badge.wip {
   border-color: var(--accent-line);
   background: var(--accent-deep);
   color: var(--accent-2);
@@ -1706,7 +1707,8 @@ main {
     background: var(--warn);
   }
 
-  .tab-badge.new {
+  .tab-badge.new,
+  .tab-badge.wip {
     background: var(--accent);
     font-size: 0;
     line-height: 0;
