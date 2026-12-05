@@ -24,6 +24,7 @@ const форма = fs.readFileSync('src/components/GoalForm.tsx', 'utf8')
 const модель = fs.readFileSync('src/lib/goals.ts', 'utf8')
 const хранилище = fs.readFileSync('src/lib/store.ts', 'utf8')
 const слияние = fs.readFileSync('src/lib/merge.ts', 'utf8')
+const работник = fs.readFileSync('worker/src/index.ts', 'utf8')
 const пикер = fs.readFileSync('src/components/ItemPicker.tsx', 'utf8')
 const стили = fs.readFileSync('src/styles.css', 'utf8')
 const склад = fs.readFileSync('src/components/Warehouse.tsx', 'utf8')
@@ -204,6 +205,12 @@ console.log('\nПрава в разделе целей')
   /яМастер = false/.test(слияние),
   'у слияния есть запасной путь для мастера',
   'иначе правило мастера пришлось бы выводить на глаз',
+)
+
+шаг(
+  /function неизменяемое[\s\S]*?d\.goals[\s\S]*?создатель !== ownCharId/.test(работник),
+  'сервер пропускает правку своих целей токеном персонажа',
+  'иначе сохранение своей цели возвращалось бы отказом по кругу',
 )
 
 /* ------------------------------------------------------------- модель цели */

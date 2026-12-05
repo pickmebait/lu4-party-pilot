@@ -30,6 +30,8 @@ const { default: worker } = await import(`file://${выход.replace(/\\/g, '/'
 
 /** Репозиторий в памяти: путь → { sha, содержимое в base64 }. */
 const репозиторий = new Map()
+/** История записей: путь → массив { sha, content, message }, от старых к новым. */
+const история = new Map()
 /** Сколько чтений после записи ещё отдадут прежний файл, как это делает GitHub. */
 const ОТСТАВАНИЕ = 2
 /** Что лежало в файле до последней записи. */
@@ -75,8 +77,40 @@ globalThis.fetch = async (url, init = {}) => {
     })
   }
 
+  /*
+   * История коммитов: по ней сервер ищет основу старых правок. GitHub
+   * отдаёт её отдельным адресом, а не вместе с содержимым файла.
+   */
+  if (адрес.includes('/commits')) {
+    const url = new URL(адрес)
+    const файл = decodeURIComponent(url.searchParams.get('path') ?? '')
+    const список = [...(история.get(файл) ?? [])].reverse()
+    return new Response(
+      JSON.stringify(
+        список.map((к) => ({
+          sha: к.sha,
+          commit: { message: к.message, committer: { date: new Date().toISOString() } },
+        })),
+      ),
+      { status: 200 },
+    )
+  }
+
   const путь = decodeURIComponent(адрес.split('/contents/')[1].split('?')[0])
   const запись = репозиторий.get(путь) ?? null
+
+  /*
+   * Чтение на конкретном коммите. Обычное чтение приходит с ref=main и
+   * должно отдавать текущий файл, а не последнюю запись из истории.
+   */
+  const ref = new URL(адрес).searchParams.get('ref')
+  if (ref && ref !== 'main') {
+    const старая = (история.get(путь) ?? []).find((к) => к.sha === ref)
+    if (!старая) return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 })
+    return new Response(JSON.stringify({ sha: старая.sha, content: старая.content }), {
+      status: 200,
+    })
+  }
 
   /*
    * Отставание ветки — то, из-за чего ломался выпуск токена.
@@ -114,6 +148,13 @@ globalThis.fetch = async (url, init = {}) => {
     прежнее.set(путь, запись)
     отставание.set(путь, ОТСТАВАНИЕ)
     репозиторий.set(путь, { sha, content: тело.content })
+    const список = история.get(путь) ?? []
+    список.push({
+      sha,
+      content: тело.content,
+      message: typeof тело.message === 'string' ? тело.message : '',
+    })
+    история.set(путь, список)
     if (лимитПослеЗаписи) записьБыла = true
     return new Response(JSON.stringify({ content: { sha } }), { status: 200 })
   }
@@ -744,12 +785,141 @@ await попыткаЧужого((db) => { db.sets.push({ id: 's', name: 'Ком
   if (res.status === 200) await записать(база)
 }
 
+/* --------------------------------------------- цели токена персонажа */
+
+/*
+ * Цели — общий список, но у каждой есть создатель, и токен персонажа вправе
+ * вести заведённые им. Сервер обязан пропустить такую правку: иначе отметка
+ * «добыто» возвращалась бы отказом, клиент сливал бы её обратно и получал бы
+ * тот же отказ по кругу.
+ *
+ * Чужие цели при этом остаются неприкосновенными — в том числе цели,
+ * заведённые другим персонажем.
+ */
+const целиПати = await call('/api/party', {
+  method: 'POST',
+  body: { name: 'Цели персонажа' },
+})
+const целиМастер = целиПати.json.token
+
+const цель = (id, создатель, готово = false) => ({
+  id,
+  items: [
+    {
+      itemId: 100,
+      count: 1,
+      готово,
+      готовоAt: готово ? '2026-01-01T00:00:00.000Z' : undefined,
+    },
+  ],
+  priority: 2,
+  seeker: 'Проверка',
+  forCharId: 'goalTwo',
+  создатель,
+})
+
+const цельНачало = await call('/api/party/data', { token: целиМастер })
+const цельБаза = structuredClone(цельНачало.json)
+цельБаза.chars = [НОВЫЙ('goalOne', 'Первый'), НОВЫЙ('goalTwo', 'Второй')]
+цельБаза.goals = [цель('g-master', 'Мастер')]
+const цельЗапись = await call('/api/party/data', {
+  method: 'PUT',
+  token: целиМастер,
+  body: { db: цельБаза, baseUpdatedAt: цельНачало.json.updatedAt },
+})
+шаг(цельЗапись.status === 200, 'база с целями записана мастером', цельЗапись.json?.error)
+
+const цельТокен = await call('/api/party/tokens', {
+  method: 'POST',
+  token: целиМастер,
+  body: { charId: 'goalTwo' },
+})
+const цельИгрок = цельТокен.json.token
+
+/** Свежая база и правка поверх неё: метка версии не должна отставать. */
+const цельПравка = async (правка) => {
+  const чтение = await call('/api/party/data', { token: цельИгрок })
+  const копия = structuredClone(чтение.json)
+  правка(копия)
+  return call('/api/party/data', {
+    method: 'PUT',
+    token: цельИгрок,
+    body: { db: копия, baseUpdatedAt: чтение.json.updatedAt },
+  })
+}
+
+const свояЦель = await цельПравка((db) => {
+  db.goals.push(цель('g-own', 'goalTwo'))
+})
+шаг(свояЦель.status === 200, 'персонаж заводит свою цель', свояЦель.json?.error)
+
+const отметил = await цельПравка((db) => {
+  const г = db.goals.find((x) => x.id === 'g-own')
+  г.items[0].готово = true
+  г.items[0].готовоAt = '2026-01-02T00:00:00.000Z'
+})
+шаг(отметил.status === 200, 'персонаж отмечает добытое в своей цели', отметил.json?.error)
+
+const чужаяЦель = await цельПравка((db) => {
+  db.goals.find((x) => x.id === 'g-master').note = 'подменено'
+})
+шаг(чужаяЦель.status === 403, 'чужую цель персонаж не правит', чужаяЦель.json?.error)
+
+const удалениеЧужой = await цельПравка((db) => {
+  db.goals = db.goals.filter((x) => x.id !== 'g-master')
+})
+шаг(удалениеЧужой.status === 403, 'чужую цель персонаж не удаляет', удалениеЧужой.json?.error)
+
+const подложенная = await цельПравка((db) => {
+  db.goals.push(цель('g-подложенная', 'Мастер'))
+})
+шаг(
+  подложенная.status === 403,
+  'цель от чужого имени не подкладывается',
+  подложенная.json?.error,
+)
+
+const удалениеСвоей = await цельПравка((db) => {
+  db.goals = db.goals.filter((x) => x.id !== 'g-own')
+})
+шаг(удалениеСвоей.status === 200, 'свою цель персонаж может убрать', удалениеСвоей.json?.error)
+
 /* ------------------------------------------------------- гонка записи (409) */
 
 const гонка = structuredClone(база)
 гонка.chars[0].level = 55
+const передНовойЗаписью = await call('/api/party/data', { token: мастер })
+const основаГонки = передНовойЗаписью.json.updatedAt
 const приняли = await записать(гонка)
 шаг(приняли.status === 200, 'мастер записал новую версию', приняли.json?.error)
+
+/*
+ * Основа из истории. Старые копии не знают `pp:base`, и без этой версии
+ * конфликт приходится решать выбором «моя или серверная». Сервер ищет её по
+ * метке в сообщениях коммитов и отдаёт только точное совпадение.
+ */
+const найдена = await call(
+  `/api/party/base?updatedAt=${encodeURIComponent(основаГонки)}`,
+  { token: мастер },
+)
+шаг(
+  найдена.status === 200 &&
+    найдена.json?.base?.updatedAt === основаГонки &&
+    найдена.json?.base?.chars?.[0]?.level === передНовойЗаписью.json.chars[0].level,
+  'сервер находит основу правок в истории пати',
+  найдена.json?.error ?? найдена.status,
+)
+
+const нетОсновы = await call(
+  `/api/party/base?updatedAt=${encodeURIComponent('2020-01-01T00:00:00.000Z')}`,
+  { token: мастер },
+)
+шаг(нетОсновы.status === 404, 'несуществующая основа не выдумывается', нетОсновы.status)
+
+const основаБезТокена = await call(
+  `/api/party/base?updatedAt=${encodeURIComponent(основаГонки)}`,
+)
+шаг(основаБезТокена.status === 401, 'история пати не отдаётся без токена', основаБезТокена.status)
 
 const отстал = structuredClone(база)
 отстал.chars[1].level = 50

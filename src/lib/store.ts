@@ -115,6 +115,19 @@ export const DB_VERSION = 14
 export const ПОТОЛОК_ИСТОРИИ = 500
 const DB_KEY = 'pp:db'
 
+/**
+ * Версия базы, от которой начаты локальные правки.
+ *
+ * Без неё нельзя понять, что именно человек поменял: сравнение «моя копия
+ * против серверной» показывает все различия сразу, включая чужие правки.
+ * С основой видно две стороны отдельно, и их можно сложить, не теряя ни одну.
+ *
+ * Ключ отдельный от pp:db: база и её основа меняются в разные моменты.
+ * Основа обновляется только принятой серверной версией, а база — каждым
+ * движением в интерфейсе.
+ */
+const BASE_KEY = 'pp:base'
+
 /*
  * Ключ сессии объявлен здесь, а рядом со своей сессией.
  *
@@ -298,6 +311,17 @@ function normalizeRaids(raw: unknown): RaidsState {
   }
 
   return итог
+}
+
+/**
+ * Приводит базу к тому виду, в котором приложение её хранит и сравнивает.
+ *
+ * Нужна слиянию: серверная копия приходит из файла и может не иметь полей,
+ * которые клиент добавляет при чтении. Без приведения слияние принимало бы
+ * такую разницу за чужую правку и показывало выбор на пустом месте.
+ */
+export function нормализоватьБазу(raw: unknown): Db {
+  return normalizeDb(raw)
 }
 
 function normalizeDb(raw: unknown): Db {
@@ -783,6 +807,31 @@ export function естьНесохранённое(): boolean {
 }
 
 /**
+ * Версия, от которой начаты локальные правки.
+ *
+ * Пусто у старых установок, которые ещё ни разу не сохранялись после
+ * появления основы. Тогда автоматическое слияние невозможно, и конфликт
+ * разбирается выбором, как раньше.
+ */
+export function получитьОснову(): Db | null {
+  return dbОснова
+}
+
+/**
+ * Запоминает серверную версию, не трогая локальную.
+ *
+ * Нужно после записи, во время которой человек успел продолжить править:
+ * на сервере теперь лежит отправленное, но выбрасывать новые правки из
+ * браузера нельзя. Основа сдвигается, а база остаётся грязной и уйдёт
+ * следующей записью.
+ */
+export function запомнитьОснову(next: unknown): void {
+  const normalized = normalizeDb(next)
+  dbОснова = { ...normalized, version: DB_VERSION }
+  saveBase(dbОснова)
+}
+
+/**
  * Метка серверной версии из сохранённой сессии этой же пати.
  *
  * Нужна при чтении базы старого формата: там не было признака «грязная», и
@@ -861,7 +910,61 @@ function saveState(next: Db, dirty: boolean): void {
   }
 }
 
+/**
+ * Основа локальных правок из этого браузера.
+ *
+ * Чужая основа не подходит так же, как чужая база: после входа в другую пати
+ * в хранилище ещё лежит версия предыдущей, и слияние с ней приписало бы одному
+ * документу изменения другого.
+ */
+function loadBase(partyId = dbPartyId): Db | null {
+  if (typeof localStorage === 'undefined') return null
+  try {
+    const raw = localStorage.getItem(BASE_KEY)
+    if (!raw) return null
+    const сохранённое = JSON.parse(raw) as { partyId?: unknown; db?: unknown }
+    if (сохранённое.partyId !== partyId) return null
+    if (!сохранённое.db || typeof сохранённое.db !== 'object') return null
+    return normalizeDb(сохранённое.db)
+  } catch {
+    return null
+  }
+}
+
+function saveBase(next: Db | null): void {
+  try {
+    if (next) localStorage.setItem(BASE_KEY, JSON.stringify({ partyId: dbPartyId, db: next }))
+    else localStorage.removeItem(BASE_KEY)
+  } catch {
+    /* приватный режим или переполнение — слияние будет недоступно */
+  }
+}
+
+/**
+ * Основа для чистой копии, сохранённой до появления `pp:base`.
+ *
+ * Чистая копия — это ровно та версия, которую человек видит и от которой
+ * начнёт править. Без неё первая же правка при расхождении с сервером не
+ * сможет слиться и покажет выбор, хотя делить нечего.
+ *
+ * Метку времени берём из самой копии, а не из сессии. Слияние применяется,
+ * только когда она совпала с `lastSyncedAt`, и подмена метки выдала бы одну
+ * версию за другую. Если метки разошлись, лучше показать выбор, чем сложить
+ * документ с чужой основой. Грязную копию основой не делаем: в ней уже лежат
+ * несохранённые правки, и слияние приняло бы их за исходное состояние.
+ */
+function основаИзЧистой(next: Db): Db | null {
+  if (!dbПрочитана || dbГрязная) return null
+  if (!next.updatedAt) return null
+  return { ...next, version: DB_VERSION }
+}
+
 let db: Db = loadState(dbPartyId)
+let dbОснова: Db | null = loadBase(dbPartyId)
+if (!dbОснова) {
+  dbОснова = основаИзЧистой(db)
+  if (dbОснова) saveBase(dbОснова)
+}
 const listeners = new Set<() => void>()
 
 function emit() {
@@ -2439,6 +2542,11 @@ export function signIn(next: PartySession): void {
   if (next.partyId !== dbPartyId) {
     dbPartyId = next.partyId
     db = loadState(next.partyId)
+    dbОснова = loadBase(next.partyId)
+    if (!dbОснова) {
+      dbОснова = основаИзЧистой(db)
+      if (dbОснова) saveBase(dbОснова)
+    }
     emit()
   }
   saveSession(next)
@@ -2514,5 +2622,24 @@ export function replaceDb(next: unknown): void {
   const normalized = normalizeDb(next)
   db = { ...normalized, version: DB_VERSION }
   saveState(db, false)
+  // Принятая серверная версия становится основой для следующих правок.
+  dbОснова = db
+  saveBase(dbОснова)
+  emit()
+}
+
+/**
+ * Принимает результат слияния, который ещё не записан на сервер.
+ *
+ * Отличие от replaceDb принципиальное: там принятая версия уже лежит в пати,
+ * а здесь в базе есть и чужие изменения, и свои. Поэтому признак «грязная»
+ * остаётся, и автосохранение отправит результат следом. Метку времени ставим
+ * свою: содержимое изменилось именно сейчас.
+ */
+export function принятьСлияние(next: unknown): void {
+  dbПрочитана = true
+  const normalized = normalizeDb(next)
+  db = { ...normalized, version: DB_VERSION, updatedAt: new Date().toISOString() }
+  saveState(db, true)
   emit()
 }

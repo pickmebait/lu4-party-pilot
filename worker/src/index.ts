@@ -107,6 +107,11 @@ export default {
           ? await writeData(request, env, cors)
           : await readData(request, env, cors)
       }
+      if (путь === '/api/party/base') {
+        return request.method === 'GET'
+          ? await readBase(request, env, cors)
+          : json({ error: 'Нужен GET' }, 405, cors)
+      }
       if (путь === '/api/party/meta') {
         return url.searchParams.get('light') === '1'
           ? await readMetaLight(request, env, cors)
@@ -621,6 +626,147 @@ async function writeFile(
   if (waitFresh) await дождатьсяСвежести(env, partyId, shaОтвет)
 
   return { ok: true, sha: shaОтвет }
+}
+
+/**
+ * Сколько помним найденную основу и её отсутствие.
+ *
+ * Основа нужна только при конфликте, а он бывает редко. Кеш не даёт
+ * повторять один и тот же поход в историю GitHub, если человек несколько раз
+ * подряд нажимает сохранение или перезагружает вкладку.
+ */
+const ОСНОВА_КЕШ_МС = 10 * 60_000
+const ОСНОВА_НЕТ_КЕШ_МС = 60_000
+const ПРЕДЕЛ_КЕША_ОСНОВ = 40
+const основаНайдена = new Map<string, { db: unknown; до: number }>()
+const основаНеНайдена = new Map<string, number>()
+
+/**
+ * Ищет в истории репозитория версию, от которой начаты правки.
+ *
+ * Клиент присылает метку `updatedAt` своей основы. В сообщение каждого
+ * коммита попадает та же метка с точностью до минуты, поэтому сначала
+ * отбираем коммиты этой минуты, а потом сверяем точное время в самом файле.
+ * Так мы не перебираем всю историю и не тратим лишние запросы.
+ *
+ * Возвращаем только точное совпадение: подставить чужую версию за основу
+ * значит приписать документу не те изменения и молча потерять чужие.
+ */
+async function найтиОснову(
+  env: Env,
+  partyId: string,
+  updatedAt: string,
+): Promise<unknown | null> {
+  if (!updatedAt) return null
+  const время = new Date(updatedAt).getTime()
+  if (Number.isNaN(время)) return null
+  const ключ = `${partyId}@${updatedAt}`
+  const найдено = основаНайдена.get(ключ)
+  if (найдено && найдено.до > Date.now()) return найдено.db
+  const неНайдено = основаНеНайдена.get(ключ)
+  if (неНайдено && неНайдено > Date.now()) return null
+
+  const r = repo(env)
+  const минута = updatedAt.slice(0, 16).replace('T', ' ')
+  /*
+   * Ищем не с начала истории, а вокруг метки основы: её коммит записан в тот
+   * же момент, поэтому окно в полминуты в обе стороны содержит нужную версию
+   * и отсекает всю остальную историю — даже у пати с тысячами сохранений.
+   * Запас нужен на расхождение часов Worker'а и GitHub.
+   */
+  const окно =
+    `&since=${encodeURIComponent(new Date(время - 30_000).toISOString())}` +
+    `&until=${encodeURIComponent(new Date(время + 30_000).toISOString())}`
+  const адрес =
+    `https://api.github.com/repos/${r.owner}/${r.name}/commits` +
+    `?path=${encodeURIComponent(filePath(env, partyId))}` +
+    `&sha=${encodeURIComponent(r.branch)}&per_page=100${окно}`
+
+  const res = await githubFetch(env, адрес, {}, 4_000)
+  if (!res.ok) return null
+
+  const список = (await res.json()) as Array<{
+    sha?: string
+    commit?: { message?: string }
+  }>
+  if (!Array.isArray(список)) return null
+
+  /*
+   * В одну минуту может прийтись несколько записей: человек сохраняет
+   * подряд. Поэтому кандидатов проверяем по очереди, а не берём первого.
+   * Окно поиска узкое, так что десятка хватает даже на частые сохранения.
+   */
+  const кандидаты = список
+    .filter(
+      (к) =>
+        typeof к.sha === 'string' &&
+        typeof к.commit?.message === 'string' &&
+        к.commit.message.includes(минута),
+    )
+    .slice(0, 10)
+
+  for (const кандидат of кандидаты) {
+    const файл = await readFileAt(env, partyId, кандидат.sha as string)
+    if (!файл || typeof файл.db !== 'object' || файл.db === null) continue
+    const метка = (файл.db as { updatedAt?: unknown }).updatedAt
+    if (метка !== updatedAt) continue
+
+    if (основаНайдена.size >= ПРЕДЕЛ_КЕША_ОСНОВ) основаНайдена.clear()
+    основаНайдена.set(ключ, { db: файл.db, до: Date.now() + ОСНОВА_КЕШ_МС })
+    основаНеНайдена.delete(ключ)
+    return файл.db
+  }
+
+  if (основаНеНайдена.size >= ПРЕДЕЛ_КЕША_ОСНОВ) основаНеНайдена.clear()
+  основаНеНайдена.set(ключ, Date.now() + ОСНОВА_НЕТ_КЕШ_МС)
+  return null
+}
+
+/** Читает файл пати на конкретном коммите — для поиска основы. */
+async function readFileAt(
+  env: Env,
+  partyId: string,
+  ref: string,
+): Promise<PartyFile | null> {
+  const url = `${apiBase(env)}/${filePath(env, partyId)}?ref=${encodeURIComponent(ref)}`
+  const res = await githubFetch(env, url, {}, 4_000)
+  if (!res.ok) return null
+
+  const json = (await res.json()) as { content?: string }
+  if (!json.content) return null
+  try {
+    const raw = JSON.parse(decodeBase64(json.content)) as StoredPartyFile
+    return normalizeParty(raw, partyId)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Отдаёт клиенту версию, от которой начаты его правки.
+ *
+ * Нужна старым копиям без локальной основы: после обновления она появится у
+ * всех, но у кого-то в браузере уже лежит несохранённая правка. Без этой
+ * версии конфликт приходится решать выбором «моя или серверная», хотя правки
+ * могли не пересекаться.
+ */
+async function readBase(request: Request, env: Env, cors: Cors): Promise<Response> {
+  const access = await authorize(env, request)
+  if (!access.ok) return json({ error: access.error }, access.status, cors)
+
+  const url = new URL(request.url)
+  const updatedAt = (url.searchParams.get('updatedAt') ?? '').trim()
+  if (!updatedAt) return json({ error: 'Не указана версия основы' }, 400, cors)
+
+  const base = await найтиОснову(env, access.partyId, updatedAt)
+  if (!base) {
+    return json(
+      { error: 'В истории пати нет версии, от которой начаты эти правки' },
+      404,
+      cors,
+    )
+  }
+  return json({ base }, 200, cors)
 }
 
 /** Удаляет файл пати. Файла нет — считаем, что уже удалён. */
@@ -1400,7 +1546,7 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
    * Проверяется весь документ целиком, а не отдельные поля: запретить легко,
    * пропустить легко, и список запрещённого однажды станет короче списка
    * добавленного. Сравнивается всё, кроме персонажа, которому токен
-   * принадлежит, и служебных меток «кто и когда записал».
+   * принадлежит, заведённых им целей и служебных меток «кто и когда записал».
    *
    * Порядок персонажей в списке — это вид, а не данные: он меняется от
    * сортировки и не считается попыткой подменить чужого.
@@ -1669,6 +1815,12 @@ function bumpMs(iso: string): string {
  * Остальные персонажи сравниваются целиком, а не по одному идентификатору:
  * сверять только список id значило бы пропустить любую правку чужого
  * снаряжения, контактов или отсутствий.
+ *
+ * Свои цели тоже вынимаются: список целей общий, но цель помнит создателя, и
+ * персонаж вправе вести заведённые им. Без этого исключения отметка «добыто»
+ * уходила бы на сервер и возвращалась отказом — документ менялся бы ровно в
+ * том месте, которое токену и разрешено. Чужие цели остаются в сравнении
+ * целиком, поэтому подменить или удалить их по-прежнему нельзя.
  */
 function неизменяемое(db: unknown, ownCharId: string): string {
   const d = structuredClone(db) as Record<string, unknown>
@@ -1678,6 +1830,11 @@ function неизменяемое(db: unknown, ownCharId: string): string {
     d.chars = (d.chars as { id?: unknown }[])
       .filter((c) => c?.id !== ownCharId)
       .sort((a, b) => String(a?.id ?? '').localeCompare(String(b?.id ?? '')))
+  }
+  if (Array.isArray(d.goals)) {
+    d.goals = (d.goals as { создатель?: unknown }[]).filter(
+      (цель) => цель?.создатель !== ownCharId,
+    )
   }
   return JSON.stringify(d)
 }

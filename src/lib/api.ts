@@ -475,6 +475,35 @@ export async function fetchDb(apiUrl: string, token: string): Promise<ApiResult<
 }
 
 /**
+ * Просит сервер найти версию, от которой начаты локальные правки.
+ *
+ * Нужна, когда локальной основы нет: копия сохранилась до появления `pp:base`,
+ * хранилище очистили или человек правит в другом браузере. Сервер ищет версию
+ * в истории GitHub и отдаёт только при точном совпадении метки, поэтому
+ * подставить чужую основу вместо своей он не может.
+ *
+ * Ответ ждём дольше обычного чтения: поиск по истории — это несколько
+ * запросов к GitHub, а не один. Ошибка поиска не ломает сохранение: клиент
+ * просто покажет выбор, как раньше.
+ */
+export async function fetchBase(
+  apiUrl: string,
+  token: string,
+  updatedAt: string,
+): Promise<ApiResult<Db>> {
+  const res = await call<{ base?: Db }>(
+    apiUrl,
+    `/api/party/base?updatedAt=${encodeURIComponent(updatedAt)}`,
+    { method: 'GET', token, повторяемая: true, ожидание: 12_000 },
+  )
+  if (!res.ok) return res
+  if (!res.value?.base) {
+    return { ok: false, статус: 404, error: 'Сервер не нашёл версию, от которой начаты правки.' }
+  }
+  return { ok: true, value: res.value.base, попыток: res.попыток, статус: res.статус }
+}
+
+/**
  * Ужать тело, если это выгодно.
  *
  * Замером найден предел: тело запроса крупнее 33 000 байт до воркера не
