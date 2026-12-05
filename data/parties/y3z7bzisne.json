@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-04T20:34:28.451Z",
+    "updatedAt": "2026-12-05T18:15:15.249Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -209,7 +209,7 @@
           {
             "id": "smvjolwxp1w64im",
             "cls": "Bounty Hunter",
-            "level": 60,
+            "level": 61,
             "slots": {
               "rhand": [
                 {
@@ -226,7 +226,8 @@
               ],
               "head": [
                 {
-                  "itemId": 2416
+                  "itemId": 2416,
+                  "mod": 2
                 }
               ],
               "chest": [
@@ -429,7 +430,7 @@
           "from": "2026-10-29",
           "days": 100
         },
-        "updatedAt": "2026-12-02T12:06:50.946Z"
+        "updatedAt": "2026-12-05T18:15:11.857Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
@@ -12505,6 +12506,46 @@
         ],
         "стало": [
           null
+        ]
+      },
+      {
+        "ts": "2026-12-05T18:15:11.249Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "head",
+        "subId": "smvjolwxp1w64im",
+        "было": [
+          {
+            "itemId": 2416,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 2416,
+            "mod": 1
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-05T18:15:11.857Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "head",
+        "subId": "smvjolwxp1w64im",
+        "было": [
+          {
+            "itemId": 2416,
+            "mod": 1
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 2416,
+            "mod": 2
+          }
         ]
       }
     ],
