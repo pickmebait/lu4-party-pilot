@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-05T18:16:01.769Z",
+    "updatedAt": "2026-12-05T18:16:18.703Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -1799,9 +1799,7 @@
             null
           ],
           "head": [
-            {
-              "itemId": 2411
-            }
+            null
           ],
           "chest": [
             {
@@ -1838,7 +1836,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-05T18:15:59.867Z"
+        "updatedAt": "2026-12-05T18:16:16.815Z"
       },
       {
         "id": "cmwizzyop3my3pe",
@@ -12961,6 +12959,23 @@
             "itemId": 5732,
             "mod": 0
           }
+        ]
+      },
+      {
+        "ts": "2026-12-05T18:16:16.815Z",
+        "кто": "Мастер",
+        "charId": "cmwizzqqn15u5ej",
+        "вид": "слот",
+        "слот": "head",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 2411,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          null
         ]
       }
     ],
