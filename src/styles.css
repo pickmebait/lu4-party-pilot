@@ -578,8 +578,16 @@ main {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   flex: none;
+  /*
+   * Ширина постоянная: подпись меняется («Только что», «Ждём вестей»,
+   * «Лимит GitHub»), а вместе с ней раньше менялась ширина инструментов.
+   * Из-за этого центрированные разделы сдвигались влево-вправо. Плашка
+   * резервирует место под самую длинную подпись и больше не двигает меню.
+   */
+  width: 112px;
   height: 26px;
   padding: 0 9px 0 8px;
   border: 1px solid var(--line);
@@ -13605,6 +13613,12 @@ a.mx-link:hover {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
+  /*
+   * Строки держат собственную высоту. Если места больше, чем нужно, остаток
+   * уходит в равные промежутки между строками, а первая строка остаётся
+   * прижатой к верхней границе — список не «всплывает» к середине панели.
+   */
+  justify-content: space-between;
   min-height: 0;
   overflow: hidden;
   padding: 0 8px;
@@ -13616,9 +13630,9 @@ a.mx-link:hover {
  * названия и «8 часов ± 2 часа» переносились на вторую строку и путались.
  */
 .raids-qitem {
-  /* Строка добирает остаток высоты списка, чтобы под последней записью
-     не оставалось пустого провала. */
-  flex: 1 0 auto;
+  /* Строка держит собственную высоту и не растягивается, когда записей
+     мало: иначе одна запись занимала весь список и выглядела карточкой. */
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: 6px minmax(0, 1fr) auto;
   grid-template-areas:
@@ -13636,6 +13650,11 @@ a.mx-link:hover {
 
 .raids-qitem:hover {
   background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/* У последней строки разделитель не нужен: под ней уже граница панели. */
+.raids-qitem:last-child {
+  border-bottom: 0;
 }
 
 .raids-qitem.potential {
@@ -13948,13 +13967,17 @@ a.mx-link:hover {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
+  /* Остаток высоты — в промежутки между строками, первая строка сверху. */
+  justify-content: space-between;
   min-height: 0;
   overflow: hidden;
   padding: 0 8px 2px;
 }
 
 .raids-chronicle-item {
-  flex: 1 0 auto;
+  /* Как и в очереди: записи идут друг за другом одинаковыми строками,
+     а не делят между собой всю высоту панели. */
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: 6px minmax(0, 1fr) auto 40px auto;
   gap: 5px;
@@ -13967,6 +13990,11 @@ a.mx-link:hover {
 
 .raids-chronicle-item:hover {
   background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+/* Последняя запись хроники тоже без нижней полосы. */
+.raids-chronicle-item:last-child {
+  border-bottom: 0;
 }
 
 /*
