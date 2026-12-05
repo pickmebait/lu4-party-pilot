@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-05T18:16:18.703Z",
+    "updatedAt": "2026-12-05T18:16:24.672Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -1802,24 +1802,16 @@
             null
           ],
           "chest": [
-            {
-              "itemId": 358
-            }
+            null
           ],
           "legs": [
-            {
-              "itemId": 2378
-            }
+            null
           ],
           "gloves": [
-            {
-              "itemId": 5720
-            }
+            null
           ],
           "feet": [
-            {
-              "itemId": 5732
-            }
+            null
           ],
           "neck": [
             null
@@ -1836,7 +1828,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-05T18:16:16.815Z"
+        "updatedAt": "2026-12-05T18:16:22.444Z"
       },
       {
         "id": "cmwizzyop3my3pe",
@@ -12971,6 +12963,74 @@
         "было": [
           {
             "itemId": 2411,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-05T18:16:20.741Z",
+        "кто": "Мастер",
+        "charId": "cmwizzqqn15u5ej",
+        "вид": "слот",
+        "слот": "chest",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 358,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-05T18:16:21.080Z",
+        "кто": "Мастер",
+        "charId": "cmwizzqqn15u5ej",
+        "вид": "слот",
+        "слот": "legs",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 2378,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-05T18:16:21.491Z",
+        "кто": "Мастер",
+        "charId": "cmwizzqqn15u5ej",
+        "вид": "слот",
+        "слот": "gloves",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 5720,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-05T18:16:22.444Z",
+        "кто": "Мастер",
+        "charId": "cmwizzqqn15u5ej",
+        "вид": "слот",
+        "слот": "feet",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 5732,
             "mod": 0
           }
         ],
