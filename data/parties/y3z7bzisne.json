@@ -57,7 +57,7 @@
       "charId": "cmwq6720w3hg3bx",
       "charName": "aequus",
       "createdAt": "2026-11-21T08:56:22.293Z",
-      "lastUsedAt": "2026-11-28T08:07:55.324Z"
+      "lastUsedAt": "2026-12-05T22:32:23.458Z"
     },
     {
       "id": "xi3a4b7mt2",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-05T18:24:16.270Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-05T22:32:23.458Z",
+    "updatedBy": "aequus",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -2536,7 +2536,7 @@
         "id": "cmwq6720w3hg3bx",
         "name": "aequus",
         "cls": "Bounty Hunter",
-        "level": 69,
+        "level": 71,
         "affil": "roster",
         "slots": {
           "rhand": [
@@ -2612,16 +2612,18 @@
           {
             "id": "smx03yq5l19g1l5",
             "cls": "Warsmith",
-            "level": 43,
+            "level": 52,
             "slots": {
               "rhand": [
                 {
-                  "itemId": 34903
+                  "itemId": 34903,
+                  "mod": 3
                 }
               ],
               "lhand": [
                 {
                   "itemId": 34903,
+                  "mod": 3,
                   "spans": true
                 }
               ],
@@ -2704,7 +2706,8 @@
             }
           }
         ],
-        "away": {}
+        "away": {},
+        "updatedAt": "2026-12-05T12:00:12.544Z"
       },
       {
         "id": "cmwq67vwh5tkd9a",
