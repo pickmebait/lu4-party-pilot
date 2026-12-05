@@ -268,7 +268,7 @@ export function PartyMenu() {
       <button
         className={`party-btn${open ? ' on' : ''}`}
         onClick={() => setOpen((v) => !v)}
-        title="Название пати и вид токена"
+        title={`${session.name} — ${видТокена}`}
       >
         <span className="party-btn-main">
           <span className="party-name">{session.name}</span>

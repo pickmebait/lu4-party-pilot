@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CharsView } from './components/Chars'
 import { Landing } from './components/Landing'
-import { PaletteBar } from './components/PaletteBar'
+import { PaletteMenu } from './components/PaletteMenu'
 import { DbStatus } from './components/DbStatus'
 import { SyncBar } from './components/SyncBar'
+import { PartyMenu } from './components/PartyMenu'
 import { WarehouseView } from './components/Warehouse'
 import { GoalsView } from './components/Goals'
 import { ScheduleView } from './components/Schedule'
@@ -12,6 +13,7 @@ import { SummaryView } from './components/Summary'
 import { Tagline } from './components/Tagline'
 import { AppTitle } from './components/AppTitle'
 import { LogoMark } from './components/LogoMark'
+import { TelegramLink } from './components/TelegramLink'
 import { startCatalogLoad, useCatalog } from './lib/catalog'
 import { computeSummary, usedItemIds, type Summary } from './lib/derived'
 import { openSession } from './lib/api'
@@ -19,7 +21,7 @@ import { migrateGear, signOut, updateSession, useDb, useSession } from './lib/st
 import type { Db } from './types'
 import { applyPalette, loadPalette } from './lib/palette'
 import { plural } from './lib/util'
-import { primeHours } from './lib/schedule'
+import { isoToday, primeHours, primeOf } from './lib/schedule'
 
 startCatalogLoad()
 
@@ -28,14 +30,22 @@ applyPalette(loadPalette())
 
 type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'warehouse' | 'wishes'
 
-const TABS: { key: Tab; label: string; short: string }[] = [
+const TABS: { key: Tab; label: string; short: string; badge?: 'new' }[] = [
   { key: 'summary', label: 'Сводка', short: 'Сводка' },
   { key: 'chars', label: 'Персонажи', short: 'Персонажи' },
   { key: 'schedule', label: 'Расписание', short: 'Расписание' },
-  { key: 'raids', label: 'Рейды', short: 'Рейды' },
+  { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
   { key: 'warehouse', label: 'Общая казна', short: 'Казна' },
   { key: 'wishes', label: 'Цели', short: 'Цели' },
 ]
+
+/**
+ * Разделы, которые на телефоне остаются в нижней полосе.
+ *
+ * Остальные уезжают в «Ещё»: шесть подписей в ряд на узком экране сжимаются
+ * до нечитаемых, а четыре основные всегда под большим пальцем.
+ */
+const ОСНОВНЫЕ: Tab[] = ['summary', 'chars', 'schedule', 'raids']
 
 /** Куда открывается приложение после входа. */
 const НАЧАЛЬНАЯ_ВКЛАДКА: Tab = 'summary'
@@ -167,10 +177,29 @@ function заметка(ключ: Tab, s: Summary, db: Db): string {
   }
 }
 
+/**
+ * Компактная пометка вкладки.
+ *
+ * Цифры разделов ушли в подсказку, но два случая должны быть видны сразу:
+ * новый раздел и сегодняшний прайм, на который кто-то не придёт. Пометка
+ * отвечает на вопрос «нужно ли что-то решать сейчас», а не считает все
+ * отсутствия в календаре: прошедшие дни и дни без прайма её не зажигают.
+ */
+function бейдж(t: (typeof TABS)[number], db: Db): 'new' | '!' | null {
+  if (t.badge === 'new') return 'new'
+  if (t.key === 'schedule') {
+    const сегодня = isoToday()
+    if (primeOf(db.schedule, сегодня).kind !== 'окно') return null
+    return db.chars.some((c) => c.affil !== 'window' && c.away?.[сегодня]) ? '!' : null
+  }
+  return null
+}
+
 export default function App() {
   const db = useDb()
   const session = useSession()
   const [tab, setTab] = useState<Tab>(прочитатьВкладку)
+  const [менюРазделов, setМенюРазделов] = useState(false)
   const естьСессия = Boolean(session)
 
   /*
@@ -184,8 +213,22 @@ export default function App() {
    */
   const сменитьВкладку = (next: Tab) => {
     setTab(next)
+    setМенюРазделов(false)
     window.scrollTo(0, 0)
   }
+
+  /*
+   * «Ещё» на телефоне — это лист разделов, а не ещё одна вкладка. Escape
+   * закрывает его так же, как любое другое меню приложения.
+   */
+  useEffect(() => {
+    if (!менюРазделов) return
+    const клавиша = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setМенюРазделов(false)
+    }
+    document.addEventListener('keydown', клавиша)
+    return () => document.removeEventListener('keydown', клавиша)
+  }, [менюРазделов])
 
   /*
    * Без сессии запоминать нечего: при следующем входе приложение должно
@@ -282,43 +325,121 @@ export default function App() {
   return (
     <div className={`app${tab === 'schedule' ? ' app-schedule' : ''}`}>
       {/*
-        Разделы стоят в одной строке с логотипом: отдельная полоса меню
-        отнимала у содержимого высоту на каждом экране. Палитра идёт после
-        разделов, а полоса синхронизации прижимается к правому краю.
+        «Тихий пульт»: одна строка, разделы по центру, инструменты справа.
+        Ссылка на Telegram стоит в строке названия, палитра ужата до одного
+        кружка, а свежесть базы идёт перед ней. Цифры разделов ушли в
+        подсказки: на виду остаются только пометки «new» и «!».
       */}
       <header className="top">
         <div className="brand">
           <span className="logo">
             <LogoMark />
           </span>
-          <div>
-            <AppTitle />
+          <div className="brand-text">
+            <div className="brand-title">
+              <AppTitle />
+              <TelegramLink />
+            </div>
             <Tagline />
           </div>
         </div>
 
         <nav className="tabs" aria-label="Разделы">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              className={tab === t.key ? 'on' : ''}
-              aria-current={tab === t.key ? 'page' : undefined}
-              onClick={() => сменитьВкладку(t.key)}
-            >
-              <TabIcon name={t.key} />
-              <span className="tab-label">{t.label}</span>
-              <span className="tab-short">{t.short}</span>
-              <span className="tab-note">{заметка(t.key, sum, db)}</span>
-            </button>
-          ))}
+          {TABS.map((t) => {
+            const пометка = бейдж(t, db)
+            return (
+              <button
+                key={t.key}
+                className={`${tab === t.key ? 'on' : ''}${ОСНОВНЫЕ.includes(t.key) ? '' : ' tab-extra'}`}
+                aria-current={tab === t.key ? 'page' : undefined}
+                title={`${t.label} — ${заметка(t.key, sum, db)}`}
+                onClick={() => сменитьВкладку(t.key)}
+              >
+                <TabIcon name={t.key} />
+                <span className="tab-label">{t.label}</span>
+                <span className="tab-short">{t.short}</span>
+                {пометка && (
+                  <span className={`tab-badge ${пометка === 'new' ? 'new' : 'warn'}`}>
+                    {пометка}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+          <button
+            type="button"
+            className={`tabs-more${ОСНОВНЫЕ.includes(tab) ? '' : ' on'}`}
+            aria-expanded={менюРазделов}
+            aria-controls="tabs-sheet"
+            onClick={() => setМенюРазделов(true)}
+          >
+            <span className="tab-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="5" cy="12" r="1.7" />
+                <circle cx="12" cy="12" r="1.7" />
+                <circle cx="19" cy="12" r="1.7" />
+              </svg>
+            </span>
+            <span className="tab-short">Ещё</span>
+          </button>
         </nav>
 
         <div className="head-tools">
-          <PaletteBar />
           <DbStatus />
+          <PaletteMenu />
+          <PartyMenu />
         </div>
         <SyncBar />
       </header>
+
+      {менюРазделов && (
+        <div className="tabs-sheet-backdrop" onClick={() => setМенюРазделов(false)}>
+          <div
+            className="tabs-sheet"
+            id="tabs-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Все разделы"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="tabs-sheet-head">
+              <b>Все разделы</b>
+              <button
+                type="button"
+                className="tabs-sheet-close"
+                aria-label="Закрыть"
+                onClick={() => setМенюРазделов(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="tabs-sheet-grid">
+              {TABS.map((t) => {
+                const пометка = бейдж(t, db)
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={`tabs-sheet-item${tab === t.key ? ' on' : ''}`}
+                    onClick={() => сменитьВкладку(t.key)}
+                  >
+                    <TabIcon name={t.key} />
+                    <span>
+                      <b>{t.label}</b>
+                      <small>{заметка(t.key, sum, db)}</small>
+                    </span>
+                    {пометка && (
+                      <em className={`tab-badge ${пометка === 'new' ? 'new' : 'warn'}`}>
+                        {пометка}
+                      </em>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       <main>
         {tab === 'summary' && (

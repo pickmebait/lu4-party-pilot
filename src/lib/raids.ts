@@ -468,6 +468,22 @@ export function raidWindow(
   return { start: killTs + span - variance, end: killTs + span + variance }
 }
 
+/**
+ * Задевает ли окно респауна окно прайма.
+ *
+ * Границы включены: если босс появляется ровно к концу прайма, он ещё
+ * успевает в него, а окно, начавшееся в последнюю минуту, считается
+ * попавшим. Сравниваются абсолютные моменты, поэтому пояс пользователя на
+ * результат не влияет.
+ */
+export function raidWindowHitsPrime(
+  window: RaidWindow | null,
+  prime: RaidWindow | null,
+): boolean {
+  if (!window || !prime) return false
+  return window.start <= prime.end && window.end >= prime.start
+}
+
 /** Коротко: «4 ч 20 мин», «2 д 3 ч». */
 export function raidDuration(ms: number): string {
   const abs = Math.abs(ms)

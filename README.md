@@ -313,6 +313,7 @@ npm run raids:build    # собрать public/raids.json
 | `data/masterwork/raids/parsed.json` | разобранные карточки боссов |
 | `public/raids.json` | справочник для приложения |
 | `public/raids/map.jpg` | карта спавнов |
+| `public/raids/map-labels.webp` | та же карта с названиями локаций |
 | `public/raids/npc/` | портреты боссов |
 | `public/icons-mw/` | иконки умений, дропа и предметов |
 
@@ -340,6 +341,7 @@ public/items.json       справочник предметов и компле�
 public/icons-mw/        локальные иконки предметов
 public/raids.json       справочник рейдовых боссов
 public/raids/map.jpg    карта спавнов
+public/raids/map-labels.webp  карта с названиями локаций
 public/raids/npc/       портреты боссов
 data/masterwork/posts/  три разобранные статьи вики
 data/masterwork/raids/  список и разобранные карточки РБ

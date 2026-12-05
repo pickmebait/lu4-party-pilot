@@ -32,7 +32,6 @@ import {
   приУспехе,
   type Сообщение,
 } from '@/lib/syncMessages'
-import { PartyMenu } from './PartyMenu'
 import { SyncMessage } from './SyncMessage'
 
 type SyncState =
@@ -975,61 +974,55 @@ export function SyncBar() {
    * что-то сделать, и он не должен выбирать их вслепую, не прочитав надпись.
    */
   return (
-    <div className="sync">
-      <div className="sync-feed">
-        {state.kind === 'busy' && (
-          <SyncMessage вид="идёт" сообщение={state.note} onОткрытие={запомнитьОткрытие} />
-        )}
-        {state.kind === 'ok' && (
-          <SyncMessage вид="сделано" сообщение={state.note} onОткрытие={запомнитьОткрытие} />
-        )}
-        {state.kind === 'err' && (
-          <SyncMessage вид="ошибка" сообщение={state.note} onОткрытие={запомнитьОткрытие} />
-        )}
+    <div className="sync-feed">
+      {state.kind === 'busy' && (
+        <SyncMessage вид="идёт" сообщение={state.note} onОткрытие={запомнитьОткрытие} />
+      )}
+      {state.kind === 'ok' && (
+        <SyncMessage вид="сделано" сообщение={state.note} onОткрытие={запомнитьОткрытие} />
+      )}
+      {state.kind === 'err' && (
+        <SyncMessage вид="ошибка" сообщение={state.note} onОткрытие={запомнитьОткрытие} />
+      )}
 
-        {incoming && (
-          <div className="sync-actions">
-            <button
-              className="btn primary tiny"
-              onClick={() => {
-                replaceDb(incoming)
-                updateSession({ lastSyncedAt: incoming.updatedAt })
-                setIncoming(null)
-                setState({ kind: 'idle' })
-              }}
-            >
-              Взять версию из пати
-            </button>
-            <button
-              className="btn tiny"
-              onClick={() => {
-                /*
-                 * Оставить своё — значит записать своё поверх того, что в пати.
-                 *
-                 * Раньше кнопка просто закрывала выбор, и это было ловушкой:
-                 * метка оставалась прежней, автосохранение через паузу уходило с
-                 * ней снова и снова, и то же самое сообщение возвращалось к
-                 * человеку по кругу. Теперь метка становится свежей, правка
-                 * действительно уходит поверх чужой, а токен персонажа на
-                 * ответе о недостатке прав подставит в неё своего
-                 * персонажа, как и раньше.
-                 */
-                const серверная = incoming
-                setIncoming(null)
-                setState({ kind: 'busy', note: { текст: СЛОВА.сохраняю } })
-                updateSession({ lastSyncedAt: серверная.updatedAt })
-                void сохранить()
-              }}
-            >
-              Оставить мою
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="sync-main">
-        <PartyMenu />
-      </div>
+      {incoming && (
+        <div className="sync-actions">
+          <button
+            className="btn primary tiny"
+            onClick={() => {
+              replaceDb(incoming)
+              updateSession({ lastSyncedAt: incoming.updatedAt })
+              setIncoming(null)
+              setState({ kind: 'idle' })
+            }}
+          >
+            Взять версию из пати
+          </button>
+          <button
+            className="btn tiny"
+            onClick={() => {
+              /*
+               * Оставить своё — значит записать своё поверх того, что в пати.
+               *
+               * Раньше кнопка просто закрывала выбор, и это было ловушкой:
+               * метка оставалась прежней, автосохранение через паузу уходило с
+               * ней снова и снова, и то же самое сообщение возвращалось к
+               * человеку по кругу. Теперь метка становится свежей, правка
+               * действительно уходит поверх чужой, а токен персонажа на
+               * ответе о недостатке прав подставит в неё своего
+               * персонажа, как и раньше.
+               */
+              const серверная = incoming
+              setIncoming(null)
+              setState({ kind: 'busy', note: { текст: СЛОВА.сохраняю } })
+              updateSession({ lastSyncedAt: серверная.updatedAt })
+              void сохранить()
+            }}
+          >
+            Оставить мою
+          </button>
+        </div>
+      )}
     </div>
   )
 }

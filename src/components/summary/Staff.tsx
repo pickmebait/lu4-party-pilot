@@ -24,6 +24,7 @@ import {
   raidClock,
   raidQueueOrder,
   raidStatus,
+  raidWindowHitsPrime,
   raidWindowLabel,
   useRaids,
   type RaidBoss,
@@ -41,7 +42,7 @@ import {
   parseKey,
   primeOf,
 } from '@/lib/schedule'
-import { dayShiftBetween, formatZoneWindow, userWindow } from '@/lib/timezone'
+import { dayShiftBetween, formatZoneWindow, instantOfWallTime, PARTY_TIME_ZONE, userWindow } from '@/lib/timezone'
 import { AFFILIATIONS, type Char, type Db } from '@/types'
 import { plural } from '@/lib/util'
 import {
@@ -222,10 +223,13 @@ function СледующееОкно({ boss, status }: СтрокаРеспавн
 function ЛентаРеспавнов({
   db,
   сейчас,
+  прайм,
   onOpenRaids,
 }: {
   db: Db
   сейчас: Date
+  /** Окно следующего прайма в абсолютных моментах; null — прайма нет. */
+  прайм: { start: number; end: number } | null
   onOpenRaids?: () => void
 }) {
   const естьОтметки = useMemo(
@@ -258,6 +262,7 @@ function ЛентаРеспавнов({
   }, [data, db.raids.kills, теперь])
 
   const будущие = [...очереди.open, ...очереди.waiting]
+  const вПрайм = будущие.filter((row) => raidWindowHitsPrime(row.status.window, прайм)).length
   const карточки = будущие.slice(0, 3)
   const остальные = будущие.slice(3)
   const всего = будущие.length + очереди.overdue.length
@@ -292,6 +297,15 @@ function ЛентаРеспавнов({
               <span className="raid-chip late">
                 <i aria-hidden="true" />
                 {очереди.overdue.length} просрочено
+              </span>
+            )}
+            {прайм && (
+              <span
+                className="raid-chip prime"
+                title="Окна респауна, попадающие в следующий прайм"
+              >
+                <i aria-hidden="true" />
+                {вПрайм} в прайм
               </span>
             )}
           </span>
@@ -418,6 +432,23 @@ export function Штаб({
   const сдвиг = местноеОкно ? dayShiftBetween(следующий!.день, местноеОкно.from.key) : 0
   const доСтарта = следующий?.доНачала ?? 0
   const доКонца = следующий?.доКонца ?? 0
+  /*
+   * Окно прайма для сверки с респаунами: следующиеПрайм отдаёт московские
+   * минуты, а окна боссов лежат в абсолютных моментах, поэтому переводим
+   * границы в UTC один раз здесь.
+   */
+  const окноПрайма = следующий
+    ? {
+        start: instantOfWallTime(
+          { key: следующий.день, minutes: следующий.окно.from },
+          PARTY_TIME_ZONE,
+        ),
+        end: instantOfWallTime(
+          { key: следующий.день, minutes: следующий.окно.to },
+          PARTY_TIME_ZONE,
+        ),
+      }
+    : null
 
   /*
    * События ищутся по местным датам прайма, а не по дню пати: у восточных
@@ -750,7 +781,12 @@ export function Штаб({
                 события={событияОси}
               />
 
-              <ЛентаРеспавнов db={db} сейчас={сейчас} onOpenRaids={onOpenRaids} />
+              <ЛентаРеспавнов
+                db={db}
+                сейчас={сейчас}
+                прайм={окноПрайма}
+                onOpenRaids={onOpenRaids}
+              />
 
               <div className="dash-prime-foot">
                 {отсутствуют.length > 0 ? (

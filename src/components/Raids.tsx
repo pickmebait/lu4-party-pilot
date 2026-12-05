@@ -109,7 +109,7 @@ const STATUS_FILTERS: readonly { key: RaidStatusFilter; label: string }[] = [
   { key: 'overdue', label: 'Просрочено' },
 ]
 
-const MAP_URL = `${import.meta.env.BASE_URL}raids/map.jpg`
+const MAP_URL = `${import.meta.env.BASE_URL}raids/map-labels.webp`
 
 /*
  * Масштаб карты. По умолчанию открываем 300%: на таком увеличении подписи
@@ -2136,12 +2136,6 @@ export function RaidsView() {
 
   return (
     <section className="view raids-view">
-      <div className="view-head raids-head">
-        <h2>
-          Рейды <span className="muted">Lu4: Gamma</span>
-        </h2>
-      </div>
-
       {!canEditParty && <ReadOnlyNote имя={имяСвоего} />}
 
       {loading && (
@@ -2689,7 +2683,7 @@ export function RaidsView() {
                         <img
                           className="raids-map-img"
                           src={MAP_URL}
-                          alt="Карта Lu4: Gamma"
+                          alt="Карта Lu4: Gamma с названиями локаций"
                           decoding="async"
                           draggable={false}
                         />

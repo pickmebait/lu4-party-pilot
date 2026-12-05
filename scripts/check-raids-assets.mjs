@@ -64,6 +64,10 @@ for (const path of assets) {
 
 правда('в справочнике есть карта', bosses.every((boss) => boss.map?.image === 'raids/map.jpg'))
 правда('карта лежит локально', existsSync(join(PUBLIC, 'raids/map.jpg')))
+правда(
+  'карта с названиями локаций лежит локально',
+  existsSync(join(PUBLIC, 'raids/map-labels.webp')),
+)
 
 const remote = [...assets].filter((path) => /^(?:[a-z]+:)?\/\//i.test(path))
 правда('среди картинок нет адресов вики', remote.length === 0)

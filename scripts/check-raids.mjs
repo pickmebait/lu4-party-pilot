@@ -44,6 +44,7 @@ import {
   raidTimelineTicks,
   raidWindow,
   raidWindowDay,
+  raidWindowHitsPrime,
   raidWindowLabel,
   safeNickColor,
 } from '@/lib/raids.ts'
@@ -154,6 +155,36 @@ const ночное = raidWindow(
   { ...boss, respawn: { type: 'fixed', text: 'каждый вторник', hours: null, varianceHours: null } },
   НАЧАЛО,
 ), null)
+
+/* -------------------------------------------------------- попадание в прайм */
+
+const прайм = { start: НАЧАЛО + 4 * ЧАС, end: НАЧАЛО + 8 * ЧАС }
+правда(
+  'окно внутри прайма попадает в него',
+  raidWindowHitsPrime({ start: НАЧАЛО + 5 * ЧАС, end: НАЧАЛО + 7 * ЧАС }, прайм),
+)
+правда(
+  'окно, начавшееся до прайма, но не кончившееся, попадает',
+  raidWindowHitsPrime({ start: НАЧАЛО + 2 * ЧАС, end: НАЧАЛО + 5 * ЧАС }, прайм),
+)
+правда(
+  'окно, кончающееся ровно с началом прайма, ещё попадает',
+  raidWindowHitsPrime({ start: НАЧАЛО + 2 * ЧАС, end: прайм.start }, прайм),
+)
+правда(
+  'окно, начавшееся ровно в конце прайма, ещё попадает',
+  raidWindowHitsPrime({ start: прайм.end, end: прайм.end + ЧАС }, прайм),
+)
+правда(
+  'окно до прайма не попадает',
+  !raidWindowHitsPrime({ start: НАЧАЛО + ЧАС, end: НАЧАЛО + 3 * ЧАС }, прайм),
+)
+правда(
+  'окно после прайма не попадает',
+  !raidWindowHitsPrime({ start: НАЧАЛО + 9 * ЧАС, end: НАЧАЛО + 10 * ЧАС }, прайм),
+)
+правда('без окна попадания нет', !raidWindowHitsPrime(null, прайм))
+правда('без прайма попадания нет', !raidWindowHitsPrime({ start: НАЧАЛО, end: НАЧАЛО + ЧАС }, null))
 
 /* -------------------------------------------------------------- статусы */
 
