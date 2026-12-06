@@ -65,7 +65,7 @@
       "charId": "cmwq61oy41h41b9",
       "charName": "Murzyaka",
       "createdAt": "2026-11-21T08:59:02.721Z",
-      "lastUsedAt": "2026-12-06T10:17:35.957Z"
+      "lastUsedAt": "2026-12-06T10:18:05.351Z"
     },
     {
       "id": "4xxhbu3ug2",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-06T10:17:35.957Z",
+    "updatedAt": "2026-12-06T10:18:05.351Z",
     "updatedBy": "Murzyaka",
     "chars": [
       {
@@ -2066,9 +2066,7 @@
               "itemId": 864,
               "rare": true
             },
-            {
-              "itemId": 855
-            }
+            null
           ],
           "ring": [
             {
@@ -2277,7 +2275,7 @@
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-06T10:17:33.805Z"
+        "updatedAt": "2026-12-06T10:18:03.103Z"
       },
       {
         "id": "cmwq66t2r1qd67x",
