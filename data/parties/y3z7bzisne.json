@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-06T17:12:29.847Z",
+    "updatedAt": "2026-12-06T17:12:49.682Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -1966,7 +1966,7 @@
         "id": "cmwj01jxd9dsn1h",
         "name": "Ellina",
         "cls": "Elven Elder",
-        "level": 62,
+        "level": 64,
         "affil": "window",
         "slots": {
           "rhand": [
@@ -2004,7 +2004,8 @@
         },
         "subUnlocked": false,
         "subs": [],
-        "away": {}
+        "away": {},
+        "updatedAt": "2026-12-06T17:12:46.847Z"
       },
       {
         "id": "cmwq61oy41h41b9",
@@ -13129,6 +13130,14 @@
         "вид": "уровень",
         "было": 68,
         "стало": 69
+      },
+      {
+        "ts": "2026-12-06T17:12:46.847Z",
+        "кто": "Мастер",
+        "charId": "cmwj01jxd9dsn1h",
+        "вид": "уровень",
+        "было": 62,
+        "стало": 64
       }
     ],
     "raids": {
