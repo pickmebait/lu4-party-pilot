@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-06T16:32:50.207Z",
+    "updatedAt": "2026-12-06T17:12:29.847Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -1789,7 +1789,7 @@
         "id": "cmwizzqqn15u5ej",
         "name": "Swine",
         "cls": "Warcryer",
-        "level": 68,
+        "level": 69,
         "affil": "window",
         "slots": {
           "rhand": [
@@ -1828,7 +1828,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-05T18:16:22.444Z"
+        "updatedAt": "2026-12-06T17:12:27.285Z"
       },
       {
         "id": "cmwizzyop3my3pe",
@@ -13121,6 +13121,14 @@
             "mod": 0
           }
         ]
+      },
+      {
+        "ts": "2026-12-06T17:12:27.285Z",
+        "кто": "Мастер",
+        "charId": "cmwizzqqn15u5ej",
+        "вид": "уровень",
+        "было": 68,
+        "стало": 69
       }
     ],
     "raids": {
