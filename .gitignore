@@ -25,3 +25,5 @@ data/masterwork/raids/raw/npc/
 data/masterwork/raids/raw/spawn/
 data/masterwork/raids/raw/*.html
 data/masterwork/raids/raw/test*.json
+data/masterwork/monsters/raw/
+data/masterwork/monsters/parsed/

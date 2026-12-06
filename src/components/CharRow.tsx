@@ -10,6 +10,7 @@ import {
 import type { CatalogApi } from '@/lib/catalog'
 import type { Branch } from '@/lib/store'
 import { armorSetSlots, armorSetsOf, weaponSetSlots, weaponSetsOf } from '@/lib/slots'
+import { gearScoreTitle } from '@/lib/gear-score'
 import { РОЛЬ_ПОДПИСЬ, roleOfClass, type Роль } from '@/lib/roles'
 import {
   discordLabel,
@@ -21,6 +22,7 @@ import {
 import { ItemIcon } from './ItemIcon'
 import { useПерсонаж } from '@/lib/useChar'
 import { useДействияПерсонажа } from '@/lib/useCharActions'
+import { useGearScores } from '@/lib/useGearScores'
 import { CharDialogs } from './CharDialogs'
 import { IconDiscord, IconPhone, IconTelegram, IconUser } from './Icons'
 import { PaChip } from './PaChip'
@@ -272,6 +274,11 @@ export function CharRow({
   const занято = счётчик.занято
   const всего = счётчик.всего
 
+  // Та же оценка, что и в карточке: в таблице она нужна, чтобы сравнивать
+  // ветки и персонажей между собой, а не открывать каждую карточку.
+  const scores = useGearScores(char, catalog)
+  const score = scores ? (саб ? (scores.subs[саб.id] ?? null) : scores.main) : null
+
   /*
    * Наборы переключаются по кругу, а не выбираются из списка: их не больше
    * трёх, а подпись под группой должна оставаться короткой. Если у саба
@@ -348,7 +355,17 @@ export function CharRow({
 
       <div className="mx-class">
         <b title={cls || undefined}>{cls || '—'}</b>
-        <small>{level > 0 ? `ур. ${level}` : 'уровень не указан'}</small>
+        <small>
+          {level > 0 ? `ур. ${level}` : 'уровень не указан'}
+          {score && (
+            <>
+              {' · '}
+              <span className="mx-gs" title={gearScoreTitle(score)}>
+                GS {score.total}
+              </span>
+            </>
+          )}
+        </small>
       </div>
 
       {/*

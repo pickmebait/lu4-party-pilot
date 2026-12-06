@@ -5,8 +5,10 @@ import {
 } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
 import type { Branch } from '@/lib/store'
+import { gearScoreTitle } from '@/lib/gear-score'
 import { useПерсонаж } from '@/lib/useChar'
 import { useДействияПерсонажа } from '@/lib/useCharActions'
+import { useGearScores } from '@/lib/useGearScores'
 import { CharEditForm } from './CharEditForm'
 import { CharDialogs } from './CharDialogs'
 import { ContactsBlock } from './ContactsBlock'
@@ -40,6 +42,12 @@ export function CharCard({
   const { сабы, саб, выбратьСаб: setВыбранный, ветка, слоты, допНаборы, допБроня, cls, level, правый, свой, счётчик } =
     useПерсонаж(char)
   const действия = useДействияПерсонажа(char, саб, setВыбранный)
+
+  // GS считается для каждой ветки отдельно: у саба своя профессия, свои
+  // наборы и свои требования к оружию и броне. В шапке показываем ту ветку,
+  // которую человек сейчас смотрит.
+  const scores = useGearScores(char, catalog)
+  const score = scores ? (саб ? (scores.subs[саб.id] ?? null) : scores.main) : null
 
   const filled = счётчик.занято
   const total = счётчик.всего
@@ -152,6 +160,11 @@ export function CharCard({
                 </span>
               )}
               {!cls && level > 0 && <span className="chip lvl">ур. {level}</span>}
+              {score && (
+                <span className="chip gs" title={gearScoreTitle(score)}>
+                  GS {score.total}
+                </span>
+              )}
               {filled === total ? (
                 <span className="chip slots full" title={`Все ${total} слотов заняты`}>
                   <IconCheck />
@@ -175,6 +188,7 @@ export function CharCard({
         сабы={сабы}
         активный={саб?.id ?? null}
         правый={правый}
+        scores={scores}
         onSelect={setВыбранный}
         onPromote={действия.сделатьОсновой}
         onRemove={действия.запроситьУдалениеСаба}
@@ -187,6 +201,7 @@ export function CharCard({
         допБроня={допБроня}
         catalog={catalog}
         правый={правый}
+        score={score}
         onPick={onPick}
       />
 

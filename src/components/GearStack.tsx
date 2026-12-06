@@ -14,6 +14,7 @@ import {
   type WeaponSet,
 } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
+import type { GearScoreResult } from '@/lib/gear-score'
 import { armorSetsOf, weaponSetsOf } from '@/lib/slots'
 import {
   addArmorSet,
@@ -34,6 +35,7 @@ export function GearStack({
   допБроня = [],
   catalog,
   правый,
+  score,
   onPick,
 }: {
   ветка: Branch
@@ -45,6 +47,8 @@ export function GearStack({
   catalog: CatalogApi
   /** Можно ли править эту ветку. У чужого персонажа — только смотреть. */
   правый: boolean
+  /** GS ветки: подсказывает, какой набор дал лучший результат. */
+  score?: GearScoreResult | null
   onPick: (target: Branch, slot: SlotKey, index: number) => void
 }) {
   const наборы = weaponSetsOf(слоты, допНаборы)
@@ -116,6 +120,7 @@ export function GearStack({
                 открытый={номерНабора}
                 предел={MAX_WEAPON_SETS}
                 правый={правый}
+                лучший={score?.weaponSet}
                 onSelect={setОткрытыйНабор}
                 onAdd={добавитьНабор}
                 onRemove={удалитьНабор}
@@ -151,6 +156,7 @@ export function GearStack({
                 открытый={номерБрони}
                 предел={MAX_ARMOR_SETS}
                 правый={правый}
+                лучший={score?.armorSet}
                 onSelect={setОткрытаяБроня}
                 onAdd={добавитьБроню}
                 onRemove={удалитьБроню}
@@ -215,6 +221,7 @@ function SetTabs({
   открытый,
   предел,
   правый,
+  лучший,
   onSelect,
   onAdd,
   onRemove,
@@ -226,10 +233,17 @@ function SetTabs({
   открытый: number
   предел: number
   правый: boolean
+  /** Индекс набора, который вошёл в лучший комплект по GS. */
+  лучший?: number
   onSelect: (index: number) => void
   onAdd: () => void
   onRemove: () => void
 }) {
+  // Единственный набор всегда «лучший»: звёздочка нужна только там, где
+  // есть с чем сравнивать.
+  const показыватьЛучший = количество > 1 && лучший !== undefined
+  const лучшийНомер = показыватьЛучший ? лучший + 1 : null
+
   return (
     <div className="stack-head">
       <h4>{подпись}</h4>
@@ -239,10 +253,20 @@ function SetTabs({
             key={i}
             type="button"
             role="tab"
-            className={i === открытый ? 'on' : ''}
+            className={`${i === открытый ? 'on' : ''}${
+              показыватьЛучший && i === лучший ? ' best' : ''
+            }`.trim()}
             aria-selected={i === открытый}
-            aria-label={`Набор ${набор} ${i + 1}`}
-            title={`Набор ${набор} ${i + 1}`}
+            aria-label={`Набор ${набор} ${i + 1}${
+              показыватьЛучший && i === лучший ? ', лучший по GS' : ''
+            }`}
+            title={`Набор ${набор} ${i + 1}${
+              лучшийНомер === null
+                ? ''
+                : i === лучший
+                  ? ' · лучший по GS (в текущем комплекте)'
+                  : ` · лучший по GS — набор ${лучшийНомер}`
+            }`}
             onClick={() => onSelect(i)}
           >
             {i + 1}

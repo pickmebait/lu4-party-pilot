@@ -1,4 +1,5 @@
 import { MAX_SUBS, type Char, type Sub } from '@/types'
+import { gearScoreTitle, type GearScores } from '@/lib/gear-score'
 import { addSub, setSubUnlocked } from '@/lib/store'
 
 /**
@@ -16,6 +17,7 @@ export function SubBar({
   сабы,
   активный,
   правый,
+  scores,
   onSelect,
   onPromote,
   onRemove,
@@ -25,6 +27,8 @@ export function SubBar({
   активный: string | null
   /** Можно ли править этого персонажа. У чужого — только переключать вид. */
   правый: boolean
+  /** GS основы и сабов: на вкладках видно, что даёт каждая ветка. */
+  scores?: GearScores | null
   onSelect: (subId: string | null) => void
   /** Просит сделать саб основной профессией. */
   onPromote: (subId: string) => void
@@ -33,6 +37,16 @@ export function SubBar({
   onRemove: (subId: string) => void
 }) {
   const полный = сабы.length >= MAX_SUBS
+
+  const оценка = (subId: string | null) => {
+    if (!scores) return null
+    return subId ? (scores.subs[subId] ?? null) : scores.main
+  }
+
+  const подпись = (base: string, subId: string | null) => {
+    const score = оценка(subId)
+    return score ? `${base} · ${gearScoreTitle(score)}` : base
+  }
 
   return (
     <div className="sub-bar">
@@ -120,20 +134,25 @@ export function SubBar({
           <button
             type="button"
             className={активный === null ? 'on' : ''}
-            title="Основная профессия"
+            title={подпись('Основная профессия', null)}
             onClick={() => onSelect(null)}
           >
-            Осн.
+            <span className="sub-label">Осн.</span>
+            {оценка(null) && <span className="sub-gs">{оценка(null)!.total}</span>}
           </button>
           {сабы.map((s, i) => (
             <button
               key={s.id}
               type="button"
               className={активный === s.id ? 'on' : ''}
-              title={s.cls ? `Саб-класс: ${s.cls}` : `Саб-класс ${i + 1}, профессия не указана`}
+              title={подпись(
+                s.cls ? `Саб-класс: ${s.cls}` : `Саб-класс ${i + 1}, профессия не указана`,
+                s.id,
+              )}
               onClick={() => onSelect(s.id)}
             >
-              {s.cls || `Саб ${i + 1}`}
+              <span className="sub-label">{s.cls || `Саб ${i + 1}`}</span>
+              {оценка(s.id) && <span className="sub-gs">{оценка(s.id)!.total}</span>}
             </button>
           ))}
         </div>
@@ -145,8 +164,14 @@ export function SubBar({
          * которая есть всегда; «Добавить саб» не показываем, добавить его нельзя.
          */
         <div className="segmented sub-tabs stub-tabs">
-          <button type="button" className="on" title="Основная профессия" onClick={() => onSelect(null)}>
-            Осн.
+          <button
+            type="button"
+            className="on"
+            title={подпись('Основная профессия', null)}
+            onClick={() => onSelect(null)}
+          >
+            <span className="sub-label">Осн.</span>
+            {оценка(null) && <span className="sub-gs">{оценка(null)!.total}</span>}
           </button>
         </div>
       )}

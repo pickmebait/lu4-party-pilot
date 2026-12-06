@@ -43,6 +43,16 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    /*
+     * Скрапер и сборщик датасета пишут сотни HTML/JSON в data и public.
+     * Без этого списка dev-сервер перезагружал вкладку на каждом
+     * скачанном файле — раз в несколько секунд, прямо во время работы.
+     */
+    watch: {
+      ignored: ['**/data/masterwork/monsters/**', '**/public/monsters/**'],
+    },
+  },
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
