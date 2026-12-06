@@ -65,7 +65,7 @@
       "charId": "cmwq61oy41h41b9",
       "charName": "Murzyaka",
       "createdAt": "2026-11-21T08:59:02.721Z",
-      "lastUsedAt": "2026-12-06T10:17:25.058Z"
+      "lastUsedAt": "2026-12-06T10:17:35.957Z"
     },
     {
       "id": "4xxhbu3ug2",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-06T10:17:25.058Z",
+    "updatedAt": "2026-12-06T10:17:35.957Z",
     "updatedBy": "Murzyaka",
     "chars": [
       {
@@ -2140,8 +2140,8 @@
         "subs": [
           {
             "id": "smwrv65yp1cs5w4",
-            "cls": "Shillien Elder",
-            "level": 71,
+            "cls": "Bounty Hunter",
+            "level": 52,
             "slots": {
               "rhand": [
                 {
@@ -2277,7 +2277,7 @@
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-06T10:17:22.597Z"
+        "updatedAt": "2026-12-06T10:17:33.805Z"
       },
       {
         "id": "cmwq66t2r1qd67x",
