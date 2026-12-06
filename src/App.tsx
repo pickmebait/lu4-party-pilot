@@ -10,7 +10,6 @@ import { GoalsView } from './components/Goals'
 import { ScheduleView } from './components/Schedule'
 import { RaidsView } from './components/Raids'
 import { SummaryView } from './components/Summary'
-import { Tagline } from './components/Tagline'
 import { AppTitle } from './components/AppTitle'
 import { LogoMark } from './components/LogoMark'
 import { TelegramLink } from './components/TelegramLink'
@@ -341,7 +340,6 @@ export default function App() {
               <AppTitle />
               <TelegramLink />
             </div>
-            <Tagline />
           </div>
         </div>
 

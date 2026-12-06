@@ -62,27 +62,23 @@
     gap: 6px;
   }
 
-  .logo {
-    width: 34px;
-    height: 34px;
+  .top .logo {
+    width: 36px;
+    height: 36px;
   }
 
-  .logo .logo-mark {
-    width: 29px;
-    height: 29px;
+  .top .logo .logo-mark {
+    width: 40px;
+    height: 40px;
   }
 
   .brand h1 {
     overflow: hidden;
-    font-size: 14.5px;
+    font-size: 13px;
     line-height: 1.2;
     letter-spacing: 0;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .brand .tag {
-    display: none;
   }
 
   .head-tools {
