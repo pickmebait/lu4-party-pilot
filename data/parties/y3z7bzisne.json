@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-07T21:09:21.317Z",
+    "updatedAt": "2026-12-07T21:09:25.802Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -115,6 +115,7 @@
           "rhand": [
             {
               "itemId": 236,
+              "mod": 3,
               "sa": "Critical Damage"
             }
           ],
@@ -435,7 +436,7 @@
           "from": "2026-10-29",
           "days": 100
         },
-        "updatedAt": "2026-12-07T21:09:18.491Z"
+        "updatedAt": "2026-12-07T21:09:21.589Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
@@ -3480,87 +3481,6 @@
       ]
     },
     "history": [
-      {
-        "ts": "2026-10-22T15:09:21.044Z",
-        "кто": "Мастер",
-        "charId": "cmvjobl1z1pc1lm",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 893,
-            "mod": 0
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-10-22T15:09:24.246Z",
-        "кто": "Мастер",
-        "charId": "cmvjobl1z1pc1lm",
-        "вид": "слот",
-        "слот": "ear",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 862,
-            "mod": 0
-          },
-          {
-            "itemId": 862,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 862,
-            "mod": 0
-          },
-          {
-            "itemId": 862,
-            "mod": 1
-          }
-        ]
-      },
-      {
-        "ts": "2026-10-22T15:09:24.410Z",
-        "кто": "Мастер",
-        "charId": "cmvjobl1z1pc1lm",
-        "вид": "слот",
-        "слот": "ear",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 862,
-            "mod": 0
-          },
-          {
-            "itemId": 862,
-            "mod": 1
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 862,
-            "mod": 0
-          },
-          {
-            "itemId": 862,
-            "mod": 2
-          }
-        ]
-      },
       {
         "ts": "2026-10-22T15:09:24.591Z",
         "кто": "Мастер",
@@ -13621,6 +13541,72 @@
           {
             "itemId": 236,
             "mod": 0,
+            "sa": "Critical Damage"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-07T21:09:21.187Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 0,
+            "sa": "Critical Damage"
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 1,
+            "sa": "Critical Damage"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-07T21:09:21.416Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 1,
+            "sa": "Critical Damage"
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 2,
+            "sa": "Critical Damage"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-07T21:09:21.589Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 2,
+            "sa": "Critical Damage"
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 3,
             "sa": "Critical Damage"
           }
         ]
