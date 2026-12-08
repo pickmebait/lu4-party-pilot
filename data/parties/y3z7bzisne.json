@@ -65,7 +65,7 @@
       "charId": "cmwq61oy41h41b9",
       "charName": "Murzyaka",
       "createdAt": "2026-11-21T08:59:02.721Z",
-      "lastUsedAt": "2026-12-07T15:39:18.969Z"
+      "lastUsedAt": "2026-12-08T09:11:40.499Z"
     },
     {
       "id": "4xxhbu3ug2",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-07T21:10:33.457Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-08T09:11:40.499Z",
+    "updatedBy": "Murzyaka",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -2280,12 +2280,15 @@
             }
           }
         ],
-        "away": {},
+        "away": {
+          "2026-12-11": true,
+          "2026-12-12": true
+        },
         "pa": {
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-06T10:18:06.303Z"
+        "updatedAt": "2026-12-08T09:00:19.658Z"
       },
       {
         "id": "cmwq66t2r1qd67x",
