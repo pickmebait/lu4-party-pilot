@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-08T20:35:06.217Z",
-    "updatedBy": "band1tos",
+    "updatedAt": "2026-12-09T20:30:31.438Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -566,12 +566,15 @@
           }
         ],
         "away": {
-          "2026-11-25": true
+          "2026-11-25": true,
+          "2026-12-09": true,
+          "2026-12-11": true
         },
         "pa": {
           "from": "2026-09-25",
           "days": 100
-        }
+        },
+        "updatedAt": "2026-12-09T20:25:31.412Z"
       },
       {
         "id": "cmvjp83fc32841q",
