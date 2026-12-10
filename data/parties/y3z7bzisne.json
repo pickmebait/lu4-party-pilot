@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 14,
-    "updatedAt": "2026-12-09T20:30:31.438Z",
+    "updatedAt": "2026-12-10T06:20:49.352Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -199,6 +199,11 @@
             ]
           }
         ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "contacts": {
           "realName": "Боря",
           "phone": "+79112332191",
@@ -271,7 +276,12 @@
                   "itemId": 887
                 }
               ]
-            }
+            },
+            "tattoos": [
+              4613,
+              null,
+              null
+            ]
           },
           {
             "id": "smvjom1e73m4i48",
@@ -342,7 +352,12 @@
                   "mod": 3
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "id": "smvjom2r34az0e1",
@@ -421,7 +436,12 @@
                   "mod": 3
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {
@@ -436,7 +456,7 @@
           "from": "2026-10-29",
           "days": 100
         },
-        "updatedAt": "2026-12-07T21:10:30.266Z"
+        "updatedAt": "2026-12-10T06:20:47.907Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
@@ -510,6 +530,11 @@
             }
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": true,
         "subs": [
           {
@@ -562,7 +587,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {
@@ -664,6 +694,11 @@
             ]
           }
         ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "contacts": {
           "realName": "Серый",
           "telegram": "@neprefit",
@@ -757,6 +792,11 @@
                   }
                 ]
               }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
             ]
           }
         ],
@@ -887,6 +927,11 @@
             ]
           }
         ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "contacts": {
           "realName": "Сергей",
           "phone": "+79317128488",
@@ -991,6 +1036,11 @@
                   }
                 ]
               }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
             ]
           },
           {
@@ -1110,6 +1160,11 @@
                   null
                 ]
               }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
             ]
           },
           {
@@ -1149,7 +1204,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {
@@ -1237,6 +1297,11 @@
             }
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": true,
         "subs": [
           {
@@ -1303,7 +1368,12 @@
                   "itemId": 895
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {
@@ -1407,6 +1477,11 @@
             ]
           }
         ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": true,
         "subs": [
           {
@@ -1471,7 +1546,12 @@
                   "mod": 3
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "id": "smww0ukri2jcfcx",
@@ -1510,7 +1590,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {
@@ -1609,6 +1694,11 @@
             ]
           }
         ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "contacts": {
           "telegram": "@Sarg0r"
         },
@@ -1651,7 +1741,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "id": "smwsbf3sh148nbd",
@@ -1715,7 +1810,12 @@
                   "itemId": 885
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {},
@@ -1790,6 +1890,11 @@
             }
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": false,
         "subs": [],
         "away": {},
@@ -1838,6 +1943,11 @@
             null
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": false,
         "subs": [],
         "away": {},
@@ -1883,6 +1993,11 @@
             null
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": false,
         "subs": [],
         "away": {}
@@ -1927,6 +2042,11 @@
             null
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": false,
         "subs": [],
         "away": {}
@@ -1971,6 +2091,11 @@
             null
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": false,
         "subs": [],
         "away": {}
@@ -2015,6 +2140,11 @@
             null
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": false,
         "subs": [],
         "away": {},
@@ -2149,6 +2279,11 @@
             ]
           }
         ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "contacts": {
           "realName": "Настя"
         },
@@ -2246,6 +2381,11 @@
                   }
                 ]
               }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
             ]
           },
           {
@@ -2285,7 +2425,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {
@@ -2364,6 +2509,11 @@
             }
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": true,
         "subs": [
           {
@@ -2428,7 +2578,12 @@
                   "itemId": 895
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "id": "smwt6w6s7246f7f",
@@ -2496,7 +2651,12 @@
                   "itemId": 895
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "id": "smwt731ae5nb3bb",
@@ -2545,7 +2705,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {},
@@ -2626,6 +2791,11 @@
             }
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": true,
         "subs": [
           {
@@ -2683,7 +2853,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           },
           {
             "id": "smx0429t51bhc1s",
@@ -2722,7 +2897,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {},
@@ -2794,6 +2974,11 @@
             }
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "subUnlocked": true,
         "subs": [
           {
@@ -2833,7 +3018,12 @@
                 null,
                 null
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {}
@@ -2904,6 +3094,11 @@
             }
           ]
         },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
         "contacts": {
           "realName": "Максим"
         },
@@ -2970,7 +3165,12 @@
                   "itemId": 895
                 }
               ]
-            }
+            },
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {},
@@ -13569,7 +13769,8 @@
           "color": "#f0d264"
         }
       },
-      "favorites": []
+      "favorites": [],
+      "queueHidden": []
     }
   }
 }
