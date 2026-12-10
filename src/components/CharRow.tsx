@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import {
   MAX_MOD,
+  TATTOO_SLOTS,
   affiliationLabel,
   gradeCode,
   type Char,
@@ -8,10 +9,11 @@ import {
   type SlotKey,
 } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
-import type { Branch } from '@/lib/store'
+import { removeTattoo, setTattoo, type Branch } from '@/lib/store'
 import { armorSetSlots, armorSetsOf, weaponSetSlots, weaponSetsOf } from '@/lib/slots'
 import { gearScoreTitle } from '@/lib/gear-score'
 import { РОЛЬ_ПОДПИСЬ, roleOfClass, type Роль } from '@/lib/roles'
+import { TATTOO_BY_ID } from '@/lib/tattoos'
 import {
   discordLabel,
   discordLink,
@@ -26,6 +28,7 @@ import { useGearScores } from '@/lib/useGearScores'
 import { CharDialogs } from './CharDialogs'
 import { IconDiscord, IconPhone, IconTelegram, IconUser } from './Icons'
 import { PaChip } from './PaChip'
+import { TattooPicker } from './TattooBlock'
 
 /**
  * Персонаж строкой — второй вид раздела.
@@ -145,6 +148,20 @@ export function CharRowHead() {
               </div>
             </div>
           ))}
+          <div className="mx-group tattoo">
+            <div className="mx-group-label">Татуировки</div>
+            <div className="mx-slots">
+              {Array.from({ length: TATTOO_SLOTS }, (_, index) => (
+                <span
+                  key={index}
+                  className="mx-slot-label"
+                  title={`Татуировка ${index + 1}`}
+                >
+                  {index + 1}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
       <div className="mx-h">Слоты</div>
@@ -263,6 +280,7 @@ export function CharRow({
     слоты,
     допНаборы,
     допБроня,
+    татуировки,
     cls,
     level,
     правый,
@@ -286,6 +304,7 @@ export function CharRow({
    */
   const [выбранныйНабор, setВыбранныйНабор] = useState(0)
   const [выбраннаяБроня, setВыбраннаяБроня] = useState(0)
+  const [татуСлот, setТатуСлот] = useState<number | null>(null)
   const номерОружия = выбранныйНабор % наборы.length
   const номерБрони = выбраннаяБроня % броня.length
   const наборОружия = наборы[номерОружия]
@@ -435,6 +454,19 @@ export function CharRow({
             </div>
           )
         })}
+        <div className="mx-group tattoo" title="Татуировки">
+          <div className="mx-slots">
+            {Array.from({ length: TATTOO_SLOTS }, (_, index) => (
+              <TattooSlot
+                key={index}
+                id={татуировки[index] ?? null}
+                index={index}
+                правый={правый}
+                onPick={() => setТатуСлот(index)}
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
       <div
@@ -483,6 +515,22 @@ export function CharRow({
       <div className="mx-pa">
         <PaChip pa={char.pa} compact />
       </div>
+
+      {татуСлот !== null && правый && (
+        <TattooPicker
+          слот={татуСлот}
+          текущая={татуировки[татуСлот] ?? null}
+          onPick={(itemId) => {
+            setTattoo(ветка, татуСлот, itemId)
+            setТатуСлот(null)
+          }}
+          onRemove={() => {
+            removeTattoo(ветка, татуСлот)
+            setТатуСлот(null)
+          }}
+          onClose={() => setТатуСлот(null)}
+        />
+      )}
 
       {/*
         Окна подтверждения вместо полоски «Да / Нет» в строке: полоска стояла
@@ -571,6 +619,76 @@ function SlotIcon({
     >
       <ItemIcon item={item} name={name} size={20} />
       {!ghost && mod > 0 && <span className="slot-mod">+{mod}</span>}
+    </button>
+  )
+}
+
+/**
+ * Татуировка в строке — тот же значок, что и слот снаряжения.
+ *
+ * Подписи в 34 пикселя не помещаются, поэтому цвет и вид краски остаются на
+ * иконке, а полный текст — в подсказке. Пустая ячейка у чужого персонажа —
+ * прочерк, у владельца — кнопка: краску можно сменить и отсюда.
+ */
+function TattooSlot({
+  id,
+  index,
+  правый,
+  onPick,
+}: {
+  id: number | null
+  index: number
+  правый: boolean
+  onPick: () => void
+}) {
+  const dye = id ? TATTOO_BY_ID.get(id) : null
+  const label = dye?.label ?? (id ? `Краска #${id}` : '')
+  const title = id
+    ? `Татуировка ${index + 1}: ${label}${dye ? ` · ${dye.name}` : ''}`
+    : `Татуировка ${index + 1}: пусто`
+
+  if (!id) {
+    if (!правый) {
+      return (
+        <span className="slot-icon void ro mx-empty" title={title}>
+          —
+        </span>
+      )
+    }
+    return (
+      <button
+        type="button"
+        className="slot-icon void"
+        title={`${title} — выбрать краску`}
+        onClick={onPick}
+      >
+        +
+      </button>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      className="slot-icon filled tattoo-mx"
+      disabled={!правый}
+      title={`${title}${правый ? '' : ' · только просмотр'}`}
+      onClick={onPick}
+    >
+      {dye ? (
+        <img
+          className="tattoo-mx-icon"
+          src={`${import.meta.env.BASE_URL}${dye.icon}`}
+          alt=""
+          width={22}
+          height={22}
+          loading="lazy"
+        />
+      ) : (
+        <span className="tattoo-mx-fallback" aria-hidden="true">
+          ?
+        </span>
+      )}
     </button>
   )
 }

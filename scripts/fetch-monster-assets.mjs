@@ -17,6 +17,11 @@ const MAP = join(ROOT, 'public/monsters/map.jpg')
 const RAID_MAP = join(ROOT, 'public/raids/map.jpg')
 const MAP_URL = 'https://masterwork.wiki/assets/a69a4ac5/images/map.jpg'
 
+// На самой вики этой картинки нет (404, опечатка в имени файла). Умение
+// «I See You» остаётся с пустой иконкой, но сборка не падает из-за одного
+// битого адреса источника.
+const БИТЫЕ_АССЕТЫ = new Set(['https://masterwork.wiki/i64/s_npc_scout_see_invisbile.png'])
+
 const MIN_DELAY = Math.max(0, Number(process.env.MONSTER_ASSET_MIN_DELAY ?? 250))
 const MAX_DELAY = Math.max(MIN_DELAY, Number(process.env.MONSTER_ASSET_MAX_DELAY ?? 600))
 const USER_AGENT =
@@ -131,6 +136,10 @@ let done = 0
 let skipped = 0
 const failed = []
 for (const url of assets) {
+  if (БИТЫЕ_АССЕТЫ.has(url)) {
+    console.log(`  пропуск: ${url.split('/').pop()} — 404 на вики`)
+    continue
+  }
   const target = localPath(url)
   if (!target) {
     failed.push(`${url} — неизвестный адрес`)

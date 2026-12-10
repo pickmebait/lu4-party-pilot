@@ -9395,7 +9395,7 @@
       "rareEffects": [
         {
           "name": "Clairvoyance",
-          "description": "Atk. Range +100."
+          "description": "With Bow: Attack Range +100 Skills Range +10%."
         }
       ],
       "enchantBonuses": []
@@ -9433,7 +9433,7 @@
       "rareEffects": [
         {
           "name": "Clairvoyance",
-          "description": "Atk. Range +100."
+          "description": "With Bow: Attack Range +100 Skills Range +10%."
         }
       ],
       "enchantBonuses": []

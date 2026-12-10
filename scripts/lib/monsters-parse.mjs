@@ -52,6 +52,9 @@ export function parsePercent(value) {
 export function parseRespawn(raw) {
   const text = clean(raw)
   if (!text) return { type: 'unknown', text: '', seconds: null, varianceSeconds: null }
+  // «Нет» — это не неизвестное значение, а явное отсутствие респауна:
+  // так вики помечает призванных и квестовых NPC.
+  if (/^нет$/i.test(text)) return { type: 'none', text, seconds: null, varianceSeconds: null }
   if (/фиксир/i.test(text)) return { type: 'fixed', text, seconds: null, varianceSeconds: null }
   const unitPattern = 'секунд|сек|час|ч\\.|мин|дн|сут|с\\.'
   const match = text.match(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(${unitPattern})`, 'i'))

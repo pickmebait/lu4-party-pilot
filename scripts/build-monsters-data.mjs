@@ -39,8 +39,13 @@ const cleanText = (value) =>
 
 const missingAssets = new Set()
 
+// Известный битый адрес на вики: файла нет, поэтому иконка умения остаётся
+// пустой. Это не повод валить сборку всех 998 карточек.
+const БИТЫЕ_АССЕТЫ = new Set(['https://masterwork.wiki/i64/s_npc_scout_see_invisbile.png'])
+
 function localAsset(url) {
   if (!url || typeof url !== 'string') return null
+  if (БИТЫЕ_АССЕТЫ.has(url)) return null
 
   let relative = ''
   if (/^https?:\/\//i.test(url)) {

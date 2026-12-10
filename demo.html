@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Локальная демо-пати — Const Party Pilot</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #0d1117;
+        color: #e6edf3;
+      }
+      main {
+        width: min(560px, calc(100% - 32px));
+        padding: 28px;
+        border: 1px solid #2d333b;
+        border-radius: 16px;
+        background: #161b22;
+      }
+      h1 { margin: 0 0 10px; font-size: 22px; }
+      p { margin: 0 0 12px; line-height: 1.55; color: #9da7b3; }
+      code {
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: #0d1117;
+        color: #e3b341;
+      }
+      .error { color: #ff7b72; }
+      a { color: #e3b341; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Локальная демо-пати</h1>
+      <p id="status">Готовлю демо-данные…</p>
+      <p>
+        Если страница не открылась сама, запусти <code>npm run demo</code> и обнови этот адрес.
+      </p>
+    </main>
+
+    <script>
+      (function () {
+        const status = document.getElementById('status')
+        const params = new URLSearchParams(location.search)
+        const api = (params.get('api') || 'http://127.0.0.1:8787').replace(/\/+$/, '')
+
+        const fail = (message) => {
+          status.className = 'error'
+          status.textContent = message
+        }
+
+        fetch(api + '/demo/seed', { cache: 'no-store' })
+          .then((response) => {
+            if (!response.ok) throw new Error('API ответил ' + response.status)
+            return response.json()
+          })
+          .then(({ session, db }) => {
+            localStorage.setItem('pp:session', JSON.stringify(session))
+            localStorage.setItem(
+              'pp:db',
+              JSON.stringify({ partyId: session.partyId, db: db, dirty: false }),
+            )
+            localStorage.setItem('pp:base', JSON.stringify({ partyId: session.partyId, db: db }))
+            sessionStorage.removeItem('pp:tab')
+            status.textContent = 'Готово, открываю пати…'
+            location.replace('./')
+          })
+          .catch((error) => {
+            fail(
+              'Не удалось подключиться к демо-API: ' +
+                error.message +
+                '. Запусти npm run demo и обнови страницу.',
+            )
+          })
+      })()
+    </script>
+  </body>
+</html>

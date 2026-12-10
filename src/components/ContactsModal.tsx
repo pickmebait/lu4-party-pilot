@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { формаОткрыта, setCharContacts } from '@/lib/store'
 import type { Char, Contacts } from '@/types'
+import { Portal } from './Portal'
 
 /**
  * Окно контактов персонажа.
@@ -57,56 +58,58 @@ export function ContactsModal({
   const пусто = !c.realName && !c.phone && !c.telegram && !c.discord
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal small" onClick={(e) => e.stopPropagation()}>
-        <h3>Контакты — {имя}</h3>
-        <p className="hint">
-          {правый
-            ? 'Как связаться с человеком вне игры. Поля пустые — ничего не показывается.'
-            : 'Только просмотр: токен персонажа правит контакты только своего персонажа.'}
-        </p>
+    <Portal>
+      <div className="modal-backdrop" onClick={onClose}>
+        <div className="modal small" onClick={(e) => e.stopPropagation()}>
+          <h3>Контакты — {имя}</h3>
+          <p className="hint">
+            {правый
+              ? 'Как связаться с человеком вне игры. Поля пустые — ничего не показывается.'
+              : 'Только просмотр: токен персонажа правит контакты только своего персонажа.'}
+          </p>
 
-        <div className="form">
-          {поле('realName', 'Имя в реальной жизни', 'Иван Петров')}
-          {поле('phone', 'Телефон', '+7 999 123-45-67', 'tel')}
-          {поле('telegram', 'Телеграм', '@nick или t.me/nick')}
-          {поле('discord', 'Дискорд', 'ivan#1234 или ник')}
-        </div>
+          <div className="form">
+            {поле('realName', 'Имя в реальной жизни', 'Иван Петров')}
+            {поле('phone', 'Телефон', '+7 999 123-45-67', 'tel')}
+            {поле('telegram', 'Телеграм', '@nick или t.me/nick')}
+            {поле('discord', 'Дискорд', 'ivan#1234 или ник')}
+          </div>
 
-        <div className="form-actions">
-          {правый && (
-            <>
-              <button
-                className="btn"
-                onClick={() => {
-                  setCharContacts(char.id, undefined)
-                  onClose()
-                }}
-                disabled={пусто}
-              >
-                Очистить
+          <div className="form-actions">
+            {правый && (
+              <>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setCharContacts(char.id, undefined)
+                    onClose()
+                  }}
+                  disabled={пусто}
+                >
+                  Очистить
+                </button>
+                <button className="btn" onClick={onClose}>
+                  Отмена
+                </button>
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    setCharContacts(char.id, c)
+                    onClose()
+                  }}
+                >
+                  Сохранить
+                </button>
+              </>
+            )}
+            {!правый && (
+              <button className="btn primary" onClick={onClose} autoFocus>
+                Закрыть
               </button>
-              <button className="btn" onClick={onClose}>
-                Отмена
-              </button>
-              <button
-                className="btn primary"
-                onClick={() => {
-                  setCharContacts(char.id, c)
-                  onClose()
-                }}
-              >
-                Сохранить
-              </button>
-            </>
-          )}
-          {!правый && (
-            <button className="btn primary" onClick={onClose} autoFocus>
-              Закрыть
-            </button>
-          )}
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </Portal>
   )
 }

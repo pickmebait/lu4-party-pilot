@@ -16,6 +16,12 @@
  * точки прибавка линейная; после неё — квадратичная, поэтому каждый
  * следующий уровень даёт больше предыдущего. Для цельной брони безопасная
  * точка +4, для остального +3.
+ *
+ * SA и бонус +4 парного оружия — не сумма статов, а фиксированная надбавка
+ * по грейду. Внутри одного грейда SA — альтернативы для билда, а не повод
+ * ранжировать оружие: Focus, Critical Damage и Haste должны стоить одинаково.
+ * Иначе B-парное оружие с сильным SA обгоняет A-оружие только из-за веса
+ * текста эффекта, хотя грейд ниже.
  */
 
 import {
@@ -37,6 +43,8 @@ import { armorSetsOf, weaponSetsOf } from './slots'
 import {
   archetypeFor,
   armorFit,
+  canUseBow,
+  shieldPolicyFor,
   weaponFit,
   type Archetype,
   type ArmorKind,
@@ -120,7 +128,7 @@ export interface GearScoreResult {
   setEffectBonus: number
   setCompletionBonus: number
   setEnchantBonus: number
-  /** Минимальная заточка комплекта, по которой начислен бонус: 3…6. */
+  /** Минимальная заточка комплекта, по которой начислен бонус: 3…10. */
   setEnchantLevel: number | null
   /** SA, редкие эффекты, эпический бонус и бонусы заточки. */
   effectBonus: number
@@ -309,14 +317,20 @@ function medianForItem(
   const grade = gradeKey(item)
 
   if (kind === 'weapon') {
-    const stat = archetype.damage === 'magic' ? 'atkMag' : 'atkPhys'
     const weaponClass = item.weaponClass ?? '*'
-    return medianFor(ctx, ctx.medians.weapon, [
-      `weapon:${grade}:${weaponClass}:${stat}`,
-      `weapon:${grade}:*:${stat}`,
-      `weapon:*:${weaponClass}:${stat}`,
-      `weapon:*:*:${stat}`,
-    ])
+    const medianForStat = (stat: 'atkPhys' | 'atkMag') =>
+      medianFor(ctx, ctx.medians.weapon, [
+        `weapon:${grade}:${weaponClass}:${stat}`,
+        `weapon:${grade}:*:${stat}`,
+        `weapon:*:${weaponClass}:${stat}`,
+        `weapon:*:*:${stat}`,
+      ])
+    // Гибриду важен максимум из двух атак: и физ., и маг. оружие для него
+    // родное, поэтому знаменатель тоже должен быть максимальным.
+    if (archetype.damage === 'both') {
+      return Math.max(medianForStat('atkPhys'), medianForStat('atkMag'))
+    }
+    return medianForStat(archetype.damage === 'magic' ? 'atkMag' : 'atkPhys')
   }
 
   if (kind === 'shield') {
@@ -346,7 +360,9 @@ function medianForItem(
 
 function statValue(item: CatalogItem, kind: ItemKind, archetype: Archetype): number {
   if (kind === 'weapon') {
-    return archetype.damage === 'magic' ? (item.atkMag ?? 0) : (item.atkPhys ?? 0)
+    if (archetype.damage === 'magic') return item.atkMag ?? 0
+    if (archetype.damage === 'physical') return item.atkPhys ?? 0
+    return Math.max(item.atkPhys ?? 0, item.atkMag ?? 0)
   }
   if (kind === 'shield') return item.physDef ?? 0
   if (kind === 'jewelry') return jewelryValue(item)
@@ -404,6 +420,8 @@ type EffectStat =
   | 'mAtkPct'
   | 'pDefPct'
   | 'mDefPct'
+  | 'pDefFlat'
+  | 'mDefFlat'
   | 'atkSpdPct'
   | 'castSpdPct'
   | 'maxHpPct'
@@ -415,14 +433,27 @@ type EffectStat =
   | 'healing'
   | 'pCrit'
   | 'critDmgPct'
+  | 'critDmgFlat'
+  | 'mCritPct'
   | 'mCritDmgPct'
   | 'accuracy'
   | 'evasion'
+  | 'evasionPct'
   | 'speed'
   | 'resistPct'
   | 'resistFlat'
   | 'reusePct'
+  | 'castTimePct'
   | 'mpCostPct'
+  | 'mpCostPhysPct'
+  | 'hpRegenPct'
+  | 'incomingHealing'
+  | 'shieldBlockPct'
+  | 'reflectPct'
+  | 'magicBlockFlat'
+  | 'reflectMagicFlat'
+  | 'interruptResist'
+  | 'pAtkBowPct'
   | 'vampiricPct'
   | 'pvpDmgPct'
   | 'pvpDefPct'
@@ -434,13 +465,81 @@ interface EffectPattern {
   stat: EffectStat
   /** Номер группы с числом; по умолчанию первая. */
   valueGroup?: number
+  /** Имя стата, если оно зашито в регулярку, а не идёт отдельной группой. */
+  statName?: string
 }
 
 const EFFECT_PATTERNS: EffectPattern[] = [
+  // Русские бонусы комплектов и заточки (362/558 и 556).
+  { re: /Физ\.\s*Атк\.\s*при\s+использовании\s+лука\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'pAtkBowPct' },
+  { re: /Физ\.\s*Атк\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'pAtkPct' },
+  { re: /Маг\.\s*Атк\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mAtkPct' },
+  { re: /Физ\.\s*Защ\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'pDefPct' },
+  { re: /Физ\.\s*Защ\.\s*\+(\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'pDefFlat' },
+  { re: /Маг\.\s*Защ\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mDefPct' },
+  { re: /Маг\.\s*Защ\.\s*\+(\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'mDefFlat' },
+  { re: /Скор\.\s*Атк\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'atkSpdPct' },
+  { re: /Скор\.\s*Маг\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'castSpdPct' },
+  { re: /Макс\.\s*HP\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'maxHpPct' },
+  { re: /Макс\.\s*HP\s*([+-]\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'maxHpFlat' },
+  { re: /Макс\.\s*MP\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'maxMpPct' },
+  { re: /Макс\.\s*MP\s*([+-]\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'maxMpFlat' },
+  { re: /Бонус\s+восстановления\s+HP\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'hpRegenPct' },
+  { re: /Бонус\s+восстановления\s+MP\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mpRegenPct' },
+  { re: /Бонус\s+восстановления\s+MP\s*\+(\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'mpRegenFlat' },
+  { re: /Регенерация\s+MP\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'mpRegenFlat' },
+  { re: /Скор\.\s+Восстановления\s+MP\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'mpRegenFlat' },
+  { re: /Сила\s+(?:исходящего\s+)?лечения\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'healing' },
+  { re: /Мощность\s+входящего\s+лечения\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'incomingHealing' },
+  { re: /Шанс\s+Физ\.\s*Крит\.\s*Атк\.\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'pCrit' },
+  { re: /Сила\s+Физ\.\s*Крит\.\s*Атк\.\s*\+(\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'critDmgFlat' },
+  { re: /Сила\s+Физ\.\s*Крит\.\s*Атк\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'critDmgPct' },
+  { re: /Шанс\s+Маг\.\s*Крит\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mCritPct' },
+  { re: /Сила\s+Маг\.\s*Крит\.\s*Атк\.\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mCritDmgPct' },
+  { re: /Точность\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'accuracy' },
+  { re: /Уклонение\s+от\s+физ\.\s+умений\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'evasionPct' },
+  { re: /Шанс\s+Уворота\s+от\s+[^+]+?\+\s*(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'evasionPct' },
+  { re: /Уклонение\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'evasion' },
+  { re: /Скорость\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'speed' },
+  {
+    re: /Сопротивление\s+[^+]+?\+\s*(\d+(?:[.,]\d+)?)\s*%/gi,
+    stat: 'resistPct',
+  },
+  { re: /(\d+(?:[.,]\d+)?)%\s+защиты\s+от\s+кровотечения/gi, stat: 'resistPct' },
+  { re: /Расход\s+MP\s+Маг\.\s+умений\s*([+-]\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mpCostPct' },
+  {
+    re: /Потребление\s+MP\s+Магических\s+умений\s*([+-]\d+(?:[.,]\d+)?)\s*%/gi,
+    stat: 'mpCostPct',
+  },
+  { re: /Расход\s+MP\s+Физ\.\s+умений\s*([+-]\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mpCostPhysPct' },
+  { re: /Время\s+применения\s+умений\s*([+-]\d+(?:[.,]\d+)?)\s*%/gi, stat: 'reusePct' },
+  {
+    re: /Шанс\s+прерывания\s+чтения\s+заклинания\s*-\s*(\d+(?:[.,]\d+)?)/gi,
+    stat: 'interruptResist',
+  },
+  { re: /Блок\s+Магии\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'magicBlockFlat' },
+  { re: /Отражение\s+Магии\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'reflectMagicFlat' },
+  {
+    re: /Отражение\s+(?:любого\s+(?:полученного\s+)?)?урона\s*\+(\d+(?:[.,]\d+)?)\s*%/gi,
+    stat: 'reflectPct',
+  },
+  { re: /Шанс\s+Блока\s+Щитом\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'shieldBlockPct' },
+  { re: /Эффект\s+Ярости\s+Вампира\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'vampiricPct' },
+  { re: /Лимит\s+веса\s*\+(\d+(?:[.,]\d+)?)\s*%?/gi, stat: 'weight' },
+  { re: /СИЛ(?:\s*\(STR\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'STR' },
+  { re: /ВЫН(?:\s*\(CON\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'CON' },
+  { re: /ЛВК(?:\s*\(DEX\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'DEX' },
+  { re: /ИНТ(?:\s*\(INT\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'INT' },
+  { re: /МДР(?:\s*\(WIT\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'WIT' },
+  { re: /ДУХ(?:\s*\(MEN\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'MEN' },
+
+  // Английские бонусы SA, редких вещей и оружия.
   { re: /P\.\s*Atk\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pAtkPct' },
   { re: /M\.\s*Atk\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mAtkPct' },
   { re: /P\.\s*Def\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pDefPct' },
+  { re: /P\.\s*Def\.\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'pDefFlat' },
   { re: /M\.\s*Def\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mDefPct' },
+  { re: /M\.\s*Def\.\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'mDefFlat' },
   { re: /Atk\.\s*Spd\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'atkSpdPct' },
   { re: /Cast(?:ing)?\.?\s*Spd\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'castSpdPct' },
   { re: /Max\s*HP\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'maxHpPct' },
@@ -451,6 +550,7 @@ const EFFECT_PATTERNS: EffectPattern[] = [
   { re: /MP\s*Regeneration\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'mpRegenFlat' },
   { re: /Healing\s*Power\s*\+(\d+(?:\.\d+)?)/gi, stat: 'healing' },
   { re: /P\.\s*Crit\.\s*Rate\s*\+(\d+(?:\.\d+)?)/gi, stat: 'pCrit' },
+  { re: /P\.\s*Crit\.\s*Damage\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'critDmgFlat' },
   { re: /M\.\s*Crit\.\s*Damage\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mCritDmgPct' },
   { re: /(?<!M\.\s)Crit\.\s*Damage\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'critDmgPct' },
   { re: /Accuracy\s*\+(\d+(?:\.\d+)?)/gi, stat: 'accuracy' },
@@ -468,6 +568,30 @@ const EFFECT_PATTERNS: EffectPattern[] = [
     re: /Increases\s+[A-Za-z ]+?\s+resistances?\s+by\s+(\d+(?:\.\d+)?)\s*%/gi,
     stat: 'resistPct',
   },
+  {
+    re: /Resistance\s+to\s+magic\s+damage\s*\+(\d+(?:\.\d+)?)/gi,
+    stat: 'magicBlockFlat',
+  },
+  {
+    re: /Magic\s+Block\s+Chance\s*\+(\d+(?:\.\d+)?)/gi,
+    stat: 'magicBlockFlat',
+  },
+  {
+    re: /Shield\s+Block\s+(?:Rate|Chance)\s*\+(\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'shieldBlockPct',
+  },
+  {
+    re: /Reflect\s+(\d+(?:\.\d+)?)\s*%\s+(?:of\s+)?(?:melee\s+)?damage/gi,
+    stat: 'reflectPct',
+  },
+  {
+    re: /HP\s+Recovery\s+Rate\s*\+(\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'hpRegenPct',
+  },
+  {
+    re: /Healing\s+Efficiency\s*\+(\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'incomingHealing',
+  },
   { re: /resistance\s+to\s+all\s+6\s+elements\s+by\s+(\d+(?:\.\d+)?)/gi, stat: 'resistFlat' },
   { re: /Damage\s+in\s+PvP\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pvpDmgPct' },
   { re: /PvP\s+Damage\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pvpDmgPct' },
@@ -483,9 +607,14 @@ const EFFECT_PATTERNS: EffectPattern[] = [
   { re: /(STR|DEX|CON|INT|WIT|MEN)\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 2 },
 ]
 
-function pointsFor(stat: EffectStat, value: number, archetype: Archetype): number {
-  const physical = archetype.damage === 'physical'
-  const magic = archetype.damage === 'magic'
+function pointsFor(
+  stat: EffectStat,
+  value: number,
+  archetype: Archetype,
+  shieldActive: boolean,
+): number {
+  const physical = archetype.damage !== 'magic'
+  const magic = archetype.damage !== 'physical'
 
   switch (stat) {
     case 'pAtkPct':
@@ -496,6 +625,10 @@ function pointsFor(stat: EffectStat, value: number, archetype: Archetype): numbe
       return value * 6
     case 'mDefPct':
       return value * 6
+    case 'pDefFlat':
+      return value * 0.4
+    case 'mDefFlat':
+      return value * 0.4
     case 'atkSpdPct':
       return value * (physical ? 12 : 2)
     case 'castSpdPct':
@@ -511,17 +644,27 @@ function pointsFor(stat: EffectStat, value: number, archetype: Archetype): numbe
     case 'mpRegenPct':
     case 'mpRegenFlat':
       return value * 2
+    case 'hpRegenPct':
+      return value * 2
     case 'healing':
       return archetype.healer ? value : 0
+    case 'incomingHealing':
+      return value * 2
     case 'pCrit':
       return value * (physical ? 4 : 1)
     case 'critDmgPct':
       return value * (physical ? 4 : 2)
+    case 'critDmgFlat':
+      return value * (physical ? 1 : 0.5)
+    case 'mCritPct':
+      return value * (magic ? 4 : 1)
     case 'mCritDmgPct':
       return value * (magic ? 4 : 1)
     case 'accuracy':
     case 'evasion':
       return value
+    case 'evasionPct':
+      return value * 3
     case 'speed':
       return value * 2
     case 'resistPct':
@@ -530,8 +673,23 @@ function pointsFor(stat: EffectStat, value: number, archetype: Archetype): numbe
       return value * 6
     case 'reusePct':
       return -value * 2
+    case 'castTimePct':
+      return -value * (magic ? 4 : 1)
     case 'mpCostPct':
       return magic ? -value * 2 : 0
+    case 'mpCostPhysPct':
+      return -value * (physical ? 2 : 0.5)
+    case 'shieldBlockPct':
+      return shieldActive ? value * 2 : 0
+    case 'reflectPct':
+      return value * 3
+    case 'magicBlockFlat':
+    case 'reflectMagicFlat':
+      return value * 2
+    case 'interruptResist':
+      return value * 2
+    case 'pAtkBowPct':
+      return value * (canUseBow(archetype) ? 8 : 1)
     case 'vampiricPct':
       return physical ? value * 4 : 0
     case 'pvpDmgPct':
@@ -547,27 +705,29 @@ function pointsFor(stat: EffectStat, value: number, archetype: Archetype): numbe
 }
 
 function statPoints(stat: string, value: number, archetype: Archetype): number {
+  const physical = archetype.damage !== 'magic'
+  const magic = archetype.damage !== 'physical'
   const weight =
     stat === 'STR'
-      ? archetype.damage === 'physical'
+      ? physical
         ? 6
         : 1
       : stat === 'DEX'
-        ? archetype.damage === 'physical'
+        ? physical
           ? 6
           : 2
         : stat === 'CON'
           ? 4
           : stat === 'INT'
-            ? archetype.damage === 'magic'
+            ? magic
               ? 6
               : 1
             : stat === 'WIT'
-              ? archetype.damage === 'magic'
+              ? magic
                 ? 6
                 : 1
               : stat === 'MEN'
-                ? archetype.damage === 'magic'
+                ? magic
                   ? 5
                   : 3
                 : 0
@@ -581,11 +741,26 @@ function statPoints(stat: string, value: number, archetype: Archetype): number {
  */
 const effectCache = new Map<string, number>()
 
+const toNumber = (value: string | undefined): number => Number(String(value ?? '').replace(',', '.'))
+
 /** Переводит текстовый бонус в очки GS. Неизвестные эффекты дают 0. */
-export function effectPoints(text: string, archetype: Archetype): number {
+export function effectPoints(
+  text: string,
+  archetype: Archetype,
+  shieldActive = false,
+): number {
   if (!text) return 0
 
-  const key = `${archetype.damage}|${archetype.healer ? 1 : 0}|${text}`
+  const key = [
+    archetype.damage,
+    archetype.healer ? 1 : 0,
+    shieldActive ? 1 : 0,
+    archetype.weapons.join(','),
+    archetype.anyWeapon ? 1 : 0,
+    archetype.anyPhysicalWeapon ? 1 : 0,
+    archetype.anyMagicWeapon ? 1 : 0,
+    text,
+  ].join('|')
   const cached = effectCache.get(key)
   if (cached !== undefined) return cached
 
@@ -600,14 +775,14 @@ export function effectPoints(text: string, archetype: Archetype): number {
   for (const pattern of EFFECT_PATTERNS) {
     for (const match of text.matchAll(pattern.re)) {
       if (pattern.stat === 'stat') {
-        const stat = match[1]?.toUpperCase()
-        const value = Number(match[2])
+        const stat = (pattern.statName ?? match[1])?.toUpperCase()
+        const value = toNumber(pattern.statName ? match[pattern.valueGroup ?? 1] : match[2])
         if (stat && Number.isFinite(value)) total += statPoints(stat, value, archetype)
         continue
       }
 
-      const value = Number(match[pattern.valueGroup ?? 1])
-      if (Number.isFinite(value)) total += pointsFor(pattern.stat, value, archetype)
+      const value = toNumber(match[pattern.valueGroup ?? 1])
+      if (Number.isFinite(value)) total += pointsFor(pattern.stat, value, archetype, shieldActive)
     }
   }
   const points = Math.round(total)
@@ -633,14 +808,47 @@ function rareEffectFor(item: CatalogItem, armorKind: ArmorKind | undefined) {
   return match ?? effects[0]
 }
 
+/**
+ * Цена одного SA по грейду оружия.
+ *
+ * 240 — это цена SA на A-оружии: примерно столько же, сколько давал сильный
+ * A-SA в прежней таблице (Focus +65, Critical Damage +240). Дальше бонус
+ * масштабируется тем же GRADE_FACTOR, что и база: B — 180, C — 120, D — 72.
+ * Для чужого класса бонус режет weaponFit, иначе маг получал бы полную цену
+ * за меч, которым не пользуется.
+ */
+const SA_BONUS = 240
+
+function saBonus(item: CatalogItem, archetype: Archetype): number {
+  const factor = GRADE_FACTOR[gradeKey(item)] ?? 0.1
+  const fit = item.slot === 'r_hand' ? weaponFit(archetype, item) : 1
+  return Math.round(SA_BONUS * factor * fit)
+}
+
+/** Дополнительный PvP-бонус в описании заточки парного оружия. */
+function pvpBonusPoints(text: string, archetype: Archetype): number {
+  let total = 0
+  for (const match of text.matchAll(
+    /(?:Damage\s+in\s+PvP|PvP\s+Damage)\s*\+(\d+(?:[.,]\d+)?)\s*%/gi,
+  )) {
+    total += pointsFor('pvpDmgPct', toNumber(match[1]), archetype, false)
+  }
+  return total
+}
+
 function effectParts(
   entry: SlotEntry,
   item: CatalogItem,
   archetype: Archetype,
   armorKind: ArmorKind | undefined,
+  shieldActive: boolean,
 ): GearScoreEffect[] {
   const parts: GearScoreEffect[] = []
-  const add = (label: string, text: string | undefined, points = effectPoints(text ?? '', archetype)) => {
+  const add = (
+    label: string,
+    text: string | undefined,
+    points = effectPoints(text ?? '', archetype, shieldActive),
+  ) => {
     if (points !== 0) parts.push({ label, points })
   }
 
@@ -653,7 +861,9 @@ function effectParts(
     const sa =
       item.saEffects?.find((effect) => effect.name === entry.sa) ??
       (item.saEffects?.length === 1 ? item.saEffects[0] : null)
-    if (sa) add(`SA ${sa.name ?? ''}`.trim(), sa.description)
+    // Все SA одного грейда стоят одинаково: это альтернативы для билда,
+    // а не разные по силе свойства оружия.
+    if (sa) add(`SA ${sa.name ?? ''}`.trim(), undefined, saBonus(item, archetype))
   }
   if (entry.rare) {
     // В базе хранится только флаг. Вариант брони берём с надетого доспеха.
@@ -663,14 +873,17 @@ function effectParts(
   if (item.epicBonus) add('эпический', item.epicBonus.description)
 
   /*
-   * Бонус заточки парного оружия открывается на +4 и считается как SA:
-   * с этого уровня он входит в GS целиком. Это осознанный скачок — вещь
-   * получила новое свойство, а не просто прибавку к статам.
+   * Бонус заточки парного оружия открывается на +4 и по цене равен одному
+   * SA того же грейда. Это осознанный скачок — вещь получила новое
+   * свойство, а не просто прибавку к статам. Грейд масштабирует и его:
+   * B+4 не должен обгонять A-оружие с SA. Если в описании есть отдельный
+   * PvP-бонус, он добавляется сверху — как общий SA у обычного оружия.
    */
   const mod = clamp(entry.mod ?? 0, 0, MAX_MOD)
   for (const bonus of item.enchantBonuses ?? []) {
     if (mod < bonus.mod) continue
-    add(`заточка +${bonus.mod}`, bonus.description)
+    const points = saBonus(item, archetype) + pvpBonusPoints(bonus.description, archetype)
+    add(`заточка +${bonus.mod}`, undefined, points)
   }
 
   return parts
@@ -685,32 +898,24 @@ function setFit(type: ArmorKind | undefined, archetype: Archetype): number {
 
 /*
  * Полный комплект ценится выше разрозненных вещей: за сбор всех частей
- * даётся процент от базы, а за одновременную заточку — ещё один процент.
+ * даётся процент от базы, а за одновременную заточку — бонусы из таблиц 556.
  *
- * Бонус заточки считается по самой слабой части: одна часть на +4, а
- * остальные на +6 — это бонус уровня +4. Выше +6 бонус не растёт.
+ * Обязательные части и щит разделены: щит не нужен для полного комплекта,
+ * иначе двуручные классы никогда бы его не собрали. Его бонусы работают
+ * только когда щит комплекта действительно надет.
+ *
+ * Бонус заточки берётся по самой слабой части: одна часть на +4, а
+ * остальные на +6 — это бонус уровня +4. На +6 статы фиксируются, но HP
+ * продолжает расти до +10, поэтому таблица хранит все восемь строк.
  */
 const SET_COMPLETION_RATE = 0.08
-const SET_ENCHANT_RATE: Record<number, number> = {
-  3: 0.03,
-  4: 0.05,
-  5: 0.075,
-  6: 0.1,
-}
-
-function setEnchantTier(level: number): number {
-  if (level >= 6) return 6
-  if (level >= 5) return 5
-  if (level >= 4) return 4
-  if (level >= 3) return 3
-  return 0
-}
 
 function completeSetBonus(
   slots: Partial<Record<SlotKey, (SlotEntry | null)[]>>,
   archetype: Archetype,
   ctx: CatalogContext,
   base: number,
+  shieldActive: boolean,
 ): SetScore {
   const empty: SetScore = {
     points: 0,
@@ -738,11 +943,17 @@ function completeSetBonus(
     if (!set.pieces.length || !set.pieces.every((id) => mods.has(id))) continue
 
     const fit = setFit(set.type, archetype)
-    const effect = effectPoints((set.bonuses ?? []).join(' '), archetype) * fit
+    let effect = effectPoints((set.bonuses ?? []).join(' '), archetype, shieldActive) * fit
+    // Бонусы щита комплекта работают, только когда щит реально считается:
+    // при кинжале — лишь редкий, без щита — никогда.
+    if (shieldActive && set.shieldPiece && set.shieldBonuses?.length && mods.has(set.shieldPiece)) {
+      effect += effectPoints(set.shieldBonuses.join(' '), archetype, shieldActive) * fit
+    }
     const completion = base * SET_COMPLETION_RATE * fit
     const minMod = Math.min(...set.pieces.map((id) => mods.get(id) ?? 0))
-    const tier = setEnchantTier(minMod)
-    const enchant = tier > 0 ? base * SET_ENCHANT_RATE[tier] * fit : 0
+    const level = clamp(Math.floor(minMod), 0, MAX_MOD)
+    const row = level >= 3 ? set.setEnchant?.find((entry) => entry.mod === level) : undefined
+    const enchant = row ? effectPoints(row.bonuses.join(' '), archetype, shieldActive) * fit : 0
     const points = effect + completion + enchant
 
     if (points > best.points) {
@@ -751,7 +962,7 @@ function completeSetBonus(
         effect,
         completion,
         enchant,
-        enchantLevel: tier > 0 ? tier : null,
+        enchantLevel: row ? level : null,
         name: set.name,
       }
     }
@@ -789,10 +1000,21 @@ function scoreCombination(
   const shieldEntry = twoHanded ? null : firstEntry(slots.lhand)
   const shield = itemOf(shieldEntry, ctx)
 
+  /*
+   * Щит зависит от оружия, а не от класса:
+   *   - двуручное и парное занимают обе руки — щита нет;
+   *   - обычное одноручное требует щит, иначе слот остаётся нулевым;
+   *   - с кинжалом щит необязателен, но считается только редкий.
+   */
+  const shieldPolicy = shieldPolicyFor(weapon)
+  const isShield = Boolean(shield && shield.slot === 'l_hand')
+  const shieldSlotCounts =
+    shieldPolicy === 'required' || (shieldPolicy === 'optional-rare' && Boolean(shieldEntry?.rare))
+  const shieldActive = shieldSlotCounts && isShield
+
   const archetype = archetypeFor(input.cls, {
     weapon,
     armor: chest,
-    shield: Boolean(shield && shield.slot === 'l_hand' && !shieldEntry?.spans),
   })
 
   const contributions: Contribution[] = []
@@ -831,10 +1053,10 @@ function scoreCombination(
     weapon ? [weapon.name] : [],
   )
 
-  // Щит. У двуручного оружия левая рука занята им же, поэтому вес щита
-  // не добавляется. У класса без щита его тоже нет.
-  if (archetype.shield && !twoHanded) {
-    const isShield = Boolean(shield && shield.slot === 'l_hand')
+  // Щит. При обязательном щите вес остаётся даже без вещи: так видно,
+  // что комплект неполный. Необязательный щит с кинжалом весит только
+  // в редком варианте, иначе не влияет на GS вообще.
+  if (shieldSlotCounts) {
     add(
       'shield',
       'Щит',
@@ -897,10 +1119,13 @@ function scoreCombination(
   const normalized = denominator > 0 ? (1000 * numerator) / denominator : 0
   const enchantTotal = contributions.reduce((sum, item) => sum + item.enchant, 0)
   const base = normalized + enchantTotal
-  const set = completeSetBonus(slots, archetype, ctx, base)
+  const set = completeSetBonus(slots, archetype, ctx, base, shieldActive)
 
   const effects: GearScoreEffect[] = []
   for (const key of SLOT_KEYS) {
+    // Нераркий щит с кинжалом и щит при двуручном оружии не дают эффектов:
+    // иначе GS менялся бы от вещи, которая в расчёт не входит.
+    if (key === 'lhand' && !shieldActive) continue
     for (const entry of slots[key] ?? []) {
       // Копия многослотового предмета помечена spans и не даёт эффектов
       // второй раз. Две одинаковые серьги — наоборот, две настоящие вещи:
@@ -908,7 +1133,7 @@ function scoreCombination(
       if (!entry || entry.spans) continue
       const item = ctx.itemsById.get(entry.itemId)
       if (!item) continue
-      for (const part of effectParts(entry, item, archetype, armorKind)) {
+      for (const part of effectParts(entry, item, archetype, armorKind, shieldActive)) {
         effects.push({ label: `${item.name}: ${part.label}`, points: part.points })
       }
     }

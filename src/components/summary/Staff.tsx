@@ -238,12 +238,17 @@ function ЛентаРеспавнов({
   )
   const { data, loading, error } = useRaids(естьОтметки)
   const теперь = сейчас.getTime()
+  const скрытые = useMemo(
+    () => new Set(db.raids.queueHidden),
+    [db.raids.queueHidden],
+  )
 
   const очереди = useMemo(() => {
     const bosses = data?.bosses ?? []
     const строки: СтрокаРеспавна[] = []
     for (const boss of bosses) {
       if (boss.respawn?.type !== 'interval') continue
+      if (скрытые.has(String(boss.id))) continue
       const kill = lastRaidKill(db.raids.kills[String(boss.id)])
       if (!kill) continue
       const ts = Date.parse(kill.ts)
@@ -259,7 +264,7 @@ function ЛентаРеспавнов({
       waiting: ordered.filter((row) => row.status.kind === 'waiting'),
       overdue: ordered.filter((row) => row.status.kind === 'overdue'),
     }
-  }, [data, db.raids.kills, теперь])
+  }, [data, db.raids.kills, скрытые, теперь])
 
   const будущие = [...очереди.open, ...очереди.waiting]
   const вПрайм = будущие.filter((row) => raidWindowHitsPrime(row.status.window, прайм)).length

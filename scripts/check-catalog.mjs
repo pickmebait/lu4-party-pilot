@@ -226,6 +226,45 @@ for (const набор of каталог.sets ?? []) {
   for (const id of набор.pieces) {
     if (!поId.has(id)) ошибка(`в комплекте ${набор.id} нет предмета ${id}`)
   }
+
+  // Щит — необязательная часть: он не должен попадать в pieces, иначе
+  // двуручные классы никогда не соберут комплект.
+  if (набор.shieldPiece !== undefined) {
+    const щит = поId.get(набор.shieldPiece)
+    if (!щит) ошибка(`в комплекте ${набор.id} нет щита ${набор.shieldPiece}`)
+    else if (щит.armorItemType !== 'shield') {
+      ошибка(`в комплекте ${набор.id} shieldPiece ${набор.shieldPiece} — не щит`)
+    }
+    if (набор.pieces.includes(набор.shieldPiece)) {
+      ошибка(`щит ${набор.shieldPiece} входит в обязательные части ${набор.id}`)
+    }
+    if (!набор.shieldBonuses?.length) {
+      ошибка(`у комплекта ${набор.id} есть щит, но нет shieldBonuses`)
+    }
+  } else if (набор.shieldBonuses?.length) {
+    ошибка(`у комплекта ${набор.id} есть shieldBonuses, но нет shieldPiece`)
+  }
+
+  if (набор.setEnchant !== undefined) {
+    if (!['D', 'C', 'B', 'A'].includes(набор.grade)) {
+      ошибка(`заточка комплекта ${набор.id} у грейда ${набор.grade}`)
+    }
+    if (!Array.isArray(набор.setEnchant) || набор.setEnchant.length !== 8) {
+      ошибка(`у комплекта ${набор.id} не восемь строк заточки`)
+    } else {
+      const моды = new Set()
+      for (const э of набор.setEnchant) {
+        if (!Number.isInteger(э.mod) || э.mod < 3 || э.mod > 10) {
+          ошибка(`плохой мод заточки ${э.mod} у ${набор.id}`)
+        }
+        if (моды.has(э.mod)) ошибка(`повтор мода заточки ${э.mod} у ${набор.id}`)
+        моды.add(э.mod)
+        if (!Array.isArray(э.bonuses) || !э.bonuses.length) {
+          ошибка(`пустая заточка +${э.mod} у ${набор.id}`)
+        }
+      }
+    }
+  }
 }
 
 // Итоги

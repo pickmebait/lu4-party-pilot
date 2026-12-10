@@ -55,10 +55,10 @@ import {
   clearRaidKillOurs,
   markRaidKill,
   recalcRaidWindows,
-  removeLastRaidKill,
   removeRaidKillAt,
   setRaidAccount,
   setRaidKillOurs,
+  setRaidQueueHidden,
   toggleRaidFavorite,
   useDb,
 } from '@/lib/store'
@@ -128,15 +128,15 @@ const CHRONICLE_MODAL_SIZES = [5, 10, 20] as const
 const CHRONICLE_HOUR = 3_600_000
 
 /** Вкладки карточки: досье не растёт в высоту, а листается разделами. */
-type RaidCardTab = 'respawn' | 'drops' | 'skills' | 'about'
+type RaidCardTab = 'respawn' | 'history' | 'drops' | 'skills' | 'about'
 
 /** Вкладки окна «Вся хроника»: записи и сводный дроп. */
 type ChronicleTab = 'all' | 'ours' | 'drop'
 
-/** Удаление отметки: конкретной записи или последней у босса. */
+/** Удаление конкретной отметки из истории босса. */
 interface KillDeleteTarget {
   boss: RaidBoss
-  kill: RaidKill | null
+  kill: RaidKill
 }
 
 /** Прицел для быстрой отметки убийства в ростре. */
@@ -1754,6 +1754,10 @@ export function RaidsView() {
   const kills = db.raids.kills
   const accounts = db.raids.accounts
   const favoriteSet = useMemo(() => new Set(db.raids.favorites), [db.raids.favorites])
+  const queueHiddenSet = useMemo(
+    () => new Set(db.raids.queueHidden),
+    [db.raids.queueHidden],
+  )
 
   const selected = bosses.find((boss) => boss.id === selectedId) ?? bosses[0] ?? null
 
@@ -1773,8 +1777,15 @@ export function RaidsView() {
       )
     }
 
+    /*
+     * Скрытые из очереди остаются в статусах и карточке — у них просто нет
+     * строки в очереди. История убийств при этом не теряется.
+     */
     const tracked = bosses.filter(
-      (boss) => boss.respawn?.type === 'interval' && statuses.get(boss.id)?.kill != null,
+      (boss) =>
+        boss.respawn?.type === 'interval' &&
+        statuses.get(boss.id)?.kill != null &&
+        !queueHiddenSet.has(String(boss.id)),
     )
 
     const queue = raidQueueOrder(
@@ -1793,7 +1804,7 @@ export function RaidsView() {
       open: tracked.filter((boss) => statuses.get(boss.id)?.kind === 'open'),
       waiting: queue.filter((row) => row.status.kind === 'waiting'),
     }
-  }, [bosses, kills, now])
+  }, [bosses, kills, now, queueHiddenSet])
 
   /*
    * Масштаб очереди. Счётчики считаются для всех четырёх видов сразу: они
@@ -2042,7 +2053,10 @@ export function RaidsView() {
   const chronicleGrow = Math.max(1, chronicleRows.length) * 43
 
   const mapCount = bosses.filter((boss) => boss.map?.point).length
-  const intervalCount = bosses.filter((boss) => boss.respawn?.type === 'interval').length
+  const intervalCount = bosses.filter(
+    (boss) =>
+      boss.respawn?.type === 'interval' && !queueHiddenSet.has(String(boss.id)),
+  ).length
   const nearest = derived.waiting[0] ?? null
   const soonCount = derived.waiting.filter(
     (row) => row.status.window !== null && row.status.window.start <= now + CHRONICLE_HOUR,
@@ -2851,6 +2865,15 @@ export function RaidsView() {
                     <button
                       type="button"
                       role="tab"
+                      aria-selected={cardTab === 'history'}
+                      className={cardTab === 'history' ? 'on' : ''}
+                      onClick={() => setCardTab('history')}
+                    >
+                      История <span>{bossKills.length}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
                       aria-selected={cardTab === 'drops'}
                       className={cardTab === 'drops' ? 'on' : ''}
                       onClick={() => setCardTab('drops')}
@@ -2911,6 +2934,21 @@ export function RaidsView() {
                             </p>
                           )}
 
+                          {queueHiddenSet.has(String(selected.id)) && (
+                            <p className="raids-queue-hidden-note">
+                              Босс убран из очереди респауна. История убийств сохранена.
+                              {canEditParty && (
+                                <button
+                                  type="button"
+                                  className="link-btn"
+                                  onClick={() => setRaidQueueHidden(selected.id, false)}
+                                >
+                                  вернуть в очередь
+                                </button>
+                              )}
+                            </p>
+                          )}
+
                           {bossKills.length > 0 && (
                             <div className="raids-kill-log">
                               <span>последние:</span>
@@ -2920,15 +2958,13 @@ export function RaidsView() {
                                 .map((kill) => (
                                   <b key={kill.ts}>{raidDateTime(Date.parse(kill.ts))}</b>
                                 ))}
-                              {canEditParty && (
-                                <button
-                                  type="button"
-                                  className="link-btn"
-                                  onClick={() => setKillToDelete({ boss: selected, kill: null })}
-                                >
-                                  снять
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                className="link-btn"
+                                onClick={() => setCardTab('history')}
+                              >
+                                вся история · {bossKills.length}
+                              </button>
                             </div>
                           )}
                         </div>
@@ -3008,6 +3044,82 @@ export function RaidsView() {
                             </>
                           )}
                         </div>
+                      </div>
+                    )}
+
+                    {cardTab === 'history' && (
+                      <div className="raids-tab-section">
+                        <div className="raids-label">
+                          История убийств <span>{bossKills.length}</span>
+                        </div>
+                        {bossKills.length === 0 ? (
+                          <div className="raids-chronicle-empty">
+                            У этого босса ещё нет отметок. История появится после первого
+                            убийства.
+                          </div>
+                        ) : (
+                          <div className="raids-boss-history">
+                            {[...bossKills].reverse().map((kill) => {
+                              const ts = Date.parse(kill.ts)
+                              const own = kill.ours === true
+                              const drops = own ? raidKillDrops(kill) : []
+                              return (
+                                <div
+                                  key={kill.ts}
+                                  className={`raids-boss-history-row${own ? ' ours' : ''}`}
+                                  title={
+                                    own
+                                      ? `Наше убийство${drops.length ? ` · ${dropLine(drops, 8)}` : ' · без дропа'}`
+                                      : 'Запись хроники'
+                                  }
+                                >
+                                  <span className="raids-boss-history-date">
+                                    {raidDateTime(ts)}
+                                  </span>
+                                  <span className="raids-boss-history-kind">
+                                    {own
+                                      ? drops.length
+                                        ? `наше · ${drops.length} ${plural(drops.length, 'предмет', 'предмета', 'предметов')}`
+                                        : 'наше · без дропа'
+                                      : 'запись хроники'}
+                                  </span>
+                                  <DropStrip drops={drops} max={8} />
+                                  <span className="raids-chronicle-actions">
+                                    <button
+                                      type="button"
+                                      className={`raids-icon-btn ours${own ? ' on' : ''}`}
+                                      title={
+                                        own
+                                          ? 'Изменить отметку «убит нами» и дроп'
+                                          : 'Убит нами — указать дроп'
+                                      }
+                                      aria-label={`Убит нами: ${selected.name}`}
+                                      aria-pressed={own}
+                                      disabled={!canEditParty}
+                                      onClick={() => setOursKill({ boss: selected, kill })}
+                                    >
+                                      <TrophyIcon />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="raids-icon-btn del"
+                                      title="Удалить отметку"
+                                      aria-label={`Удалить отметку: ${selected.name}`}
+                                      disabled={!canEditParty}
+                                      onClick={() => setKillToDelete({ boss: selected, kill })}
+                                    >
+                                      ×
+                                    </button>
+                                  </span>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )}
+                        <p className="raids-note raids-history-note">
+                          Убрать босса из очереди можно кнопкой × в очереди — история
+                          убийств при этом останется.
+                        </p>
                       </div>
                     )}
 
@@ -3284,12 +3396,12 @@ export function RaidsView() {
                               <button
                                 type="button"
                                 className="raids-icon-btn del"
-                                title="Удалить последнюю отметку"
-                                aria-label={`Удалить последнюю отметку: ${boss.name}`}
+                                title="Убрать из очереди"
+                                aria-label={`Убрать из очереди: ${boss.name}`}
                                 disabled={!canEditParty}
                                 onClick={(event) => {
                                   event.stopPropagation()
-                                  setKillToDelete({ boss, kill: null })
+                                  setRaidQueueHidden(boss.id, true)
                                 }}
                                 onKeyDown={(event) => event.stopPropagation()}
                               >
@@ -3514,26 +3626,14 @@ export function RaidsView() {
       )}
       {killToDelete && (
         <ConfirmModal
-          заголовок={
-            killToDelete.kill
-              ? `Удалить отметку «${killToDelete.boss.name}» от ${raidDateTime(
-                  Date.parse(killToDelete.kill.ts),
-                )}?`
-              : `Удалить отметку «${killToDelete.boss.name}»?`
-          }
-          текст={
-            killToDelete.kill
-              ? 'Эта отметка исчезнет из хроники. Если она последняя, окно респауна пересчитается по предыдущей отметке или пропадёт.'
-              : 'Последняя отметка убийства исчезнет из очереди и хроники. Окно респауна пересчитается по предыдущей отметке или пропадёт.'
-          }
+          заголовок={`Удалить отметку «${killToDelete.boss.name}» от ${raidDateTime(
+            Date.parse(killToDelete.kill.ts),
+          )}?`}
+          текст="Эта отметка исчезнет из хроники. Если она последняя, окно респауна пересчитается по предыдущей отметке или пропадёт."
           кнопка="Удалить отметку"
           пауза={0}
           onConfirm={() => {
-            if (killToDelete.kill) {
-              removeRaidKillAt(killToDelete.boss.id, killToDelete.kill.ts)
-            } else {
-              removeLastRaidKill(killToDelete.boss.id)
-            }
+            removeRaidKillAt(killToDelete.boss.id, killToDelete.kill.ts)
             setKillToDelete(null)
           }}
           onCancel={() => setKillToDelete(null)}

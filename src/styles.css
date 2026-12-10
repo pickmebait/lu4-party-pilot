@@ -2986,7 +2986,7 @@ main {
   --mx-id: 270px;
   --mx-role: 66px;
   --mx-class: 136px;
-  --mx-gear: minmax(455px, 560px);
+  --mx-gear: minmax(573px, 678px);
   --mx-count: 50px;
   --mx-links: 92px;
   --mx-pa: 76px;
@@ -3040,7 +3040,7 @@ main {
     var(--mx-count) var(--mx-links) var(--mx-pa);
   gap: 10px;
   justify-content: space-between;
-  min-width: 1205px;
+  min-width: 1323px;
 }
 
 /* --------------------------------------------------------- шапка таблицы */
@@ -3383,6 +3383,22 @@ main {
 .mx-group.armor .mx-slots,
 .mx-group.jewelry .mx-slots {
   grid-template-columns: repeat(5, var(--mx-cell));
+}
+
+/* Три краски — отдельная группа после бижутерии, в том же размере ячеек. */
+.mx-group.tattoo .mx-slots {
+  grid-template-columns: repeat(3, var(--mx-cell));
+}
+
+.tattoo-mx-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.tattoo-mx-fallback {
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* Пустая ячейка в просмотре: место видно, действия нет. */
@@ -4615,8 +4631,13 @@ a.mx-link:hover {
   display: block;
 }
 
+/*
+ * Промежуток между блоками задаёт gap самого .gear-stack: margin-top здесь
+ * только удваивал отступ. После того как к снаряжению добавилась строка
+ * татуировок, лишние 8 пикселей на каждом стыке не давали карточке
+ * поместиться в экран.
+ */
 .stack-row + .stack-row {
-  margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
@@ -4647,6 +4668,216 @@ a.mx-link:hover {
 
 .stack-head h4 {
   margin: 0;
+}
+
+/* ------------------------------------------------------------- татуировки */
+
+/*
+ * Татуировки — одна строка в общем ритме снаряжения: подпись слева, три
+ * ячейки справа. Раньше три карточки стояли под отдельной подписью, блок
+ * занимал 75 пикселей, и карточка персонажа переставала помещаться в экран
+ * по высоте. Теперь весь блок — 22 пикселя, как одна ячейка строки.
+ */
+.tattoo-head {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.tattoo-slots {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+
+.tattoo-cell {
+  position: relative;
+  min-width: 0;
+  /* Одна высота у пустой и заполненной ячейки: заполненная получается
+     22 px содержимого плюс рамка, поэтому пустая не должна быть ниже. */
+  min-height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  overflow: hidden;
+}
+
+.tattoo-cell.void {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted-dim);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tattoo-cell.void:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tattoo-cell.void.ro {
+  cursor: default;
+}
+
+.tattoo-cell.void.ro:hover {
+  border-color: var(--line);
+  color: var(--muted-dim);
+  background: transparent;
+}
+
+/* Заполненная ячейка повторяет строку снаряжения, а не спорит с ней. */
+.tattoo-cell.filled {
+  border-left: 3px solid var(--line-2);
+}
+
+.tattoo-pick {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  min-height: 20px;
+  padding: 2px 18px 2px 3px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tattoo-pick:disabled {
+  cursor: default;
+}
+
+.tattoo-pick img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
+
+.tattoo-fallback {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/*
+ * Подпись краски — две короткие строки («+3 DEX» и «−3 CON»). В ячейку
+ * шириной 70 пикселей одна строка целиком не влезает, а перенос по стату
+ * читается лучше, чем обрезанное многоточием название.
+ */
+.tattoo-label {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font: 400 9px/9px var(--mono, ui-monospace, Consolas, monospace);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Снятие — та же кнопка, что у оружия и брони: появляется при наведении. */
+.tattoo-cell .cell-remove {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.tattoo-cell.filled:hover .cell-remove,
+.tattoo-cell.filled:focus-within .cell-remove {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Окно выбора краски: две колонки, прокрутка списка из 180 предметов. */
+.tattoo-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: 88vh;
+}
+
+.tattoo-modal > .input {
+  margin: 10px 0;
+}
+
+.tattoo-filter {
+  margin-bottom: 10px;
+}
+
+.tattoo-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+  padding-right: 4px;
+  overflow: auto;
+}
+
+.tattoo-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tattoo-option:hover {
+  border-color: var(--line-2);
+  background: var(--panel);
+}
+
+.tattoo-option.on {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+}
+
+.tattoo-option img {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  object-fit: contain;
+}
+
+.tattoo-option span {
+  min-width: 0;
+}
+
+.tattoo-option b {
+  display: block;
+  color: var(--accent-2);
+  font: 600 11px/1.2 var(--mono, ui-monospace, Consolas, monospace);
+}
+
+.tattoo-option small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /*
@@ -4796,8 +5027,18 @@ a.mx-link:hover {
   gap: 6px;
 }
 
+/*
+ * Иконка — строчный img внутри div, поэтому строка получала высоту шрифта
+ * с выносными элементами: 29,5 px вместо 24. Из-за этого заполненная
+ * ячейка была выше пустой, а у иконки снизу оставался лишний зазор.
+ * Flex убирает строчный контекст: высота контейнера равна самой иконке,
+ * и ячейка снова совпадает по высоте с .gear-cell.void.
+ */
 .cell-icon {
   flex: none;
+  display: flex;
+  align-items: center;
+  line-height: 0;
 }
 
 .cell-name {
@@ -4808,6 +5049,13 @@ a.mx-link:hover {
   white-space: nowrap;
   min-width: 0;
   flex: 1;
+}
+
+/* Грейд в ячейке — компактнее обычной метки: места в строке мало. */
+.cell-grade {
+  padding: 0 4px;
+  font-size: 9px;
+  line-height: 13px;
 }
 
 /* Метки выбранных свойств оружия: SA и редкий эффект. */
@@ -12942,6 +13190,118 @@ a.mx-link:hover {
   font-family: var(--mono, ui-monospace, Consolas, monospace);
   font-size: 10px;
   font-weight: 500;
+}
+
+/* Убран из очереди — не значит удалён из истории: так и написано в карточке. */
+.raids-queue-hidden-note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.raids-queue-hidden-note .link-btn {
+  margin-left: auto;
+}
+
+/*
+ * История выбранного босса занимает всю ширину карточки. Строки повторяют
+ * хронику: дата, пометка «наше», дроп и действия, чтобы удаление истории
+ * было осознанным, а не тем же крестиком, что убирает из очереди.
+ */
+.raids-boss-history {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 5px;
+}
+
+.raids-boss-history-row {
+  display: grid;
+  grid-template-columns: 124px minmax(80px, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.raids-boss-history-row:last-child {
+  border-bottom: 0;
+}
+
+.raids-boss-history-row.ours {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, #f2c14e 9%, transparent),
+    transparent 60%
+  );
+  box-shadow: inset 2px 0 #f2c14e;
+}
+
+.raids-boss-history-date {
+  color: var(--accent-2);
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.raids-boss-history-kind {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.raids-boss-history-row.ours .raids-boss-history-kind {
+  color: color-mix(in srgb, #f2c14e 72%, var(--muted));
+}
+
+.raids-boss-history-row .raids-drop-strip {
+  width: auto;
+  max-width: 190px;
+}
+
+/* У записи без нашего дропа пустая полоса не должна занимать строку. */
+.raids-boss-history-row .raids-drop-strip.is-empty {
+  min-height: 0;
+}
+
+.raids-history-note {
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .raids-boss-history-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+  }
+
+  .raids-boss-history-date,
+  .raids-boss-history-kind,
+  .raids-boss-history-row .raids-drop-strip {
+    grid-column: 1;
+  }
+
+  .raids-boss-history-row .raids-drop-strip {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+
+  .raids-boss-history-row .raids-chronicle-actions {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
 }
 
 .raids-stat {

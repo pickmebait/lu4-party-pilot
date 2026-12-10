@@ -651,7 +651,6 @@
   }
 
   .stack-row + .stack-row {
-    margin-top: 9px;
     padding-top: 9px;
   }
 
@@ -672,6 +671,39 @@
     min-width: 28px;
     padding: 4px 8px;
     font-size: 12px;
+  }
+
+  .tattoo-head {
+    gap: 6px;
+  }
+
+  .tattoo-cell {
+    min-height: 30px;
+  }
+
+  .tattoo-pick {
+    gap: 3px;
+    min-height: 28px;
+    padding: 3px 22px 3px 4px;
+  }
+
+  .tattoo-pick img,
+  .tattoo-fallback {
+    width: 16px;
+    height: 16px;
+  }
+
+  .tattoo-label {
+    font: 400 8px/8.5px var(--mono, ui-monospace, Consolas, monospace);
+  }
+
+  .tattoo-cell .cell-remove {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tattoo-list {
+    grid-template-columns: 1fr;
   }
 
   .set-del {
@@ -741,7 +773,7 @@
     --mx-id: min(42vw, 158px);
     --mx-role: 56px;
     --mx-class: 110px;
-    --mx-gear: minmax(360px, 1fr);
+    --mx-gear: minmax(490px, 1fr);
     --mx-count: 42px;
     --mx-links: 74px;
     --mx-pa: 58px;
@@ -753,7 +785,7 @@
   .mx-head,
   .char-row {
     gap: 6px;
-    min-width: 920px;
+    min-width: 1024px;
   }
 
   .mx-id,

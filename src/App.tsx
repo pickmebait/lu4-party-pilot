@@ -9,6 +9,7 @@ import { WarehouseView } from './components/Warehouse'
 import { GoalsView } from './components/Goals'
 import { ScheduleView } from './components/Schedule'
 import { RaidsView } from './components/Raids'
+import { MarketView } from './components/Market'
 import { SummaryView } from './components/Summary'
 import { AppTitle } from './components/AppTitle'
 import { LogoMark } from './components/LogoMark'
@@ -27,13 +28,14 @@ startCatalogLoad()
 // Палитру ставим до первой отрисовки, иначе на тёмном фоне мелькнёт светлый.
 applyPalette(loadPalette())
 
-type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'warehouse' | 'wishes'
+type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'market' | 'warehouse' | 'wishes'
 
 const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] = [
   { key: 'summary', label: 'Сводка', short: 'Сводка' },
   { key: 'chars', label: 'Персонажи', short: 'Персонажи' },
   { key: 'schedule', label: 'Расписание', short: 'Расписание' },
   { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
+  { key: 'market', label: 'Рынок', short: 'Рынок', badge: 'wip' },
   { key: 'warehouse', label: 'Общая казна', short: 'Казна', badge: 'wip' },
   { key: 'wishes', label: 'Цели', short: 'Цели', badge: 'wip' },
 ]
@@ -121,6 +123,15 @@ function TabIcon({ name }: { name: Tab }) {
             <path d="m9.5 14.5-4.2 4.2M14.5 14.5l4.2 4.2" />
           </>
         )}
+        {name === 'market' && (
+          <>
+            <path d="M3.5 9.5h17" />
+            <path d="M4.5 9.5 6 4h12l1.5 5.5" />
+            <path d="M5.5 9.5V20h13V9.5" />
+            <path d="M9.5 20v-5h5v5" />
+            <path d="M8 6.8h8" />
+          </>
+        )}
         {name === 'warehouse' && (
           <>
             <path d="M3.5 8.5 12 4l8.5 4.5v8.8L12 21l-8.5-3.7z" />
@@ -171,6 +182,8 @@ function заметка(ключ: Tab, s: Summary, db: Db): string {
       const отмечено = Object.keys(db.raids.kills).length
       return отмечено ? `${отмечено} отмечено` : 'Lu4: Gamma'
     }
+    case 'market':
+      return 'цены в Adena'
     case 'wishes':
       return `${s.goalsOpen} ${plural(s.goalsOpen, 'активная', 'активные', 'активных')}`
   }
@@ -451,6 +464,7 @@ export default function App() {
         {tab === 'chars' && <CharsView catalog={catalog} />}
         {tab === 'schedule' && <ScheduleView />}
         {tab === 'raids' && <RaidsView />}
+        {tab === 'market' && <MarketView />}
         {tab === 'warehouse' && <WarehouseView catalog={catalog} />}
         {tab === 'wishes' && <GoalsView catalog={catalog} />}
       </main>

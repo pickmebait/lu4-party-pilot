@@ -52,8 +52,10 @@ const SEARCH_URL =
   '&Search%5Bnpc_has_spawn%5D=1' +
   '&Search%5Brecipe_level_min%5D=1'
 
-const MIN_DELAY = Math.max(0, Number(process.env.MONSTER_MIN_DELAY ?? 5000))
-const MAX_DELAY = Math.max(MIN_DELAY, Number(process.env.MONSTER_MAX_DELAY ?? 8000))
+// 4–6 секунд между запросами: вики отвечает спокойно, а темп остаётся
+// заметно ниже того, на который срабатывает защита от серии запросов.
+const MIN_DELAY = Math.max(0, Number(process.env.MONSTER_MIN_DELAY ?? 4000))
+const MAX_DELAY = Math.max(MIN_DELAY, Number(process.env.MONSTER_MAX_DELAY ?? 6000))
 const LIST_MIN_DELAY = Math.max(0, Number(process.env.MONSTER_LIST_DELAY ?? 1500))
 const LIMIT = Math.max(0, Number(process.env.MONSTER_LIMIT ?? 0))
 const LIST_ONLY = process.env.MONSTER_LIST_ONLY === '1'

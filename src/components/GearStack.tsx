@@ -27,12 +27,14 @@ import {
 } from '@/lib/store'
 import { ItemIcon } from './ItemIcon'
 import { IconClose } from './Icons'
+import { TattooBlock } from './TattooBlock'
 
 export function GearStack({
   ветка,
   слоты,
   допНаборы = [],
   допБроня = [],
+  татуировки = [null, null, null],
   catalog,
   правый,
   score,
@@ -44,6 +46,8 @@ export function GearStack({
   допНаборы?: readonly WeaponSet[]
   /** Второй и третий наборы брони: первый уже лежит в слотах. */
   допБроня?: readonly ArmorSet[]
+  /** Краски в трёх слотах выбранной ветки. */
+  татуировки?: readonly (number | null)[]
   catalog: CatalogApi
   /** Можно ли править эту ветку. У чужого персонажа — только смотреть. */
   правый: boolean
@@ -109,6 +113,8 @@ export function GearStack({
 
   return (
     <div className="gear-stack">
+      <TattooBlock ветка={основа} татуировки={[...татуировки]} правый={правый} />
+
       {SLOT_GROUPS.map((group) => {
         if (group.key === 'weapon') {
           return (
@@ -419,6 +425,10 @@ function SlotCells({
             <div className="cell-icon">
               <ItemIcon item={item} name={name} />
             </div>
+            {/* Грейд перед названием: в списке вещей он уже стоит так же. */}
+            {!ghost && grade && (
+              <span className={`tag grade cell-grade g-${grade}`}>{grade}</span>
+            )}
             <span className="cell-name">{name}</span>
             {/* Выбранные свойства видны метками: без них непонятно, что
                 SA и редкий эффект действительно записались. На второй

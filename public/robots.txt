@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pickmebait.github.io/lu4-party-pilot/sitemap.xml

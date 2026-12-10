@@ -864,9 +864,11 @@ function Row({
         <ItemIcon item={it} name={it.name} size={30} />
         <span className="picker-main">
           <span className="picker-line">
+            {/* Грейд стоит перед названием: по нему предмет ищут в списке,
+                а не после того, как прочитали всю строку. */}
+            {it.gradeName && <span className={`tag grade g-${it.gradeName}`}>{it.gradeName}</span>}
             <span className="picker-name">{it.name}</span>
             <span className="picker-badges">
-              {it.gradeName && <span className={`tag grade g-${it.gradeName}`}>{it.gradeName}</span>}
               {/* Эпическая бижутерия — не отдельный тип слота, поэтому метка
                   видна и в общем списке, и внутри фильтра «Кольца» или «Серьги». */}
               {it.epic && (

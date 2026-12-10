@@ -6,22 +6,28 @@
  * а танку — мантия, даже если грейд и заточка у них выше.
  *
  * Таблица намеренно короткая и ручная. Это не игровая энциклопедия, а
- * правило для оценки: тип урона, тип брони, щит и штатные классы оружия.
- * Для незнакомой профессии ниже есть эвристика по надетым вещам.
+ * правило для оценки: тип урона, допустимые типы брони и штатные классы
+ * оружия. Для незнакомой профессии ниже есть эвристика по надетым вещам.
  */
 
-export type DamageType = 'physical' | 'magic'
+export type DamageType = 'physical' | 'magic' | 'both'
 export type ArmorKind = 'heavy' | 'light' | 'magic'
 
 export interface Archetype {
-  /** Какой урон считаем основным. */
+  /** Какой урон считаем основным. `both` — физ. и маг. одинаково. */
   damage: DamageType
-  /** Какой тип брони для класса родной. */
+  /** Основной тип брони: по нему считается штраф за чужой тип. */
   armor: ArmorKind
-  /** Может ли класс носить щит. */
-  shield: boolean
+  /** Типы брони, которые класс носит как родные: полный вес. */
+  armorKinds?: readonly ArmorKind[]
   /** Штатные классы оружия из каталога. Пусто — подходит любое своего типа. */
   weapons: readonly string[]
+  /** Любое оружие родное: гибридные классы. */
+  anyWeapon?: boolean
+  /** Любое физическое оружие родное: барды. */
+  anyPhysicalWeapon?: boolean
+  /** Любое магическое оружие родное: маги и хилеры. */
+  anyMagicWeapon?: boolean
   /** Лечит других: бонусы Healing Power считаются полностью. */
   healer?: boolean
 }
@@ -30,52 +36,162 @@ const MELEE = ['Мечи', 'Двуручные мечи', 'Топоры', 'Дв�
 const DUAL = ['Парные мечи', 'Парные топоры'] as const
 const DAGGER = ['Кинжалы', 'Парные кинжалы'] as const
 const BOW = ['Луки'] as const
-const STAFF = ['Посохи', 'Двуручные посохи', 'Магические мечи'] as const
 const FIST = ['Кастеты'] as const
 const BLUNT = ['Топоры', 'Двуручные топоры'] as const
 
+/** Физические классы оружия: для бардов они все штатные. */
+const PHYSICAL_WEAPONS = new Set<string>([
+  ...MELEE,
+  ...DUAL,
+  ...DAGGER,
+  ...BOW,
+  ...FIST,
+])
+
+/** Кинжалы: с ними щит необязателен и влияет только в редком варианте. */
+const DAGGER_CLASSES = new Set<string>([...DAGGER, 'Магические кинжалы'])
+
+/** Магические классы оружия: для магов и хилеров они все штатные. */
+const MAGIC_WEAPONS = new Set<string>([
+  'Посохи',
+  'Двуручные посохи',
+  'Магические мечи',
+  'Магические кинжалы',
+  'Другое',
+])
+
 export const ARCHETYPES: Record<string, Archetype> = {
-  'Abyss Walker': { damage: 'physical', armor: 'light', shield: false, weapons: DAGGER },
-  'Bounty Hunter': { damage: 'physical', armor: 'light', shield: false, weapons: [...DAGGER, ...BLUNT] },
-  Bishop: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF, healer: true },
-  Bladedancer: { damage: 'physical', armor: 'light', shield: false, weapons: DUAL },
-  'Dark Avenger': { damage: 'physical', armor: 'heavy', shield: true, weapons: MELEE },
+  'Abyss Walker': { damage: 'physical', armor: 'light', weapons: DAGGER },
+  'Bounty Hunter': {
+    damage: 'physical',
+    armor: 'light',
+    armorKinds: ['heavy', 'light'],
+    weapons: [...DAGGER, ...BLUNT],
+  },
+  Bishop: {
+    damage: 'magic',
+    armor: 'magic',
+    armorKinds: ['magic', 'light'],
+    weapons: [],
+    anyMagicWeapon: true,
+    healer: true,
+  },
+  Bladedancer: {
+    damage: 'physical',
+    armor: 'light',
+    armorKinds: ['heavy', 'light'],
+    weapons: [],
+    anyPhysicalWeapon: true,
+  },
+  'Dark Avenger': { damage: 'physical', armor: 'heavy', weapons: MELEE },
   Destroyer: {
     damage: 'physical',
     armor: 'heavy',
-    shield: false,
+    armorKinds: ['heavy', 'light'],
     weapons: ['Двуручные мечи', 'Двуручные топоры', 'Топоры'],
   },
-  'Elven Elder': { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF, healer: true },
-  'Elemental Summoner': { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
-  Gladiator: { damage: 'physical', armor: 'heavy', shield: true, weapons: [...MELEE, ...DUAL] },
-  Hawkeye: { damage: 'physical', armor: 'light', shield: false, weapons: BOW },
-  Necromancer: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
-  Overlord: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
-  Paladin: { damage: 'physical', armor: 'heavy', shield: true, weapons: MELEE },
-  'Phantom Ranger': { damage: 'physical', armor: 'light', shield: false, weapons: BOW },
-  'Phantom Summoner': { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
-  Plainswalker: { damage: 'physical', armor: 'light', shield: false, weapons: DAGGER },
-  Prophet: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF, healer: true },
-  'Shillien Elder': { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF, healer: true },
-  'Shillien Knight': { damage: 'physical', armor: 'heavy', shield: true, weapons: MELEE },
-  'Silver Ranger': { damage: 'physical', armor: 'light', shield: false, weapons: BOW },
-  Sorcerer: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
-  Spellhowler: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
-  Spellsinger: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
-  Swordsinger: { damage: 'physical', armor: 'light', shield: false, weapons: DUAL },
-  'Temple Knight': { damage: 'physical', armor: 'heavy', shield: true, weapons: MELEE },
-  'Treasure Hunter': { damage: 'physical', armor: 'light', shield: false, weapons: DAGGER },
-  Tyrant: { damage: 'physical', armor: 'light', shield: false, weapons: FIST },
-  Warcryer: { damage: 'magic', armor: 'magic', shield: false, weapons: [...STAFF, ...BLUNT] },
-  Warlock: { damage: 'magic', armor: 'magic', shield: false, weapons: STAFF },
+  'Elven Elder': {
+    damage: 'magic',
+    armor: 'magic',
+    armorKinds: ['magic', 'light'],
+    weapons: [],
+    anyMagicWeapon: true,
+    healer: true,
+  },
+  'Elemental Summoner': {
+    damage: 'both',
+    armor: 'magic',
+    armorKinds: ['heavy', 'light', 'magic'],
+    weapons: [],
+    anyWeapon: true,
+  },
+  Gladiator: {
+    damage: 'physical',
+    armor: 'heavy',
+    armorKinds: ['heavy', 'light'],
+    weapons: DUAL,
+  },
+  Hawkeye: { damage: 'physical', armor: 'light', weapons: BOW },
+  Necromancer: { damage: 'magic', armor: 'magic', weapons: [], anyMagicWeapon: true },
+  Overlord: {
+    damage: 'both',
+    armor: 'magic',
+    armorKinds: ['heavy', 'light', 'magic'],
+    weapons: [],
+    anyWeapon: true,
+  },
+  Paladin: { damage: 'physical', armor: 'heavy', weapons: MELEE },
+  'Phantom Ranger': { damage: 'physical', armor: 'light', weapons: BOW },
+  'Phantom Summoner': {
+    damage: 'both',
+    armor: 'magic',
+    armorKinds: ['heavy', 'light', 'magic'],
+    weapons: [],
+    anyWeapon: true,
+  },
+  Plainswalker: { damage: 'physical', armor: 'light', weapons: DAGGER },
+  Prophet: {
+    damage: 'magic',
+    armor: 'magic',
+    armorKinds: ['magic', 'light'],
+    weapons: [],
+    anyMagicWeapon: true,
+    healer: true,
+  },
+  'Shillien Elder': {
+    damage: 'magic',
+    armor: 'magic',
+    armorKinds: ['magic', 'light'],
+    weapons: [],
+    anyMagicWeapon: true,
+    healer: true,
+  },
+  'Shillien Knight': { damage: 'physical', armor: 'heavy', weapons: MELEE },
+  'Silver Ranger': { damage: 'physical', armor: 'light', weapons: BOW },
+  Sorcerer: { damage: 'magic', armor: 'magic', weapons: [], anyMagicWeapon: true },
+  Spellhowler: { damage: 'magic', armor: 'magic', weapons: [], anyMagicWeapon: true },
+  Spellsinger: { damage: 'magic', armor: 'magic', weapons: [], anyMagicWeapon: true },
+  Swordsinger: {
+    damage: 'physical',
+    armor: 'light',
+    armorKinds: ['heavy', 'light'],
+    weapons: [],
+    anyPhysicalWeapon: true,
+  },
+  'Temple Knight': { damage: 'physical', armor: 'heavy', weapons: MELEE },
+  'Treasure Hunter': { damage: 'physical', armor: 'light', weapons: DAGGER },
+  Tyrant: {
+    damage: 'physical',
+    armor: 'light',
+    armorKinds: ['heavy', 'light'],
+    weapons: FIST,
+  },
+  Warcryer: {
+    damage: 'both',
+    armor: 'magic',
+    armorKinds: ['heavy', 'light', 'magic'],
+    weapons: [],
+    anyWeapon: true,
+  },
+  Warlock: {
+    damage: 'both',
+    armor: 'magic',
+    armorKinds: ['heavy', 'light', 'magic'],
+    weapons: [],
+    anyWeapon: true,
+  },
   Warlord: {
     damage: 'physical',
     armor: 'heavy',
-    shield: false,
-    weapons: ['Копья', 'Двуручные мечи', 'Двуручные топоры'],
+    armorKinds: ['heavy', 'light'],
+    weapons: ['Копья'],
   },
-  Warsmith: { damage: 'physical', armor: 'heavy', shield: true, weapons: [...BLUNT, ...MELEE] },
+  Warsmith: {
+    damage: 'physical',
+    armor: 'heavy',
+    armorKinds: ['heavy', 'light'],
+    weapons: [...BLUNT, ...MELEE],
+  },
 }
 
 /**
@@ -83,14 +199,13 @@ export const ARCHETYPES: Record<string, Archetype> = {
  *
  * Если профессия не входит в таблицу (в базе бывают старые и нестандартные
  * значения), не угадываем её по названию, а смотрим на надетые вещи:
- * оружие задаёт тип урона, верх — тип брони, щит — наличие левой руки.
+ * оружие задаёт тип урона, верх — тип брони.
  */
 export function archetypeFor(
   cls: string,
   equipped: {
     weapon?: { atkPhys?: number; atkMag?: number; twoHanded?: boolean; dual?: boolean } | null
     armor?: { armorType?: ArmorKind; setType?: ArmorKind } | null
-    shield?: boolean
   } = {},
 ): Archetype {
   const known = ARCHETYPES[cls?.trim()]
@@ -103,7 +218,7 @@ export function archetypeFor(
   return {
     damage: magic ? 'magic' : 'physical',
     armor,
-    shield: equipped.shield ?? false,
+    armorKinds: [armor],
     weapons: [],
   }
 }
@@ -114,21 +229,33 @@ export function weaponFit(
   weapon: { weaponClass?: string; atkPhys?: number; atkMag?: number },
 ): number {
   const weaponClass = weapon.weaponClass
+  if (archetype.anyWeapon) return 1
   if (weaponClass && archetype.weapons.includes(weaponClass)) return 1
+  if (archetype.anyPhysicalWeapon && weaponClass && PHYSICAL_WEAPONS.has(weaponClass)) return 1
+  if (archetype.anyMagicWeapon && weaponClass && MAGIC_WEAPONS.has(weaponClass)) return 1
 
   const magic = (weapon.atkMag ?? 0) > (weapon.atkPhys ?? 0) * 1.1
   const physical = (weapon.atkPhys ?? 0) > (weapon.atkMag ?? 0) * 1.1
-  const own = archetype.damage === 'magic' ? magic : physical
-  if (!weaponClass) return own ? 1 : 0.1
+  const own = archetype.damage === 'magic' ? magic : archetype.damage === 'physical' ? physical : magic || physical
+
+  if (!weaponClass) {
+    if (archetype.anyPhysicalWeapon) return physical ? 1 : 0.1
+    return own ? 1 : 0.1
+  }
   return own ? 0.3 : 0.1
+}
+
+/** Может ли архетип пользоваться луком: от этого зависит вес P. Atk. Bow. */
+export function canUseBow(archetype: Archetype): boolean {
+  return Boolean(archetype.anyWeapon || archetype.anyPhysicalWeapon) || archetype.weapons.includes('Луки')
 }
 
 /**
  * Насколько броня подходит архетипу.
  *
- * Чужой тип не обнуляется: тяжёлая броня всё равно даёт защиту, но магу она
- * не заменяет мантию. Нейтральные сочетания (лёгкая у воина) считаются
- * почти полными.
+ * Родные типы из `armorKinds` дают полный вес. Для остальных работает
+ * старая матрица от основного типа: тяжёлая броня всё равно даёт защиту,
+ * но магу она не заменяет мантию.
  */
 const ARMOR_FIT: Record<ArmorKind, Record<ArmorKind, number>> = {
   heavy: { heavy: 1, light: 0.8, magic: 0.5 },
@@ -141,5 +268,25 @@ export function armorFit(archetype: Archetype, armor: { armorType?: ArmorKind; s
   // Шлемы и часть старых вещей не размечены по типу брони: их носят все
   // варианты комплекта, поэтому считаем нейтральными, а не «чужими».
   if (!kind) return 1
+  const native = archetype.armorKinds?.length ? archetype.armorKinds : [archetype.armor]
+  if (native.includes(kind)) return 1
   return ARMOR_FIT[archetype.armor][kind]
+}
+
+/**
+ * Нужен ли щит и считается ли он.
+ *
+ * Одноручное оружие, кроме кинжала, требует щит: без него слот остаётся
+ * нулевым и GS падает. С кинжалом щит необязателен, а в расчёт попадает
+ * только редкий вариант. Двуручное и парное оружие занимают обе руки.
+ */
+export type ShieldPolicy = 'required' | 'optional-rare' | 'none'
+
+export function shieldPolicyFor(
+  weapon: { weaponClass?: string; dual?: boolean; twoHanded?: boolean } | null | undefined,
+): ShieldPolicy {
+  if (!weapon || weapon.dual || weapon.twoHanded) return 'none'
+  return weapon.weaponClass && DAGGER_CLASSES.has(weapon.weaponClass)
+    ? 'optional-rare'
+    : 'required'
 }

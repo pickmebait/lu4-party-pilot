@@ -10,6 +10,7 @@ import {
   SLOTS,
   SLOT_KEYS,
   SLOT_MAX,
+  TATTOO_SLOTS,
   WEAPON_SLOTS,
   type Affiliation,
   type ArmorSet,
@@ -147,6 +148,7 @@ export function emptyChar(): Char {
     level: 0,
     affil: DEFAULT_AFFILIATION,
     slots: emptySlots(),
+    tattoos: [null, null, null],
     subUnlocked: false,
     subs: [],
     away: {},
@@ -155,7 +157,7 @@ export function emptyChar(): Char {
 
 /** Пустой саб-класс — чтобы не расходилось правило создания в двух местах. */
 export function emptySub(): Sub {
-  return { id: uid('s'), cls: '', level: 0, slots: emptySlots() }
+  return { id: uid('s'), cls: '', level: 0, slots: emptySlots(), tattoos: [null, null, null] }
 }
 
 export function emptyDb(): Db {
@@ -170,7 +172,7 @@ export function emptyDb(): Db {
     customNames: {},
     schedule: emptySchedule(),
     history: [],
-    raids: { kills: {}, accounts: {}, favorites: [] },
+    raids: { kills: {}, accounts: {}, favorites: [], queueHidden: [] },
   }
 }
 
@@ -224,9 +226,14 @@ function normalizeRaidDrops(rawDrops: unknown, rawDrop?: unknown): RaidKillDrop[
 }
 
 function normalizeRaids(raw: unknown): RaidsState {
-  const итог: RaidsState = { kills: {}, accounts: {}, favorites: [] }
+  const итог: RaidsState = { kills: {}, accounts: {}, favorites: [], queueHidden: [] }
   if (!raw || typeof raw !== 'object') return итог
-  const r = raw as { kills?: unknown; accounts?: unknown; favorites?: unknown }
+  const r = raw as {
+    kills?: unknown
+    accounts?: unknown
+    favorites?: unknown
+    queueHidden?: unknown
+  }
 
   if (r.kills && typeof r.kills === 'object' && !Array.isArray(r.kills)) {
     for (const [key, value] of Object.entries(r.kills as Record<string, unknown>)) {
@@ -294,20 +301,33 @@ function normalizeRaids(raw: unknown): RaidsState {
     }
   }
 
+  const прочитатьId = (value: unknown): string | null =>
+    typeof value === 'number' && Number.isInteger(value)
+      ? String(value)
+      : typeof value === 'string' && /^\d+$/.test(value)
+        ? value
+        : null
+
   if (Array.isArray(r.favorites)) {
     const seen = new Set<string>()
     for (const value of r.favorites) {
-      const id =
-        typeof value === 'number' && Number.isInteger(value)
-          ? String(value)
-          : typeof value === 'string' && /^\d+$/.test(value)
-            ? value
-            : null
+      const id = прочитатьId(value)
       if (!id || seen.has(id)) continue
       seen.add(id)
       if (seen.size >= 2000) break
     }
     итог.favorites = [...seen]
+  }
+
+  if (Array.isArray(r.queueHidden)) {
+    const seen = new Set<string>()
+    for (const value of r.queueHidden) {
+      const id = прочитатьId(value)
+      if (!id || seen.has(id)) continue
+      seen.add(id)
+      if (seen.size >= 2000) break
+    }
+    итог.queueHidden = [...seen]
   }
 
   return итог
@@ -667,6 +687,7 @@ function normalizeChar(c: Partial<Char>): Char {
     slots: normalizeSlots(c.slots),
     extraWeaponSets: normalizeExtraWeaponSets(c.extraWeaponSets),
     extraArmorSets: normalizeExtraArmorSets(c.extraArmorSets),
+    tattoos: normalizeTattoos(c.tattoos),
     contacts: contactsOf(c.contacts),
     // Сабы есть только у тех, кто прошёл квест. Отметка ставится, когда
     // добавлен первый саб: иначе в старой базе с сабами отметка была бы
@@ -716,7 +737,23 @@ function normalizeSub(s: Partial<Sub>): Sub {
     slots: normalizeSlots(s.slots),
     extraWeaponSets: normalizeExtraWeaponSets(s.extraWeaponSets),
     extraArmorSets: normalizeExtraArmorSets(s.extraArmorSets),
+    tattoos: normalizeTattoos(s.tattoos),
   }
+}
+
+/**
+ * Татуировки приводятся к трём ячейкам.
+ *
+ * Пустые id и лишние элементы отбрасываются: в базе могли остаться нули от
+ * старой формы, а слотов в игре ровно три. Место в массиве сохраняется —
+ * снятие второй краски не переносит третью на её место.
+ */
+function normalizeTattoos(raw: unknown): (number | null)[] {
+  const list = Array.isArray(raw) ? raw : []
+  return Array.from({ length: TATTOO_SLOTS }, (_, index) => {
+    const id = Number(list[index])
+    return Number.isInteger(id) && id > 0 ? id : null
+  })
 }
 
 /** Принадлежность приводится к одному из трёх значений, остальное — состав. */
@@ -1125,6 +1162,22 @@ function extraArmorSetsOf(char: Char, subId: string | null): ArmorSet[] | undefi
   return char.subs.find((s) => s.id === subId)?.extraArmorSets
 }
 
+/** Татуировки ветки: у основы и каждого саба свои три слота. */
+export function tattoosOf(char: Char, subId: string | null): (number | null)[] {
+  const raw = subId ? char.subs.find((s) => s.id === subId)?.tattoos : char.tattoos
+  return normalizeTattoos(raw)
+}
+
+/** Копия персонажа с заменёнными татуировками выбранной ветки. */
+function withTattoos(char: Char, subId: string | null, tattoos: (number | null)[]): Char {
+  const next = normalizeTattoos(tattoos)
+  if (!subId) return { ...char, tattoos: next }
+  return {
+    ...char,
+    subs: char.subs.map((sub) => (sub.id === subId ? { ...sub, tattoos: next } : sub)),
+  }
+}
+
 /**
  * Копия персонажа с новыми слотами, наборами оружия и наборами брони.
  *
@@ -1530,6 +1583,7 @@ export function makeSubMain(charId: string, subId: string): boolean {
     slots: char.slots,
     extraWeaponSets: char.extraWeaponSets,
     extraArmorSets: char.extraArmorSets,
+    tattoos: char.tattoos,
   }
 
   commit({
@@ -1543,6 +1597,7 @@ export function makeSubMain(charId: string, subId: string): boolean {
             slots: sub.slots,
             extraWeaponSets: sub.extraWeaponSets,
             extraArmorSets: sub.extraArmorSets,
+            tattoos: sub.tattoos,
             subs: c.subs.map((s) => (s.id === subId ? бывшаяОснова : s)),
             updatedAt: new Date().toISOString(),
           }
@@ -1767,6 +1822,28 @@ export function unequipItem(target: Branch, slot: SlotKey, index: number): void 
       target.armorSet ?? 0,
     ),
   )
+}
+
+/**
+ * Ставит краску в слот татуировки. null очищает слот.
+ *
+ * Татуировки не участвуют в наборах оружия и брони: это свойства ветки,
+ * поэтому номер набора в Branch здесь не используется.
+ */
+export function setTattoo(target: Branch, index: number, itemId: number | null): void {
+  const char = findChar(target.charId)
+  if (!char || !hasSub(char, target.subId)) return
+  if (!Number.isInteger(index) || index < 0 || index >= TATTOO_SLOTS) return
+  const id = Number(itemId)
+  const clean = Number.isInteger(id) && id > 0 ? id : null
+  const tattoos = tattoosOf(char, target.subId).slice()
+  if (tattoos[index] === clean) return
+  tattoos[index] = clean
+  commitChar(target.charId, withTattoos(char, target.subId, tattoos))
+}
+
+export function removeTattoo(target: Branch, index: number): void {
+  setTattoo(target, index, null)
 }
 
 /**
@@ -2005,18 +2082,6 @@ export function markRaidKill(bossId: number, at: number = Date.now()): void {
   commit({ ...db, raids: { ...db.raids, kills } })
 }
 
-/** Снимает последнюю отметку — на случай, если убили не того или не тогда. */
-export function removeLastRaidKill(bossId: number): void {
-  const key = String(bossId)
-  const было = db.raids.kills[key] ?? []
-  if (!было.length) return
-  const kills = { ...db.raids.kills }
-  const осталось = было.slice(0, -1)
-  if (осталось.length) kills[key] = осталось
-  else delete kills[key]
-  commit({ ...db, raids: { ...db.raids, kills } })
-}
-
 /**
  * Снимает конкретную отметку убийства.
  *
@@ -2141,6 +2206,22 @@ export function toggleRaidFavorite(bossId: number): void {
     ? db.raids.favorites.filter((id) => id !== key)
     : [...db.raids.favorites, key]
   commit({ ...db, raids: { ...db.raids, favorites } })
+}
+
+/**
+ * Слежение за боссом в очереди респауна.
+ *
+ * Скрытие — это не удаление отметок: хроника и карточка босса продолжают
+ * показывать всю историю. Поэтому список скрытых живёт отдельно от `kills`.
+ */
+export function setRaidQueueHidden(bossId: number, hidden: boolean): void {
+  const key = String(bossId)
+  const есть = db.raids.queueHidden.includes(key)
+  if (hidden === есть) return
+  const queueHidden = hidden
+    ? [...db.raids.queueHidden, key]
+    : db.raids.queueHidden.filter((id) => id !== key)
+  commit({ ...db, raids: { ...db.raids, queueHidden } })
 }
 
 /**

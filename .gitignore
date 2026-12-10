@@ -27,3 +27,11 @@ data/masterwork/raids/raw/*.html
 data/masterwork/raids/raw/test*.json
 data/masterwork/monsters/raw/
 data/masterwork/monsters/parsed/
+data/masterwork/items/raw/
+data/masterwork/items/parsed/
+
+# Локальные макеты и скриншоты дизайна
+design-mockups/
+design-shots/
+design-calendar.html
+design-day.html

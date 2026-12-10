@@ -25,6 +25,8 @@ export interface СостояниеПерсонажа {
   допНаборы: WeaponSet[]
   /** Второй и третий наборы брони выбранной ветки. */
   допБроня: ArmorSet[]
+  /** Краски в трёх слотах выбранной ветки; null — пустой слот. */
+  татуировки: (number | null)[]
   cls: string
   level: number
   /** Вправе ли этот пользователь править персонажа. */
@@ -57,6 +59,7 @@ export function useПерсонаж(char: Char): СостояниеПерсон�
     слоты: саб ? саб.slots : char.slots,
     допНаборы,
     допБроня,
+    татуировки: (саб ? саб.tattoos : char.tattoos) ?? [null, null, null],
     cls: саб ? саб.cls : char.cls,
     level: саб ? саб.level : char.level,
     правый,

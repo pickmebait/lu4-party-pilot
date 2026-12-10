@@ -15,6 +15,19 @@ const DIR = join(ROOT, 'public/monsters')
 const PUBLIC = join(ROOT, 'public')
 const LIST = join(ROOT, 'data/masterwork/monsters/list.json')
 
+/*
+ * Вики отдаёт эти страницы без таблиц дропа и спойла: в поиске они помечены
+ * как NPC с дропом, но на самой карточке нет ни одного предмета. Это
+ * квестовые и призванные NPC, а не сбой парсера, поэтому пустой дроп для них
+ * допустим. Список закрытый: если у обычного монстра пропадёт дроп, проверка
+ * по-прежнему упадёт.
+ */
+const БЕЗ_ДРОПА = new Set([
+  27017, 27021, 27036, 27037, 27059, 27060, 27061, 27062, 27063, 27064, 27065,
+  27066, 27067, 27068, 27069, 27070, 34662,
+])
+const безДропаНеНайдены = new Set(БЕЗ_ДРОПА)
+
 let пройдено = 0
 const ошибки = []
 
@@ -72,7 +85,16 @@ for (const entry of monsters) {
   правда(`карточка ${entry.id} совпадает по id`, card.id === entry.id)
   правда(`карточка ${entry.id} совпадает по имени`, card.name === entry.name)
   правда(`у карточки ${entry.id} есть статы`, !!card.stats && Number.isFinite(card.stats.hp))
-  правда(`у карточки ${entry.id} есть дроп`, Array.isArray(card.drops) && card.drops.length > 0)
+  const безДропа = БЕЗ_ДРОПА.has(entry.id)
+  if (безДропа) безДропаНеНайдены.delete(entry.id)
+  правда(
+    безДропа
+      ? `у карточки ${entry.id} пустой дроп, как на вики`
+      : `у карточки ${entry.id} есть дроп`,
+    безДропа
+      ? Array.isArray(card.drops) && card.drops.length === 0
+      : Array.isArray(card.drops) && card.drops.length > 0,
+  )
   правда(
     `у карточки ${entry.id} есть точки спавна`,
     Array.isArray(card.spawn?.points) && card.spawn.points.length > 0,
@@ -113,7 +135,8 @@ for (const path of assets) {
 
 правда('карта спавна лежит локально', existsSync(join(PUBLIC, 'monsters/map.jpg')))
 правда('карточек ровно столько же, сколько записей', readdirSync(DIR).filter((f) => /^\d+\.json$/.test(f)).length === expected)
-правда('есть монстры с дропом', withDrops === expected)
+правда('есть монстры с дропом', withDrops === expected - БЕЗ_ДРОПА.size)
+правда('все карточки без дропа на месте', безДропаНеНайдены.size === 0)
 правда('есть монстры со спойлом', withSpoil > 0)
 правда('у всех монстров есть точки спавна', missingSpawn.length === 0)
 

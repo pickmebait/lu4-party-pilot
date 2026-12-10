@@ -1,0 +1,3242 @@
+[
+  {
+    "id": 4469,
+    "name": "Dye of STR <Str+1 Con-1>",
+    "icon": "icons-mw/etc_str_hena_i00.png",
+    "label": "+1 STR -1 CON",
+    "greater": false,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4470,
+    "name": "Dye of STR <Str+1 Dex-1>",
+    "icon": "icons-mw/etc_str_hena_i00.png",
+    "label": "+1 STR -1 DEX",
+    "greater": false,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4457,
+    "name": "Dye of STR <Str+1 Con-2>",
+    "icon": "icons-mw/etc_str_hena_i00.png",
+    "label": "+1 STR -2 CON",
+    "greater": false,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4458,
+    "name": "Dye of STR <Str+1 Dex-2>",
+    "icon": "icons-mw/etc_str_hena_i00.png",
+    "label": "+1 STR -2 DEX",
+    "greater": false,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4445,
+    "name": "Dye of STR <Str+1 Con-3>",
+    "icon": "icons-mw/etc_str_hena_i00.png",
+    "label": "+1 STR -3 CON",
+    "greater": false,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4446,
+    "name": "Dye of STR <Str+1 Dex-3>",
+    "icon": "icons-mw/etc_str_hena_i00.png",
+    "label": "+1 STR -3 DEX",
+    "greater": false,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4553,
+    "name": "Greater Dye of STR <Str+1 Con-1>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+1 STR -1 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4554,
+    "name": "Greater Dye of STR <Str+1 Dex-1>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+1 STR -1 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4493,
+    "name": "Greater Dye of STR <Str+1 Con-2>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+1 STR -2 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4494,
+    "name": "Greater Dye of STR <Str+1 Dex-2>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+1 STR -2 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4481,
+    "name": "Greater Dye of STR <Str+1 Con-3>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+1 STR -3 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4482,
+    "name": "Greater Dye of STR <Str+1 Dex-3>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+1 STR -3 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4589,
+    "name": "Greater Dye of STR <Str+2 Con-2>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+2 STR -2 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 2
+      },
+      {
+        "stat": "CON",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4590,
+    "name": "Greater Dye of STR <Str+2 Dex-2>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+2 STR -2 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 2
+      },
+      {
+        "stat": "DEX",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4517,
+    "name": "Greater Dye of STR <Str+2 Con-3>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+2 STR -3 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 2
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4518,
+    "name": "Greater Dye of STR <Str+2 Dex-3>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+2 STR -3 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 2
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4505,
+    "name": "Greater Dye of STR <Str+2 Con-4>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+2 STR -4 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 2
+      },
+      {
+        "stat": "CON",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4506,
+    "name": "Greater Dye of STR <Str+2 Dex-4>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+2 STR -4 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 2
+      },
+      {
+        "stat": "DEX",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4601,
+    "name": "Greater Dye of STR <Str+3 Con-3>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+3 STR -3 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 3
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4602,
+    "name": "Greater Dye of STR <Str+3 Dex-3>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+3 STR -3 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 3
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4541,
+    "name": "Greater Dye of STR <Str+3 Con-4>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+3 STR -4 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 3
+      },
+      {
+        "stat": "CON",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4542,
+    "name": "Greater Dye of STR <Str+3 Dex-4>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+3 STR -4 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 3
+      },
+      {
+        "stat": "DEX",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4529,
+    "name": "Greater Dye of STR <Str+3 Con-5>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+3 STR -5 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 3
+      },
+      {
+        "stat": "CON",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4530,
+    "name": "Greater Dye of STR <Str+3 Dex-5>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+3 STR -5 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 3
+      },
+      {
+        "stat": "DEX",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4613,
+    "name": "Greater Dye of STR <Str+4 Con-4>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+4 STR -4 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 4
+      },
+      {
+        "stat": "CON",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4614,
+    "name": "Greater Dye of STR <Str+4 Dex-4>",
+    "icon": "icons-mw/etc_str_hena_i02.png",
+    "label": "+4 STR -4 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 4
+      },
+      {
+        "stat": "DEX",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4577,
+    "name": "Greater Dye of STR <Str+4 Con-5>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+4 STR -5 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 4
+      },
+      {
+        "stat": "CON",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4578,
+    "name": "Greater Dye of STR <Str+4 Dex-5>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+4 STR -5 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 4
+      },
+      {
+        "stat": "DEX",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4565,
+    "name": "Greater Dye of STR <Str+4 Con-6>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+4 STR -6 CON",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 4
+      },
+      {
+        "stat": "CON",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4566,
+    "name": "Greater Dye of STR <Str+4 Dex-6>",
+    "icon": "icons-mw/etc_str_hena_i01.png",
+    "label": "+4 STR -6 DEX",
+    "greater": true,
+    "stat": "STR",
+    "effects": [
+      {
+        "stat": "STR",
+        "value": 4
+      },
+      {
+        "stat": "DEX",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4474,
+    "name": "Dye of DEX <Dex+1 Con-1>",
+    "icon": "icons-mw/etc_dex_hena_i00.png",
+    "label": "+1 DEX -1 CON",
+    "greater": false,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4473,
+    "name": "Dye of DEX <Dex+1 Str-1>",
+    "icon": "icons-mw/etc_dex_hena_i00.png",
+    "label": "+1 DEX -1 STR",
+    "greater": false,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4462,
+    "name": "Dye of DEX <Dex+1 Con-2>",
+    "icon": "icons-mw/etc_dex_hena_i00.png",
+    "label": "+1 DEX -2 CON",
+    "greater": false,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4461,
+    "name": "Dye of DEX <Dex+1 Str-2>",
+    "icon": "icons-mw/etc_dex_hena_i00.png",
+    "label": "+1 DEX -2 STR",
+    "greater": false,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4450,
+    "name": "Dye of DEX <Dex+1 Con-3>",
+    "icon": "icons-mw/etc_dex_hena_i00.png",
+    "label": "+1 DEX -3 CON",
+    "greater": false,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4449,
+    "name": "Dye of DEX <Dex+1 Str-3>",
+    "icon": "icons-mw/etc_dex_hena_i00.png",
+    "label": "+1 DEX -3 STR",
+    "greater": false,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4558,
+    "name": "Greater Dye of DEX <Dex+1 Con-1>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+1 DEX -1 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4557,
+    "name": "Greater Dye of DEX <Dex+1 Str-1>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+1 DEX -1 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4498,
+    "name": "Greater Dye of DEX <Dex+1 Con-2>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+1 DEX -2 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4497,
+    "name": "Greater Dye of DEX <Dex+1 Str-2>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+1 DEX -2 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4486,
+    "name": "Greater Dye of DEX <Dex+1 Con-3>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+1 DEX -3 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4485,
+    "name": "Greater Dye of DEX <Dex+1 Str-3>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+1 DEX -3 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4594,
+    "name": "Greater Dye of DEX <Dex+2 Con-2>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+2 DEX -2 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 2
+      },
+      {
+        "stat": "CON",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4593,
+    "name": "Greater Dye of DEX <Dex+2 Str-2>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+2 DEX -2 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 2
+      },
+      {
+        "stat": "STR",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4522,
+    "name": "Greater Dye of DEX <Dex+2 Con-3>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+2 DEX -3 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 2
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4521,
+    "name": "Greater Dye of DEX <Dex+2 Str-3>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+2 DEX -3 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 2
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4510,
+    "name": "Greater Dye of DEX <Dex+2 Con-4>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+2 DEX -4 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 2
+      },
+      {
+        "stat": "CON",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4509,
+    "name": "Greater Dye of DEX <Dex+2 Str-4>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+2 DEX -4 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 2
+      },
+      {
+        "stat": "STR",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4606,
+    "name": "Greater Dye of DEX <Dex+3 Con-3>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+3 DEX -3 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 3
+      },
+      {
+        "stat": "CON",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4605,
+    "name": "Greater Dye of DEX <Dex+3 Str-3>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+3 DEX -3 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 3
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4546,
+    "name": "Greater Dye of DEX <Dex+3 Con-4>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+3 DEX -4 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 3
+      },
+      {
+        "stat": "CON",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4545,
+    "name": "Greater Dye of DEX <Dex+3 Str-4>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+3 DEX -4 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 3
+      },
+      {
+        "stat": "STR",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4534,
+    "name": "Greater Dye of DEX <Dex+3 Con-5>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+3 DEX -5 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 3
+      },
+      {
+        "stat": "CON",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4533,
+    "name": "Greater Dye of DEX <Dex+3 Str-5>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+3 DEX -5 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 3
+      },
+      {
+        "stat": "STR",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4618,
+    "name": "Greater Dye of DEX <Dex+4 Con-4>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+4 DEX -4 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 4
+      },
+      {
+        "stat": "CON",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4617,
+    "name": "Greater Dye of DEX <Dex+4 Str-4>",
+    "icon": "icons-mw/etc_dex_hena_i02.png",
+    "label": "+4 DEX -4 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 4
+      },
+      {
+        "stat": "STR",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4582,
+    "name": "Greater Dye of DEX <Dex+4 Con-5>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+4 DEX -5 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 4
+      },
+      {
+        "stat": "CON",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4581,
+    "name": "Greater Dye of DEX <Dex+4 Str-5>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+4 DEX -5 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 4
+      },
+      {
+        "stat": "STR",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4570,
+    "name": "Greater Dye of DEX <Dex+4 Con-6>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+4 DEX -6 CON",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 4
+      },
+      {
+        "stat": "CON",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4569,
+    "name": "Greater Dye of DEX <Dex+4 Str-6>",
+    "icon": "icons-mw/etc_dex_hena_i01.png",
+    "label": "+4 DEX -6 STR",
+    "greater": true,
+    "stat": "DEX",
+    "effects": [
+      {
+        "stat": "DEX",
+        "value": 4
+      },
+      {
+        "stat": "STR",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4472,
+    "name": "Dye of CON <Con+1 Dex-1>",
+    "icon": "icons-mw/etc_con_hena_i00.png",
+    "label": "+1 CON -1 DEX",
+    "greater": false,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4471,
+    "name": "Dye of CON <Con+1 Str-1>",
+    "icon": "icons-mw/etc_con_hena_i00.png",
+    "label": "+1 CON -1 STR",
+    "greater": false,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4460,
+    "name": "Dye of CON <Con+1 Dex-2>",
+    "icon": "icons-mw/etc_con_hena_i00.png",
+    "label": "+1 CON -2 DEX",
+    "greater": false,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4459,
+    "name": "Dye of CON <Con+1 Str-2>",
+    "icon": "icons-mw/etc_con_hena_i00.png",
+    "label": "+1 CON -2 STR",
+    "greater": false,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4448,
+    "name": "Dye of CON <Con+1 Dex-3>",
+    "icon": "icons-mw/etc_con_hena_i00.png",
+    "label": "+1 CON -3 DEX",
+    "greater": false,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4447,
+    "name": "Dye of CON <Con+1 Str-3>",
+    "icon": "icons-mw/etc_con_hena_i00.png",
+    "label": "+1 CON -3 STR",
+    "greater": false,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4556,
+    "name": "Greater Dye of CON <Con+1 Dex-1>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+1 CON -1 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4555,
+    "name": "Greater Dye of CON <Con+1 Str-1>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+1 CON -1 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4496,
+    "name": "Greater Dye of CON <Con+1 Dex-2>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+1 CON -2 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4495,
+    "name": "Greater Dye of CON <Con+1 Str-2>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+1 CON -2 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4484,
+    "name": "Greater Dye of CON <Con+1 Dex-3>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+1 CON -3 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4483,
+    "name": "Greater Dye of CON <Con+1 Str-3>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+1 CON -3 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 1
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4592,
+    "name": "Greater Dye of CON <Con+2 Dex-2>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+2 CON -2 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 2
+      },
+      {
+        "stat": "DEX",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4591,
+    "name": "Greater Dye of CON <Con+2 Str-2>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+2 CON -2 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 2
+      },
+      {
+        "stat": "STR",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4520,
+    "name": "Greater Dye of CON <Con+2 Dex-3>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+2 CON -3 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 2
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4519,
+    "name": "Greater Dye of CON <Con+2 Str-3>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+2 CON -3 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 2
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4508,
+    "name": "Greater Dye of CON <Con+2 Dex-4>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+2 CON -4 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 2
+      },
+      {
+        "stat": "DEX",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4507,
+    "name": "Greater Dye of CON <Con+2 Str-4>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+2 CON -4 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 2
+      },
+      {
+        "stat": "STR",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4604,
+    "name": "Greater Dye of CON <Con+3 Dex-3>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+3 CON -3 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 3
+      },
+      {
+        "stat": "DEX",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4603,
+    "name": "Greater Dye of CON <Con+3 Str-3>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+3 CON -3 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 3
+      },
+      {
+        "stat": "STR",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4544,
+    "name": "Greater Dye of CON <Con+3 Dex-4>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+3 CON -4 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 3
+      },
+      {
+        "stat": "DEX",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4543,
+    "name": "Greater Dye of CON <Con+3 Str-4>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+3 CON -4 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 3
+      },
+      {
+        "stat": "STR",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4532,
+    "name": "Greater Dye of CON <Con+3 Dex-5>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+3 CON -5 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 3
+      },
+      {
+        "stat": "DEX",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4531,
+    "name": "Greater Dye of CON <Con+3 Str-5>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+3 CON -5 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 3
+      },
+      {
+        "stat": "STR",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4616,
+    "name": "Greater Dye of CON <Con+4 Dex-4>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+4 CON -4 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 4
+      },
+      {
+        "stat": "DEX",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4615,
+    "name": "Greater Dye of CON <Con+4 Str-4>",
+    "icon": "icons-mw/etc_con_hena_i02.png",
+    "label": "+4 CON -4 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 4
+      },
+      {
+        "stat": "STR",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4580,
+    "name": "Greater Dye of CON <Con+4 Dex-5>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+4 CON -5 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 4
+      },
+      {
+        "stat": "DEX",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4579,
+    "name": "Greater Dye of CON <Con+4 Str-5>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+4 CON -5 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 4
+      },
+      {
+        "stat": "STR",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4568,
+    "name": "Greater Dye of CON <Con+4 Dex-6>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+4 CON -6 DEX",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 4
+      },
+      {
+        "stat": "DEX",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4567,
+    "name": "Greater Dye of CON <Con+4 Str-6>",
+    "icon": "icons-mw/etc_con_hena_i01.png",
+    "label": "+4 CON -6 STR",
+    "greater": true,
+    "stat": "CON",
+    "effects": [
+      {
+        "stat": "CON",
+        "value": 4
+      },
+      {
+        "stat": "STR",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4475,
+    "name": "Dye of INT <Int+1 Men-1>",
+    "icon": "icons-mw/etc_int_hena_i00.png",
+    "label": "+1 INT -1 MEN",
+    "greater": false,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4476,
+    "name": "Dye of INT <Int+1 Wit-1>",
+    "icon": "icons-mw/etc_int_hena_i00.png",
+    "label": "+1 INT -1 WIT",
+    "greater": false,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4463,
+    "name": "Dye of INT <Int+1 Men-2>",
+    "icon": "icons-mw/etc_int_hena_i00.png",
+    "label": "+1 INT -2 MEN",
+    "greater": false,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4464,
+    "name": "Dye of INT <Int+1 Wit-2>",
+    "icon": "icons-mw/etc_int_hena_i00.png",
+    "label": "+1 INT -2 WIT",
+    "greater": false,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4451,
+    "name": "Dye of INT <Int+1 Men-3>",
+    "icon": "icons-mw/etc_int_hena_i00.png",
+    "label": "+1 INT -3 MEN",
+    "greater": false,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4452,
+    "name": "Dye of INT <Int+1 Wit-3>",
+    "icon": "icons-mw/etc_int_hena_i00.png",
+    "label": "+1 INT -3 WIT",
+    "greater": false,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4559,
+    "name": "Greater Dye of INT <Int+1 Men-1>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+1 INT -1 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4560,
+    "name": "Greater Dye of INT <Int+1 Wit-1>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+1 INT -1 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4499,
+    "name": "Greater Dye of INT <Int+1 Men-2>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+1 INT -2 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4500,
+    "name": "Greater Dye of INT <Int+1 Wit-2>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+1 INT -2 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4487,
+    "name": "Greater Dye of INT <Int+1 Men-3>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+1 INT -3 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4488,
+    "name": "Greater Dye of INT <Int+1 Wit-3>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+1 INT -3 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4595,
+    "name": "Greater Dye of INT <Int+2 Men-2>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+2 INT -2 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 2
+      },
+      {
+        "stat": "MEN",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4596,
+    "name": "Greater Dye of INT <Int+2 Wit-2>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+2 INT -2 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 2
+      },
+      {
+        "stat": "WIT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4523,
+    "name": "Greater Dye of INT <Int+2 Men-3>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+2 INT -3 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 2
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4524,
+    "name": "Greater Dye of INT <Int+2 Wit-3>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+2 INT -3 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 2
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4511,
+    "name": "Greater Dye of INT <Int+2 Men-4>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+2 INT -4 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 2
+      },
+      {
+        "stat": "MEN",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4512,
+    "name": "Greater Dye of INT <Int+2 Wit-4>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+2 INT -4 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 2
+      },
+      {
+        "stat": "WIT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4607,
+    "name": "Greater Dye of INT <Int+3 Men-3>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+3 INT -3 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 3
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4608,
+    "name": "Greater Dye of INT <Int+3 Wit-3>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+3 INT -3 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 3
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4547,
+    "name": "Greater Dye of INT <Int+3 Men-4>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+3 INT -4 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 3
+      },
+      {
+        "stat": "MEN",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4548,
+    "name": "Greater Dye of INT <Int+3 Wit-4>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+3 INT -4 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 3
+      },
+      {
+        "stat": "WIT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4535,
+    "name": "Greater Dye of INT <Int+3 Men-5>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+3 INT -5 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 3
+      },
+      {
+        "stat": "MEN",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4536,
+    "name": "Greater Dye of INT <Int+3 Wit-5>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+3 INT -5 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 3
+      },
+      {
+        "stat": "WIT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4619,
+    "name": "Greater Dye of INT <Int+4 Men-4>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+4 INT -4 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 4
+      },
+      {
+        "stat": "MEN",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4620,
+    "name": "Greater Dye of INT <Int+4 Wit-4>",
+    "icon": "icons-mw/etc_int_hena_i02.png",
+    "label": "+4 INT -4 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 4
+      },
+      {
+        "stat": "WIT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4583,
+    "name": "Greater Dye of INT <Int+4 Men-5>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+4 INT -5 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 4
+      },
+      {
+        "stat": "MEN",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4584,
+    "name": "Greater Dye of INT <Int+4 Wit-5>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+4 INT -5 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 4
+      },
+      {
+        "stat": "WIT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4571,
+    "name": "Greater Dye of INT <Int+4 Men-6>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+4 INT -6 MEN",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 4
+      },
+      {
+        "stat": "MEN",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4572,
+    "name": "Greater Dye of INT <Int+4 Wit-6>",
+    "icon": "icons-mw/etc_int_hena_i01.png",
+    "label": "+4 INT -6 WIT",
+    "greater": true,
+    "stat": "INT",
+    "effects": [
+      {
+        "stat": "INT",
+        "value": 4
+      },
+      {
+        "stat": "WIT",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4479,
+    "name": "Dye of WIT <Wit+1 Int-1>",
+    "icon": "icons-mw/etc_wit_hena_i00.png",
+    "label": "+1 WIT -1 INT",
+    "greater": false,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4480,
+    "name": "Dye of WIT <Wit+1 Men-1>",
+    "icon": "icons-mw/etc_wit_hena_i00.png",
+    "label": "+1 WIT -1 MEN",
+    "greater": false,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4467,
+    "name": "Dye of WIT <Wit+1 Int-2>",
+    "icon": "icons-mw/etc_wit_hena_i00.png",
+    "label": "+1 WIT -2 INT",
+    "greater": false,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4468,
+    "name": "Dye of WIT <Wit+1 Men-2>",
+    "icon": "icons-mw/etc_wit_hena_i00.png",
+    "label": "+1 WIT -2 MEN",
+    "greater": false,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4455,
+    "name": "Dye of WIT <Wit+1 Int-3>",
+    "icon": "icons-mw/etc_wit_hena_i00.png",
+    "label": "+1 WIT -3 INT",
+    "greater": false,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4456,
+    "name": "Dye of WIT <Wit+1 Men-3>",
+    "icon": "icons-mw/etc_wit_hena_i00.png",
+    "label": "+1 WIT -3 MEN",
+    "greater": false,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4563,
+    "name": "Greater Dye of WIT <Wit+1 Int-1>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+1 WIT -1 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4564,
+    "name": "Greater Dye of WIT <Wit+1 Men-1>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+1 WIT -1 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4503,
+    "name": "Greater Dye of WIT <Wit+1 Int-2>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+1 WIT -2 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4504,
+    "name": "Greater Dye of WIT <Wit+1 Men-2>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+1 WIT -2 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4491,
+    "name": "Greater Dye of WIT <Wit+1 Int-3>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+1 WIT -3 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4492,
+    "name": "Greater Dye of WIT <Wit+1 Men-3>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+1 WIT -3 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 1
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4599,
+    "name": "Greater Dye of WIT <Wit+2 Int-2>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+2 WIT -2 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 2
+      },
+      {
+        "stat": "INT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4600,
+    "name": "Greater Dye of WIT <Wit+2 Men-2>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+2 WIT -2 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 2
+      },
+      {
+        "stat": "MEN",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4527,
+    "name": "Greater Dye of WIT <Wit+2 Int-3>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+2 WIT -3 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 2
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4528,
+    "name": "Greater Dye of WIT <Wit+2 Men-3>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+2 WIT -3 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 2
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4515,
+    "name": "Greater Dye of WIT <Wit+2 Int-4>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+2 WIT -4 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 2
+      },
+      {
+        "stat": "INT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4516,
+    "name": "Greater Dye of WIT <Wit+2 Men-4>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+2 WIT -4 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 2
+      },
+      {
+        "stat": "MEN",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4611,
+    "name": "Greater Dye of WIT <Wit+3 Int-3>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+3 WIT -3 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 3
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4612,
+    "name": "Greater Dye of WIT <Wit+3 Men-3>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+3 WIT -3 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 3
+      },
+      {
+        "stat": "MEN",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4551,
+    "name": "Greater Dye of WIT <Wit+3 Int-4>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+3 WIT -4 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 3
+      },
+      {
+        "stat": "INT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4552,
+    "name": "Greater Dye of WIT <Wit+3 Men-4>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+3 WIT -4 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 3
+      },
+      {
+        "stat": "MEN",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4539,
+    "name": "Greater Dye of WIT <Wit+3 Int-5>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+3 WIT -5 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 3
+      },
+      {
+        "stat": "INT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4540,
+    "name": "Greater Dye of WIT <Wit+3 Men-5>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+3 WIT -5 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 3
+      },
+      {
+        "stat": "MEN",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4623,
+    "name": "Greater Dye of WIT <Wit+4 Int-4>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+4 WIT -4 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 4
+      },
+      {
+        "stat": "INT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4624,
+    "name": "Greater Dye of WIT <Wit+4 Men-4>",
+    "icon": "icons-mw/etc_wit_hena_i02.png",
+    "label": "+4 WIT -4 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 4
+      },
+      {
+        "stat": "MEN",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4587,
+    "name": "Greater Dye of WIT <Wit+4 Int-5>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+4 WIT -5 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 4
+      },
+      {
+        "stat": "INT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4588,
+    "name": "Greater Dye of WIT <Wit+4 Men-5>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+4 WIT -5 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 4
+      },
+      {
+        "stat": "MEN",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4575,
+    "name": "Greater Dye of WIT <Wit+4 Int-6>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+4 WIT -6 INT",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 4
+      },
+      {
+        "stat": "INT",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4576,
+    "name": "Greater Dye of WIT <Wit+4 Men-6>",
+    "icon": "icons-mw/etc_wit_hena_i01.png",
+    "label": "+4 WIT -6 MEN",
+    "greater": true,
+    "stat": "WIT",
+    "effects": [
+      {
+        "stat": "WIT",
+        "value": 4
+      },
+      {
+        "stat": "MEN",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4477,
+    "name": "Dye of MEN <Men+1 Int-1>",
+    "icon": "icons-mw/etc_men_hena_i00.png",
+    "label": "+1 MEN -1 INT",
+    "greater": false,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4478,
+    "name": "Dye of MEN <Men+1 Wit-1>",
+    "icon": "icons-mw/etc_men_hena_i00.png",
+    "label": "+1 MEN -1 WIT",
+    "greater": false,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4465,
+    "name": "Dye of MEN <Men+1 Int-2>",
+    "icon": "icons-mw/etc_men_hena_i00.png",
+    "label": "+1 MEN -2 INT",
+    "greater": false,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4466,
+    "name": "Dye of MEN <Men+1 Wit-2>",
+    "icon": "icons-mw/etc_men_hena_i00.png",
+    "label": "+1 MEN -2 WIT",
+    "greater": false,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4453,
+    "name": "Dye of MEN <Men+1 Int-3>",
+    "icon": "icons-mw/etc_men_hena_i00.png",
+    "label": "+1 MEN -3 INT",
+    "greater": false,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4454,
+    "name": "Dye of MEN <Men+1 Wit-3>",
+    "icon": "icons-mw/etc_men_hena_i00.png",
+    "label": "+1 MEN -3 WIT",
+    "greater": false,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4561,
+    "name": "Greater Dye of MEN <Men+1 Int-1>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+1 MEN -1 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4562,
+    "name": "Greater Dye of MEN <Men+1 Wit-1>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+1 MEN -1 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -1
+      }
+    ]
+  },
+  {
+    "id": 4501,
+    "name": "Greater Dye of MEN <Men+1 Int-2>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+1 MEN -2 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4502,
+    "name": "Greater Dye of MEN <Men+1 Wit-2>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+1 MEN -2 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4489,
+    "name": "Greater Dye of MEN <Men+1 Int-3>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+1 MEN -3 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4490,
+    "name": "Greater Dye of MEN <Men+1 Wit-3>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+1 MEN -3 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 1
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4597,
+    "name": "Greater Dye of MEN <Men+2 Int-2>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+2 MEN -2 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 2
+      },
+      {
+        "stat": "INT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4598,
+    "name": "Greater Dye of MEN <Men+2 Wit-2>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+2 MEN -2 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 2
+      },
+      {
+        "stat": "WIT",
+        "value": -2
+      }
+    ]
+  },
+  {
+    "id": 4525,
+    "name": "Greater Dye of MEN <Men+2 Int-3>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+2 MEN -3 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 2
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4526,
+    "name": "Greater Dye of MEN <Men+2 Wit-3>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+2 MEN -3 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 2
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4513,
+    "name": "Greater Dye of MEN <Men+2 Int-4>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+2 MEN -4 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 2
+      },
+      {
+        "stat": "INT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4514,
+    "name": "Greater Dye of MEN <Men+2 Wit-4>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+2 MEN -4 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 2
+      },
+      {
+        "stat": "WIT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4609,
+    "name": "Greater Dye of MEN <Men+3 Int-3>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+3 MEN -3 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 3
+      },
+      {
+        "stat": "INT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4610,
+    "name": "Greater Dye of MEN <Men+3 Wit-3>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+3 MEN -3 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 3
+      },
+      {
+        "stat": "WIT",
+        "value": -3
+      }
+    ]
+  },
+  {
+    "id": 4549,
+    "name": "Greater Dye of MEN <Men+3 Int-4>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+3 MEN -4 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 3
+      },
+      {
+        "stat": "INT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4550,
+    "name": "Greater Dye of MEN <Men+3 Wit-4>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+3 MEN -4 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 3
+      },
+      {
+        "stat": "WIT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4537,
+    "name": "Greater Dye of MEN <Men+3 Int-5>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+3 MEN -5 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 3
+      },
+      {
+        "stat": "INT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4538,
+    "name": "Greater Dye of MEN <Men+3 Wit-5>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+3 MEN -5 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 3
+      },
+      {
+        "stat": "WIT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4621,
+    "name": "Greater Dye of MEN <Men+4 Int-4>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+4 MEN -4 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 4
+      },
+      {
+        "stat": "INT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4622,
+    "name": "Greater Dye of MEN <Men+4 Wit-4>",
+    "icon": "icons-mw/etc_men_hena_i02.png",
+    "label": "+4 MEN -4 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 4
+      },
+      {
+        "stat": "WIT",
+        "value": -4
+      }
+    ]
+  },
+  {
+    "id": 4585,
+    "name": "Greater Dye of MEN <Men+4 Int-5>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+4 MEN -5 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 4
+      },
+      {
+        "stat": "INT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4586,
+    "name": "Greater Dye of MEN <Men+4 Wit-5>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+4 MEN -5 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 4
+      },
+      {
+        "stat": "WIT",
+        "value": -5
+      }
+    ]
+  },
+  {
+    "id": 4573,
+    "name": "Greater Dye of MEN <Men+4 Int-6>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+4 MEN -6 INT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 4
+      },
+      {
+        "stat": "INT",
+        "value": -6
+      }
+    ]
+  },
+  {
+    "id": 4574,
+    "name": "Greater Dye of MEN <Men+4 Wit-6>",
+    "icon": "icons-mw/etc_men_hena_i01.png",
+    "label": "+4 MEN -6 WIT",
+    "greater": true,
+    "stat": "MEN",
+    "effects": [
+      {
+        "stat": "MEN",
+        "value": 4
+      },
+      {
+        "stat": "WIT",
+        "value": -6
+      }
+    ]
+  }
+]

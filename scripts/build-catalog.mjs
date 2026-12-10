@@ -252,6 +252,10 @@ function предметБрони(сырой) {
     setName: чисто(с.setName),
     setType: с.setType || undefined,
     setBonuses: (с.setBonuses ?? []).map(чисто).filter(Boolean),
+    rareBonuses: (с.rareBonuses ?? []).map((р) => ({
+      label: чисто(р.label),
+      bonuses: (р.bonuses ?? []).map(чисто).filter(Boolean),
+    })),
   }))
   проверить(наборы.length === 0 || наборы.every((с) => с.setId && с.setName), `у "${сырой.name}" неполный комплект`)
 
@@ -336,9 +340,31 @@ function проверитьКаталог(предметы, комплекты) 
     }
   }
 
+  const поИдам = new Map(предметы.map((п) => [п.id, п]))
   for (const к of комплекты) {
     проверить(к.id && к.name && к.pieces.length >= 2, `плохой комплект ${к.id}`)
     for (const id of к.pieces) проверить(ids.has(id), `в комплекте ${к.id} нет предмета ${id}`)
+
+    if (к.shieldPiece) {
+      const щит = поИдам.get(к.shieldPiece)
+      проверить(щит?.armorItemType === 'shield', `в комплекте ${к.id} щит ${к.shieldPiece} — не щит`)
+      проверить(!к.pieces.includes(к.shieldPiece), `щит ${к.shieldPiece} попал в обязательные части ${к.id}`)
+      проверить(к.shieldBonuses?.length, `у комплекта ${к.id} есть щит, но нет его бонусов`)
+    } else {
+      проверить(!к.shieldBonuses?.length, `у комплекта ${к.id} бонусы щита без щита`)
+    }
+
+    if (к.setEnchant) {
+      проверить(['D', 'C', 'B', 'A'].includes(к.grade), `заточка комплекта ${к.id} у грейда ${к.grade}`)
+      проверить(к.setEnchant.length === 8, `у комплекта ${к.id} ${к.setEnchant.length} строк заточки, ждём 8`)
+      const моды = new Set()
+      for (const э of к.setEnchant) {
+        проверить(Number.isInteger(э.mod) && э.mod >= 3 && э.mod <= 10, `плохой мод заточки ${э.mod} у ${к.id}`)
+        проверить(!моды.has(э.mod), `повтор мода заточки ${э.mod} у ${к.id}`)
+        моды.add(э.mod)
+        проверить(э.bonuses.length > 0, `пустая заточка +${э.mod} у ${к.id}`)
+      }
+    }
   }
 
   const оружие = предметы.filter((п) => п.slot === 'r_hand')
@@ -358,6 +384,11 @@ function проверитьКаталог(предметы, комплекты) 
   проверить(броня.filter((п) => п.armorItemType === 'shield').length === 26, 'не сходится число щитов')
   проверить(броня.filter((п) => п.armorItemType === 'accessory').length === 6, 'не сходится число аксессуаров')
   проверить(броня.filter((п) => п.set).length === 220, 'не сходится число предметов в комплектах')
+  проверить(комплекты.filter((к) => к.shieldPiece).length === 13, 'не сходится число комплектов со щитом')
+  проверить(
+    комплекты.filter((к) => к.setEnchant?.length).length === 46,
+    'не сходится число комплектов с заточкой',
+  )
   проверить(бижутерия.filter((п) => п.epic).length === 4, 'не сходится число эпической бижутерии')
   проверить(бижутерия.filter((п) => п.rareEffects?.length).length === 12, 'не сходится число редкой бижутерии')
   проверить(new Set(предметы.map((п) => п.icon)).size === 587, 'не сходится число иконок')
@@ -482,6 +513,22 @@ async function main() {
     tier: с.tier || undefined,
     pieces: с.pieces.map((п) => п.id),
     bonuses: (с.bonuses ?? []).map(чисто).filter(Boolean),
+    rareBonuses: (с.rareBonuses ?? []).length
+      ? с.rareBonuses.map((р) => ({
+          label: чисто(р.label),
+          bonuses: (р.bonuses ?? []).map(чисто).filter(Boolean),
+        }))
+      : undefined,
+    shieldPiece: с.shieldPiece || undefined,
+    shieldBonuses: (с.shieldBonuses ?? []).map(чисто).filter(Boolean).length
+      ? (с.shieldBonuses ?? []).map(чисто).filter(Boolean)
+      : undefined,
+    setEnchant: (с.setEnchant ?? []).length
+      ? с.setEnchant.map((э) => ({
+          mod: Number(э.mod),
+          bonuses: (э.bonuses ?? []).map(чисто).filter(Boolean),
+        }))
+      : undefined,
     totals: (с.totals ?? []).map(чисто).filter(Boolean),
   }))
 

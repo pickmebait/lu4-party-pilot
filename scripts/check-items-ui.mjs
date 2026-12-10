@@ -378,7 +378,8 @@ const стекВариант = renderToStaticMarkup(
 // Крестик появляется при наведении, а в покое скрыт, но место занимает.
 const стили = readFileSync('src/styles.css', 'utf8')
 есть('кнопка снятия показывается по наведению', стили, '.gear-cell.filled:hover .cell-remove')
-const правилоСнятия = стили.slice(стили.indexOf('.cell-remove {'), стили.indexOf('}', стили.indexOf('.cell-remove {')))
+const начало = стили.indexOf('\\n.cell-remove {')
+const правилоСнятия = стили.slice(начало, стили.indexOf('}', начало))
 есть('без наведения кнопка снятия скрыта', правилоСнятия, 'opacity: 0')
 нет('у призрака нет кнопки снятия', призракПарное, 'cell-remove')
 

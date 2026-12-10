@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Portal } from './Portal'
 
 /** Сколько секунд надо подождать, прежде чем кнопка удаления оживёт. */
 const ПАУЗА_СЕКУНД = 5
@@ -60,37 +61,39 @@ export function ConfirmModal({
   }, [])
 
   return (
-    <div className="modal-backdrop" onClick={onCancel}>
-      {/*
-        Escape ловится на самом окне, а не на кнопке удаления: фокус стоит на
-        «Отмене», и слушатель на кнопке срабатывал бы только если бы её
-        выбрали мышью. Событие всплывает от любого элемента внутри окна, так
-        что срабатывает всегда, пока открыто окно.
-      */}
-      <div
-        className="modal small"
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') onCancel()
-        }}
-      >
-        <h3>{заголовок}</h3>
-        <p className="hint">{текст}</p>
+    <Portal>
+      <div className="modal-backdrop" onClick={onCancel}>
+        {/*
+          Escape ловится на самом окне, а не на кнопке удаления: фокус стоит
+          на «Отмене», и слушатель на кнопке срабатывал бы только если бы её
+          выбрали мышью. Событие всплывает от любого элемента внутри окна,
+          так что срабатывает всегда, пока открыто окно.
+        */}
+        <div
+          className="modal small"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onCancel()
+          }}
+        >
+          <h3>{заголовок}</h3>
+          <p className="hint">{текст}</p>
 
-        <div className="form-actions">
-          <button
-            className="btn danger"
-            disabled={осталось > 0}
-            onClick={onConfirm}
-            title={осталось > 0 ? `Подождите ${осталось} с.` : undefined}
-          >
-            {осталось > 0 ? `${кнопка} (${осталось})` : кнопка}
-          </button>
-          <button className="btn" onClick={onCancel} autoFocus>
-            Отмена
-          </button>
+          <div className="form-actions">
+            <button
+              className="btn danger"
+              disabled={осталось > 0}
+              onClick={onConfirm}
+              title={осталось > 0 ? `Подождите ${осталось} с.` : undefined}
+            >
+              {осталось > 0 ? `${кнопка} (${осталось})` : кнопка}
+            </button>
+            <button className="btn" onClick={onCancel} autoFocus>
+              Отмена
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Portal>
   )
 }
