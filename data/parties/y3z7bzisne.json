@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 15,
-    "updatedAt": "2026-12-11T08:37:54.974Z",
+    "updatedAt": "2026-12-11T08:38:03.328Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -13771,7 +13771,9 @@
         }
       },
       "favorites": [],
-      "queueHidden": []
+      "queueHidden": [
+        "25234"
+      ]
     },
     "market": {
       "prices": {
