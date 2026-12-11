@@ -21,6 +21,8 @@ import {
   type Db,
   type Изменение,
   type MoveLog,
+  type MarketPriceEntry,
+  type MarketState,
   type Pa,
   type PrimeWindow,
   type RaidAccount,
@@ -102,7 +104,7 @@ import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 14
+export const DB_VERSION = 15
 
 /**
  * Сколько записей об изменении хранится.
@@ -173,6 +175,7 @@ export function emptyDb(): Db {
     schedule: emptySchedule(),
     history: [],
     raids: { kills: {}, accounts: {}, favorites: [], queueHidden: [] },
+    market: { prices: {}, favorites: [] },
   }
 }
 
@@ -344,11 +347,61 @@ export function нормализоватьБазу(raw: unknown): Db {
   return normalizeDb(raw)
 }
 
+const MAX_MARKET_PRICE = 999_999_999_999
+
+/**
+ * Цены и избранное рынка из базы пати.
+ *
+ * Записи приходят из сети и из старого localStorage, поэтому проверяется всё:
+ * цена, время, идентификатор записи. Битые записи отбрасываются, а не
+ * исправляются — иначе история цен начнёт показывать выдуманные числа.
+ */
+function normalizeMarket(raw: unknown): MarketState {
+  const итог: MarketState = { prices: {}, favorites: [] }
+  if (!raw || typeof raw !== 'object') return итог
+  const m = raw as { prices?: unknown; favorites?: unknown }
+
+  if (m.prices && typeof m.prices === 'object' && !Array.isArray(m.prices)) {
+    for (const [key, value] of Object.entries(m.prices as Record<string, unknown>)) {
+      if (!/^\d+$/.test(key) || !Array.isArray(value)) continue
+      const entries: MarketPriceEntry[] = []
+      for (const row of value) {
+        if (!row || typeof row !== 'object') continue
+        const r = row as Partial<MarketPriceEntry>
+        const price = Math.trunc(Number(r.price))
+        const at = Math.trunc(Number(r.at))
+        if (!Number.isFinite(price) || price < 1 || price > MAX_MARKET_PRICE) continue
+        if (!Number.isFinite(at) || at <= 0) continue
+        entries.push({
+          id: typeof r.id === 'string' && r.id ? r.id : `m${at.toString(36)}`,
+          price,
+          at,
+        })
+      }
+      if (entries.length) {
+        итог.prices[key] = entries.sort((a, b) => a.at - b.at)
+      }
+    }
+  }
+
+  if (Array.isArray(m.favorites)) {
+    const seen = new Set<number>()
+    for (const value of m.favorites) {
+      const id = Math.trunc(Number(value))
+      if (Number.isFinite(id) && id > 0 && !seen.has(id)) {
+        seen.add(id)
+        итог.favorites.push(id)
+      }
+    }
+  }
+
+  return итог
+}
+
 function normalizeDb(raw: unknown): Db {
   const base = emptyDb()
   if (!raw || typeof raw !== 'object') return base
   const d = raw as Partial<Db>
-
   const chars = Array.isArray(d.chars) ? d.chars.map(normalizeChar) : []
 
   // Склад приходит из сети и может быть чем угодно: без склада, со складами
@@ -384,6 +437,7 @@ function normalizeDb(raw: unknown): Db {
     schedule: normalizeSchedule(d.schedule),
     history: normalizeHistory(d.history),
     raids: normalizeRaids((d as { raids?: unknown }).raids),
+    market: normalizeMarket((d as { market?: unknown }).market),
   }
 }
 
@@ -2206,6 +2260,79 @@ export function toggleRaidFavorite(bossId: number): void {
     ? db.raids.favorites.filter((id) => id !== key)
     : [...db.raids.favorites, key]
   commit({ ...db, raids: { ...db.raids, favorites } })
+}
+
+/**
+ * Новая цена рынка.
+ *
+ * Цена не перезаписывает прежнюю, а дописывается в историю: по ней видно, как
+ * менялась стоимость и когда её последний раз смотрели. Поэтому отдельной
+ * записи нужен свой id — по нему цену можно удалить, не трогая остальные.
+ */
+export function setMarketPrice(itemId: number, price: number): void {
+  const id = Math.trunc(Number(itemId))
+  const value = Math.trunc(Number(price))
+  if (!Number.isFinite(id) || id <= 0) return
+  if (!Number.isFinite(value) || value < 1 || value > MAX_MARKET_PRICE) return
+  const key = String(id)
+  const entry: MarketPriceEntry = { id: uid('mp'), price: value, at: Date.now() }
+  const entries = [...(db.market.prices[key] ?? []), entry].sort((a, b) => a.at - b.at)
+  commit({
+    ...db,
+    market: { ...db.market, prices: { ...db.market.prices, [key]: entries } },
+  })
+}
+
+/** Удалить одну запись истории цен; остальные остаются на месте. */
+export function removeMarketPrice(itemId: number, entryId: string): void {
+  const key = String(Math.trunc(Number(itemId)))
+  if (!key || key === 'NaN') return
+  const entries = (db.market.prices[key] ?? []).filter((entry) => entry.id !== entryId)
+  const prices = { ...db.market.prices }
+  if (entries.length) prices[key] = entries
+  else delete prices[key]
+  commit({ ...db, market: { ...db.market, prices } })
+}
+
+/** Избранное рынка: повторное нажатие убирает звезду. */
+export function toggleMarketFavorite(itemId: number): boolean {
+  const id = Math.trunc(Number(itemId))
+  if (!Number.isFinite(id) || id <= 0) return false
+  const active = !db.market.favorites.includes(id)
+  const favorites = active
+    ? [...db.market.favorites, id]
+    : db.market.favorites.filter((value) => value !== id)
+  commit({ ...db, market: { ...db.market, favorites } })
+  return active
+}
+
+/**
+ * Перенос старых localStorage-цен в базу пати.
+ *
+ * Ключи localStorage были общими для всех пати, поэтому переносим их один раз
+ * в текущую пати и сразу забываем: иначе те же цены появились бы и в следующей.
+ * Уже имеющиеся записи не теряются — истории складываются по id.
+ */
+export function mergeMarketState(state: MarketState): void {
+  const prices: Record<string, MarketPriceEntry[]> = { ...db.market.prices }
+  let changed = false
+  for (const [key, entries] of Object.entries(state.prices ?? {})) {
+    if (!Array.isArray(entries) || !entries.length) continue
+    const known = new Set((prices[key] ?? []).map((entry) => entry.id))
+    const added = entries.filter((entry) => entry && !known.has(entry.id))
+    if (!added.length) continue
+    prices[key] = [...(prices[key] ?? []), ...added].sort((a, b) => a.at - b.at)
+    changed = true
+  }
+  const favorites = [...db.market.favorites]
+  for (const id of state.favorites ?? []) {
+    if (!favorites.includes(id)) {
+      favorites.push(id)
+      changed = true
+    }
+  }
+  if (!changed) return
+  commit({ ...db, market: { prices, favorites } })
 }
 
 /**

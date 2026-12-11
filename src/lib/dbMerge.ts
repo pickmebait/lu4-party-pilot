@@ -16,7 +16,7 @@
  * чужую правку. Поэтому незнакомые массивы без ключей и поля, изменённые с
  * двух сторон по-разному, считаются конфликтом.
  */
-import type { Db } from '@/types'
+import type { Db, MarketPriceEntry, MarketState } from '@/types'
 import { SLOT_KEYS } from '@/types'
 
 /** Ячейки экипировки: место в массиве — номер ячейки, а не элемент множества. */
@@ -86,6 +86,78 @@ function безМеток(db: Db): Record<string, unknown> {
   delete копия.updatedAt
   delete копия.updatedBy
   return копия
+}
+
+/**
+ * Сливает только рынок: цены и избранное.
+ *
+ * Нужен при сохранении токеном персонажа: он вправе менять рынок наравне с
+ * мастером, но остальную базу берёт с сервера. Основа может быть неизвестна —
+ * тогда истории цен складываются по id записи.
+ */
+export function слитьРынок(
+  база: MarketState | null | undefined,
+  моя: MarketState | null | undefined,
+  сервер: MarketState | null | undefined,
+): MarketState {
+  const пусто: MarketState = { prices: {}, favorites: [] }
+  const б = база && typeof база === 'object' ? база : пусто
+  const м = моя && typeof моя === 'object' ? моя : пусто
+  const с = сервер && typeof сервер === 'object' ? сервер : пусто
+
+  const prices: Record<string, MarketPriceEntry[]> = {}
+  const ключи = new Set([
+    ...Object.keys(б.prices ?? {}),
+    ...Object.keys(м.prices ?? {}),
+    ...Object.keys(с.prices ?? {}),
+  ])
+
+  for (const ключ of ключи) {
+    const вБазе = Boolean(б.prices && ключ in б.prices)
+    const было = Array.isArray(б.prices?.[ключ]) ? б.prices[ключ] : []
+    const моё = Array.isArray(м.prices?.[ключ]) ? м.prices[ключ] : []
+    const чужое = Array.isArray(с.prices?.[ключ]) ? с.prices[ключ] : []
+
+    let итог: MarketPriceEntry[]
+    if (равно(моё, было)) итог = чужое
+    else if (равно(чужое, было)) итог = моё
+    else if (!вБазе) {
+      /*
+       * Предмета в основе не было: обе стороны добавили свои цены. Складываем
+       * их по id записи. Так цена, записанная другим персонажем, не пропадает
+       * из-за того, что её не было в устаревшей копии.
+       */
+      const known = new Set(чужое.map((entry) => entry.id))
+      итог = чужое.concat(моё.filter((entry) => !known.has(entry.id)))
+    } else {
+      итог = слитьПоКлючу(
+        было,
+        моё,
+        чужое,
+        `market.prices.${ключ}`,
+        (entry) =>
+          этоОбъект(entry) && typeof entry.id === 'string' ? entry.id : null,
+        [],
+      ) as MarketPriceEntry[]
+    }
+
+    const живые = итог.filter(
+      (entry) =>
+        этоОбъект(entry) &&
+        typeof entry.id === 'string' &&
+        Number.isFinite(Number(entry.price)) &&
+        Number.isFinite(Number(entry.at)),
+    )
+    if (живые.length) prices[ключ] = живые.sort((a, b) => a.at - b.at)
+  }
+
+  const favorites = слитьМножество(
+    Array.isArray(б.favorites) ? б.favorites : [],
+    Array.isArray(м.favorites) ? м.favorites : [],
+    Array.isArray(с.favorites) ? с.favorites : [],
+  ).filter((id): id is number => typeof id === 'number')
+
+  return { prices, favorites }
 }
 
 /**
@@ -325,6 +397,13 @@ function ключЭлемента(путь: string): ((элемент: unknown) 
   if (путь.startsWith('raids.kills.')) {
     return (элемент) =>
       этоОбъект(элемент) && typeof элемент.ts === 'string' ? элемент.ts : null
+  }
+
+  // История цен рынка: одна запись — один id. Так две цены, добавленные
+  // разными персонажами, складываются, а не спорят за место в массиве.
+  if (путь.startsWith('market.prices.')) {
+    return (элемент) =>
+      этоОбъект(элемент) && typeof элемент.id === 'string' ? элемент.id : null
   }
 
   return null

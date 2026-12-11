@@ -2,12 +2,18 @@
  * Рынок: данные, цены и история.
  *
  * Справочник рынка — статический public/market.json: он собран из каталога
- * предметов и дроп-базы и не меняется, пока не пересобран. Цены и избранное
- * пока живут в localStorage, как в макете: раздел помечен WIP, и серверное
- * хранилище появится отдельным шагом.
+ * предметов и дроп-базы и не меняется, пока не пересобран. Цены, история и
+ * избранное живут в базе пати (Db.market) и синхронизируются вместе с ней.
  */
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect } from 'react'
+import {
+  mergeMarketState,
+  removeMarketPrice,
+  setMarketPrice,
+  toggleMarketFavorite,
+  useDb,
+} from './store'
 
 const DAY = 86_400_000
 const PRICE_KEY = 'lu4.market.prices.v2'
@@ -62,6 +68,44 @@ export interface MarketItem {
   recipeVariants?: MarketRecipe[] | null
   /** Бонус конкретного редкого варианта: H/L/M, щита или бижутерии. */
   rareEffect?: { name?: string; description?: string } | null
+  /** Возможные редкие бонусы базового оружия. */
+  rareEffects?: { name?: string; description?: string }[] | null
+  /** Доступные эффекты Soul Crystal. */
+  saEffects?: { name?: string; description?: string }[] | null
+  /** Общий бонус SA, не зависящий от цвета кристалла. */
+  saCommon?: { name?: string; description?: string } | null
+  /** Бонус модификации оружия (+4). */
+  enchantBonuses?: { mod: number; description: string }[] | null
+  /** Варианты с уже вставленным Soul Crystal. */
+  soulCrystals?: MarketSoulCrystal[] | null
+  saVariantIds?: number[] | null
+  /** Для отдельной страницы SA-варианта: базовый предмет и эффект. */
+  saParent?: number | null
+  saEffect?: { name?: string; description?: string } | null
+  saRequires?: { id: number | null; name: string; amount: number | null }[] | null
+  atkPhys?: number | null
+  atkMag?: number | null
+  physDef?: number | null
+  mDef?: number | null
+  mpIncrease?: number | null
+  armorItemType?: string | null
+  armorType?: string | null
+  fullbody?: boolean | null
+  weaponType?: string | null
+  jewelryType?: string | null
+  /** Бонусы эпической бижутерии: показываются как бонусы сета. */
+  epicBonuses?: string[] | null
+  twoHanded?: boolean | null
+  dual?: boolean | null
+}
+
+export interface MarketSoulCrystal {
+  id: number
+  name: string
+  additional: string | null
+  icon: string | null
+  url: string | null
+  requirements: { id: number | null; name: string; amount: number | null }[]
 }
 
 export interface MarketSet {
@@ -144,34 +188,42 @@ export const GRADE_ORDER = ['EPIC', 'A', 'B', 'C', 'D', 'NG'] as const
 
 export const TOP_NAMES: Record<string, string> = {
   equipment: 'Экипировка',
+  resources: 'Ресурсы',
+  enchant: 'Заточки',
   consumable: 'Расходники',
+  alchemy: 'Алхимия',
   skills: 'Умения',
+  craft: 'Крафт',
 }
 
 export const TOP_ICONS: Record<string, string> = {
   equipment: '⚔',
+  resources: '⛏',
+  enchant: '✦',
   consumable: '⚗',
-  skills: '✦',
+  alchemy: '⚗',
+  skills: '✧',
+  craft: '⚒',
 }
 
 export const GROUP_ORDER: Record<string, string[]> = {
   equipment: ['Оружие', 'Броня', 'Бижутерия'],
+  resources: ['Ресурсы'],
+  enchant: ['Заточки'],
   consumable: [
-    'Ресурсы',
     'Соски',
     'Банки',
-    'Заточки',
     'Свитки',
     'Краски',
     'Ключи',
     'Life Stone',
     'Кристаллы',
     'Soul Crystal',
-    'Алхимия',
     'Стрелы',
-    'Рецепты',
   ],
+  alchemy: ['Алхимия'],
   skills: ['Баф слот', 'Книги', 'Амулеты', 'Чертежи'],
+  craft: ['Рецепты', 'Куски'],
 }
 
 /**
@@ -182,14 +234,16 @@ export const GROUP_ORDER: Record<string, string[]> = {
  * scripts/group-market-resources.mjs по рецептам, а не человек по памяти.
  */
 export const SUB_ORDERS: Record<string, string[]> = {
-  'consumable/Ресурсы': ['Уровень 0', 'Уровень 1', 'Уровень 2', 'Уровень 3', 'Уровень 4'],
+  'resources/Ресурсы': ['Уровень 0', 'Уровень 1', 'Уровень 2', 'Уровень 3', 'Уровень 4'],
+  'enchant/Заточки': ['D-Grade', 'C-Grade', 'B-Grade', 'A-Grade'],
+  'alchemy/Алхимия': ['Tier D', 'Tier C', 'Tier B', 'Tier A', 'Tier M'],
 }
 
 export const KIND_TABS = [
   { key: 'base', label: 'Готовое' },
   { key: 'rare', label: 'Рарное' },
   { key: 'recipe', label: 'Рецепты' },
-  { key: 'part', label: 'Детали' },
+  { key: 'part', label: 'Куски' },
 ] as const
 
 export const SLOT_LABEL: Record<string, string> = {
@@ -205,12 +259,133 @@ export const SLOT_LABEL: Record<string, string> = {
   l_ring: 'кольцо',
 }
 
+type PieceSlot =
+  | 'helmet'
+  | 'full'
+  | 'top'
+  | 'bottom'
+  | 'gloves'
+  | 'boots'
+  | 'shield'
+  | 'earring'
+  | 'necklace'
+  | 'ring'
+
+const PIECE_SLOT_LABEL: Record<PieceSlot, string> = {
+  helmet: 'Шлем',
+  full: 'Тело (двойное)',
+  top: 'Верх тело',
+  bottom: 'Низ тело',
+  gloves: 'Перчатки',
+  boots: 'Ботинки',
+  shield: 'Щит',
+  earring: 'Серьга',
+  necklace: 'Ожерелье',
+  ring: 'Кольцо',
+}
+
+const PIECE_SLOT_RANK: Record<PieceSlot, number> = {
+  helmet: 10,
+  full: 20,
+  top: 30,
+  bottom: 40,
+  gloves: 50,
+  boots: 60,
+  shield: 65,
+  necklace: 10,
+  earring: 20,
+  ring: 30,
+}
+
+/**
+ * Слот предмета. У рецептов и кусков нет `slot`, поэтому слот приходится
+ * восстанавливать по названию: «Plate Armor Pattern» — тело, «Circlet Design» —
+ * шлем, «Gauntlets Design» — перчатки. Иначе куски с нераспознанным слотом
+ * получают общий ранг и встают после ботинок.
+ */
+function pieceSlot(item: MarketItem): PieceSlot | null {
+  if (item.armorItemType === 'helmet' || item.slot === 'head') return 'helmet'
+  if (item.armorItemType === 'gloves' || item.slot === 'gloves') return 'gloves'
+  if (item.armorItemType === 'boots' || item.slot === 'feet') return 'boots'
+  if (item.armorItemType === 'full' || item.fullbody) return 'full'
+  if (item.armorItemType === 'top') return 'top'
+  if (item.armorItemType === 'bottom' || item.slot === 'legs') return 'bottom'
+  if (item.slot === 'l_hand') return 'shield'
+  if (item.slot === 'l_ear') return 'earring'
+  if (item.slot === 'neck') return 'necklace'
+  if (item.slot === 'l_ring') return 'ring'
+
+  const name = (item.name || '').toLowerCase()
+  const has = (re: RegExp) => re.test(name)
+  if (has(/\b(helmet|helm|circlet|hood|cap)\b/)) return 'helmet'
+  if (has(/\b(gloves|gauntlets)\b/)) return 'gloves'
+  if (has(/\b(boots|boot)\b/)) return 'boots'
+  if (has(/\bshield\b/)) return 'shield'
+  if (has(/\b(breastplate|shirt|tunic|jacket)\b/)) return 'top'
+  if (has(/\b(gaiters|gaiter|leggings|pants|stockings|stocking)\b/)) return 'bottom'
+  if (
+    has(
+      /\b(robe|leather armor|plate armor|half plate|mail|composite armor|armor of nightmare)\b/,
+    )
+  ) {
+    return 'full'
+  }
+  if (has(/\bearrings?\b/)) return 'earring'
+  if (has(/\bnecklace\b/)) return 'necklace'
+  if (has(/\bring\b/)) return 'ring'
+  return null
+}
+
+/** Подпись части сета в том порядке, в котором её ждёт игрок. */
+export function pieceLabel(item: MarketItem): string {
+  const slot = pieceSlot(item)
+  return slot ? PIECE_SLOT_LABEL[slot] : ''
+}
+
+/** Порядок предметов в карточке сета: шлем → тело → перчатки → ботинки → щит. */
+export function pieceRank(item: MarketItem): number {
+  const slot = pieceSlot(item)
+  let rank = slot ? PIECE_SLOT_RANK[slot] : 0
+  if (!rank) {
+    if (item.kind === 'recipe' || item.kind === 'recipe-other') rank = 80
+    else if (item.kind === 'part') rank = 85
+    else rank = 90
+  }
+  // Внутри одного слота сначала рецепт, затем кусок.
+  if (item.kind === 'recipe' || item.kind === 'recipe-other') rank += 0.1
+  if (item.kind === 'part') rank += 0.2
+  return rank
+}
+
+const SET_TYPE_NAME: Record<string, string> = {
+  heavy: 'Heavy',
+  light: 'Light',
+  magic: 'Magic',
+}
+
+/**
+ * Название сета для человека: у брони принадлежность стоит в самом названии,
+ * иначе три варианта одного сета не отличить в списке и выпадающем меню.
+ */
+export function setDisplayName(set: MarketSet): string {
+  if (set.group !== 'Броня' || !set.types?.length) return set.name
+  const type = SET_TYPE_NAME[set.types[0]]
+  if (!type) return set.name
+  if (/\bSet$/.test(set.name)) {
+    // «Magic Set» уже несёт тип в названии — второй раз не добавляем.
+    if (new RegExp(`\\b${type} Set$`).test(set.name)) return set.name
+    return set.name.replace(/\s+Set$/, ` ${type} Set`)
+  }
+  return `${set.name} · ${type} Set`
+}
+
 const KIND_LABEL: Record<string, string> = {
   rare: 'рар',
   recipe: 'рецепт',
   'recipe-other': 'рецепт',
-  part: 'деталь',
+  part: 'кусок',
   material: 'материал',
+  sa: 'SA',
 }
 
 const ARMOR_TYPE_LABEL: Record<string, string> = {
@@ -227,6 +402,7 @@ const SOURCE_LABEL: Record<string, string> = {
   sealed: 'Sealed-деталь',
   embedded: 'Ссылка из рецепта',
   material: 'Материал',
+  sa: 'Soul Crystal',
 }
 
 const priceFormat = new Intl.NumberFormat('ru-RU')
@@ -390,12 +566,19 @@ export function meta(item: MarketItem): string {
 
 export function setItemMeta(item: MarketItem): string {
   const bits: string[] = []
-  if (item.slot && SLOT_LABEL[item.slot]) bits.push(SLOT_LABEL[item.slot])
+  if (item.top === 'craft') {
+    const part = pieceLabel(item)
+    if (part) bits.push(part.toLowerCase())
+  } else if (item.slot && SLOT_LABEL[item.slot]) {
+    bits.push(SLOT_LABEL[item.slot])
+  }
   if (KIND_LABEL[item.kind]) bits.push(KIND_LABEL[item.kind])
   return bits.filter(Boolean).join(' · ') || item.typeText || ''
 }
 
 function typeHint(item: MarketItem): string {
+  // У крафта подпись «Крафт / Куски» дублирует саму группу «Куски».
+  if (item.top === 'craft') return ''
   const type = item.typeText
   if (!type || type === item.group || type === item.sub) return ''
   if (item.group && item.group.startsWith(type)) return ''
@@ -425,7 +608,8 @@ export function tileMeta(item: MarketItem): string {
     else if (item.typeText) bits.push(item.typeText)
     if (item.kind === 'rare') bits.push('рар')
     else if (item.kind === 'recipe' || item.kind === 'recipe-other') bits.push('рецепт')
-    else if (item.kind === 'part') bits.push('деталь')
+    else if (item.kind === 'part') bits.push('кусок')
+    else if (item.kind === 'sa') bits.push('SA')
     bits.push(itemGrade(item))
     return bits.filter(Boolean).join(' · ')
   }
@@ -591,9 +775,6 @@ export function setsOfGroup(sets: MarketSet[], group: string): MarketSet[] {
 
 // ------------------------------------------------------------- хранилище
 
-const entryId = (): string =>
-  `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`
-
 interface StoredPrices {
   version: 3
   prices: PriceMap
@@ -634,14 +815,6 @@ function readPrices(): StoredPrices {
   }
 }
 
-function writePrices(state: StoredPrices): void {
-  try {
-    localStorage.setItem(PRICE_KEY, JSON.stringify(state))
-  } catch (error) {
-    console.warn('Market: не удалось сохранить цены', error)
-  }
-}
-
 function readFavorites(items: MarketItem[]): Set<number> {
   try {
     const raw = localStorage.getItem(FAV_KEY)
@@ -655,12 +828,27 @@ function readFavorites(items: MarketItem[]): Set<number> {
   }
 }
 
-function writeFavorites(favorites: Set<number>): void {
+/**
+ * Один раз переносит цены и избранное из старых общих ключей localStorage в
+ * базу текущей пати. Ключи после переноса удаляются: иначе те же данные
+ * попали бы в следующую открытую пати, а рынок должен быть изолирован.
+ */
+function migrateLegacyMarket(items: MarketItem[]): void {
+  if (typeof localStorage === 'undefined') return
+  const prices = readPrices().prices
+  const favorites = [...readFavorites(items)]
+  /*
+   * Ключи убираем всегда, даже если данных нет: пустые записи от прежней
+   * версии не должны переезжать в следующую открытую пати.
+   */
   try {
-    localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]))
-  } catch (error) {
-    console.warn('Market: не удалось сохранить избранное', error)
+    localStorage.removeItem(PRICE_KEY)
+    localStorage.removeItem(FAV_KEY)
+  } catch {
+    // Хранилище может быть недоступно — тогда и переносить нечего.
   }
+  if (!Object.keys(prices).length && !favorites.length) return
+  mergeMarketState({ prices, favorites })
 }
 
 export interface MarketStore {
@@ -676,79 +864,51 @@ export interface MarketStore {
 /**
  * Цены, история и избранное рынка.
  *
- * Ключи localStorage те же, что у макета: цены, набитые в отдельном
- * прототипе на этом же origin, подхватываются без переноса.
+ * Состояние лежит в Db.market: оно общее для всех участников пати и
+ * синхронизируется вместе с базой. localStorage остался только как источник
+ * одноразового переноса старых цен.
  */
 export function useMarketStore(items: MarketItem[]): MarketStore {
-  const [stored, setStored] = useState<StoredPrices>(readPrices)
-  const [favorites, setFavorites] = useState<Set<number>>(() => readFavorites(items))
-
-  // Запись в localStorage — только после того, как React принял новое
-  // состояние: в строгом режиме updater вызывается дважды, и побочный
-  // эффект внутри него добавил бы две одинаковые записи истории.
-  useEffect(() => {
-    writePrices(stored)
-  }, [stored])
+  const db = useDb()
+  const market = db.market
+  const prices = market.prices
 
   useEffect(() => {
-    writeFavorites(favorites)
-  }, [favorites])
+    migrateLegacyMarket(items)
+  }, [items])
 
   const historyOf = useCallback(
     (id: number): PriceEntry[] => {
-      const entries = stored.prices[id] ?? []
+      const entries = prices[id] ?? []
       return entries.slice().sort((a, b) => a.at - b.at)
     },
-    [stored.prices],
+    [prices],
   )
 
   const priceOf = useCallback(
     (id: number): PriceEntry | null => {
-      const entries = stored.prices[id] ?? []
+      const entries = prices[id] ?? []
       return entries.length ? entries[entries.length - 1] : null
     },
-    [stored.prices],
+    [prices],
   )
 
-  const setPrice = useCallback(
-    (id: number, raw: string | number): number | null => {
-      const price = parsePrice(raw)
-      if (price == null) return null
-      const entry: PriceEntry = { id: entryId(), price, at: Date.now() }
-      setStored((prev) => {
-        const entries = (prev.prices[id] ?? []).concat(entry).sort((a, b) => a.at - b.at)
-        return { ...prev, prices: { ...prev.prices, [id]: entries } }
-      })
-      return price
-    },
-    [],
-  )
-
-  const removeEntry = useCallback((id: number, entryToRemove: string): void => {
-    setStored((prev) => {
-      const entries = (prev.prices[id] ?? []).filter((entry) => entry.id !== entryToRemove)
-      const prices = { ...prev.prices }
-      if (entries.length) prices[id] = entries
-      else delete prices[id]
-      return { ...prev, prices }
-    })
+  const setPrice = useCallback((id: number, raw: string | number): number | null => {
+    const price = parsePrice(raw)
+    if (price == null) return null
+    setMarketPrice(id, price)
+    return price
   }, [])
 
-  const toggleFavorite = useCallback(
-    (id: number): boolean => {
-      const next = new Set(favorites)
-      const active = !next.has(id)
-      if (active) next.add(id)
-      else next.delete(id)
-      setFavorites(next)
-      return active
-    },
-    [favorites],
-  )
+  const removeEntry = useCallback((id: number, entryToRemove: string): void => {
+    removeMarketPrice(id, entryToRemove)
+  }, [])
+
+  const toggleFavorite = useCallback((id: number): boolean => toggleMarketFavorite(id), [])
 
   return {
-    prices: stored.prices,
-    favorites,
+    prices,
+    favorites: new Set(market.favorites),
     historyOf,
     priceOf,
     setPrice,

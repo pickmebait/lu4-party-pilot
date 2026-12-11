@@ -123,11 +123,12 @@ let marketItems = 0
 for (const item of market.items) {
   const card = byId.get(Number(item.id))
   const recipe = recipeForMarket(card?.recipe)
-  if (!recipe) {
-    delete item.recipe
-    delete item.recipeVariants
-    continue
-  }
+  /*
+   * Если карточка предмета не перечисляет рецепт, уже записанный рынком
+   * рецепт не стираем: обогатитель кладёт его туда по рецепту-результату,
+   * даже когда страница готовой вещи молчит.
+   */
+  if (!recipe) continue
   item.recipe = recipe
   if (card.recipeVariants?.length) {
     item.recipeVariants = card.recipeVariants.map(recipeForMarket)

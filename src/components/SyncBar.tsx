@@ -555,7 +555,14 @@ export function SyncBar() {
 
       let слияние: Db | null = null
       if (свойCharId) {
-        const итог = слитьСвое(моя, сервер, свойCharId, авторПравки())
+        const итог = слитьСвое(
+          моя,
+          сервер,
+          свойCharId,
+          авторПравки(),
+          false,
+          получитьОснову(),
+        )
         if (итог.персонажаНет) {
           /*
            * Персонажа удалили, пока копия лежала в браузере. Спасать нечего:
@@ -802,7 +809,14 @@ export function SyncBar() {
        */
       if (res.forbidden && свойCharId) {
         const чей = ктоЗатронут(current, res.forbidden.db, свойCharId)
-        const слияние = слитьСвое(current, res.forbidden.db, свойCharId, авторПравки())
+        const слияние = слитьСвое(
+          current,
+          res.forbidden.db,
+          свойCharId,
+          авторПравки(),
+          false,
+          получитьОснову(),
+        )
 
         if (слияние.персонажаНет) {
           replaceDb(слияние.db)
@@ -972,7 +986,14 @@ export function SyncBar() {
         let имена: string[] = []
 
         if (свойCharId) {
-          const итог = слитьСвое(теперь, res.conflict, свойCharId, авторПравки())
+          const итог = слитьСвое(
+            теперь,
+            res.conflict,
+            свойCharId,
+            авторПравки(),
+            false,
+            получитьОснову(),
+          )
           if (!итог.персонажаНет) {
             слияние = итог.db
             имена = ктоЗатронут(теперь, res.conflict, свойCharId)

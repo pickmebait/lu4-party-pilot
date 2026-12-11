@@ -667,25 +667,28 @@
 
 .market-view main { min-width: 0; }
 
-.mk-scope-row {
+.mk-kind-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 14px;
+  flex-wrap: nowrap;
+  gap: 8px;
   min-height: 30px;
   margin: 3px 1px 9px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.mk-scope {
-  color: var(--muted);
-  font-size: 11.5px;
-}
+.mk-kind-row::-webkit-scrollbar { display: none; }
 
-.mk-scope b { color: var(--text); font-weight: 600; }
+/* Переключатели Оружие / Броня / Бижутерия слева от фильтров вида. */
+.mk-entity-tabs { flex: none; }
+
+/* Второй блок вкладок прижимается вправо, первый остаётся слева. */
+.mk-kind-row > .mk-kind-tabs + .mk-kind-tabs { margin-left: auto; }
 
 .mk-kind-tabs {
   display: flex;
+  flex: none;
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--line);
@@ -1026,18 +1029,43 @@
 .mk-set-title-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
+  gap: 5px 8px;
 }
 
 .mk-set-title-row h3 {
   margin: 0;
   min-width: 0;
+  flex: 1 1 auto;
   color: var(--accent-2);
   font-size: 13px;
   font-weight: 650;
   line-height: 1.3;
   overflow-wrap: anywhere;
+}
+
+.mk-set-link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mk-set-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.mk-set-link:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .mk-set-sub {
@@ -1267,14 +1295,23 @@
 }
 
 .mk-set-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   margin-top: auto;
-  padding: 5px 11px 6px;
+  padding: 6px 11px 7px;
   border-top: 1px solid rgba(42, 50, 68, .45);
   color: #6f7a90;
   font-size: 8.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.mk-set-foot .mk-set-totals {
+  margin: 0;
+}
+
+.mk-set-foot .mk-set-totals li {
+  color: #b7c0d2;
+  font-size: 9px;
 }
 
 .mk-tile-grid {
@@ -1746,6 +1783,7 @@
 .mk-recipe-box,
 .mk-set-mini,
 .mk-set-bonus-box,
+.mk-weapon-box,
 .mk-rare-box {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -1776,6 +1814,65 @@
   color: var(--text);
   font-size: 11.5px;
   line-height: 1.5;
+}
+
+.mk-rare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 11px;
+}
+
+.mk-rare-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mk-rare-row b {
+  color: var(--accent-2);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.mk-rare-row span {
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.mk-variant-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  padding: 0 11px 9px;
+}
+
+.mk-variant-links > span {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.mk-link-btn {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel-2);
+  color: var(--accent-2);
+  font-size: 9.5px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.mk-link-btn:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+}
+
+.mk-link-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* --------------------------------------------------------- бонусы сета */
@@ -1846,6 +1943,183 @@
   border-left: 2px solid rgba(212, 175, 55, .45);
   border-radius: 0 6px 6px 0;
   background: rgba(212, 175, 55, .055);
+}
+
+.mk-set-bonus-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.mk-set-bonus-totals b {
+  color: var(--muted-2);
+  font: 700 8px/1.4 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------- оружие, SA */
+
+.mk-weapon-box { border-color: rgba(110, 160, 220, .28); }
+.mk-weapon-box .mk-panel-head b { color: #a9c5e2; }
+
+.mk-weapon-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 20px;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.mk-weapon-stats > span {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mk-weapon-stats small {
+  color: var(--muted-2);
+  font: 600 8px/1.2 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.mk-weapon-stats b {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.mk-sa-block,
+.mk-enchant-block {
+  padding: 8px 11px;
+}
+
+.mk-sa-block + .mk-enchant-block,
+.mk-sa-current + .mk-sa-block,
+.mk-sa-current + .mk-enchant-block,
+.mk-sa-common + .mk-enchant-block {
+  border-top: 1px solid var(--line-soft);
+}
+
+.mk-sa-title {
+  margin-bottom: 4px;
+  color: var(--muted);
+  font: 700 8.5px/1.3 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.mk-sa-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 4px 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.mk-sa-row + .mk-sa-row { border-top: 1px solid rgba(42, 50, 68, .35); }
+
+.mk-sa-row b {
+  flex: none;
+  color: #a9c5e2;
+  font-size: 10px;
+}
+
+.mk-sa-row span { color: var(--text); }
+.mk-sa-row .mk-link-btn { margin-left: auto; }
+
+.mk-sa-common {
+  padding: 7px 11px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.mk-sa-current {
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--line-soft);
+  background: rgba(110, 160, 220, .035);
+}
+
+.mk-sa-current-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+
+.mk-sa-current-head b {
+  color: #a9c5e2;
+  font-size: 11px;
+}
+
+.mk-sa-current-desc {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.mk-sa-requirements {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 6px;
+}
+
+.mk-sa-requirements > span {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.mk-sa-requirements b {
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font: 600 9px/1.3 var(--mono);
+}
+
+.mk-enchant-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 3px 0;
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.mk-enchant-mod {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--accent-line);
+  border-radius: 4px;
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  font: 700 9px/1.3 var(--mono);
+}
+
+.mk-weapon-parent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  padding: 7px 11px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted-2);
+  font-size: 9.5px;
 }
 
 /* ------------------------------------------------------------------ рецепт */
@@ -2163,21 +2437,14 @@
   left: 50%;
   bottom: 22px;
   z-index: 100;
-  padding: 9px 14px;
-  border: 1px solid #3a4a2f;
-  border-radius: 8px;
-  background: #182219;
-  color: #b9e5c6;
-  font-size: 11.5px;
-  opacity: 0;
+  max-width: min(520px, calc(100vw - 32px));
+  transform: translateX(-50%);
   pointer-events: none;
-  transform: translate(-50%, 10px);
-  transition: .18s;
 }
 
-.mk-toast.mk-show {
-  opacity: 1;
-  transform: translate(-50%, 0);
+.mk-toast .sync-msg {
+  pointer-events: auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
 }
 
 /* ------------------------------------------------------------- адаптив */
@@ -2231,10 +2498,8 @@
   .mk-chip-count { font-size: 8px; }
   .mk-filter-category-row .mk-select { min-width: 0; max-width: none; }
 
-  .mk-scope-row { align-items: flex-start; flex-direction: column; gap: 6px; }
-
-  .mk-kind-tabs { width: 100%; }
-  .mk-kind-tab { flex: 1; padding: 0 4px; }
+  .mk-kind-tabs { width: auto; }
+  .mk-kind-tab { flex: none; padding: 0 6px; }
   .mk-kind-tab b { margin-left: 3px; }
 
   .mk-set-grid.mk-single .mk-set-card { max-width: none; }

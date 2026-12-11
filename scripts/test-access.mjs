@@ -771,6 +771,54 @@ await попыткаЧужого((db) => { db.sets.push({ id: 's', name: 'Ком
   шаг(res.status === 200, 'служебную метку updatedBy менять можно', res.json?.error)
 }
 
+// Рынок — общие данные пати: цены и избранное вправе менять и персонаж.
+{
+  const начало = await call('/api/party/data', { token: игрок })
+  const копия = structuredClone(начало.json)
+  копия.market = {
+    prices: { '1': [{ id: 'mp1', price: 1500, at: 1765000000000 }] },
+    favorites: [1],
+  }
+  const res = await call('/api/party/data', {
+    method: 'PUT',
+    token: игрок,
+    body: { db: копия, baseUpdatedAt: начало.json.updatedAt },
+  })
+  шаг(res.status === 200, 'персонаж может менять рынок пати', res.json?.error)
+  /*
+   * Читаем файл пати напрямую: заглушка GitHub после записи ещё пару чтений
+   * отдаёт прежнюю ветку, и обычный GET показал бы рынок до правки.
+   */
+  const рынок = файл().db?.market
+  шаг(
+    рынок?.prices?.['1']?.[0]?.price === 1500 && рынок?.favorites?.includes(1),
+    'рынок персонажа сохранился в пати',
+    JSON.stringify(рынок),
+  )
+}
+
+// Клиент прежней версии не присылает рынок — сервер обязан его сохранить.
+{
+  // Заглушка GitHub отдаёт после записи пару устаревших чтений; гасим их,
+  // чтобы сервер прочитал актуальную метку версии.
+  await call('/api/party/data', { token: мастер })
+  await call('/api/party/data', { token: мастер })
+  const состояние = structuredClone(файл().db)
+  const безРынка = structuredClone(состояние)
+  delete безРынка.market
+  const res = await call('/api/party/data', {
+    method: 'PUT',
+    token: мастер,
+    body: { db: безРынка, baseUpdatedAt: состояние.updatedAt },
+  })
+  шаг(res.status === 200, 'база старого клиента без рынка принимается', res.json?.error)
+  шаг(
+    файл().db?.market?.prices?.['1']?.[0]?.price === 1500,
+    'старый клиент не стирает рынок пати',
+    JSON.stringify(файл().db?.market),
+  )
+}
+
 // Своего персонажа удалить можно: это правка своего персонажа.
 {
   const начало = await call('/api/party/data', { token: игрок })

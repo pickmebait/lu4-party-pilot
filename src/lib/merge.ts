@@ -11,6 +11,7 @@
  * позволяет, и ничего больше.
  */
 import type { Char, Db } from '@/types'
+import { слитьРынок } from './dbMerge'
 import { слитьЦели } from './goals'
 
 export interface Слияние {
@@ -46,6 +47,7 @@ export function слитьСвое(
   charId: string,
   кто: string,
   яМастер = false,
+  база?: Db | null,
 ): Слияние {
   const мой: Char | undefined = mine.chars.find((c) => c.id === charId)
 
@@ -63,6 +65,9 @@ export function слитьСвое(
       updatedBy: кто,
       chars: server.chars.map((c) => (c.id === charId ? мой : c)),
       goals: слитьЦели(mine.goals, server.goals, charId, яМастер),
+      // Рынок — общий: персонаж вправе менять цены и избранное, поэтому его
+      // правки не отбрасываются вместе с остальной серверной базой.
+      market: слитьРынок(база?.market, mine.market, server.market),
     },
     подтянуто: true,
     персонажаНет: !естьНаСервере,

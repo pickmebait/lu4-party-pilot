@@ -1538,7 +1538,22 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
   const incoming = body?.db
   if (!isDbLike(incoming)) return json({ error: 'Данные выглядят повреждёнными' }, 400, cors)
 
-  const current = access.file.db as { updatedAt?: string }
+  const current = access.file.db as { updatedAt?: string; market?: unknown; version?: unknown }
+
+  /*
+   * Клиент прежней версии не знает про рынок и прислал бы базу без него.
+   * Если такую запись принять, общие цены и избранное пати исчезнут. Поэтому
+   * рынок из текущей базы подставляется в запись старого клиента: он его не
+   * трогал, а новый клиент увидит цены на месте.
+   *
+   * Условие — именно отсутствие рынка в записи, а не только старый номер
+   * версии: тестовая база и базы прежних версий могут не иметь поля version,
+   * но присланный рынок всё равно нужно сохранить.
+   */
+  const incomingDb = incoming as Record<string, unknown>
+  if (current.market && (!incomingDb.market || typeof incomingDb.market !== 'object')) {
+    incomingDb.market = current.market
+  }
 
   /*
    * Токен персонажа правит только своего персонажа.
@@ -1826,6 +1841,12 @@ function неизменяемое(db: unknown, ownCharId: string): string {
   const d = structuredClone(db) as Record<string, unknown>
   delete d.updatedAt
   delete d.updatedBy
+  /*
+   * Рынок — общие данные пати: цены и избранное вправе менять и мастер, и
+   * любой персонаж. Поэтому сравнение его не учитывает, иначе сохранение
+   * цены токеном персонажа возвращалось бы отказом «в пати уже другое».
+   */
+  delete d.market
   if (Array.isArray(d.chars)) {
     d.chars = (d.chars as { id?: unknown }[])
       .filter((c) => c?.id !== ownCharId)
@@ -1875,6 +1896,7 @@ function emptyDb(now: string) {
     goals: [],
     sets: [],
     customNames: {},
+    market: { prices: {}, favorites: [] },
   }
 }
 
