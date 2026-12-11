@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 15,
-    "updatedAt": "2026-12-11T08:25:22.626Z",
+    "updatedAt": "2026-12-11T08:25:44.195Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -354,7 +354,7 @@
               ]
             },
             "tattoos": [
-              null,
+              4619,
               null,
               null
             ]
@@ -456,7 +456,7 @@
           "from": "2026-10-29",
           "days": 100
         },
-        "updatedAt": "2026-12-11T08:25:21.321Z"
+        "updatedAt": "2026-12-11T08:25:42.918Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
