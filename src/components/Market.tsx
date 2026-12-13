@@ -54,6 +54,7 @@ import {
   type MarketStale,
   type MarketStats,
   type PriceEntry,
+  type PriceSide,
 } from '@/lib/market'
 import { plural } from '@/lib/util'
 import { SyncMessage } from './SyncMessage'
@@ -68,25 +69,39 @@ import { SyncMessage } from './SyncMessage'
 
 const PAGE = 60
 const DEFAULT_CATEGORY = 'all'
-const ARMOR_TYPE_ORDER = ['heavy', 'light', 'magic'] as const
+const PRICE_SIDES = [
+  { key: 'sale', label: 'Продажа', short: 'Продажа' },
+  { key: 'buy', label: 'Скупка', short: 'Скупка' },
+] as const
+const PRICE_SIDE_LABEL: Record<PriceSide, string> = {
+  sale: 'Продажа',
+  buy: 'Скупка',
+}
+const PRICE_SIDE_OF: Record<PriceSide, string> = {
+  sale: 'продажи',
+  buy: 'скупки',
+}
 const CRAFT_GROUP_TABS = [
+  { key: 'all', label: 'Все' },
   { key: 'weapon', label: 'Оружие' },
   { key: 'armor', label: 'Броня' },
   { key: 'jewelry', label: 'Бижутерия' },
   { key: 'other', label: 'Другое' },
 ] as const
-type CraftGroup = (typeof CRAFT_GROUP_TABS)[number]['key']
+type CraftGroup = Exclude<(typeof CRAFT_GROUP_TABS)[number]['key'], 'all'>
 const ARMOR_TYPE_LABEL: Record<string, string> = {
   heavy: 'Тяжёлый',
   light: 'Лёгкий',
   magic: 'Магический',
 }
-const ARMOR_TYPE_PLURAL: Record<string, string> = {
-  heavy: 'Тяжёлые',
-  light: 'Лёгкие',
-  magic: 'Магические',
-}
 const EQUIPMENT_GROUPS = ['Оружие', 'Броня', 'Бижутерия'] as const
+
+/** Запечатанная экипировка: в сетах не показывается, живёт в «Без сета». */
+function isSealedEquipment(item: MarketItem): boolean {
+  return item.top === 'equipment' && /^Sealed\s+/i.test(item.name)
+}
+/** Меню экипировки делится по грейдам, а не по виду предмета. */
+const EQUIPMENT_GRADES = ['EPIC', 'A', 'B', 'C', 'D', 'NG'] as const
 const EQUIPMENT_GROUP_BY_TYPE: Record<string, string> = {
   Weapon: 'Оружие',
   Armor: 'Броня',
@@ -128,6 +143,32 @@ function craftGroupOf(item: MarketItem, byId: Map<number, MarketItem>): CraftGro
   if (group === 'Броня') return 'armor'
   if (group === 'Бижутерия') return 'jewelry'
   return 'other'
+}
+
+/**
+ * Грейд крафта — это грейд результата, а не самой страницы рецепта.
+ *
+ * У рецептов брони на карточке стоит NG, хотя крафтятся вещи A/B. Из-за
+ * этого в режиме «A-grade · Броня · Рецепты» счётчик показывал 0, хотя
+ * рецепты в карточках сетов были.
+ */
+function craftGradeOf(item: MarketItem, byId: Map<number, MarketItem>): string {
+  if (item.kind === 'recipe' || item.kind === 'recipe-other') {
+    /*
+     * Сначала готовая вещь: на странице рецепта на вики часто стоит NG,
+     * хотя рецепт создаёт A- или B-предмет. Грейд рецепта-страницы — запасной
+     * вариант для материалов, которых нет в рынке.
+     */
+    const targetId = item.targetId ?? item.recipe?.result?.id
+    const target = targetId != null ? byId.get(Number(targetId)) : null
+    if (target) return itemGrade(target)
+    if (item.recipe?.result?.grade) return item.recipe.result.grade
+  }
+  if (item.kind === 'part' && item.targetId != null) {
+    const target = byId.get(Number(item.targetId))
+    if (target?.top === 'equipment') return itemGrade(target)
+  }
+  return itemGrade(item)
 }
 
 /** Шлем → тело → перчатки → ботинки → щит; рецепты и куски — в конце. */
@@ -173,6 +214,8 @@ interface CategoryInfo {
   group: string | null
   sub: string | null
   set: MarketSet | null
+  /** Грейд внутри «Экипировки»: Epic, A, B, C, D или NG. */
+  grade: string | null
   favorites: boolean
 }
 
@@ -261,10 +304,11 @@ function ageText(entry: PriceEntry | null, stale: ReturnType<typeof staleOf>): s
   return days == null ? 'нет цены' : days === 0 ? 'сегодня' : `${days} дн.`
 }
 
-function priceTitle(entry: PriceEntry | null): string {
+function priceTitle(entry: PriceEntry | null, side: PriceSide = 'sale'): string {
+  const label = PRICE_SIDE_LABEL[side]
   return entry
-    ? `${formatPrice(entry.price)} Adena · обновлено ${formatDate(entry.at)}`
-    : 'Цена не задана'
+    ? `${label}: ${formatPrice(entry.price)} Adena · обновлено ${formatDate(entry.at)}`
+    : `${label}: цена не задана`
 }
 
 /** Позиция каретки после маски: считаем цифры, а не пробелы. */
@@ -297,13 +341,15 @@ function maskInto(input: HTMLInputElement, setValue: (value: string) => void): v
 function PriceInput({
   item,
   entry,
+  side,
   onSave,
   notify,
   className,
 }: {
   item: MarketItem
   entry: PriceEntry | null
-  onSave: (id: number, raw: string) => number | null
+  side: PriceSide
+  onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
   className?: string
 }) {
@@ -314,7 +360,7 @@ function PriceInput({
   useEffect(() => {
     if (focused) return
     setValue(formatPriceField(entry?.price))
-  }, [entry?.id, entry?.price, focused])
+  }, [entry?.id, entry?.price, focused, side])
 
   const commit = () => {
     const raw = value.trim()
@@ -332,7 +378,7 @@ function PriceInput({
       setValue(formatPriceField(entry.price))
       return
     }
-    const saved = onSave(item.id, String(parsed))
+    const saved = onSave(item.id, String(parsed), side)
     if (saved == null) setValue(formatPriceField(entry?.price))
     else setValue(formatPriceField(saved))
   }
@@ -344,8 +390,8 @@ function PriceInput({
       inputMode="decimal"
       value={value}
       placeholder="—"
-      title={priceTitle(entry)}
-      aria-label={`Цена в Adena: ${displayName(item)}`}
+      title={priceTitle(entry, side)}
+      aria-label={`Цена ${PRICE_SIDE_OF[side]} в Adena: ${displayName(item)}`}
       onFocus={(event) => {
         setFocused(true)
         event.currentTarget.select()
@@ -376,10 +422,100 @@ function PriceInput({
   )
 }
 
-function ItemRow({
+/** Одно поле цены: подпись, ввод и свежесть. */
+function PriceField({
   item,
   entry,
   stale,
+  side,
+  onSave,
+  notify,
+  showLabel = true,
+  className,
+}: {
+  item: MarketItem
+  entry: PriceEntry | null
+  stale: ReturnType<typeof staleOf>
+  side: PriceSide
+  onSave: (id: number, raw: string, side: PriceSide) => number | null
+  notify: (text: string, kind?: 'сделано' | 'ошибка') => void
+  showLabel?: boolean
+  className?: string
+}) {
+  const level = stale.level === 'none' ? 'none' : (stale.group as string)
+  const meta = PRICE_SIDES.find((row) => row.key === side) ?? PRICE_SIDES[0]
+  return (
+    <div className={`mk-price-field${className ? ` ${className}` : ''}`}>
+      {showLabel && <span className="mk-price-side">{meta.short}</span>}
+      <PriceInput
+        item={item}
+        entry={entry}
+        side={side}
+        onSave={onSave}
+        notify={notify}
+      />
+      <span className={`mk-price-age mk-age-${level}`} title={priceTitle(entry, side)}>
+        {ageText(entry, stale)}
+      </span>
+    </div>
+  )
+}
+
+/** Пара цен: продажа и скупка. */
+function PricePair({
+  item,
+  entry,
+  buyEntry,
+  stale,
+  buyStale,
+  onSave,
+  notify,
+  showLabels = true,
+  className,
+}: {
+  item: MarketItem
+  entry: PriceEntry | null
+  buyEntry: PriceEntry | null
+  stale: ReturnType<typeof staleOf>
+  buyStale: ReturnType<typeof staleOf>
+  onSave: (id: number, raw: string, side: PriceSide) => number | null
+  notify: (text: string, kind?: 'сделано' | 'ошибка') => void
+  showLabels?: boolean
+  className?: string
+}) {
+  return (
+    <div
+      className={`mk-price-pair${className ? ` ${className}` : ''}`}
+      onClick={(event) => event.stopPropagation()}
+    >
+      <PriceField
+        item={item}
+        entry={entry}
+        stale={stale}
+        side="sale"
+        onSave={onSave}
+        notify={notify}
+        showLabel={showLabels}
+      />
+      <PriceField
+        item={item}
+        entry={buyEntry}
+        stale={buyStale}
+        side="buy"
+        onSave={onSave}
+        notify={notify}
+        showLabel={showLabels}
+      />
+    </div>
+  )
+}
+
+function ItemRow({
+  item,
+  entry,
+  buyEntry,
+  stale,
+  buyStale,
   active,
   onOpen,
   onToggle,
@@ -388,15 +524,16 @@ function ItemRow({
 }: {
   item: MarketItem
   entry: PriceEntry | null
+  buyEntry: PriceEntry | null
   stale: ReturnType<typeof staleOf>
+  buyStale: ReturnType<typeof staleOf>
   active: boolean
   onOpen: (item: MarketItem) => void
   onToggle: (item: MarketItem) => void
-  onSave: (id: number, raw: string) => number | null
+  onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }) {
   const level = stale.level === 'none' ? 'none' : (stale.group as string)
-  const age = ageText(entry, stale)
   return (
     <div
       className={`mk-item-row${level === 'fresh' ? '' : ` mk-${level}`}`}
@@ -432,12 +569,15 @@ function ItemRow({
           <div className="mk-item-meta">{meta(item)}</div>
         </div>
       </div>
-      <div className="mk-price-box" onClick={(event) => event.stopPropagation()}>
-        <PriceInput item={item} entry={entry} onSave={onSave} notify={notify} />
-        <span className={`mk-price-age mk-age-${level}`} title={priceTitle(entry)}>
-          {age}
-        </span>
-      </div>
+      <PricePair
+        item={item}
+        entry={entry}
+        buyEntry={buyEntry}
+        stale={stale}
+        buyStale={buyStale}
+        onSave={onSave}
+        notify={notify}
+      />
     </div>
   )
 }
@@ -445,7 +585,9 @@ function ItemRow({
 function SetItemRow({
   item,
   entry,
+  buyEntry,
   stale,
+  buyStale,
   active,
   onOpen,
   onToggle,
@@ -454,14 +596,15 @@ function SetItemRow({
 }: {
   item: MarketItem
   entry: PriceEntry | null
+  buyEntry: PriceEntry | null
   stale: ReturnType<typeof staleOf>
+  buyStale: ReturnType<typeof staleOf>
   active: boolean
   onOpen: (item: MarketItem) => void
   onToggle: (item: MarketItem) => void
-  onSave: (id: number, raw: string) => number | null
+  onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }) {
-  const level = stale.level === 'none' ? 'none' : (stale.group as string)
   const unit = item.kind === 'part' && item.amount ? ` · ${item.amount} шт.` : ''
   return (
     <div
@@ -497,11 +640,16 @@ function SetItemRow({
           <div className="mk-si-meta">{setItemMeta(item) + unit}</div>
         </div>
       </div>
-      <div className="mk-si-price" onClick={(event) => event.stopPropagation()}>
-        <PriceInput item={item} entry={entry} onSave={onSave} notify={notify} />
-        <span className={`mk-si-age mk-age-${level}`} title={priceTitle(entry)}>
-          {ageText(entry, stale)}
-        </span>
+      <div className="mk-si-price">
+        <PricePair
+          item={item}
+          entry={entry}
+          buyEntry={buyEntry}
+          stale={stale}
+          buyStale={buyStale}
+          onSave={onSave}
+          notify={notify}
+        />
       </div>
     </div>
   )
@@ -510,7 +658,9 @@ function SetItemRow({
 function Tile({
   item,
   entry,
+  buyEntry,
   stale,
+  buyStale,
   active,
   onOpen,
   onToggle,
@@ -519,14 +669,15 @@ function Tile({
 }: {
   item: MarketItem
   entry: PriceEntry | null
+  buyEntry: PriceEntry | null
   stale: ReturnType<typeof staleOf>
+  buyStale: ReturnType<typeof staleOf>
   active: boolean
   onOpen: (item: MarketItem) => void
   onToggle: (item: MarketItem) => void
-  onSave: (id: number, raw: string) => number | null
+  onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }) {
-  const level = stale.level === 'none' ? 'none' : (stale.group as string)
   return (
     <div
       className="mk-tile"
@@ -559,11 +710,16 @@ function Tile({
         </div>
         <div className="mk-tile-meta">{tileMeta(item)}</div>
       </div>
-      <div className="mk-tile-price" onClick={(event) => event.stopPropagation()}>
-        <PriceInput item={item} entry={entry} onSave={onSave} notify={notify} />
-        <span className={`mk-tile-age mk-age-${level}`} title={priceTitle(entry)}>
-          {ageText(entry, stale)}
-        </span>
+      <div className="mk-tile-price">
+        <PricePair
+          item={item}
+          entry={entry}
+          buyEntry={buyEntry}
+          stale={stale}
+          buyStale={buyStale}
+          onSave={onSave}
+          notify={notify}
+        />
       </div>
     </div>
   )
@@ -583,10 +739,13 @@ function SetCard({
   single: boolean
   favorites: Set<number>
   rareMode: boolean
-  entryOf: (id: number) => PriceEntry | null
-  staleFor: (id: number) => MarketStale
+  entryOf: (id: number, side: PriceSide) => PriceEntry | null
+  staleFor: (id: number, side: PriceSide) => MarketStale
   onOpenSet: (set: MarketSet) => void
-} & Omit<Parameters<typeof SetItemRow>[0], 'item' | 'entry' | 'stale' | 'active'>) {
+} & Omit<
+  Parameters<typeof SetItemRow>[0],
+  'item' | 'entry' | 'buyEntry' | 'stale' | 'buyStale' | 'active'
+>) {
   const { set, items } = card
   const grade = setGrade(set)
   const isEpicItemCard = set.id.startsWith('epic-item-')
@@ -657,8 +816,10 @@ function SetCard({
           <SetItemRow
             key={item.id}
             item={item}
-            entry={entryOf(item.id)}
-            stale={staleFor(item.id)}
+            entry={entryOf(item.id, 'sale')}
+            buyEntry={entryOf(item.id, 'buy')}
+            stale={staleFor(item.id, 'sale')}
+            buyStale={staleFor(item.id, 'buy')}
             active={favorites.has(item.id)}
             {...rowProps}
           />
@@ -1139,6 +1300,124 @@ function WeaponBonuses({
   )
 }
 
+/** Большое поле цены в карточке предмета. */
+function DetailPriceEditor({
+  item,
+  side,
+  entry,
+  stale,
+  onSavePrice,
+  notify,
+  autoFocus = false,
+}: {
+  item: MarketItem
+  side: PriceSide
+  entry: PriceEntry | null
+  stale: ReturnType<typeof staleOf>
+  onSavePrice: (id: number, raw: string, side: PriceSide) => number | null
+  notify: (text: string, kind?: 'сделано' | 'ошибка') => void
+  autoFocus?: boolean
+}) {
+  const meta = PRICE_SIDES.find((row) => row.key === side) ?? PRICE_SIDES[0]
+  const groupInfo = FRESH_GROUPS.find((row) => row.key === stale.group)
+  const [draft, setDraft] = useState(() => formatPriceField(entry?.price))
+  const inputRef = useRef<HTMLInputElement>(null)
+  const age =
+    stale.level === 'none'
+      ? 'Цена не указана'
+      : stale.days != null && stale.days < 1
+        ? 'Обновлено сегодня'
+        : `${formatAge(stale.days)} без обновления`
+
+  useEffect(() => {
+    setDraft(formatPriceField(entry?.price))
+  }, [item.id, side, entry?.id, entry?.price])
+
+  useEffect(() => {
+    if (!autoFocus) return
+    inputRef.current?.focus()
+    inputRef.current?.select()
+  }, [autoFocus, item.id])
+
+  const save = () => {
+    const parsed = parsePrice(draft)
+    if (parsed == null) {
+      notify('Введите цену числом: от 1 до 999 999 999 999', 'ошибка')
+      return
+    }
+    if (entry && entry.price === parsed) {
+      notify(`${meta.label}: цена уже актуальна`)
+      return
+    }
+    const saved = onSavePrice(item.id, String(parsed), side)
+    if (saved != null) setDraft(formatPriceField(saved))
+  }
+
+  return (
+    <div
+      className={`mk-detail-price-box mk-fg-${stale.group}${
+        side === 'buy' ? ' mk-detail-price-buy' : ''
+      }`}
+    >
+      <div className="mk-detail-label">
+        <span>{meta.label} · Adena</span>
+        <span>{groupInfo?.label ?? 'Нет цены'}</span>
+      </div>
+      <div className="mk-detail-price-row">
+        <span className="mk-coin" aria-hidden="true">
+          A
+        </span>
+        <input
+          ref={inputRef}
+          className="mk-price-input"
+          type="text"
+          inputMode="decimal"
+          placeholder="Укажите цену"
+          aria-label={`Цена ${PRICE_SIDE_OF[side]} в Adena`}
+          value={draft}
+          onChange={(event) => maskInto(event.currentTarget, setDraft)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              save()
+            }
+          }}
+        />
+        <button
+          className="mk-btn mk-price-save"
+          type="button"
+          aria-label={`Сохранить цену ${PRICE_SIDE_OF[side]}`}
+          title={`Сохранить цену ${PRICE_SIDE_OF[side]}`}
+          onClick={save}
+        >
+          ✓
+        </button>
+      </div>
+      <div className="mk-detail-stale">
+        <span>{age}</span>
+        <small>
+          {entry
+            ? `Последнее: ${formatDateTime(entry.at)}`
+            : 'Добавьте цену, чтобы отслеживать устаревание'}
+        </small>
+      </div>
+      <div className="mk-fresh-scale" aria-label={`Шкала свежести: ${PRICE_SIDE_OF[side]}`}>
+        {FRESH_GROUPS.map((row) => (
+          <span
+            key={row.key}
+            className={`mk-fresh-seg mk-fg-${row.key}${
+              stale.group === row.key ? ' mk-active' : ''
+            }`}
+            title={row.short}
+          >
+            <span>{row.label}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function MarketDetailModal({
   item,
   related,
@@ -1146,6 +1425,7 @@ function MarketDetailModal({
   itemsById,
   favorites,
   historyOf,
+  buyHistoryOf,
   priceOf,
   now,
   onClose,
@@ -1161,27 +1441,22 @@ function MarketDetailModal({
   itemsById: Map<number, MarketItem>
   favorites: Set<number>
   historyOf: (id: number) => PriceEntry[]
+  buyHistoryOf: (id: number) => PriceEntry[]
   priceOf: (id: number) => PriceEntry | null
   now: number
   onClose: () => void
   onOpenItem: (item: MarketItem) => void
   onToggleFavorite: (item: MarketItem) => void
-  onSavePrice: (id: number, raw: string) => number | null
+  onSavePrice: (id: number, raw: string, side: PriceSide) => number | null
   onDeleteEntry: (id: number, entryId: string) => void
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }) {
   const entries = historyOf(item.id)
-  const last = entries.length ? entries[entries.length - 1] : null
+  const buyEntries = buyHistoryOf(item.id)
   const stale = staleOf(item.id, historyOf, now)
-  const groupInfo = FRESH_GROUPS.find((row) => row.key === stale.group)
-  const age =
-    stale.level === 'none'
-      ? 'Цена не указана'
-      : stale.days != null && stale.days < 1
-        ? 'Обновлено сегодня'
-        : `${formatAge(stale.days)} без обновления`
-  const [draft, setDraft] = useState(() => formatPriceField(last?.price))
-  const priceRef = useRef<HTMLInputElement>(null)
+  const buyStale = staleOf(item.id, buyHistoryOf, now)
+  const [historySide, setHistorySide] = useState<PriceSide>('sale')
+  const historyEntries = historySide === 'buy' ? buyEntries : entries
   const recipes = [item.recipe, ...(item.recipeVariants ?? [])].filter(
     (recipe): recipe is MarketRecipe => Boolean(recipe),
   )
@@ -1203,35 +1478,12 @@ function MarketDetailModal({
   }, [item.group, item.id, item.kind, itemsById])
 
   useEffect(() => {
-    setDraft(formatPriceField(last?.price))
-  }, [item.id, last?.id, last?.price])
-
-  useEffect(() => {
-    priceRef.current?.focus()
-    priceRef.current?.select()
-  }, [item.id])
-
-  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
-
-  const save = () => {
-    const parsed = parsePrice(draft)
-    if (parsed == null) {
-      notify('Введите цену числом: от 1 до 999 999 999 999', 'ошибка')
-      return
-    }
-    if (last && last.price === parsed) {
-      notify('Цена уже актуальна')
-      return
-    }
-    const saved = onSavePrice(item.id, String(parsed))
-    if (saved != null) setDraft(formatPriceField(saved))
-  }
 
   const badges: string[] = [itemGrade(item)]
   if (item.kind === 'rare') badges.push('Rare')
@@ -1326,62 +1578,24 @@ function MarketDetailModal({
         </div>
 
         <div className="mk-detail-body">
-          <div className={`mk-detail-price-box mk-fg-${stale.group}`}>
-            <div className="mk-detail-label">
-              <span>Цена на рынке · Adena</span>
-              <span>{groupInfo?.label ?? 'Нет цены'}</span>
-            </div>
-            <div className="mk-detail-price-row">
-              <span className="mk-coin" aria-hidden="true">
-                A
-              </span>
-              <input
-                ref={priceRef}
-                className="mk-price-input"
-                type="text"
-                inputMode="decimal"
-                placeholder="Укажите цену"
-                aria-label="Цена в Adena"
-                value={draft}
-                onChange={(event) => maskInto(event.currentTarget, setDraft)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.preventDefault()
-                    save()
-                  }
-                }}
-              />
-              <button
-                className="mk-btn mk-price-save"
-                type="button"
-                aria-label="Сохранить цену"
-                title="Сохранить цену"
-                onClick={save}
-              >
-                ✓
-              </button>
-            </div>
-            <div className="mk-detail-stale">
-              <span>{age}</span>
-              <small>
-                {last
-                  ? `Последнее: ${formatDateTime(last.at)}`
-                  : 'Добавьте цену, чтобы отслеживать устаревание'}
-              </small>
-            </div>
-            <div className="mk-fresh-scale" aria-label="Шкала свежести">
-              {FRESH_GROUPS.map((row) => (
-                <span
-                  key={row.key}
-                  className={`mk-fresh-seg mk-fg-${row.key}${
-                    stale.group === row.key ? ' mk-active' : ''
-                  }`}
-                  title={row.short}
-                >
-                  <span>{row.label}</span>
-                </span>
-              ))}
-            </div>
+          <div className="mk-detail-prices">
+            <DetailPriceEditor
+              item={item}
+              side="sale"
+              entry={entries.length ? entries[entries.length - 1] : null}
+              stale={stale}
+              onSavePrice={onSavePrice}
+              notify={notify}
+              autoFocus
+            />
+            <DetailPriceEditor
+              item={item}
+              side="buy"
+              entry={buyEntries.length ? buyEntries[buyEntries.length - 1] : null}
+              stale={buyStale}
+              onSavePrice={onSavePrice}
+              notify={notify}
+            />
           </div>
 
           {rareEffects.length > 0 && (
@@ -1502,12 +1716,26 @@ function MarketDetailModal({
           <section className="mk-chart-box">
             <header className="mk-panel-head">
               <b>Динамика цены</b>
+              <div className="mk-price-side-switch" role="group" aria-label="Сторона цены">
+                {PRICE_SIDES.map((row) => (
+                  <button
+                    key={row.key}
+                    type="button"
+                    className={historySide === row.key ? 'mk-active' : ''}
+                    aria-pressed={historySide === row.key}
+                    onClick={() => setHistorySide(row.key)}
+                  >
+                    {row.label}
+                  </button>
+                ))}
+              </div>
               <span>
-                {entries.length} {plural(entries.length, 'запись', 'записи', 'записей')}
+                {historyEntries.length}{' '}
+                {plural(historyEntries.length, 'запись', 'записи', 'записей')}
               </span>
             </header>
             <div id="market-modal-chart">
-              <PriceChart entries={entries} />
+              <PriceChart entries={historyEntries} />
             </div>
           </section>
 
@@ -1515,14 +1743,15 @@ function MarketDetailModal({
             <header className="mk-panel-head">
               <b>История обновлений</b>
               <span>
-                {entries.length} {plural(entries.length, 'запись', 'записи', 'записей')}
+                {historyEntries.length}{' '}
+                {plural(historyEntries.length, 'запись', 'записи', 'записей')}
               </span>
             </header>
             <div id="market-history-list">
-              {entries.length === 0 ? (
+              {historyEntries.length === 0 ? (
                 <div className="mk-h-empty">Записей пока нет. Введите цену выше.</div>
               ) : (
-                entries
+                historyEntries
                   .slice()
                   .reverse()
                   .map((entry, index, reversed) => {
@@ -1681,7 +1910,6 @@ function MarketBody({ data }: { data: MarketData }) {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [openTop, setOpenTop] = useState<string | null>(null)
   const [openGroup, setOpenGroup] = useState<string | null>(null)
-  const [openSetType, setOpenSetType] = useState<string | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
 
   const notify = useCallback((text: string, kind: 'сделано' | 'ошибка' = 'сделано') => {
@@ -1726,6 +1954,13 @@ function MarketBody({ data }: { data: MarketData }) {
   // Общие предметы (шлем) входят сразу во все три, остальные — только в свой.
   // Рецепты и куски теперь лежат в «Крафте», но по имени сета остаются в карточке.
   const matchesSet = useCallback((item: MarketItem, set: MarketSet): boolean => {
+    // «Undefined» — не сет, а пустое значение из источника.
+    if (/^undefined$/i.test(String(item.set ?? ''))) return false
+    if (/^undefined$/i.test(String(set.name ?? ''))) return false
+    // Запечатанная вещь — исходник для распечатанной, а не отдельная часть
+    // сета. В карточке она дублировала бы готовый предмет, поэтому такие
+    // вещи показываем внизу, в «Без сета».
+    if (item.top === 'equipment' && /^Sealed\s+/i.test(item.name)) return false
     if (item.set !== set.name) return false
     if (item.group !== set.group) {
       if (item.top !== 'craft') return false
@@ -1746,9 +1981,10 @@ function MarketBody({ data }: { data: MarketData }) {
 
   /** Рецепты и куски, относящиеся к оружию, броне или бижутерии. */
   const equipmentCraftRows = useCallback(
-    (group: string | null): MarketItem[] =>
+    (group: string | null, grade: string | null = null): MarketItem[] =>
       listItems.filter((item) => {
         if (item.top !== 'craft') return false
+        if (grade && craftGradeOf(item, byId) !== grade) return false
         const itemGroup = equipmentGroupOf(item, byId)
         return group ? itemGroup === group : Boolean(itemGroup)
       }),
@@ -1757,7 +1993,7 @@ function MarketBody({ data }: { data: MarketData }) {
 
   const isLoose = useCallback(
     (item: MarketItem): boolean => {
-      if (!item.set) return true
+      if (!item.set || /^undefined$/i.test(item.set)) return true
       const variants = setsByName.get(`${item.group}/${item.set}`)
       if (!variants || !variants.length) return true
       return !variants.some((set) => matchesSet(item, set))
@@ -1781,6 +2017,20 @@ function MarketBody({ data }: { data: MarketData }) {
     return { byGroup, subCounts }
   }, [listItems])
 
+  // Счётчики для меню грейдов и вкладок вида внутри выбранного грейда.
+  const equipmentGradeCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    const groupCounts = new Map<string, number>()
+    for (const item of listItems) {
+      if (item.top !== 'equipment') continue
+      const grade = itemGrade(item)
+      counts.set(grade, (counts.get(grade) || 0) + 1)
+      const groupKey = `${grade}/${item.group}`
+      groupCounts.set(groupKey, (groupCounts.get(groupKey) || 0) + 1)
+    }
+    return { counts, groupCounts }
+  }, [listItems])
+
   const categoryInfo = useMemo<CategoryInfo>(() => {
     if (filters.favoritesOnly) {
       return {
@@ -1789,6 +2039,7 @@ function MarketBody({ data }: { data: MarketData }) {
         group: null,
         sub: null,
         set: null,
+        grade: null,
         favorites: true,
       }
     }
@@ -1800,6 +2051,7 @@ function MarketBody({ data }: { data: MarketData }) {
         group: null,
         sub: null,
         set: null,
+        grade: null,
         favorites: false,
       }
     }
@@ -1811,18 +2063,48 @@ function MarketBody({ data }: { data: MarketData }) {
         group: null,
         sub: null,
         set: null,
+        grade: null,
+        favorites: false,
+      }
+    }
+    // Грейд экипировки: grade:A или grade:A/Броня, когда выбран ещё и вид.
+    if (category.startsWith('grade:')) {
+      const [grade, group] = category.slice(6).split('/')
+      return {
+        label: group ? `${gradeLabel(grade)} · ${group}` : gradeLabel(grade),
+        top: 'equipment',
+        group: group ?? null,
+        sub: null,
+        set: null,
+        grade,
         favorites: false,
       }
     }
     if (category.startsWith('group:')) {
       const key = category.slice(6)
       const [top, group] = key.split('/')
-      return { label: group, top, group, sub: null, set: null, favorites: false }
+      return {
+        label: group,
+        top,
+        group,
+        sub: null,
+        set: null,
+        grade: null,
+        favorites: false,
+      }
     }
     if (category.startsWith('sub:')) {
       const key = category.slice(4)
       const [top, group, sub] = key.split('/')
-      return { label: sub, top, group, sub, set: null, favorites: false }
+      return {
+        label: sub,
+        top,
+        group,
+        sub,
+        set: null,
+        grade: null,
+        favorites: false,
+      }
     }
     if (category.startsWith('set:')) {
       const set = setsById.get(category.slice(4)) ?? null
@@ -1832,6 +2114,7 @@ function MarketBody({ data }: { data: MarketData }) {
         group: set ? set.group : null,
         sub: null,
         set,
+        grade: null,
         favorites: false,
       }
     }
@@ -1841,6 +2124,7 @@ function MarketBody({ data }: { data: MarketData }) {
       group: null,
       sub: null,
       set: null,
+      grade: null,
       favorites: false,
     }
   }, [filters.category, filters.favoritesOnly, setsById])
@@ -1849,6 +2133,14 @@ function MarketBody({ data }: { data: MarketData }) {
     const info = categoryInfo
     if (info.favorites) return data.items.filter((item) => store.favorites.has(item.id))
     if (info.set) return itemsOfSet(info.set)
+    if (info.grade) {
+      return listItems.filter(
+        (item) =>
+          item.top === 'equipment' &&
+          itemGrade(item) === info.grade &&
+          (!info.group || item.group === info.group),
+      )
+    }
     if (info.top && !info.group && !info.sub) {
       return listItems.filter((item) => item.top === info.top)
     }
@@ -1867,7 +2159,11 @@ function MarketBody({ data }: { data: MarketData }) {
     (rows: MarketItem[], options: FilterOptions = {}) => {
       let out = searchRows(rows, filters.query)
       if (!options.ignoreGrade && filters.grade !== 'all') {
-        out = out.filter((item) => itemGrade(item) === filters.grade)
+        out = out.filter(
+          (item) =>
+            (item.top === 'craft' ? craftGradeOf(item, byId) : itemGrade(item)) ===
+            filters.grade,
+        )
       }
       if (!options.ignoreSets && filters.setsOnly) {
         out = out.filter((item) => !isLoose(item))
@@ -1927,7 +2223,7 @@ function MarketBody({ data }: { data: MarketData }) {
     ) {
       const rows = pinFavorites(
         sortRows(
-          filterRows(equipmentCraftRows(categoryInfo.group), { ignoreKind: true }),
+          filterRows(equipmentCraftRows(categoryInfo.group, categoryInfo.grade)),
           filters.sort,
           store.historyOf,
           now,
@@ -1949,9 +2245,13 @@ function MarketBody({ data }: { data: MarketData }) {
     ) {
       const allSets = categoryInfo.set
         ? [categoryInfo.set]
-        : setsOfGroup(data.sets, categoryInfo.group || '')
+        : setsOfGroup(data.sets, categoryInfo.group || '').filter(
+            (set) => !categoryInfo.grade || setGrade(set) === categoryInfo.grade,
+          )
       const craftMode = filters.kind === 'recipe' || filters.kind === 'part'
-      const craftRows = craftMode ? equipmentCraftRows(categoryInfo.group || '') : []
+      const craftRows = craftMode
+        ? equipmentCraftRows(categoryInfo.group || '', categoryInfo.grade)
+        : []
       const epicItems =
         categoryInfo.group === 'Бижутерия' && !categoryInfo.set && filters.kind === 'base'
           ? categoryRows.filter(
@@ -1986,7 +2286,7 @@ function MarketBody({ data }: { data: MarketData }) {
               now,
             ),
           )
-      const loose = categoryInfo.set
+      const looseRows = categoryInfo.set
         ? []
         : pinFavorites(
             sortRows(
@@ -1996,6 +2296,12 @@ function MarketBody({ data }: { data: MarketData }) {
               now,
             ),
           ).concat(looseCraft)
+      // Запечатанные вещи — в самом низу «Без сета», после обычных предметов.
+      const loose = categoryInfo.set
+        ? []
+        : looseRows
+            .filter((item) => !isSealedEquipment(item))
+            .concat(looseRows.filter((item) => isSealedEquipment(item)))
       const favoriteRows = categoryInfo.set
         ? []
         : pinFavorites(
@@ -2049,7 +2355,9 @@ function MarketBody({ data }: { data: MarketData }) {
   if (categoryInfo.top === 'equipment' && !categoryInfo.favorites) {
     const kindRows = categoryInfo.set
       ? itemsOfSet(categoryInfo.set)
-      : categoryRows.concat(equipmentCraftRows(categoryInfo.group ?? null))
+      : categoryRows.concat(
+          equipmentCraftRows(categoryInfo.group ?? null, categoryInfo.grade),
+        )
     for (const item of filterRows(kindRows, { ignoreKind: true })) {
       if (item.kind === 'recipe' || item.kind === 'recipe-other') kindCounts.recipe += 1
       else if (kindCounts[item.kind] != null) kindCounts[item.kind] += 1
@@ -2057,6 +2365,7 @@ function MarketBody({ data }: { data: MarketData }) {
   }
 
   const craftGroupCounts: Record<string, number> = {
+    all: 0,
     weapon: 0,
     armor: 0,
     jewelry: 0,
@@ -2065,6 +2374,7 @@ function MarketBody({ data }: { data: MarketData }) {
   if (categoryInfo.top === 'craft' && !categoryInfo.favorites) {
     for (const item of filterRows(categoryRows, { ignoreCraftGroup: true })) {
       craftGroupCounts[craftGroupOf(item, byId)] += 1
+      craftGroupCounts.all += 1
     }
   }
 
@@ -2074,15 +2384,29 @@ function MarketBody({ data }: { data: MarketData }) {
     !categoryInfo.favorites &&
     (categoryInfo.top === 'equipment' || categoryInfo.top === 'craft')
 
+  // При выборе грейда в меню фильтр-чипы показывают именно его.
+  const activeGrade = categoryInfo.grade ?? filters.grade
+  // Счётчики видов экипировки должны учитывать и грейд из меню, и грейд-чип.
+  const entityGrade = categoryInfo.grade ?? (filters.grade !== 'all' ? filters.grade : null)
+
+  // В мобильном списке категорий экипировка делится по грейдам.
+  const categorySelectValue = filters.category.startsWith('group:equipment/')
+    ? 'top:equipment'
+    : filters.category.startsWith('grade:')
+      ? filters.category.split('/')[0]
+      : filters.category
+
   const setFilter = (patch: Partial<Filters>) =>
     setFilters((prev) => ({ ...prev, ...patch, limit: PAGE }))
 
+  // Вид выбранных предметов (Готовое / Рарное / Рецепты / Куски) не сбрасываем:
+  // при переходе между грейдами и видами экипировки пользователь ожидает
+  // остаться в той же вкладке.
   const chooseCategory = (value: string) =>
     setFilters((prev) => ({
       ...prev,
       category: value,
-      kind: 'base',
-      craftGroup: 'all',
+      grade: 'all',
       limit: PAGE,
       favoritesOnly: false,
     }))
@@ -2091,7 +2415,11 @@ function MarketBody({ data }: { data: MarketData }) {
     if (value.startsWith('top:')) {
       setOpenTop(value.slice(4))
       setOpenGroup(null)
-      setOpenSetType(null)
+      return
+    }
+    if (value.startsWith('grade:')) {
+      setOpenTop('equipment')
+      setOpenGroup(null)
       return
     }
     if (value.startsWith('group:')) {
@@ -2099,7 +2427,6 @@ function MarketBody({ data }: { data: MarketData }) {
       const [top] = key.split('/')
       setOpenTop(top)
       setOpenGroup(key)
-      setOpenSetType(null)
       return
     }
     if (value.startsWith('sub:')) {
@@ -2107,7 +2434,6 @@ function MarketBody({ data }: { data: MarketData }) {
       const [top, group] = key.split('/')
       setOpenTop(top)
       setOpenGroup(`${top}/${group}`)
-      setOpenSetType(null)
       return
     }
     if (value.startsWith('set:')) {
@@ -2115,21 +2441,29 @@ function MarketBody({ data }: { data: MarketData }) {
       if (!set) return
       setOpenTop(set.top)
       setOpenGroup(`${set.top}/${set.group}`)
-      setOpenSetType(set.types[0] ? `${set.top}/${set.group}/${set.types[0]}` : null)
     }
   }
 
-  const setCategory = (value: string) => {
-    chooseCategory(value)
-    revealCategory(value)
+  // При смене грейда сохраняем выбранный вид экипировки (Оружие / Броня /
+  // Бижутерия), чтобы «A-grade · Броня» переходило в «B-grade · Броня»,
+  // а не сбрасывалось на общий список.
+  const setCategory = (value: string, keepGroup = false) => {
+    const next =
+      keepGroup &&
+      value.startsWith('grade:') &&
+      !value.includes('/') &&
+      categoryInfo.group
+        ? `${value}/${categoryInfo.group}`
+        : value
+    chooseCategory(next)
+    revealCategory(next)
   }
 
-  // Аккордеон: открыт только один раздел, одна группа и один тип брони.
+  // Аккордеон: открыт только один раздел и одна группа.
   const toggleTop = (top: string) => {
     chooseCategory(`top:${top}`)
     setOpenTop((prev) => (prev === top ? null : top))
     setOpenGroup(null)
-    setOpenSetType(null)
   }
 
   const toggleGroup = (key: string) => {
@@ -2137,17 +2471,12 @@ function MarketBody({ data }: { data: MarketData }) {
     const [top] = key.split('/')
     setOpenTop(top)
     setOpenGroup((prev) => (prev === key ? null : key))
-    setOpenSetType(null)
   }
-
-  const toggleSetType = (key: string) =>
-    setOpenSetType((prev) => (prev === key ? null : key))
 
   const pickSet = (set: MarketSet) => {
     chooseCategory(`set:${set.id}`)
     setOpenTop(set.top)
     setOpenGroup(`${set.top}/${set.group}`)
-    setOpenSetType(set.types[0] ? `${set.top}/${set.group}/${set.types[0]}` : null)
   }
 
   const resetFilters = () => {
@@ -2163,14 +2492,14 @@ function MarketBody({ data }: { data: MarketData }) {
     }))
 
   const savePrice = useCallback(
-    (id: number, raw: string): number | null => {
-      const price = store.setPrice(id, raw)
+    (id: number, raw: string, side: PriceSide = 'sale'): number | null => {
+      const price = store.setPrice(id, raw, side)
       if (price == null) {
         notify('Введите цену числом: от 1 до 999 999 999 999', 'ошибка')
         return null
       }
       setNow(Date.now())
-      notify(`${formatPrice(price)} Adena`)
+      notify(`${PRICE_SIDE_LABEL[side]}: ${formatPrice(price)} Adena`)
       return price
     },
     [notify, store],
@@ -2219,27 +2548,6 @@ function MarketBody({ data }: { data: MarketData }) {
     notify('Запись истории удалена')
   }
 
-  const setRow = (set: MarketSet) => {
-    const grade = setGrade(set)
-    return (
-      <button
-        key={set.id}
-        className={`mk-side-item mk-side-set${
-          !filters.favoritesOnly && filters.category === `set:${set.id}` ? ' mk-active' : ''
-        }`}
-        type="button"
-        title={`${setDisplayName(set)} · ${gradeLabel(grade)}`}
-        onClick={() => pickSet(set)}
-      >
-        <i className={`mk-set-grade mk-g-${gradeClass(grade)}`}>
-          {grade === 'EPIC' ? 'E' : grade}
-        </i>
-        <span>{setDisplayName(set)}</span>
-        <b>{set.itemCount}</b>
-      </button>
-    )
-  }
-
   return (
     <section className="view market-view" aria-label="Рынок">
       <FreshDash stats={stats} active={filters.fresh} onPick={toggleFresh} />
@@ -2285,16 +2593,26 @@ function MarketBody({ data }: { data: MarketData }) {
           >
             ↺ Сбросить
           </button>
-          <div className="mk-filter-hint">Цены редактируются прямо в списке · Enter сохраняет</div>
+          <div className="mk-filter-hint">
+            Цены продажи и скупки редактируются прямо в списке · Enter сохраняет
+          </div>
         </div>
 
         <div className="mk-filter-row">
           <div className="mk-grade-chips" aria-label="Фильтр по грейду">
             <button
-              className={`mk-grade-chip${filters.grade === 'all' ? ' mk-active' : ''}`}
+              className={`mk-grade-chip${activeGrade === 'all' ? ' mk-active' : ''}`}
               type="button"
-              aria-pressed={filters.grade === 'all'}
-              onClick={() => setFilter({ grade: 'all' })}
+              aria-pressed={activeGrade === 'all'}
+              onClick={() =>
+                categoryInfo.grade
+                  ? chooseCategory(
+                      categoryInfo.group
+                        ? `group:equipment/${categoryInfo.group}`
+                        : 'top:equipment',
+                    )
+                  : setFilter({ grade: 'all' })
+              }
             >
               Все
             </button>
@@ -2302,11 +2620,15 @@ function MarketBody({ data }: { data: MarketData }) {
               <button
                 key={grade}
                 className={`mk-grade-chip mk-g-${gradeClass(grade)}${
-                  filters.grade === grade ? ' mk-active' : ''
+                  activeGrade === grade ? ' mk-active' : ''
                 }`}
                 type="button"
-                aria-pressed={filters.grade === grade}
-                onClick={() => setFilter({ grade })}
+                aria-pressed={activeGrade === grade}
+                onClick={() =>
+                  categoryInfo.top === 'equipment'
+                    ? setCategory(`grade:${grade}`, true)
+                    : setFilter({ grade })
+                }
               >
                 {grade === 'EPIC' ? 'Epic' : grade}
               </button>
@@ -2370,9 +2692,9 @@ function MarketBody({ data }: { data: MarketData }) {
           <select
             id="market-category"
             className="mk-select"
-            value={filters.category}
+            value={categorySelectValue}
             aria-label="Категория"
-            onChange={(event) => setCategory(event.target.value)}
+            onChange={(event) => setCategory(event.target.value, true)}
           >
             <option value="all">Все предметы</option>
             <optgroup label="Разделы">
@@ -2390,26 +2712,47 @@ function MarketBody({ data }: { data: MarketData }) {
             </optgroup>
             {Object.entries(TOP_NAMES).map(([top, label]) => (
               <optgroup label={label} key={top}>
-                {(GROUP_ORDER[top] || []).map((group) => {
-                  const key = `${top}/${group}`
-                  return (
-                    <Fragment key={key}>
-                      <option value={`group:${key}`}>
-                        {group} · {formatPrice(groupData.byGroup.get(key)?.length || 0)}
+                {top === 'equipment' ? (
+                  <>
+                    <option value="top:equipment">
+                      Все грейды ·{' '}
+                      {formatPrice(
+                        EQUIPMENT_GRADES.reduce(
+                          (sum, grade) =>
+                            sum + (equipmentGradeCounts.counts.get(grade) || 0),
+                          0,
+                        ),
+                      )}
+                    </option>
+                    {EQUIPMENT_GRADES.map((grade) => (
+                      <option key={grade} value={`grade:${grade}`}>
+                        {gradeLabel(grade)} ·{' '}
+                        {formatPrice(equipmentGradeCounts.counts.get(grade) || 0)}
                       </option>
-                      {(SUB_ORDERS[key] || []).map((sub) => {
-                        const subKey = `${key}/${sub}`
-                        const count = groupData.subCounts.get(subKey) || 0
-                        if (!count) return null
-                        return (
-                          <option key={subKey} value={`sub:${subKey}`}>
-                            — {sub} · {formatPrice(count)}
-                          </option>
-                        )
-                      })}
-                    </Fragment>
-                  )
-                })}
+                    ))}
+                  </>
+                ) : (
+                  (GROUP_ORDER[top] || []).map((group) => {
+                    const key = `${top}/${group}`
+                    return (
+                      <Fragment key={key}>
+                        <option value={`group:${key}`}>
+                          {group} · {formatPrice(groupData.byGroup.get(key)?.length || 0)}
+                        </option>
+                        {(SUB_ORDERS[key] || []).map((sub) => {
+                          const subKey = `${key}/${sub}`
+                          const count = groupData.subCounts.get(subKey) || 0
+                          if (!count) return null
+                          return (
+                            <option key={subKey} value={`sub:${subKey}`}>
+                              — {sub} · {formatPrice(count)}
+                            </option>
+                          )
+                        })}
+                      </Fragment>
+                    )
+                  })
+                )}
               </optgroup>
             ))}
             {(['Броня', 'Бижутерия'] as const).map((group) => {
@@ -2454,7 +2797,9 @@ function MarketBody({ data }: { data: MarketData }) {
                   <section className={`mk-side-top${topOpen ? ' mk-open' : ''}`} key={top}>
                     <button
                       className={`mk-side-top-head${
-                        !filters.favoritesOnly && filters.category === `top:${top}`
+                        !filters.favoritesOnly &&
+                        (filters.category === `top:${top}` ||
+                          (top === 'equipment' && filters.category.startsWith('grade:')))
                           ? ' mk-active'
                           : ''
                       }`}
@@ -2477,152 +2822,137 @@ function MarketBody({ data }: { data: MarketData }) {
 
                     {topOpen && (
                       <div className="mk-side-groups">
-                        {(GROUP_ORDER[top] || []).map((group) => {
-                          const key = `${top}/${group}`
-                          const rows = groupData.byGroup.get(key) || []
-                          const isArmor = top === 'equipment' && group === 'Броня'
-                          const isJewelry = top === 'equipment' && group === 'Бижутерия'
-                          const groupOpen = openGroup === key
-                          const subRows = (SUB_ORDERS[key] || [])
-                            .map((sub) => ({
-                              sub,
-                              key: `${key}/${sub}`,
-                              count: groupData.subCounts.get(`${key}/${sub}`) || 0,
-                            }))
-                            .filter((row) => row.count > 0)
-                          const expandable = isArmor || isJewelry || subRows.length > 0
-                          // У «Алхимии», «Ресурсов» и «Заточек» группа называется
-                          // так же, как весь раздел. Дублировать её строкой в дереве
-                          // незачем: подкатегории показываем прямо под разделом.
-                          const mergedWithTop =
-                            !isArmor &&
-                            !isJewelry &&
-                            (GROUP_ORDER[top] || []).length === 1 &&
-                            group === label
-                          if (mergedWithTop) {
-                            return (
-                              <Fragment key={key}>
-                                {subRows.length > 0 && (
-                                  <div className="mk-side-children">
-                                    {subRows.map((row) => (
-                                      <button
-                                        key={row.key}
-                                        className={`mk-side-item mk-side-sub${
-                                          !filters.favoritesOnly &&
-                                          filters.category === `sub:${row.key}`
-                                            ? ' mk-active'
-                                            : ''
-                                        }`}
-                                        type="button"
-                                        onClick={() => setCategory(`sub:${row.key}`)}
-                                      >
-                                        <span>{row.sub}</span>
-                                        <b>{formatPrice(row.count)}</b>
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
-                              </Fragment>
-                            )
-                          }
-                          return (
-                            <Fragment key={key}>
-                              <button
-                                className={`mk-side-item mk-side-row${
-                                  !rows.length ? ' mk-zero' : ''
-                                }${
-                                  !filters.favoritesOnly && filters.category === `group:${key}`
-                                    ? ' mk-active'
-                                    : ''
-                                }`}
-                                type="button"
-                                aria-expanded={expandable ? groupOpen : undefined}
-                                onClick={() =>
-                                  expandable ? toggleGroup(key) : setCategory(`group:${key}`)
-                                }
-                              >
-                                <i
-                                  className={`mk-side-caret${groupOpen ? ' mk-open' : ''}${
-                                    expandable ? '' : ' mk-hidden'
-                                  }`}
-                                  aria-hidden="true"
+                        {top === 'equipment'
+                          ? EQUIPMENT_GRADES.map((grade) => {
+                              const active =
+                                !filters.favoritesOnly &&
+                                (filters.category === `grade:${grade}` ||
+                                  filters.category.startsWith(`grade:${grade}/`))
+                              const count = equipmentGradeCounts.counts.get(grade) || 0
+                              return (
+                                <button
+                                  key={grade}
+                                  className={`mk-side-item mk-side-row mk-side-grade${
+                                    active ? ' mk-active' : ''
+                                  }${count ? '' : ' mk-zero'}`}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => setCategory(`grade:${grade}`, true)}
                                 >
-                                  ▸
-                                </i>
-                                <span className="mk-side-row-name">{group}</span>
-                                <b className="mk-side-row-count">{formatPrice(rows.length)}</b>
-                              </button>
-
-                              {groupOpen && isArmor && (
-                                <div className="mk-side-children">
-                                  {ARMOR_TYPE_ORDER.map((type) => {
-                                    const typeSets = setsOfGroup(data.sets, 'Броня').filter(
-                                      (set) => set.types.includes(type),
-                                    )
-                                    if (!typeSets.length) return null
-                                    const typeKey = `${key}/${type}`
-                                    const typeOpen = openSetType === typeKey
-                                    return (
-                                      <div className="mk-side-type" key={type}>
-                                        <button
-                                          className="mk-side-type-head"
-                                          type="button"
-                                          aria-expanded={typeOpen}
-                                          onClick={() => toggleSetType(typeKey)}
-                                        >
-                                          <i
-                                            className={`mk-side-caret${
-                                              typeOpen ? ' mk-open' : ''
+                                  <i
+                                    className={`mk-set-grade mk-g-${gradeClass(grade)}`}
+                                    aria-hidden="true"
+                                  >
+                                    {grade === 'EPIC' ? 'E' : grade}
+                                  </i>
+                                  <span className="mk-side-row-name">
+                                    {gradeLabel(grade)}
+                                  </span>
+                                  <b className="mk-side-row-count">
+                                    {formatPrice(count)}
+                                  </b>
+                                </button>
+                              )
+                            })
+                          : (GROUP_ORDER[top] || []).map((group) => {
+                              const key = `${top}/${group}`
+                              const rows = groupData.byGroup.get(key) || []
+                              const groupOpen = openGroup === key
+                              const subRows = (SUB_ORDERS[key] || [])
+                                .map((sub) => ({
+                                  sub,
+                                  key: `${key}/${sub}`,
+                                  count: groupData.subCounts.get(`${key}/${sub}`) || 0,
+                                }))
+                                .filter((row) => row.count > 0)
+                              const expandable = subRows.length > 0
+                              // У «Алхимии», «Ресурсов» и «Заточек» группа называется
+                              // так же, как весь раздел. Дублировать её строкой в дереве
+                              // незачем: подкатегории показываем прямо под разделом.
+                              const mergedWithTop =
+                                (GROUP_ORDER[top] || []).length === 1 && group === label
+                              if (mergedWithTop) {
+                                return (
+                                  <Fragment key={key}>
+                                    {subRows.length > 0 && (
+                                      <div className="mk-side-children">
+                                        {subRows.map((row) => (
+                                          <button
+                                            key={row.key}
+                                            className={`mk-side-item mk-side-sub${
+                                              !filters.favoritesOnly &&
+                                              filters.category === `sub:${row.key}`
+                                                ? ' mk-active'
+                                                : ''
                                             }`}
-                                            aria-hidden="true"
+                                            type="button"
+                                            onClick={() => setCategory(`sub:${row.key}`)}
                                           >
-                                            ▸
-                                          </i>
-                                          <span>{ARMOR_TYPE_PLURAL[type]}</span>
-                                          <b>{formatPrice(typeSets.length)}</b>
-                                        </button>
-                                        {typeOpen && (
-                                          <div className="mk-side-set-list">
-                                            {typeSets.map(setRow)}
-                                          </div>
-                                        )}
+                                            <span>{row.sub}</span>
+                                            <b>{formatPrice(row.count)}</b>
+                                          </button>
+                                        ))}
                                       </div>
-                                    )
-                                  })}
-                                </div>
-                              )}
-
-                              {groupOpen && isJewelry && (
-                                <div className="mk-side-children">
-                                  <div className="mk-side-set-list">
-                                    {setsOfGroup(data.sets, 'Бижутерия').map(setRow)}
-                                  </div>
-                                </div>
-                              )}
-
-                              {groupOpen && subRows.length > 0 && (
-                                <div className="mk-side-children">
-                                  {subRows.map((row) => (
-                                    <button
-                                      key={row.key}
-                                      className={`mk-side-item mk-side-sub${
-                                        !filters.favoritesOnly &&
-                                        filters.category === `sub:${row.key}`
-                                          ? ' mk-active'
-                                          : ''
-                                      }`}
-                                      type="button"
-                                      onClick={() => setCategory(`sub:${row.key}`)}
+                                    )}
+                                  </Fragment>
+                                )
+                              }
+                              return (
+                                <Fragment key={key}>
+                                  <button
+                                    className={`mk-side-item mk-side-row${
+                                      !rows.length ? ' mk-zero' : ''
+                                    }${
+                                      !filters.favoritesOnly &&
+                                      filters.category === `group:${key}`
+                                        ? ' mk-active'
+                                        : ''
+                                    }`}
+                                    type="button"
+                                    aria-expanded={expandable ? groupOpen : undefined}
+                                    onClick={() =>
+                                      expandable
+                                        ? toggleGroup(key)
+                                        : setCategory(`group:${key}`)
+                                    }
+                                  >
+                                    <i
+                                      className={`mk-side-caret${
+                                        groupOpen ? ' mk-open' : ''
+                                      }${expandable ? '' : ' mk-hidden'}`}
+                                      aria-hidden="true"
                                     >
-                                      <span>{row.sub}</span>
-                                      <b>{formatPrice(row.count)}</b>
-                                    </button>
-                                  ))}
-                                </div>
-                              )}
-                            </Fragment>
-                          )
-                        })}
+                                      ▸
+                                    </i>
+                                    <span className="mk-side-row-name">{group}</span>
+                                    <b className="mk-side-row-count">
+                                      {formatPrice(rows.length)}
+                                    </b>
+                                  </button>
+
+                                  {groupOpen && subRows.length > 0 && (
+                                    <div className="mk-side-children">
+                                      {subRows.map((row) => (
+                                        <button
+                                          key={row.key}
+                                          className={`mk-side-item mk-side-sub${
+                                            !filters.favoritesOnly &&
+                                            filters.category === `sub:${row.key}`
+                                              ? ' mk-active'
+                                              : ''
+                                          }`}
+                                          type="button"
+                                          onClick={() => setCategory(`sub:${row.key}`)}
+                                        >
+                                          <span>{row.sub}</span>
+                                          <b>{formatPrice(row.count)}</b>
+                                        </button>
+                                      ))}
+                                    </div>
+                                  )}
+                                </Fragment>
+                              )
+                            })}
                       </div>
                     )}
                   </section>
@@ -2641,8 +2971,35 @@ function MarketBody({ data }: { data: MarketData }) {
                   role="group"
                   aria-label="Раздел экипировки"
                 >
+                  <button
+                    className={`mk-kind-tab${
+                      !categoryInfo.group ? ' mk-active' : ''
+                    }`}
+                    type="button"
+                    aria-pressed={!categoryInfo.group}
+                    onClick={() =>
+                      setCategory(
+                        categoryInfo.grade
+                          ? `grade:${categoryInfo.grade}`
+                          : 'top:equipment',
+                      )
+                    }
+                  >
+                    Все
+                    <b>
+                      {formatPrice(
+                        entityGrade
+                          ? equipmentGradeCounts.counts.get(entityGrade) || 0
+                          : (groupData.byGroup.get('equipment/Оружие')?.length || 0) +
+                              (groupData.byGroup.get('equipment/Броня')?.length || 0) +
+                              (groupData.byGroup.get('equipment/Бижутерия')?.length || 0),
+                      )}
+                    </b>
+                  </button>
                   {EQUIPMENT_GROUPS.map((group) => {
-                    const count = groupData.byGroup.get(`equipment/${group}`)?.length || 0
+                    const count = entityGrade
+                      ? equipmentGradeCounts.groupCounts.get(`${entityGrade}/${group}`) || 0
+                      : groupData.byGroup.get(`equipment/${group}`)?.length || 0
                     return (
                       <button
                         key={group}
@@ -2651,7 +3008,13 @@ function MarketBody({ data }: { data: MarketData }) {
                         }`}
                         type="button"
                         aria-pressed={categoryInfo.group === group}
-                        onClick={() => setCategory(`group:equipment/${group}`)}
+                        onClick={() =>
+                          setCategory(
+                            categoryInfo.grade
+                              ? `grade:${categoryInfo.grade}/${group}`
+                              : `group:equipment/${group}`,
+                          )
+                        }
                       >
                         {group}
                         <b>{formatPrice(count)}</b>
@@ -2688,11 +3051,7 @@ function MarketBody({ data }: { data: MarketData }) {
                       }`}
                       type="button"
                       aria-pressed={filters.craftGroup === tab.key}
-                      onClick={() =>
-                        setFilter({
-                          craftGroup: filters.craftGroup === tab.key ? 'all' : tab.key,
-                        })
-                      }
+                      onClick={() => setFilter({ craftGroup: tab.key })}
                     >
                       {tab.label}
                       <b>{formatPrice(craftGroupCounts[tab.key] || 0)}</b>
@@ -2703,6 +3062,7 @@ function MarketBody({ data }: { data: MarketData }) {
             </div>
           )}
 
+          <div className="mk-scroll">
           {display.mode === 'sets' ? (
             display.cards.length === 0 && display.loose.length === 0 ? (
               <EmptyState
@@ -2717,8 +3077,12 @@ function MarketBody({ data }: { data: MarketData }) {
                   single
                   favorites={store.favorites}
                   rareMode={filters.kind === 'rare'}
-                  entryOf={store.priceOf}
-                  staleFor={(id) => staleOf(id, store.historyOf, now)}
+                  entryOf={(id, side) =>
+                    side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
+                  }
+                  staleFor={(id, side) =>
+                    staleOf(id, side === 'buy' ? store.buyHistoryOf : store.historyOf, now)
+                  }
                   onOpenSet={pickSet}
                   onOpen={openItem}
                   onToggle={toggleFavorite}
@@ -2753,7 +3117,9 @@ function MarketBody({ data }: { data: MarketData }) {
                           key={item.id}
                           item={item}
                           entry={store.priceOf(item.id)}
+                          buyEntry={store.buyPriceOf(item.id)}
                           stale={staleOf(item.id, store.historyOf, now)}
+                          buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                           active
                           onOpen={openItem}
                           onToggle={toggleFavorite}
@@ -2798,8 +3164,16 @@ function MarketBody({ data }: { data: MarketData }) {
                             single={false}
                             favorites={store.favorites}
                             rareMode={filters.kind === 'rare'}
-                            entryOf={store.priceOf}
-                            staleFor={(id) => staleOf(id, store.historyOf, now)}
+                            entryOf={(id, side) =>
+                              side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
+                            }
+                            staleFor={(id, side) =>
+                              staleOf(
+                                id,
+                                side === 'buy' ? store.buyHistoryOf : store.historyOf,
+                                now,
+                              )
+                            }
                             onOpenSet={pickSet}
                             onOpen={openItem}
                             onToggle={toggleFavorite}
@@ -2835,7 +3209,9 @@ function MarketBody({ data }: { data: MarketData }) {
                           key={item.id}
                           item={item}
                           entry={store.priceOf(item.id)}
+                          buyEntry={store.buyPriceOf(item.id)}
                           stale={staleOf(item.id, store.historyOf, now)}
+                          buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                           active={store.favorites.has(item.id)}
                           onOpen={openItem}
                           onToggle={toggleFavorite}
@@ -2859,7 +3235,10 @@ function MarketBody({ data }: { data: MarketData }) {
               <div className="mk-list-head">
                 <span />
                 <span>Предмет</span>
-                <span>Цена, Adena · дней</span>
+                <div className="mk-list-prices">
+                  <span>Продажа, Adena</span>
+                  <span>Скупка, Adena</span>
+                </div>
               </div>
               {(() => {
                 const favoriteVisible = filters.favoritesOnly
@@ -2881,7 +3260,9 @@ function MarketBody({ data }: { data: MarketData }) {
                         key={item.id}
                         item={item}
                         entry={store.priceOf(item.id)}
+                        buyEntry={store.buyPriceOf(item.id)}
                         stale={staleOf(item.id, store.historyOf, now)}
+                        buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                         active
                         onOpen={openItem}
                         onToggle={toggleFavorite}
@@ -2900,7 +3281,9 @@ function MarketBody({ data }: { data: MarketData }) {
                         key={item.id}
                         item={item}
                         entry={store.priceOf(item.id)}
+                        buyEntry={store.buyPriceOf(item.id)}
                         stale={staleOf(item.id, store.historyOf, now)}
+                        buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                         active={false}
                         onOpen={openItem}
                         onToggle={toggleFavorite}
@@ -2945,7 +3328,9 @@ function MarketBody({ data }: { data: MarketData }) {
                             key={item.id}
                             item={item}
                             entry={store.priceOf(item.id)}
+                            buyEntry={store.buyPriceOf(item.id)}
                             stale={staleOf(item.id, store.historyOf, now)}
+                            buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                             active
                             onOpen={openItem}
                             onToggle={toggleFavorite}
@@ -3013,7 +3398,9 @@ function MarketBody({ data }: { data: MarketData }) {
                               key={item.id}
                               item={item}
                               entry={store.priceOf(item.id)}
+                              buyEntry={store.buyPriceOf(item.id)}
                               stale={staleOf(item.id, store.historyOf, now)}
+                              buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                               active={store.favorites.has(item.id)}
                               onOpen={openItem}
                               onToggle={toggleFavorite}
@@ -3064,11 +3451,12 @@ function MarketBody({ data }: { data: MarketData }) {
           </div>
 
           <p className="mk-note">
-            Цена в Adena · цвет цены: свежая / устаревшая 7+ / архив 30+ дней ·{' '}
+            Продажа и скупка в Adena · цвет цены: свежая / устаревшая 7+ / архив 30+ дней ·{' '}
             <span title="Предметы, которые не показываются на рынке">
               {formatPrice(data.excluded.length)} исключённых предметов
             </span>
           </p>
+          </div>
         </div>
       </div>
 
@@ -3080,6 +3468,7 @@ function MarketBody({ data }: { data: MarketData }) {
           itemsById={byId}
           favorites={store.favorites}
           historyOf={store.historyOf}
+          buyHistoryOf={store.buyHistoryOf}
           priceOf={store.priceOf}
           now={now}
           onClose={() => setSelectedId(null)}

@@ -22,6 +22,7 @@ import {
   type Изменение,
   type MoveLog,
   type MarketPriceEntry,
+  type MarketPriceSide,
   type MarketState,
   type Pa,
   type PrimeWindow,
@@ -376,6 +377,7 @@ function normalizeMarket(raw: unknown): MarketState {
           id: typeof r.id === 'string' && r.id ? r.id : `m${at.toString(36)}`,
           price,
           at,
+          side: r.side === 'buy' ? 'buy' : 'sale',
         })
       }
       if (entries.length) {
@@ -2269,13 +2271,22 @@ export function toggleRaidFavorite(bossId: number): void {
  * менялась стоимость и когда её последний раз смотрели. Поэтому отдельной
  * записи нужен свой id — по нему цену можно удалить, не трогая остальные.
  */
-export function setMarketPrice(itemId: number, price: number): void {
+export function setMarketPrice(
+  itemId: number,
+  price: number,
+  side: MarketPriceSide = 'sale',
+): void {
   const id = Math.trunc(Number(itemId))
   const value = Math.trunc(Number(price))
   if (!Number.isFinite(id) || id <= 0) return
   if (!Number.isFinite(value) || value < 1 || value > MAX_MARKET_PRICE) return
   const key = String(id)
-  const entry: MarketPriceEntry = { id: uid('mp'), price: value, at: Date.now() }
+  const entry: MarketPriceEntry = {
+    id: uid('mp'),
+    price: value,
+    at: Date.now(),
+    side: side === 'buy' ? 'buy' : 'sale',
+  }
   const entries = [...(db.market.prices[key] ?? []), entry].sort((a, b) => a.at - b.at)
   commit({
     ...db,

@@ -521,7 +521,12 @@ const имена = (db) => db.chars.map((c) => c.name)
   })
   const м = база({
     market: {
-      prices: { '1': [{ id: 'a', price: 10, at: 1 }, { id: 'b', price: 20, at: 2 }] },
+      prices: {
+        '1': [
+          { id: 'a', price: 10, at: 1 },
+          { id: 'b', price: 20, at: 2, side: 'buy' },
+        ],
+      },
       favorites: [1, 2],
     },
   })
@@ -540,6 +545,11 @@ const имена = (db) => db.chars.map((c) => c.name)
     'история цены дополнена своей записью',
     итог.db.market.prices['1']?.map((e) => e.id),
     ['a', 'b'],
+  )
+  равно(
+    'сторона цены сохраняется при слиянии',
+    итог.db.market.prices['1']?.find((e) => e.id === 'b')?.side,
+    'buy',
   )
   равно(
     'цена чужого предмета сохранена',

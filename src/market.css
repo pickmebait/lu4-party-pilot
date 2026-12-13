@@ -7,6 +7,10 @@
   --warn-2: #e08a4c;
   --warn-3: #e0664c;
   color: var(--text);
+  /* Фильтры и вкладки стоят на месте, прокручивается только содержимое. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .market-view * { box-sizing: border-box; }
@@ -40,6 +44,7 @@
 
 .mk-fresh-dash {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 10px;
   border: 1px solid var(--line);
@@ -133,6 +138,7 @@
 .mk-filters {
   position: relative;
   z-index: 20;
+  flex: none;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -354,21 +360,44 @@
 
 .mk-layout {
   display: grid;
+  flex: 1 1 auto;
   grid-template-columns: 248px minmax(0, 1fr);
   gap: 18px;
-  align-items: start;
+  align-items: stretch;
+  min-height: 0;
 }
 
 .mk-main {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
+}
+
+.mk-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 2px 2px 0;
+}
+
+.mk-scroll::-webkit-scrollbar { width: 10px; }
+.mk-scroll::-webkit-scrollbar-track { background: transparent; }
+.mk-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid #111722;
+  border-radius: 10px;
+  background: #33405a;
 }
 
 .mk-sidebar {
-  position: sticky;
-  top: 16px;
+  position: relative;
+  top: auto;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 32px);
+  height: 100%;
+  max-height: none;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -574,86 +603,34 @@
   font: 600 9px/1 var(--mono);
 }
 
+/* Грейды в меню экипировки: вместо трёх видов предметов. */
+.mk-side-item.mk-side-grade {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+}
+
+.mk-side-grade .mk-set-grade {
+  flex: none;
+  width: 20px;
+  height: 15px;
+  border: 1px solid #333d52;
+  border-radius: 3px;
+  color: #7e89a0;
+  font: normal 700 7.5px/13px var(--mono);
+  text-align: center;
+}
+
+.mk-side-grade .mk-set-grade.mk-g-a { border-color: rgba(212, 175, 55, .5); color: var(--accent-2); }
+.mk-side-grade .mk-set-grade.mk-g-b { border-color: rgba(214, 141, 68, .45); color: #e6a15a; }
+.mk-side-grade .mk-set-grade.mk-g-c { border-color: rgba(110, 160, 220, .45); color: #8fc0ef; }
+.mk-side-grade .mk-set-grade.mk-g-d { border-color: rgba(110, 190, 140, .4); color: #8fd8ae; }
+.mk-side-grade .mk-set-grade.mk-g-ng { border-color: #3a4356; color: #9aa5ba; }
+.mk-side-grade .mk-set-grade.mk-g-epic { border-color: rgba(141, 108, 255, .5); color: #c5b6ff; }
+
 .mk-side-children {
   margin: 1px 0 4px 16px;
   padding: 1px 0 1px 5px;
   border-left: 1px solid rgba(42, 50, 68, .65);
 }
-
-.mk-side-type + .mk-side-type { margin-top: 1px; }
-
-.mk-side-type-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-  padding: 5px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: #8a94a9;
-  font: inherit;
-  font-size: 10.5px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mk-side-type-head:hover { background: rgba(255, 255, 255, .03); color: var(--text); }
-.mk-side-type-head:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
-
-.mk-side-type-head span {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mk-side-type-head b {
-  flex: none;
-  color: #66718a;
-  font: 600 9px/1 var(--mono);
-}
-
-.mk-side-set-list {
-  margin: 1px 0 3px 8px;
-  padding: 2px 0 2px 5px;
-  border-left: 1px solid rgba(42, 50, 68, .65);
-}
-
-.mk-side-set {
-  gap: 6px;
-  padding: 4px 5px;
-  border-radius: 5px;
-  font-size: 10.5px;
-}
-
-/* Сет в сайдбаре — тоже название: переносим, а не обрезаем многоточием. */
-.mk-side-set span {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-  line-height: 1.3;
-}
-
-.mk-side-set .mk-set-grade {
-  flex: none;
-  width: 16px;
-  height: 14px;
-  border: 1px solid #333d52;
-  border-radius: 3px;
-  color: #7e89a0;
-  font: normal 700 7.5px/12px var(--mono);
-  text-align: center;
-}
-
-.mk-side-set .mk-set-grade.mk-g-a { border-color: rgba(212, 175, 55, .5); color: var(--accent-2); }
-.mk-side-set .mk-set-grade.mk-g-b { border-color: rgba(214, 141, 68, .45); color: #e6a15a; }
-.mk-side-set .mk-set-grade.mk-g-c { border-color: rgba(110, 160, 220, .45); color: #8fc0ef; }
-.mk-side-set .mk-set-grade.mk-g-d { border-color: rgba(110, 190, 140, .4); color: #8fd8ae; }
-.mk-side-set .mk-set-grade.mk-g-ng { border-color: #3a4356; color: #9aa5ba; }
-.mk-side-set .mk-set-grade.mk-g-epic { border-color: rgba(141, 108, 255, .5); color: #c5b6ff; }
 
 .mk-side-sub { padding-left: 8px; font-size: 10.5px; }
 
@@ -669,6 +646,7 @@
 
 .mk-kind-row {
   display: flex;
+  flex: none;
   align-items: center;
   flex-wrap: nowrap;
   gap: 8px;
@@ -734,7 +712,7 @@
 
 .mk-list-head {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 180px;
+  grid-template-columns: 24px minmax(0, 1fr) 336px;
   gap: 10px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
@@ -744,11 +722,20 @@
   text-transform: uppercase;
 }
 
-.mk-list-head span:nth-child(3) { text-align: right; }
+.mk-list-prices {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.mk-list-prices span {
+  width: 150px;
+  text-align: right;
+}
 
 .mk-item-row {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 180px;
+  grid-template-columns: 24px minmax(0, 1fr) 336px;
   gap: 10px;
   align-items: center;
   padding: 6px 12px;
@@ -831,12 +818,54 @@
   overflow-wrap: anywhere;
 }
 
-.mk-price-box {
+/* Пара цен: продажа и скупка. */
+.mk-price-pair {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mk-price-field {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 1px;
+  min-width: 0;
 }
+
+.mk-price-side {
+  color: #6f7a90;
+  font: 700 7px/1.1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mk-price-field .mk-price-input {
+  width: 86px;
+  height: 22px;
+  padding: 0 4px;
+  font-size: 10.5px;
+}
+
+.mk-price-field .mk-price-age { font-size: 8px; }
+
+/* В таблице под цены отведены две полноценные колонки. */
+.mk-item-row .mk-price-pair { gap: 16px; }
+
+/* В таблице стороны подписаны в шапке — в строках подписи не нужны. */
+.mk-item-row .mk-price-side { display: none; }
+
+.mk-item-row .mk-price-field .mk-price-input {
+  width: 150px;
+  height: 28px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.mk-item-row .mk-price-field .mk-price-age { font-size: 8.5px; }
 
 .mk-price-age {
   color: #6f7a90;
@@ -844,9 +873,7 @@
   white-space: nowrap;
 }
 
-.mk-price-age::before,
-.mk-si-age::before,
-.mk-tile-age::before {
+.mk-price-age::before {
   content: '';
   display: inline-block;
   width: 4px;
@@ -857,9 +884,7 @@
   vertical-align: 1px;
 }
 
-.mk-price-age.mk-age-none::before,
-.mk-si-age.mk-age-none::before,
-.mk-tile-age.mk-age-none::before {
+.mk-price-age.mk-age-none::before {
   background: transparent;
   box-shadow: inset 0 0 0 1px currentColor;
 }
@@ -1257,26 +1282,19 @@
   text-overflow: ellipsis;
 }
 
-.mk-si-price {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-}
+.mk-si-price { flex: none; }
 
-.mk-si-price .mk-price-input {
+.mk-si-price .mk-price-pair { gap: 6px; }
+
+.mk-si-price .mk-price-field .mk-price-input {
   /* 12 разрядов с пробелами: «999 999 999 999». */
-  width: 106px;
-  height: 23px;
-  padding: 0 4px;
-  font-size: 10.5px;
+  width: 92px;
+  height: 21px;
+  padding: 0 3px;
+  font-size: 9.5px;
 }
 
-.mk-si-age {
-  color: #6f7a90;
-  font: 600 8px/1.1 var(--mono);
-  white-space: nowrap;
-}
+.mk-si-price .mk-price-field .mk-price-age { font-size: 7.5px; }
 
 .mk-set-more {
   width: 100%;
@@ -1316,7 +1334,7 @@
 
 .mk-tile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(286px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
   gap: 1px;
   padding: 1px;
   border: 1px solid var(--line);
@@ -1369,26 +1387,20 @@
   text-overflow: ellipsis;
 }
 
-.mk-tile-price {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-}
+.mk-tile-price { flex: none; }
 
-.mk-tile-price .mk-price-input {
+.mk-tile-price .mk-price-pair { gap: 6px; }
+
+.mk-tile-price .mk-price-field .mk-price-input {
   /* Даже максимальная цена остаётся в своей колонке, не задевая название. */
-  width: 100px;
-  height: 22px;
+  width: 84px;
+  height: 21px;
   padding: 0 3px;
-  font-size: 10px;
+  font-size: 9px;
 }
 
-.mk-tile-age {
-  color: #6f7a90;
-  font: 600 8px/1.1 var(--mono);
-  white-space: nowrap;
-}
+.mk-tile-price .mk-price-field .mk-price-side { font-size: 6.5px; }
+.mk-tile-price .mk-price-field .mk-price-age { font-size: 7.5px; }
 
 .mk-age-fresh { color: #8fd8ae; }
 .mk-age-stale { color: #e0b35e; }
@@ -1633,6 +1645,48 @@
 }
 
 /* ------------------------------------------------------------- цена и свежесть */
+
+.mk-detail-prices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mk-detail-price-buy .mk-coin {
+  border-color: rgba(142, 190, 226, .35);
+  background: rgba(82, 132, 174, .16);
+  color: #b6d7ef;
+}
+
+.mk-detail-price-buy .mk-price-input { color: #b6d7ef; }
+
+.mk-price-side-switch {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+}
+
+.mk-price-side-switch button {
+  height: 20px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 9.5px/1 var(--mono);
+  cursor: pointer;
+}
+
+.mk-price-side-switch button:hover { color: var(--text); }
+
+.mk-price-side-switch button.mk-active {
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
 
 .mk-detail-price-box {
   --stale: var(--muted-2);
@@ -2477,6 +2531,7 @@
   .mk-fresh-legend { margin-left: auto; gap: 0; }
 
   .mk-detail-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mk-detail-prices { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {
@@ -2506,7 +2561,7 @@
   .mk-set-title-row h3 { font-size: 12.5px; }
   .mk-tile-grid,
   .mk-tile-grid.mk-two { grid-template-columns: 1fr; }
-  .mk-tile-price .mk-price-input { width: 100px; }
+  .mk-tile-price .mk-price-field .mk-price-input { width: 104px; font-size: 10px; }
 
   .mk-list-head { display: none; }
 
@@ -2518,12 +2573,19 @@
 
   .mk-item-row .mk-fav-btn { grid-row: 1 / span 2; width: 22px; height: 22px; font-size: 12px; }
   .mk-item-main { grid-column: 2; }
-  .mk-price-box { grid-column: 2; align-items: flex-start; }
-  .mk-price-input { width: 140px; text-align: left; }
-  .mk-price-age { margin-left: 3px; }
+  .mk-item-row .mk-price-pair {
+    grid-column: 2;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+  .mk-item-row .mk-price-field { flex: 1; min-width: 0; align-items: flex-start; }
+  .mk-item-row .mk-price-side { display: block; }
+  .mk-item-row .mk-price-field .mk-price-input { width: 100%; text-align: left; }
+  .mk-item-row .mk-price-field .mk-price-age { margin-left: 3px; }
 
   .mk-set-item { grid-template-columns: 20px minmax(0, 1fr) auto; }
-  .mk-si-price .mk-price-input { width: 106px; }
+  .mk-si-price .mk-price-field .mk-price-input { width: 100px; }
 
   .mk-favorite-strip { padding: 8px; }
   .mk-strip-head { align-items: flex-start; flex-direction: column; gap: 2px; }

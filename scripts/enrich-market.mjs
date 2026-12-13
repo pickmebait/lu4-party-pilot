@@ -151,7 +151,11 @@ function copyWeaponData(item) {
 // ------------------------------------------------------------------ броня
 
 function copyArmorData(item) {
-  const source = catalogById.get(Number(item.id))
+  // Редкая броня не попала в каталог: её защита совпадает с обычной вещью,
+  // на которую указывает targetId. Без этого в карточке оставались пустые
+  // «Физ. Защ.» и «Маг. Защ.».
+  const base = item.targetId != null ? marketById.get(Number(item.targetId)) : null
+  const source = catalogById.get(Number(item.id)) ?? base
   if (source) {
     if (source.armorItemType) item.armorItemType = source.armorItemType
     if (source.armorType) item.armorType = source.armorType
@@ -168,7 +172,8 @@ function copyArmorData(item) {
 // ------------------------------------------------------------- бижутерия
 
 function copyJewelryData(item) {
-  const source = catalogById.get(Number(item.id))
+  const target = item.targetId != null ? marketById.get(Number(item.targetId)) : null
+  const source = catalogById.get(Number(item.id)) ?? target
   if (source) {
     if (source.mDef != null) item.mDef = source.mDef
     if (source.mpIncrease != null) item.mpIncrease = source.mpIncrease
@@ -253,11 +258,21 @@ function inferCraftSetTypes() {
   let updated = 0
   for (const item of market.items) {
     if (item.top !== 'craft' || !item.set || item.setTypes?.length) continue
+    // Рецепт точно знает, что производит: тип брони берём у результата.
+    const target = marketById.get(Number(item.targetId))
+    if (target?.setTypes?.length) {
+      item.setTypes = target.setTypes.slice()
+      updated += 1
+      continue
+    }
     const name = clean(item.name)
       .replace(/^(Recipe|Sealed):?\s*/i, '')
       .replace(/\s*\(\d+%\)\s*$/, '')
+      .replace(/\bhelmet\b/gi, 'helm')
     const base = bases.find(
-      (row) => row.set === item.set && name.startsWith(row.name),
+      (row) =>
+        row.set === item.set &&
+        name.startsWith(row.name.replace(/\bhelmet\b/gi, 'helm')),
     )
     if (!base) continue
     item.setTypes = base.setTypes.slice()
@@ -306,6 +321,272 @@ function recipeForMarket(recipe) {
       ? { ...recipeLink({ ...recipe.result, amount: recipe.result.amount ?? 1 }) }
       : null,
   }
+}
+
+// ------------------------------------------------------- запечатанные вещи
+
+/**
+ * Запечатанные вещи (Sealed ...) бывают обычными и редкими (masterwork).
+ * На вики у них одинаковые названия и иконки, различаются только ID и
+ * описанием, поэтому обычную и редкую вещь нельзя определить по имени.
+ */
+const SEALED_RARE_JEWELRY_IDS = new Set([11581, 11582, 11583, 11590, 11591, 11592])
+
+const SEALED_SET_RULES = [
+  [/nightmare/i, 'Nightmare Set'],
+  [/dark crystal/i, 'Dark Crystal Set'],
+  [/tallum/i, 'Tallum Set'],
+  [/majestic/i, 'Majestic Set'],
+  [/zubei/i, 'Zubei Set'],
+  [/avadon/i, 'Avadon Set'],
+  [/blue wolf/i, 'Blue Wolf Set'],
+  [/\bdoom\b/i, 'Doom Set'],
+  [/phoenix/i, 'Phoenix Set'],
+]
+
+function isSealedName(name) {
+  return /^Sealed\s+/i.test(clean(name))
+}
+
+function sealedSetName(name) {
+  const value = clean(name)
+  for (const [pattern, setName] of SEALED_SET_RULES) {
+    if (pattern.test(value)) return setName
+  }
+  return null
+}
+
+/** Название без «Sealed» и процентов успеха — для поиска обычного аналога. */
+function unsealedKey(name) {
+  return clean(name)
+    .replace(/^Sealed\s+/i, '')
+    .replace(/\s*\(\d+%\s*\)\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase()
+}
+
+/** Названия на вики расходятся мелочами: Tallum Helmet → Tallum Helm. */
+function sealedNameKey(name) {
+  return unsealedKey(name).replace(/\bhelmet\b/g, 'helm')
+}
+
+/**
+ * Все распечатанные аналоги запечатанной вещи.
+ *
+ * У шлема аналог один, а у перчаток и ботинок их три: тяжёлые, лёгкие и
+ * магические. Запечатанная вещь одна на все три, поэтому её тип брони —
+ * объединение типов аналогов, иначе рецепт перчаток пропадал из Light/Magic
+ * варианта сета.
+ */
+function sealedCounterparts(item) {
+  const key = sealedNameKey(item.name)
+  if (!key) return []
+  const setName = sealedSetName(item.name)
+  const rows = market.items.filter(
+    (row) =>
+      row !== item &&
+      row.top === 'equipment' &&
+      (row.kind === 'base' || row.kind === 'rare') &&
+      row.group === item.group &&
+      row.set === setName &&
+      !isSealedName(row.name),
+  )
+  const exact = rows.filter((row) => sealedNameKey(row.name) === key)
+  if (exact.length) return exact
+  return rows.filter((row) => sealedNameKey(row.name).startsWith(`${key} `))
+}
+
+/**
+ * Добавляет обычные запечатанные вещи брони, которых не было в рынке, и
+ * редкие запечатанные украшения. Обычные вещи берутся из результатов
+ * рецептов, редкие — из отдельных страниц вики (11581…11592).
+ *
+ * Заодно исправляет группу и сет у уже добавленных редких вещей: часть из
+ * них попала в «Оружие», потому что на вики у них не указан тип доспеха.
+ */
+function ensureSealedItems() {
+  let added = 0
+  let updated = 0
+
+  const addFromParsed = (id, kind) => {
+    if (marketById.has(Number(id))) return null
+    const card = parsedById.get(Number(id))
+    if (!card) return null
+    const name = clean(card.name)
+    const typeText = String(card.typeText ?? '')
+    const isJewelry =
+      /Аксессуар|Jewelry/i.test(typeText) || /(ring|earring|necklace)/i.test(name)
+    const isWeapon = /Оружие|Weapon/i.test(typeText)
+    const group = isJewelry ? 'Бижутерия' : isWeapon ? 'Оружие' : 'Броня'
+    const item = {
+      id: Number(id),
+      name,
+      grade: card.grade ?? null,
+      icon: localIcon(card.icon) || localIcon(card.panelIcon) || '',
+      url: card.url ?? null,
+      top: 'equipment',
+      group,
+      sub: card.grade ?? null,
+      set: group === 'Оружие' ? null : sealedSetName(name),
+      type: isJewelry ? 'Jewelry' : isWeapon ? 'Weapon' : 'Armor',
+      kind,
+      isRare: kind === 'rare',
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: null,
+      setTypes: [],
+      typeText: card.typeText || group,
+      amount: null,
+      source: kind === 'rare' ? 'sealed-rare' : 'sealed',
+      catalog: false,
+      note: null,
+    }
+    market.items.push(item)
+    marketById.set(item.id, item)
+    added += 1
+    return item
+  }
+
+  // Обычные запечатанные доспехи — результаты рецептов «Sealed …».
+  for (const card of parsed) {
+    if (!/^Recipe:\s*Sealed\s+/i.test(card.name) || !card.recipe?.result) continue
+    const result = card.recipe.result
+    if (!/^Sealed\s+/i.test(clean(result.name))) continue
+    addFromParsed(result.id, 'base')
+  }
+
+  // Редкие запечатанные украшения. В рецептах их нет — это отдельные
+  // masterwork-страницы, поэтому ID перечислены явно.
+  for (const id of SEALED_RARE_JEWELRY_IDS) addFromParsed(id, 'rare')
+
+  // Приводим в порядок все запечатанные вещи: группу, тип и сет.
+  for (const item of market.items) {
+    if (item.top !== 'equipment' || !isSealedName(item.name)) continue
+    const setName = sealedSetName(item.name)
+    const typeText = String(parsedById.get(Number(item.id))?.typeText ?? '')
+    const isJewelry =
+      /Аксессуар|Jewelry/i.test(typeText) || /(ring|earring|necklace)/i.test(item.name)
+    const isWeapon = /Оружие|Weapon/i.test(typeText)
+    const group = isJewelry ? 'Бижутерия' : isWeapon ? 'Оружие' : 'Броня'
+    const type = isJewelry ? 'Jewelry' : isWeapon ? 'Weapon' : 'Armor'
+    let changed = false
+    if (item.group !== group) {
+      item.group = group
+      changed = true
+    }
+    if (item.type !== type) {
+      item.type = type
+      changed = true
+    }
+    if (setName && group !== 'Оружие' && item.set !== setName) {
+      item.set = setName
+      changed = true
+    }
+    if (item.sub !== item.grade) {
+      item.sub = item.grade ?? item.sub
+      changed = true
+    }
+    if (changed) updated += 1
+
+    // Вид брони, слот и защиту берём у обычного аналога: у запечатанной
+    // вещи на вики нет типа «тяжёлая/лёгкая/магическая».
+    const sources = sealedCounterparts(item)
+    if (!sources.length) continue
+    const source = sources[0]
+    const types = new Set()
+    for (const row of sources) {
+      for (const type of row.setTypes ?? []) types.add(type)
+    }
+    if (types.size) item.setTypes = [...types]
+    if (source.slot != null) item.slot = source.slot
+    if (source.armorType) item.armorType = source.armorType
+    if (source.armorItemType) item.armorItemType = source.armorItemType
+    if (source.fullbody != null) item.fullbody = source.fullbody
+    if (source.physDef != null) item.physDef = source.physDef
+    if (source.mDef != null) item.mDef = source.mDef
+    if (source.mpIncrease != null) item.mpIncrease = source.mpIncrease
+    if (source.jewelryType) item.jewelryType = source.jewelryType
+  }
+
+  return { added, updated }
+}
+
+/**
+ * Добавляет Unidentified-предметы.
+ *
+ * На вики они лежат в категории «container»: это запечатанный контейнер,
+ * который открывается в обычную или редкую вещь. Для рынка важна сама вещь,
+ * поэтому группу, тип и характеристики берём у распознанного аналога, но
+ * `set` оставляем пустым: контейнер не входит в комплект и должен попасть
+ * в «Без сета» под своим грейдом.
+ */
+function ensureUnidentifiedItems() {
+  let added = 0
+  for (const card of parsed) {
+    const name = clean(card.name)
+    if (!/^Unidentified\s+/i.test(name)) continue
+    if (marketById.has(Number(card.id))) continue
+
+    const baseName = name.replace(/^Unidentified\s+/i, '')
+    const rows = market.items.filter(
+      (item) => item.top === 'equipment' && clean(item.name) === baseName,
+    )
+    const target =
+      rows.find((item) => item.kind === 'base') ??
+      rows.find((item) => item.kind === 'rare') ??
+      rows[0]
+    if (!target) continue
+
+    const grade = card.grade || target.grade || null
+    const item = {
+      id: Number(card.id),
+      name,
+      grade,
+      icon: localIcon(card.icon) || localIcon(card.panelIcon) || '',
+      url: card.url ?? null,
+      top: 'equipment',
+      group: target.group,
+      sub: grade,
+      set: null,
+      type: target.type,
+      kind: 'base',
+      isRare: false,
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: target.weaponClass ?? null,
+      slot: target.slot ?? null,
+      setTypes: [],
+      typeText: target.typeText || card.typeText || target.group,
+      amount: null,
+      source: 'unidentified',
+      catalog: false,
+      note: null,
+    }
+    for (const key of [
+      'atkPhys',
+      'atkMag',
+      'physDef',
+      'mDef',
+      'mpIncrease',
+      'armorItemType',
+      'armorType',
+      'fullbody',
+      'weaponType',
+      'jewelryType',
+      'twoHanded',
+      'dual',
+    ]) {
+      if (target[key] != null) item[key] = target[key]
+    }
+
+    market.items.push(item)
+    marketById.set(item.id, item)
+    added += 1
+  }
+  return added
 }
 
 /**
@@ -362,14 +643,43 @@ function ensureRecipeItems() {
  * всеми вариантами сета, а не с одним случайным.
  */
 function recipeTargets(resultName) {
-  const key = resultKey(resultName)
-  if (!key) return []
+  // Рецепт материала не должен цепляться к вещи, которая просто начинается
+  // с того же слова: «Recipe: Leather» — это кожа, а не Leather Shirt.
+  const resultCard = market.items.find(
+    (item) => clean(item.name) === clean(resultName),
+  )
+  if (resultCard && resultCard.top !== 'equipment') return []
+
   const equipment = market.items.filter(
     (item) =>
       item.top === 'equipment' &&
       (item.kind === 'base' || item.kind === 'rare') &&
       item.group,
   )
+
+  // «Sealed …» — промежуточная вещь: рецепт создаёт её, а игрок распечатывает
+  // в обычный предмет. В карточке сета показывается распечатанный предмет,
+  // поэтому рецепт нужен и ему, и самой запечатанной вещи. Иначе у Leather
+  // Armor of Nightmare висел рецепт «Leather», а настоящие рецепты оставались
+  // только на Sealed-версии.
+  if (/^Sealed\s+/i.test(clean(resultName))) {
+    const sealed = equipment.find(
+      (item) =>
+        isSealedName(item.name) &&
+        item.kind === 'base' &&
+        sealedNameKey(item.name) === sealedNameKey(resultName),
+    )
+    if (sealed) {
+      // Рецепт создаёт саму запечатанную вещь, а распечатать её можно в
+      // обычную или редкую. Поэтому рецепт показываем и на запечатанной
+      // (она лежит в «Без сета»), и на всех распечатанных вариантах сета.
+      const counterparts = sealedCounterparts(sealed)
+      return [sealed, ...counterparts]
+    }
+  }
+
+  const key = resultKey(resultName)
+  if (!key) return []
   const bases = equipment.filter((item) => item.kind === 'base')
   const pick = (rows) => {
     const exact = rows.filter((item) => resultKey(item.name) === key)
@@ -377,7 +687,19 @@ function recipeTargets(resultName) {
     return rows.filter((item) => resultKey(item.name).startsWith(`${key} `))
   }
   const found = pick(bases)
-  if (found.length) return found
+  if (found.length) {
+    // У обычной вещи бывает редкая тёзка (например, Zubei's Helmet):
+    // рецепт нужен и ей, потому что крафт с шансом даёт редкий вариант.
+    const names = new Set(found.map((item) => clean(item.name)))
+    const rareTwins = equipment.filter(
+      (item) =>
+        item.kind === 'rare' &&
+        !isSealedName(item.name) &&
+        names.has(clean(item.name)) &&
+        found.some((base) => base.set === item.set),
+    )
+    return [...found, ...rareTwins]
+  }
   const rare = pick(equipment)
   if (rare.length) return rare
   return equipment.filter((item) => resultKey(item.name) === key)
@@ -390,6 +712,32 @@ function recipeTargets(resultName) {
  * бижутерия), а `set` и `setTypes` — чтобы рецепт появился в карточке сета.
  */
 function linkRecipeItems() {
+  // Рецепты экипировки — вычисляемое поле: каждый запуск собираем его заново.
+  // Иначе на карточках остаются привязки прошлых версий скрипта: например,
+  // у Leather Shirt висел рецепт кожи, а у редкого шлема — рецепт обычного,
+  // но не наоборот. Заодно это делает пересборку идемпотентной.
+  for (const item of market.items) {
+    if (item.top === 'equipment') {
+      delete item.recipe
+      delete item.recipeVariants
+      continue
+    }
+    if (item.kind !== 'recipe' && item.kind !== 'recipe-other') continue
+    /*
+     * Привязки прошлых запусков могли остаться, если рецепт больше не находит
+     * цель. Сбрасываем их, иначе «Recipe: Steel» навсегда остаётся связанным
+     * со Steel Sword. Грейд возвращаем со страницы рецепта, а ниже уточняем
+     * по готовой вещи.
+     */
+    item.target = null
+    item.targetId = null
+    item.type = null
+    item.set = null
+    item.setTypes = []
+    const sourceGrade = parsedById.get(Number(item.id))?.grade
+    if (sourceGrade) item.grade = sourceGrade
+  }
+
   let linked = 0
   for (const item of market.items) {
     if (item.kind !== 'recipe' && item.kind !== 'recipe-other') continue
@@ -415,6 +763,20 @@ function linkRecipeItems() {
     item.type = groups.size === 1 ? TYPE_BY_CRAFT_GROUP[group] ?? null : null
     item.set = set
     item.setTypes = [...setTypes]
+
+    /*
+     * На вики у рецептов часто стоит No-grade, хотя рецепт создаёт A- или
+     * B-вещь. Грейд берём у готового предмета, но только при точном совпадении
+     * имени: иначе «Recipe: Steel» приклеился бы к Steel Sword и стал D.
+     */
+    const resultName = clean(result).toLowerCase()
+    const made = targets.find(
+      (target) => clean(target.name).toLowerCase() === resultName,
+    )
+    if (made?.grade) {
+      item.grade = made.grade
+      item.sub = made.grade
+    }
 
     /*
      * Рецепт — страница «Recipe: …», а не свойство готовой вещи. У части
@@ -489,6 +851,9 @@ function normalizeEpicJewelry() {
 
 function setMatchesItem(set, item) {
   if (item.set !== set.name) return false
+  // Запечатанная вещь не часть сета: она лишь исходник для распечатанной.
+  // Так же считает и интерфейс, поэтому счётчики сета не расходятся с карточкой.
+  if (item.top === 'equipment' && isSealedName(item.name)) return false
   if (item.top !== 'craft' && item.group !== set.group) return false
   // Броня и бижутерия иногда называются одинаково (Majestic Set), поэтому
   // рецепт или кусок привязываем к сету ещё и по типу предмета.
@@ -716,6 +1081,8 @@ for (const item of market.items) {
 }
 
 const recipesAdded = ensureRecipeItems()
+const sealed = ensureSealedItems()
+const unidentified = ensureUnidentifiedItems()
 
 for (const item of market.items) {
   if (item.group === 'Оружие') copyWeaponData(item)
@@ -798,6 +1165,8 @@ console.log('  Расходники:', topCounts.consumable || 0)
 console.log('  Умения:', topCounts.skills || 0)
 console.log('SA-вариантов добавлено:', soulStats.added, 'обновлено:', soulStats.updated)
 console.log('Тип брони восстановлен у кусков и рецептов:', craftTypes)
+console.log('Запечатанных вещей добавлено:', sealed.added, 'обновлено:', sealed.updated)
+console.log('Unidentified добавлено:', unidentified)
 console.log('Редких бонусов оружия из поста:', rareWeaponEffects.size)
 console.log('Рецептов добавлено:', recipesAdded, 'связано с предметами:', recipesLinked)
 console.log(

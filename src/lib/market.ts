@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect } from 'react'
+import type { MarketPriceSide } from '@/types'
 import {
   mergeMarketState,
   removeMarketPrice,
@@ -159,11 +160,20 @@ export interface MarketData {
   fallback: unknown[]
 }
 
+/** Продажа или скупка. */
+export type PriceSide = MarketPriceSide
+
 export interface PriceEntry {
   id: string
   price: number
   at: number
+  /** У старых записей поля нет — это цена продажи. */
+  side?: PriceSide
 }
+
+/** Сторона записи с учётом старых данных без поля `side`. */
+export const priceSideOf = (entry: PriceEntry): PriceSide =>
+  entry.side === 'buy' ? 'buy' : 'sale'
 
 export type PriceMap = Record<string, PriceEntry[]>
 
@@ -403,6 +413,7 @@ const SOURCE_LABEL: Record<string, string> = {
   embedded: 'Ссылка из рецепта',
   material: 'Материал',
   sa: 'Soul Crystal',
+  unidentified: 'Unidentified',
 }
 
 const priceFormat = new Intl.NumberFormat('ru-RU')
@@ -412,10 +423,15 @@ export const MAX_PRICE = 999_999_999_999
 
 let marketCache: MarketData | null = null
 let marketPromise: Promise<MarketData> | null = null
+let marketFetchedAt = 0
+/** Небольшой кэш на время переключения вкладок; при открытии раздела данные обновляются. */
+const MARKET_TTL = 30_000
 
-/** Загружает справочник рынка один раз на всё приложение. */
-export function loadMarketData(): Promise<MarketData> {
-  if (marketCache) return Promise.resolve(marketCache)
+/** Загружает справочник рынка и обновляет его, если кэш устарел. */
+export function loadMarketData(force = false): Promise<MarketData> {
+  if (!force && marketCache && Date.now() - marketFetchedAt < MARKET_TTL) {
+    return Promise.resolve(marketCache)
+  }
   if (!marketPromise) {
     marketPromise = fetch(MARKET_URL, { cache: 'no-cache' })
       .then((res) => {
@@ -424,6 +440,7 @@ export function loadMarketData(): Promise<MarketData> {
       })
       .then((data) => {
         marketCache = data
+        marketFetchedAt = Date.now()
         return data
       })
       .catch((error) => {
@@ -854,9 +871,13 @@ function migrateLegacyMarket(items: MarketItem[]): void {
 export interface MarketStore {
   prices: PriceMap
   favorites: Set<number>
+  /** История цены продажи. */
   historyOf: (id: number) => PriceEntry[]
+  /** История цены скупки. */
+  buyHistoryOf: (id: number) => PriceEntry[]
   priceOf: (id: number) => PriceEntry | null
-  setPrice: (id: number, raw: string | number) => number | null
+  buyPriceOf: (id: number) => PriceEntry | null
+  setPrice: (id: number, raw: string | number, side?: PriceSide) => number | null
   removeEntry: (id: number, entryId: string) => void
   toggleFavorite: (id: number) => boolean
 }
@@ -879,26 +900,53 @@ export function useMarketStore(items: MarketItem[]): MarketStore {
 
   const historyOf = useCallback(
     (id: number): PriceEntry[] => {
-      const entries = prices[id] ?? []
-      return entries.slice().sort((a, b) => a.at - b.at)
+      const rows = (prices[id] ?? []).filter((entry) => priceSideOf(entry) === 'sale')
+      return rows.slice().sort((a, b) => a.at - b.at)
+    },
+    [prices],
+  )
+
+  const buyHistoryOf = useCallback(
+    (id: number): PriceEntry[] => {
+      const rows = (prices[id] ?? []).filter((entry) => priceSideOf(entry) === 'buy')
+      return rows.slice().sort((a, b) => a.at - b.at)
     },
     [prices],
   )
 
   const priceOf = useCallback(
     (id: number): PriceEntry | null => {
-      const entries = prices[id] ?? []
-      return entries.length ? entries[entries.length - 1] : null
+      let last: PriceEntry | null = null
+      for (const entry of prices[id] ?? []) {
+        if (priceSideOf(entry) !== 'sale') continue
+        if (!last || entry.at >= last.at) last = entry
+      }
+      return last
     },
     [prices],
   )
 
-  const setPrice = useCallback((id: number, raw: string | number): number | null => {
-    const price = parsePrice(raw)
-    if (price == null) return null
-    setMarketPrice(id, price)
-    return price
-  }, [])
+  const buyPriceOf = useCallback(
+    (id: number): PriceEntry | null => {
+      let last: PriceEntry | null = null
+      for (const entry of prices[id] ?? []) {
+        if (priceSideOf(entry) !== 'buy') continue
+        if (!last || entry.at >= last.at) last = entry
+      }
+      return last
+    },
+    [prices],
+  )
+
+  const setPrice = useCallback(
+    (id: number, raw: string | number, side: PriceSide = 'sale'): number | null => {
+      const price = parsePrice(raw)
+      if (price == null) return null
+      setMarketPrice(id, price, side)
+      return price
+    },
+    [],
+  )
 
   const removeEntry = useCallback((id: number, entryToRemove: string): void => {
     removeMarketPrice(id, entryToRemove)
@@ -910,7 +958,9 @@ export function useMarketStore(items: MarketItem[]): MarketStore {
     prices,
     favorites: new Set(market.favorites),
     historyOf,
+    buyHistoryOf,
     priceOf,
+    buyPriceOf,
     setPrice,
     removeEntry,
     toggleFavorite,

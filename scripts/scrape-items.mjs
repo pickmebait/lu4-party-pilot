@@ -18,7 +18,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseItemHtml } from './lib/items-parse.mjs'
 
@@ -26,7 +26,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const BASE = join(ROOT, 'data/masterwork/items')
 const RAW = join(BASE, 'raw')
 const PARSED_DIR = join(BASE, 'parsed')
-const LIST_PATH = join(BASE, 'list.json')
+// По умолчанию список строится по дропу монстров. Для разовых выборок
+// (например, всех Unidentified предметов) можно передать свой JSON-список.
+const LIST_PATH = process.env.ITEM_LIST_PATH
+  ? resolve(process.env.ITEM_LIST_PATH)
+  : join(BASE, 'list.json')
 const PARSED_PATH = join(BASE, 'parsed.json')
 
 const MIN_DELAY = Math.max(0, Number(process.env.ITEM_MIN_DELAY ?? 4000))

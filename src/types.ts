@@ -723,6 +723,9 @@ export type Изменение =
       стало: number
     }
 
+/** Сторона цены: что игрок получает или платит. */
+export type MarketPriceSide = 'sale' | 'buy'
+
 /** Одна запись истории цены на рынке. */
 export interface MarketPriceEntry {
   /** Идентификатор записи: по нему удаляют отдельную цену. */
@@ -730,6 +733,11 @@ export interface MarketPriceEntry {
   price: number
   /** Когда цену видели, миллисекунды. */
   at: number
+  /**
+   * Продажа или скупка. У старых записей поля нет — это цена продажи,
+   * поэтому отсутствие значения трактуется как `sale`.
+   */
+  side?: MarketPriceSide
 }
 
 /**
