@@ -1549,10 +1549,27 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
    * Условие — именно отсутствие рынка в записи, а не только старый номер
    * версии: тестовая база и базы прежних версий могут не иметь поля version,
    * но присланный рынок всё равно нужно сохранить.
+   *
+   * Неполный рынок тоже не затирает недостающее: клиент, который знает
+   * только цены или только избранное, не должен молча стереть вторую
+   * половину. Пустые `prices: {}` и `favorites: []` — это настоящее удаление
+   * и остаются как есть.
    */
   const incomingDb = incoming as Record<string, unknown>
-  if (current.market && (!incomingDb.market || typeof incomingDb.market !== 'object')) {
-    incomingDb.market = current.market
+  const текущийРынок = current.market as { prices?: unknown; favorites?: unknown } | undefined
+  if (текущийРынок && typeof текущийРынок === 'object') {
+    const рынок = incomingDb.market
+    if (!рынок || typeof рынок !== 'object' || Array.isArray(рынок)) {
+      incomingDb.market = текущийРынок
+    } else {
+      const m = рынок as Record<string, unknown>
+      if (!m.prices || typeof m.prices !== 'object' || Array.isArray(m.prices)) {
+        m.prices = текущийРынок.prices ?? {}
+      }
+      if (!Array.isArray(m.favorites)) {
+        m.favorites = текущийРынок.favorites ?? []
+      }
+    }
   }
 
   /*

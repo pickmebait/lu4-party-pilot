@@ -19,6 +19,8 @@ import {
   raidCanRecalc,
   raidClock,
   raidDateTime,
+  raidDayEnd,
+  raidDayStart,
   raidDropTotals,
   raidEpicNext,
   raidEpicPhase,
@@ -69,7 +71,7 @@ import {
   raidSaTitle,
   type RaidSaStep,
 } from '@/lib/raidSa'
-import { browserTimeZone, zoneLabel } from '@/lib/timezone'
+import { browserTimeZone, userTimeZone, wallTimeAt, zoneLabel } from '@/lib/timezone'
 import { plural } from '@/lib/util'
 import { Kpi } from './summary/bits'
 import { ConfirmModal } from './ConfirmModal'
@@ -282,32 +284,21 @@ function levelOf(value: string): number | null {
 }
 
 /**
- * Границы выбранного дня в поясе браузера.
+ * Дата в подписи фильтра: «03.12.2026» вместо машинного «2026-12-03».
  *
- * `input[type=date]` отдаёт календарную дату без времени. Считаем её местной
- * полночью, а «до» — последней миллисекундой дня, чтобы обе крайние даты
- * входили в диапазон.
+ * Границы дня считает `raidDayStart`/`raidDayEnd` из `raids.ts`: они
+ * используют пояс пользователя, а не системные часы браузера.
  */
-function raidDateStart(value: string): number | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match) return null
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0)
-  return Number.isFinite(date.getTime()) ? date.getTime() : null
-}
-
-function raidDateEnd(value: string): number | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (!match) return null
-  // Полночь следующего дня, а не «+24 часа»: в день перевода часов сутки
-  // могут быть короче или длиннее, и тогда крайняя дата теряла бы час.
-  const next = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1, 0, 0, 0, 0)
-  return Number.isFinite(next.getTime()) ? next.getTime() - 1 : null
-}
-
-/** Дата в подписи фильтра: «03.12.2026» вместо машинного «2026-12-03». */
 function raidDateLabel(value: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
   return match ? `${match[3]}.${match[2]}.${match[1]}` : value
+}
+
+/** Дата справочника в поясе пользователя: «03.12.2026». */
+function raidStampDate(value: string | null | undefined): string {
+  const at = Date.parse(value ?? '')
+  if (!Number.isFinite(at)) return '—'
+  return raidDateLabel(wallTimeAt(at, userTimeZone()).key)
 }
 
 /** Локальная картинка справочника: внешние адреса не подставляем. */
@@ -568,8 +559,8 @@ function ChronicleModal({
       to,
       band,
       onlyEpic,
-      dateFrom: raidDateStart(dateFrom),
-      dateTo: raidDateEnd(dateTo),
+      dateFrom: raidDayStart(dateFrom),
+      dateTo: raidDayEnd(dateTo),
     }),
     [q, from, to, band, onlyEpic, dateFrom, dateTo],
   )
@@ -2608,10 +2599,7 @@ export function RaidsView() {
               </div>
               <div className="raids-foot">
                 <span>
-                  обновлено{' '}
-                  {data.generatedAt && Number.isFinite(Date.parse(data.generatedAt))
-                    ? new Date(data.generatedAt).toLocaleDateString('ru-RU')
-                    : '—'}
+                  обновлено {raidStampDate(data.generatedAt)}
                 </span>
                 <span
                   className="raids-zone"

@@ -911,6 +911,32 @@ export function raidInputInstant(value: string): number | null {
   return back.key === key && back.minutes === minutes ? instant : null
 }
 
+/**
+ * Начало календарного дня в поясе пользователя.
+ *
+ * `input[type=date]` отдаёт дату без времени, и полночь нужно считать тем же
+ * поясом, каким показываются отметки. Системные часы браузера могут не
+ * совпасть с `userTimeZone()`, если пояс недоступен: тогда приложение
+ * показывает Москву, а `new Date(year, month, day)` взял бы чужую полночь.
+ * У несуществующей даты возвращается null — фильтр не должен молча сдвигать
+ * границу на соседний день.
+ */
+export function raidDayStart(value: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const zone = userTimeZone()
+  const instant = instantOfWallTime({ key: value, minutes: 0 }, zone)
+  return wallTimeAt(instant, zone).key === value ? instant : null
+}
+
+/** Последняя миллисекунда календарного дня: обе крайние даты входят. */
+export function raidDayEnd(value: string): number | null {
+  if (raidDayStart(value) === null) return null
+  const zone = userTimeZone()
+  const next = addDaysKey(value, 1)
+  const instant = instantOfWallTime({ key: next, minutes: 0 }, zone)
+  return Number.isFinite(instant) ? instant - 1 : null
+}
+
 function sameRaidDay(window: RaidWindow): boolean {
   return (
     wallTimeAt(window.start, userTimeZone()).key === wallTimeAt(window.end, userTimeZone()).key

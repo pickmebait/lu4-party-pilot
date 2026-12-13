@@ -21,6 +21,8 @@ import {
   flatRaidDrops,
   lastRaidKill,
   raidClock,
+  raidDayEnd,
+  raidDayStart,
   raidDuration,
   raidDropTotals,
   raidEpicNext,
@@ -397,6 +399,18 @@ const сводДропа = raidDropTotals([
 равно('несуществующая дата не проходит', raidInputInstant('2026-02-30T15:00'), null)
 равно('несуществующий час не проходит', raidInputInstant('2026-01-10T25:00'), null)
 равно('пустое значение не проходит', raidInputInstant(''), null)
+равно('начало дня — полночь в поясе пользователя', raidDayStart('2026-01-10'), raidInputInstant('2026-01-10T00:00'))
+равно(
+  'конец дня — последняя миллисекунда',
+  raidDayEnd('2026-01-10'),
+  raidInputInstant('2026-01-11T00:00') - 1,
+)
+правда(
+  'конец дня включает позднюю отметку',
+  raidDayEnd('2026-01-10') >= raidInputInstant('2026-01-10T23:59'),
+)
+равно('несуществующая дата границы не проходит', raidDayStart('2026-02-30'), null)
+равно('пустая дата границы не проходит', raidDayEnd(''), null)
 
 /* ------------------------------------------------------------- таймлайн */
 

@@ -15,6 +15,7 @@ import {
   toggleMarketFavorite,
   useDb,
 } from './store'
+import { userTimeZone } from './timezone'
 
 const DAY = 86_400_000
 const PRICE_KEY = 'lu4.market.prices.v2'
@@ -515,14 +516,27 @@ export function formatAge(days: number | null | undefined): string {
   return `${d} дней`
 }
 
-export function formatDate(at: number | null | undefined): string {
+/**
+ * Дата цены в поясе пользователя.
+ *
+ * `at` — момент (epoch-ms), а не московские стенные часы: цена записывается
+ * в тот миг, когда её увидели, и от пояса машины не зависит. Показываем её
+ * теми же часами, что и расписание с рейдами, — пояс можно передать явно,
+ * чтобы проверка не зависела от часов машины.
+ */
+export function formatDate(at: number | null | undefined, timeZone = userTimeZone()): string {
   if (!at) return '—'
   return new Date(at)
-    .toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: '2-digit' })
+    .toLocaleDateString('ru-RU', {
+      day: '2-digit',
+      month: 'short',
+      year: '2-digit',
+      timeZone,
+    })
     .replace(/\s*г\.$/, '')
 }
 
-export function formatDateTime(at: number | null | undefined): string {
+export function formatDateTime(at: number | null | undefined, timeZone = userTimeZone()): string {
   if (!at) return '—'
   return new Date(at).toLocaleString('ru-RU', {
     day: '2-digit',
@@ -530,6 +544,7 @@ export function formatDateTime(at: number | null | undefined): string {
     year: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
+    timeZone,
   })
 }
 

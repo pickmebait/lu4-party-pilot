@@ -819,6 +819,31 @@ await попыткаЧужого((db) => { db.sets.push({ id: 's', name: 'Ком
   )
 }
 
+// Клиент знает только половину рынка — недостающую сервер обязан сохранить.
+{
+  await call('/api/party/data', { token: мастер })
+  await call('/api/party/data', { token: мастер })
+  const состояние = structuredClone(файл().db)
+  const неполный = structuredClone(состояние)
+  неполный.market = { favorites: [2] }
+  const res = await call('/api/party/data', {
+    method: 'PUT',
+    token: мастер,
+    body: { db: неполный, baseUpdatedAt: состояние.updatedAt },
+  })
+  шаг(res.status === 200, 'неполный рынок принимается', res.json?.error)
+  шаг(
+    файл().db?.market?.prices?.['1']?.[0]?.price === 1500,
+    'неполный рынок не стирает цены',
+    JSON.stringify(файл().db?.market),
+  )
+  шаг(
+    файл().db?.market?.favorites?.includes(2),
+    'переданное избранное сохраняется',
+    JSON.stringify(файл().db?.market),
+  )
+}
+
 // Своего персонажа удалить можно: это правка своего персонажа.
 {
   const начало = await call('/api/party/data', { token: игрок })
