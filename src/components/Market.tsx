@@ -147,7 +147,7 @@ function weaponRootId(
   if (item.kind === 'rare') {
     return item.targetId != null ? Number(item.targetId) : item.id
   }
-  if (item.kind === 'sa') {
+  if (item.kind === 'sa' || item.kind === 'variant') {
     const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
     if (!parent) return item.id
     if (parent.kind === 'rare') {
@@ -168,6 +168,10 @@ function weaponVariantRank(item: MarketItem, byId: Map<number, MarketItem>): num
   if (item.kind === 'sa') {
     const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
     return parent?.kind === 'rare' ? 1 : 2
+  }
+  if (item.kind === 'variant') {
+    const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
+    return parent?.kind === 'rare' ? 1.5 : 2.5
   }
   if (item.source === 'unidentified') return 3
   return 4
@@ -225,16 +229,24 @@ function isRareWeapon(item: MarketItem, byId: Map<number, MarketItem>): boolean 
   const seen = new Set<number>()
   while (current && !seen.has(current.id)) {
     seen.add(current.id)
-    if (current.kind === 'rare') return true
-    if (current.kind !== 'sa' || current.saParent == null) return false
+    if (current.kind === 'rare' || current.isRare) return true
+    if (
+      (current.kind !== 'sa' && current.kind !== 'variant') ||
+      current.saParent == null
+    ) {
+      return false
+    }
     current = byId.get(Number(current.saParent))
   }
   return false
 }
 
-/** Подпись варианта в плитке: SA или Unidentified. Рарность уже даёт R. */
+/** Подпись варианта в плитке: SA, PvP/MW или Unidentified. Рарность даёт R. */
 function variantMark(item: MarketItem): { text: string; className: string } | null {
   if (item.source === 'unidentified') return { text: 'U', className: 'mk-unid-mark' }
+  if (item.kind === 'variant') {
+    return { text: item.variantTag || 'V', className: 'mk-variant-mark' }
+  }
   if (item.kind === 'sa') return { text: 'SA', className: 'mk-sa-mark' }
   return null
 }
@@ -907,6 +919,7 @@ function WeaponGroupTile({
     (item) => item.source === 'unidentified',
   ).length
   const rareItems = variants.filter((item) => item.kind === 'rare').length
+  const variantCount = variants.filter((item) => item.kind === 'variant').length
   const open = expanded && variants.length > 0
 
   return (
@@ -929,6 +942,11 @@ function WeaponGroupTile({
             )}
             {saCount > 0 && (
               <span className="mk-weapon-badge mk-badge-sa">SA {saCount}</span>
+            )}
+            {variantCount > 0 && (
+              <span className="mk-weapon-badge mk-badge-pvp">
+                PvP/MW {variantCount}
+              </span>
             )}
             {unidCount > 0 && (
               <span className="mk-weapon-badge mk-badge-unid">U {unidCount}</span>
@@ -1430,6 +1448,7 @@ function WeaponBonuses({
 
   const hasContent =
     item.kind === 'sa' ||
+    item.kind === 'variant' ||
     rows.length > 0 ||
     enchant.length > 0 ||
     Boolean(item.saCommon?.description) ||
@@ -1452,10 +1471,15 @@ function WeaponBonuses({
           ))}
         </div>
       )}
-      {item.kind === 'sa' && item.saEffect && (
+      {(item.kind === 'sa' || item.kind === 'variant') && item.saEffect && (
         <div className="mk-sa-current">
           <div className="mk-sa-current-head">
-            <b>{item.saEffect.name || 'SA'}</b>
+            <b>
+              {item.kind === 'variant' && item.variantTag
+                ? `${item.variantTag}: `
+                : ''}
+              {item.saEffect.name || (item.kind === 'variant' ? 'Вариант' : 'SA')}
+            </b>
             {(parent || base) && (
               <button
                 className="mk-link-btn"
@@ -1717,8 +1741,9 @@ function MarketDetailModal({
   }, [onClose])
 
   const badges: string[] = [itemGrade(item)]
-  if (item.kind === 'rare') badges.push('Rare')
+  if (item.kind === 'rare' || item.isRare) badges.push('Rare')
   if (item.kind === 'sa') badges.push('SA')
+  if (item.kind === 'variant') badges.push(item.variantTag || 'Вариант')
   if (item.kind === 'recipe' || item.kind === 'recipe-other') badges.push('Рецепт')
   if (item.kind === 'part') badges.push('Кусок')
   if (item.isEpic) badges.push('Epic')
@@ -2166,7 +2191,10 @@ function MarketBody({ data }: { data: MarketData }) {
   // Варианты с уже вставленным SA не засоряют общий список и таблицу «Все
   // предметы»: в разделе «Оружие» они раскрываются внутри группы базовой вещи.
   const listItems = useMemo(
-    () => data.items.filter((item) => item.kind !== 'sa'),
+    () =>
+      data.items.filter(
+        (item) => item.kind !== 'sa' && item.kind !== 'variant',
+      ),
     [data.items],
   )
   const weaponGroupsAll = useMemo(

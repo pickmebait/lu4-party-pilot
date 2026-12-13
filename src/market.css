@@ -966,6 +966,11 @@
   color: #c5b6ff;
 }
 
+.mk-variant-mark:not(.mk-sa-mark):not(.mk-unid-mark) {
+  border-color: rgba(224, 170, 76, .45);
+  color: #e8c06a;
+}
+
 .mk-mini-grade {
   display: inline-block;
   margin-left: 4px;
@@ -1500,6 +1505,11 @@
 .mk-weapon-badge.mk-badge-sa {
   border-color: rgba(110, 160, 220, .4);
   color: #8fc0ef;
+}
+
+.mk-weapon-badge.mk-badge-pvp {
+  border-color: rgba(224, 170, 76, .4);
+  color: #e8c06a;
 }
 
 .mk-weapon-badge.mk-badge-unid {
