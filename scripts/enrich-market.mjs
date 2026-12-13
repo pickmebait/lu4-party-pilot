@@ -26,16 +26,12 @@ const PARSED_PATH = join(ROOT, 'data/masterwork/items/parsed.json')
 const ARMOR_PATH = join(ROOT, 'data/masterwork/posts/armor.json')
 const JEWELRY_PATH = join(ROOT, 'data/masterwork/posts/jewelry.json')
 const WEAPONS_PATH = join(ROOT, 'data/masterwork/posts/weapons.json')
-const WEAPON_LIST_PATH = join(ROOT, 'data/masterwork/items/weapon-list.json')
 const RARE_WEAPONS_POST = join(ROOT, 'data/masterwork/posts/raw/553.txt')
 const ICONS = join(ROOT, 'public/icons-mw')
 
 const market = JSON.parse(readFileSync(MARKET_PATH, 'utf8'))
 const items = JSON.parse(readFileSync(ITEMS_PATH, 'utf8')).items
 const parsed = JSON.parse(readFileSync(PARSED_PATH, 'utf8'))
-const weaponList = existsSync(WEAPON_LIST_PATH)
-  ? JSON.parse(readFileSync(WEAPON_LIST_PATH, 'utf8'))
-  : []
 const armor = JSON.parse(readFileSync(ARMOR_PATH, 'utf8'))
 const jewelry = JSON.parse(readFileSync(JEWELRY_PATH, 'utf8'))
 const weapons = JSON.parse(readFileSync(WEAPONS_PATH, 'utf8')).items
@@ -170,344 +166,6 @@ function copyWeaponData(item) {
       item.rareEffects = [effect]
     }
   }
-}
-
-// Shadow Item — временные вещи для прокачки/событий. В рынке они не нужны:
-// у них нет постоянных цен, а в полном списке оружия их больше сотни.
-function isShadowWeapon(name) {
-  return /^Shadow Item\b/i.test(clean(name))
-}
-
-// Служебные карточки вики: заглушки «(Not Use)» и оружие монстров/NPC.
-// Это не товар рынка, хотя по категории вики они проходят как оружие.
-function isUnusedWeapon(name) {
-  return (
-    /^\(Not Use\)/i.test(clean(name)) ||
-    /^(Monster Only|For NPC|For Monsters Only)/i.test(clean(name))
-  )
-}
-
-function isExcludedWeapon(name) {
-  return isShadowWeapon(name) || isUnusedWeapon(name)
-}
-
-/**
- * Убирает из рынка служебные карточки, если они туда уже попали прошлой
- * сборкой. Иначе «(Not Use)» и оружие монстров висят первыми в списке.
- */
-function removeExcludedWeapons() {
-  const excluded = new Set()
-  for (const row of weaponList) {
-    if (isExcludedWeapon(row.name)) excluded.add(Number(row.id))
-  }
-  let removed = 0
-  market.items = market.items.filter((item) => {
-    if (item.group !== 'Оружие' || !excluded.has(Number(item.id))) return true
-    marketById.delete(Number(item.id))
-    removed += 1
-    return false
-  })
-  return removed
-}
-
-/** Вид оружия для карточки: «Луки», «Двуручные мечи» и т. п. */
-function weaponClassFromCard(card) {
-  const type = clean(card?.typePath?.[1])
-  const hand = clean(card?.typePath?.[2])
-  if (!type) return 'Другое'
-  if (type === 'Двуручный') return 'Парные мечи'
-  if (type === 'Парные Кинжалы') return 'Парные кинжалы'
-  if (type === 'Парное Дробящее') return 'Парные топоры'
-  if (type === 'Меч') return hand === 'Двуручный' ? 'Двуручные мечи' : 'Мечи'
-  if (type === 'Кинжал') return 'Кинжалы'
-  if (type === 'Лук') return 'Луки'
-  if (type === 'Древковое') return 'Копья'
-  if (type === 'Кастет') return 'Кастеты'
-  if (type === 'Дробящее') return hand === 'Двуручный' ? 'Двуручные топоры' : 'Топоры'
-  return 'Другое'
-}
-
-/**
- * Добавляет в рынок оружие, которого там ещё не было.
- *
- * Полный список берётся со страницы поиска вики (weapon-list.json): это все
- * 2002 карточки оружия, включая базу без SA, варианты с SA, рарные Foundation
- * и Unidentified-контейнеры. Раньше рынок собирался из дропа, поэтому в нём
- * не было большей части базового оружия и 25 рарных вещей.
- *
- * Shadow Item из списка исключаются: это временные вещи, не товар рынка.
- */
-function ensureWeaponItems() {
-  let added = 0
-  let updated = 0
-  let skipped = 0
-  for (const row of weaponList) {
-    const id = Number(row.id)
-    if (!Number.isFinite(id)) continue
-    const card = parsedById.get(id)
-    if (!card || card.category !== 'weapon') continue
-    const name = clean(card.name)
-    if (!name || isExcludedWeapon(name)) {
-      skipped += 1
-      continue
-    }
-
-    const existing = marketById.get(id)
-    if (existing) {
-      // Единичные старые карточки лежали в другой категории (например,
-      // «Relic of the Saints» был чертежом), хотя на вики это оружие.
-      if (existing.group !== 'Оружие') {
-        const rare = rareWeaponEffects.has(name)
-        const attack = weaponAttackFromCard(card)
-        Object.assign(existing, {
-          name,
-          grade: card.grade ?? existing.grade,
-          icon: localIcon(card.icon) || localIcon(card.panelIcon) || existing.icon,
-          url: card.url ?? existing.url ?? null,
-          top: 'equipment',
-          group: 'Оружие',
-          sub: card.grade ?? null,
-          set: null,
-          type: 'Weapon',
-          kind: rare ? 'rare' : 'base',
-          isRare: rare,
-          target: null,
-          targetId: null,
-          weaponClass: weaponClassFromCard(card),
-          slot: 'r_hand',
-          setTypes: [],
-          typeText: card.typeText || 'Оружие',
-          amount: null,
-          source: 'weapon-list',
-          catalog: false,
-          atkPhys: attack?.atkPhys ?? null,
-          atkMag: attack?.atkMag ?? null,
-        })
-        updated += 1
-      }
-      continue
-    }
-
-    const rare = rareWeaponEffects.has(name)
-    const attack = weaponAttackFromCard(card)
-    const item = {
-      id,
-      name,
-      grade: card.grade ?? null,
-      icon: localIcon(card.icon) || localIcon(card.panelIcon) || '',
-      url: card.url ?? row.url ?? null,
-      top: 'equipment',
-      group: 'Оружие',
-      sub: card.grade ?? null,
-      set: null,
-      type: 'Weapon',
-      kind: rare ? 'rare' : 'base',
-      isRare: rare,
-      isEpic: false,
-      target: null,
-      targetId: null,
-      weaponClass: weaponClassFromCard(card),
-      slot: 'r_hand',
-      setTypes: [],
-      typeText: card.typeText || 'Оружие',
-      amount: null,
-      source: 'weapon-list',
-      catalog: false,
-      note: null,
-      atkPhys: attack?.atkPhys ?? null,
-      atkMag: attack?.atkMag ?? null,
-    }
-    if (card.typePath?.[2] === 'Двуручный') item.twoHanded = true
-    if (card.typePath?.[1] === 'Двуручный' || /^Парн/.test(card.typePath?.[1] ?? '')) {
-      item.dual = true
-    }
-    market.items.push(item)
-    marketById.set(id, item)
-    added += 1
-  }
-  return { added, updated, skipped }
-}
-
-/** Привязывает рарную вещь к обычной базе: «X - Effect» → «X». */
-function linkRareWeaponTargets() {
-  let linked = 0
-  const bases = market.items.filter(
-    (item) =>
-      item.group === 'Оружие' &&
-      item.kind === 'base' &&
-      item.source !== 'unidentified' &&
-      !isExcludedWeapon(item.name),
-  )
-  const baseByName = new Map(bases.map((item) => [clean(item.name), item]))
-  for (const item of market.items) {
-    if (item.group !== 'Оружие' || item.kind !== 'rare') continue
-    if (item.targetId != null) continue
-    const baseName = clean(item.name).split(' - ')[0]
-    const base = baseByName.get(baseName)
-    if (!base) continue
-    item.target = base.name
-    item.targetId = base.id
-    linked += 1
-  }
-  return linked
-}
-
-/** «Оригинальный предмет» со страницы SA-варианта. */
-function cardOriginalName(card) {
-  const row = (card?.stats ?? []).find((stat) =>
-    /Оригинальный предмет/i.test(String(stat.name ?? '')),
-  )
-  return clean(
-    String(row?.value ?? '')
-      .replace(/\s+(?:NG|[DCBAS])\s+Редкий$/i, '')
-      .replace(/\s+(?:NG|[DCBAS])$/i, ''),
-  )
-}
-
-/**
- * Ключ имени оружия для сопоставления вариантов. На вики встречаются
- * «Behemoth Tuning Fork» и «Behemoth's Tuning Fork», «Guardian's Sword» и
- * «Guardian Sword»: апострофы и притяжательное 's' не должны мешать.
- */
-function weaponNameKey(value) {
-  return clean(value)
-    .toLowerCase()
-    .replace(/[’`]/g, "'")
-    .replace(/'s\b/g, '')
-    .replace(/'/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-/** Хвост названия после родителя с сохранением исходного регистра. */
-function splitWeaponParent(name, parent) {
-  const value = clean(name)
-  const key = weaponNameKey(parent.name)
-  if (!key) return null
-  if (weaponNameKey(value) === key) return ''
-  for (let i = 0; i <= value.length; i += 1) {
-    if (weaponNameKey(value.slice(0, i)) !== key) continue
-    const rest = value.slice(i)
-    if (!rest || /^[\s*{(–—-]/.test(rest)) return rest
-  }
-  return null
-}
-
-/** Самый длинный родитель, с имени которого начинается название варианта. */
-function findWeaponParent(name, parents) {
-  const value = clean(name)
-  const key = weaponNameKey(value)
-  let best = null
-  let bestLength = 0
-  for (const parent of parents) {
-    const parentName = weaponNameKey(parent.name)
-    if (!parentName || parentName === key) continue
-    if (!key.startsWith(parentName)) continue
-    const rest = splitWeaponParent(value, parent)
-    if (rest == null || !rest) continue
-    if (!/^[\s*{(–—-]/.test(rest)) continue
-    if (parentName.length > bestLength) {
-      best = parent
-      bestLength = parentName.length
-    }
-  }
-  return best
-}
-
-/**
- * PvP- и MW-варианты не являются Soul Crystal SA, но это тоже варианты
- * оружия: их нужно раскрывать внутри базовой вещи, а не показывать
- * отдельными группами. Foundation-варианты, для которых родительская
- * карточка не перечислила Soul Crystal, добираем по «Оригинальному предмету».
- */
-function classifyWeaponVariants() {
-  const parents = market.items.filter(
-    (item) =>
-      item.group === 'Оружие' &&
-      (item.kind === 'base' || item.kind === 'rare') &&
-      item.source !== 'unidentified' &&
-      !isExcludedWeapon(item.name),
-  )
-  let variants = 0
-
-  for (const item of market.items) {
-    if (item.group !== 'Оружие' || item.kind !== 'base') continue
-    const name = clean(item.name)
-    if (isExcludedWeapon(name)) continue
-    const card = parsedById.get(Number(item.id))
-    let parent = null
-    let effect = ''
-    let tag = ''
-
-    // «Barakiel's Axe {PvP} Health» → родитель «Barakiel's Axe».
-    const pvp = name.match(/^(.*?)\s*\{PvP\}(?:\s+(.*))?$/i)
-    if (pvp) {
-      const parentName = clean(pvp[1])
-      parent =
-        parents.find(
-          (row) =>
-            row.id !== item.id && weaponNameKey(row.name) === weaponNameKey(parentName),
-        ) ?? findWeaponParent(parentName, parents)
-      effect = clean(pvp[2] || 'PvP')
-      tag = 'PvP'
-    } else {
-      // «MW Ivory Barakiel's Axe - PvE Focus» → родитель «Barakiel's Axe».
-      const ivory = name.match(/^(MW Ivory|Ivory|MW)\s+(.*)$/i)
-      if (ivory) {
-        const rest = clean(ivory[2])
-        parent =
-          parents.find(
-            (row) =>
-              row.id !== item.id &&
-              weaponNameKey(row.name) === weaponNameKey(rest),
-          ) ?? findWeaponParent(rest, parents)
-        if (parent) {
-          effect = clean(splitWeaponParent(rest, parent) ?? '').replace(
-            /^[\s*:–—-]+/,
-            '',
-          )
-          tag = /^MW Ivory$/i.test(ivory[1]) ? 'MW' : clean(ivory[1])
-        }
-      }
-    }
-
-    // Страховка для обычных SA: если родитель не перечислил вариант в
-    // Soul Crystal, на странице варианта всё равно есть «Оригинальный предмет».
-    if (!parent) {
-      const original = cardOriginalName(card)
-      if (original) {
-        parent =
-          parents.find(
-            (row) => weaponNameKey(row.name) === weaponNameKey(original),
-          ) ?? null
-        if (parent) {
-          effect = clean(splitWeaponParent(name, parent) ?? '').replace(
-            /^[\s*:–—-]+/,
-            '',
-          )
-          tag = 'SA'
-        }
-      }
-    }
-
-    if (!parent) continue
-    const isSa = tag === 'SA' || /^SA$/i.test(tag)
-    item.kind = isSa ? 'sa' : 'variant'
-    item.saParent = parent.id
-    item.isRare = Boolean(parent.isRare)
-    item.saEffect = {
-      name: effect || tag || 'Вариант',
-      description: cardEffectText(card),
-    }
-    if (isSa) {
-      delete item.variantTag
-    } else {
-      item.variantTag = tag || 'Вариант'
-      delete item.saRequires
-    }
-    variants += 1
-  }
-  return variants
 }
 
 // ------------------------------------------------------------------ броня
@@ -1176,6 +834,71 @@ function linkRecipeItems() {
   return linked
 }
 
+/**
+ * Куски оружия, которые упоминаются в рецептах, но ещё не попали в рынок.
+ *
+ * У большинства рецептов кусок уже лежит в базе. Исключение — детали
+ * особого A-оружия (Sirra's Blade Edge, Barakiel's Axe Piece и т. п.):
+ * их карточки не встречаются в дропе, поэтому без отдельного прохода
+ * рецепт ссылался бы на несуществующий предмет.
+ */
+const WEAPON_PART_NAME = /(Blade|Edge|Piece|Head|Shaft|Stock|Body|String|Hilt|Handle|Tip|Frame|Fragment)$/i
+
+function ensureWeaponParts() {
+  const parts = new Map()
+  for (const recipe of market.items) {
+    if (recipe.kind !== 'recipe' && recipe.kind !== 'recipe-other') continue
+    const owner = marketById.get(Number(recipe.targetId))
+    if (!owner || owner.group !== 'Оружие') continue
+    for (const ingredient of recipe.recipe?.ingredients ?? []) {
+      const id = Number(ingredient.id)
+      if (!Number.isFinite(id) || id === 57 || id === Number(recipe.id)) continue
+      const name = clean(ingredient.name)
+      if (!WEAPON_PART_NAME.test(name)) continue
+      if (marketById.has(id)) continue
+      const card = parsedById.get(id)
+      if (!card || card.category !== 'other') continue
+      const row = parts.get(id) ?? { card, owner, amount: 0 }
+      row.amount = Math.max(row.amount, Number(ingredient.amount) || 0)
+      parts.set(id, row)
+    }
+  }
+
+  let added = 0
+  for (const [id, row] of parts) {
+    const { card, owner, amount } = row
+    const item = {
+      id,
+      name: clean(card.name),
+      grade: owner.grade || card.grade || 'NG',
+      icon: localIcon(card.icon) || localIcon(card.panelIcon) || '',
+      url: card.url ?? null,
+      top: 'craft',
+      group: 'Куски',
+      sub: owner.grade || null,
+      set: null,
+      type: 'Weapon',
+      kind: 'part',
+      isRare: false,
+      isEpic: false,
+      target: owner.name,
+      targetId: owner.id,
+      weaponClass: owner.weaponClass ?? null,
+      slot: owner.slot ?? null,
+      setTypes: [],
+      typeText: 'Крафт / Куски',
+      amount: amount || null,
+      source: 'ingredient',
+      catalog: false,
+      note: null,
+    }
+    market.items.push(item)
+    marketById.set(item.id, item)
+    added += 1
+  }
+  return added
+}
+
 // ------------------------------------------------------ эпическая бижутерия
 
 /**
@@ -1452,9 +1175,6 @@ for (const item of market.items) {
   restructure(item)
 }
 
-const weaponsAdded = ensureWeaponItems()
-const weaponsRemoved = removeExcludedWeapons()
-const rareWeaponLinks = linkRareWeaponTargets()
 const recipesAdded = ensureRecipeItems()
 const sealed = ensureSealedItems()
 const unidentified = ensureUnidentifiedItems()
@@ -1466,6 +1186,7 @@ for (const item of market.items) {
 }
 
 const recipesLinked = linkRecipeItems()
+const weaponPartsAdded = ensureWeaponParts()
 const epicJewelry = normalizeEpicJewelry()
 
 addPotion(1374, {
@@ -1482,7 +1203,6 @@ addPotion(1375, {
 })
 
 const soulStats = ensureSoulCrystalVariants()
-const variantStats = classifyWeaponVariants()
 const craftTypes = inferCraftSetTypes()
 
 recalcSets()
@@ -1539,23 +1259,13 @@ console.log('  Крафт:', topCounts.craft || 0)
 console.log('  Экипировка:', topCounts.equipment || 0)
 console.log('  Расходники:', topCounts.consumable || 0)
 console.log('  Умения:', topCounts.skills || 0)
-console.log(
-  'Оружия добавлено:',
-  weaponsAdded.added,
-  'служебных карточек убрано:',
-  weaponsRemoved,
-  'пропущено:',
-  weaponsAdded.skipped,
-  'рарных привязано к базе:',
-  rareWeaponLinks,
-)
 console.log('SA-вариантов добавлено:', soulStats.added, 'обновлено:', soulStats.updated)
-console.log('PvP/MW-вариантов разложено по базам:', variantStats)
 console.log('Тип брони восстановлен у кусков и рецептов:', craftTypes)
 console.log('Запечатанных вещей добавлено:', sealed.added, 'обновлено:', sealed.updated)
 console.log('Unidentified добавлено:', unidentified)
 console.log('Редких бонусов оружия из поста:', rareWeaponEffects.size)
 console.log('Рецептов добавлено:', recipesAdded, 'связано с предметами:', recipesLinked)
+console.log('Кусков оружия добавлено:', weaponPartsAdded)
 console.log(
   'Эпической бижутерии размечено:',
   epicJewelry.updated,

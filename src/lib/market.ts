@@ -84,8 +84,6 @@ export interface MarketItem {
   saParent?: number | null
   saEffect?: { name?: string; description?: string } | null
   saRequires?: { id: number | null; name: string; amount: number | null }[] | null
-  /** Подпись PvP/MW-варианта в плитке и карточке. */
-  variantTag?: string | null
   atkPhys?: number | null
   atkMag?: number | null
   physDef?: number | null
@@ -398,7 +396,6 @@ const KIND_LABEL: Record<string, string> = {
   part: 'кусок',
   material: 'материал',
   sa: 'SA',
-  variant: 'вариант',
 }
 
 const ARMOR_TYPE_LABEL: Record<string, string> = {
@@ -630,7 +627,6 @@ export function tileMeta(item: MarketItem): string {
     else if (item.kind === 'recipe' || item.kind === 'recipe-other') bits.push('рецепт')
     else if (item.kind === 'part') bits.push('кусок')
     else if (item.kind === 'sa') bits.push('SA')
-    else if (item.kind === 'variant') bits.push(item.variantTag || 'вариант')
     bits.push(itemGrade(item))
     return bits.filter(Boolean).join(' · ')
   }

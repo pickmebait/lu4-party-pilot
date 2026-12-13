@@ -89,7 +89,8 @@ const CRAFT_GROUP_TABS = [
   { key: 'other', label: 'Другое' },
 ] as const
 // У оружия «Готовое» — это все группы: внутри каждой раскрываются SA-,
-// рарные и Unidentified-варианты. Отдельная вкладка SA оставляет только их.
+// рарные и Unidentified-варианты. Отдельная вкладка SA показывает плоский
+// список всех SA-карточек, как вкладки «Рецепты» и «Куски».
 const WEAPON_KIND_TABS = [
   { key: 'base', label: 'Всё' },
   { key: 'rare', label: 'Рарное' },
@@ -147,7 +148,7 @@ function weaponRootId(
   if (item.kind === 'rare') {
     return item.targetId != null ? Number(item.targetId) : item.id
   }
-  if (item.kind === 'sa' || item.kind === 'variant') {
+  if (item.kind === 'sa') {
     const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
     if (!parent) return item.id
     if (parent.kind === 'rare') {
@@ -168,10 +169,6 @@ function weaponVariantRank(item: MarketItem, byId: Map<number, MarketItem>): num
   if (item.kind === 'sa') {
     const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
     return parent?.kind === 'rare' ? 1 : 2
-  }
-  if (item.kind === 'variant') {
-    const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
-    return parent?.kind === 'rare' ? 1.5 : 2.5
   }
   if (item.source === 'unidentified') return 3
   return 4
@@ -229,24 +226,16 @@ function isRareWeapon(item: MarketItem, byId: Map<number, MarketItem>): boolean 
   const seen = new Set<number>()
   while (current && !seen.has(current.id)) {
     seen.add(current.id)
-    if (current.kind === 'rare' || current.isRare) return true
-    if (
-      (current.kind !== 'sa' && current.kind !== 'variant') ||
-      current.saParent == null
-    ) {
-      return false
-    }
+    if (current.kind === 'rare') return true
+    if (current.kind !== 'sa' || current.saParent == null) return false
     current = byId.get(Number(current.saParent))
   }
   return false
 }
 
-/** Подпись варианта в плитке: SA, PvP/MW или Unidentified. Рарность даёт R. */
+/** Подпись варианта в плитке: SA или Unidentified. Рарность уже даёт R. */
 function variantMark(item: MarketItem): { text: string; className: string } | null {
   if (item.source === 'unidentified') return { text: 'U', className: 'mk-unid-mark' }
-  if (item.kind === 'variant') {
-    return { text: item.variantTag || 'V', className: 'mk-variant-mark' }
-  }
   if (item.kind === 'sa') return { text: 'SA', className: 'mk-sa-mark' }
   return null
 }
@@ -919,7 +908,6 @@ function WeaponGroupTile({
     (item) => item.source === 'unidentified',
   ).length
   const rareItems = variants.filter((item) => item.kind === 'rare').length
-  const variantCount = variants.filter((item) => item.kind === 'variant').length
   const open = expanded && variants.length > 0
 
   return (
@@ -942,11 +930,6 @@ function WeaponGroupTile({
             )}
             {saCount > 0 && (
               <span className="mk-weapon-badge mk-badge-sa">SA {saCount}</span>
-            )}
-            {variantCount > 0 && (
-              <span className="mk-weapon-badge mk-badge-pvp">
-                PvP/MW {variantCount}
-              </span>
             )}
             {unidCount > 0 && (
               <span className="mk-weapon-badge mk-badge-unid">U {unidCount}</span>
@@ -1448,7 +1431,6 @@ function WeaponBonuses({
 
   const hasContent =
     item.kind === 'sa' ||
-    item.kind === 'variant' ||
     rows.length > 0 ||
     enchant.length > 0 ||
     Boolean(item.saCommon?.description) ||
@@ -1471,15 +1453,10 @@ function WeaponBonuses({
           ))}
         </div>
       )}
-      {(item.kind === 'sa' || item.kind === 'variant') && item.saEffect && (
+      {item.kind === 'sa' && item.saEffect && (
         <div className="mk-sa-current">
           <div className="mk-sa-current-head">
-            <b>
-              {item.kind === 'variant' && item.variantTag
-                ? `${item.variantTag}: `
-                : ''}
-              {item.saEffect.name || (item.kind === 'variant' ? 'Вариант' : 'SA')}
-            </b>
+            <b>{item.saEffect.name || 'SA'}</b>
             {(parent || base) && (
               <button
                 className="mk-link-btn"
@@ -1741,9 +1718,8 @@ function MarketDetailModal({
   }, [onClose])
 
   const badges: string[] = [itemGrade(item)]
-  if (item.kind === 'rare' || item.isRare) badges.push('Rare')
+  if (item.kind === 'rare') badges.push('Rare')
   if (item.kind === 'sa') badges.push('SA')
-  if (item.kind === 'variant') badges.push(item.variantTag || 'Вариант')
   if (item.kind === 'recipe' || item.kind === 'recipe-other') badges.push('Рецепт')
   if (item.kind === 'part') badges.push('Кусок')
   if (item.isEpic) badges.push('Epic')
@@ -2191,10 +2167,7 @@ function MarketBody({ data }: { data: MarketData }) {
   // Варианты с уже вставленным SA не засоряют общий список и таблицу «Все
   // предметы»: в разделе «Оружие» они раскрываются внутри группы базовой вещи.
   const listItems = useMemo(
-    () =>
-      data.items.filter(
-        (item) => item.kind !== 'sa' && item.kind !== 'variant',
-      ),
+    () => data.items.filter((item) => item.kind !== 'sa'),
     [data.items],
   )
   const weaponGroupsAll = useMemo(
@@ -2428,6 +2401,36 @@ function MarketBody({ data }: { data: MarketData }) {
     return listItems
   }, [categoryInfo, data.items, itemsOfSet, listItems, store.favorites])
 
+  /*
+   * Вкладка SA — плоский список, как «Рецепты» и «Куски». Варианты не
+   * прячем внутрь базовой вещи: игроку нужен список всех SA-карточек,
+   * которые можно открыть и оценить по отдельности.
+   */
+  const saWeaponRows = useMemo(() => {
+    if (
+      categoryInfo.top !== 'equipment' ||
+      categoryInfo.group !== 'Оружие' ||
+      categoryInfo.set ||
+      filters.kind !== 'sa'
+    ) {
+      return null
+    }
+    return data.items.filter(
+      (item) =>
+        item.top === 'equipment' &&
+        item.group === 'Оружие' &&
+        item.kind === 'sa' &&
+        (!categoryInfo.grade || itemGrade(item) === categoryInfo.grade),
+    )
+  }, [
+    categoryInfo.grade,
+    categoryInfo.group,
+    categoryInfo.set,
+    categoryInfo.top,
+    data.items,
+    filters.kind,
+  ])
+
   const filterRows = useCallback(
     (rows: MarketItem[], options: FilterOptions = {}) => {
       let out = searchRows(rows, filters.query)
@@ -2476,9 +2479,10 @@ function MarketBody({ data }: { data: MarketData }) {
   )
 
   /**
-   * Оружие показываем группами. Вкладки «Всё / Рарное / SA» решают, какие
+   * Оружие показываем группами. Вкладки «Всё / Рарное» решают, какие
    * варианты раскрывать, а поиск и свежесть применяются к каждому участнику
-   * группы: найденный SA-вариант сам раскроет свою базовую вещь.
+   * группы: найденный вариант сам раскроет свою базовую вещь. Вкладка SA
+   * обрабатывается отдельно — плоским списком.
    */
   const weaponDisplay = useMemo(() => {
     if (
@@ -2629,6 +2633,20 @@ function MarketBody({ data }: { data: MarketData }) {
       }
     }
 
+    if (saWeaponRows) {
+      const rows = pinFavorites(
+        sortRows(filterRows(saWeaponRows), filters.sort, store.historyOf, now),
+      )
+      return {
+        mode: 'tiles' as const,
+        rows,
+        visible: rows.slice(0, filters.limit),
+        label: `${
+          categoryInfo.grade ? `${gradeLabel(categoryInfo.grade)} · ` : ''
+        }Оружие · SA`,
+      }
+    }
+
     if (weaponDisplay) {
       return {
         mode: 'weapons' as const,
@@ -2750,12 +2768,30 @@ function MarketBody({ data }: { data: MarketData }) {
   // с числом плиток, а устаревший SA-вариант не теряется за свежей базой.
   const freshRows = useMemo(
     () =>
-      weaponDisplay
-        ? weaponDisplay.groups.map((group) => group.primary)
-        : filterRows(categoryRows, { ignoreFresh: true }),
-    [categoryRows, filterRows, weaponDisplay],
+      saWeaponRows
+        ? filterRows(saWeaponRows, { ignoreFresh: true })
+        : weaponDisplay
+          ? weaponDisplay.groups.map((group) => group.primary)
+          : categoryInfo.top === 'equipment' &&
+              (filters.kind === 'recipe' || filters.kind === 'part')
+            ? filterRows(equipmentCraftRows(categoryInfo.group, categoryInfo.grade), {
+                ignoreFresh: true,
+              })
+            : filterRows(categoryRows, { ignoreFresh: true }),
+    [
+      categoryInfo.grade,
+      categoryInfo.group,
+      categoryInfo.top,
+      categoryRows,
+      equipmentCraftRows,
+      filterRows,
+      filters.kind,
+      saWeaponRows,
+      weaponDisplay,
+    ],
   )
   const freshCounts = useMemo(() => {
+    if (saWeaponRows) return freshnessCounts(freshRows, store.historyOf, now)
     if (!weaponDisplay) return freshnessCounts(freshRows, store.historyOf, now)
     const counts: Record<string, number> = {
       fresh: 0,
@@ -2772,7 +2808,7 @@ function MarketBody({ data }: { data: MarketData }) {
       for (const level of levels) counts[level] += 1
     }
     return counts as Record<'fresh' | 'stale' | 'archive' | 'none', number>
-  }, [freshRows, now, store.historyOf, weaponDisplay])
+  }, [freshRows, now, saWeaponRows, store.historyOf, weaponDisplay])
   const stats: MarketStats = listItems.length
     ? marketStats(listItems, store.historyOf, now)
     : EMPTY_STATS
@@ -3748,13 +3784,11 @@ function MarketBody({ data }: { data: MarketData }) {
                   <div className="mk-weapon-grid">
                     {groups.map((group) => {
                       const variants = display.variantsOf(group)
-                      // Вкладка SA сразу показывает сами варианты, а поиск
-                      // раскрывает группу, если совпал только вариант.
+                      // Поиск раскрывает группу, если совпал только вариант.
                       const autoOpen =
                         variants.length > 0 &&
-                        (filters.kind === 'sa' ||
-                          (filters.query.trim().length > 0 &&
-                            searchRows([group.primary], filters.query).length === 0))
+                        filters.query.trim().length > 0 &&
+                        searchRows([group.primary], filters.query).length === 0
                       const expanded = weaponExpanded[group.key] ?? autoOpen
                       return (
                         <WeaponGroupTile
