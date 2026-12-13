@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 15,
-    "updatedAt": "2026-12-12T19:32:59.638Z",
+    "updatedAt": "2026-12-13T18:06:42.276Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -13773,216 +13773,256 @@
           {
             "id": "hmxi1btgiwb3mt",
             "price": 1000000,
-            "at": 1796936049378
+            "at": 1796936049378,
+            "side": "sale"
           }
         ],
         "1461": [
           {
             "id": "mpmxkgwsos2zrf8d",
             "price": 44500,
-            "at": 1797083154748
+            "at": 1797083154748,
+            "side": "sale"
           }
         ],
         "1465": [
           {
             "id": "hmxi19pqjgcnba",
             "price": 72,
-            "at": 1796935951243
+            "at": 1796935951243,
+            "side": "sale"
           }
         ],
         "1864": [
           {
             "id": "hmxi17c9sitb9x",
             "price": 100,
-            "at": 1796935840480
+            "at": 1796935840480,
+            "side": "sale"
           }
         ],
         "1865": [
           {
             "id": "hmxi18wo1mcedf",
             "price": 2000,
-            "at": 1796935913569
+            "at": 1796935913569,
+            "side": "sale"
           }
         ],
         "1868": [
           {
             "id": "hmxi17r2u4ht45",
             "price": 100,
-            "at": 1796935859670
+            "at": 1796935859670,
+            "side": "sale"
           }
         ],
         "1870": [
           {
             "id": "mpmxj8w8sk1lxtn6",
             "price": 1500,
-            "at": 1797009225860
+            "at": 1797009225860,
+            "side": "sale"
           }
         ],
         "1872": [
           {
             "id": "hmxi18fjljj4ef",
             "price": 1800,
-            "at": 1796935891377
+            "at": 1796935891377,
+            "side": "sale"
           }
         ],
         "1874": [
           {
             "id": "hmxi186sqzhz36",
             "price": 19000,
-            "at": 1796935880042
+            "at": 1796935880042,
+            "side": "sale"
           }
         ],
         "1875": [
           {
             "id": "hmxi16iegapd4o",
             "price": 26000,
-            "at": 1796935801768
+            "at": 1796935801768,
+            "side": "sale"
           },
           {
             "id": "mpmxkgpmj91apwux",
             "price": 29000,
-            "at": 1797082820181
+            "at": 1797082820181,
+            "side": "sale"
           }
         ],
         "1879": [
           {
             "id": "hmxi15z5f4xmie",
             "price": 5000,
-            "at": 1796935776819
+            "at": 1796935776819,
+            "side": "sale"
           }
         ],
         "1880": [
           {
             "id": "hmxi16nfrwwzpg",
             "price": 10000,
-            "at": 1796935808295
+            "at": 1796935808295,
+            "side": "sale"
           }
         ],
         "1881": [
           {
             "id": "hmxi16t0oqo3d1",
             "price": 19000,
-            "at": 1796935815528
+            "at": 1796935815528,
+            "side": "sale"
           }
         ],
         "2963": [
           {
             "id": "mpmxkhkhbt9y07ag",
             "price": 9000,
-            "at": 1797084259769
+            "at": 1797084259769,
+            "side": "sale"
           }
         ],
         "3031": [
           {
             "id": "hmxi18q968ugz4",
             "price": 480,
-            "at": 1796935905258
+            "at": 1796935905258,
+            "side": "sale"
+          }
+        ],
+        "3950": [
+          {
+            "id": "mpmxm5nzbf1f2nmn",
+            "price": 380,
+            "at": 1797185200011,
+            "side": "sale"
           }
         ],
         "4039": [
           {
             "id": "hmxi198vl10spn",
             "price": 2000,
-            "at": 1796935929393
+            "at": 1796935929393,
+            "side": "sale"
           }
         ],
         "4043": [
           {
             "id": "mpmxks5b9l16cf9d",
             "price": 27000,
-            "at": 1797102027849
+            "at": 1797102027849,
+            "side": "sale"
           }
         ],
         "4050": [
           {
             "id": "hmxi1bys7i24gy",
             "price": 25000,
-            "at": 1796936056279
+            "at": 1796936056279,
+            "side": "sale"
           },
           {
             "id": "mpmxkhb19z3ii25g",
             "price": 27000,
-            "at": 1797083819063
+            "at": 1797083819063,
+            "side": "sale"
           }
         ],
         "4069": [
           {
             "id": "mpmxkhdpsg5kbw8s",
             "price": 30000,
-            "at": 1797083944144
+            "at": 1797083944144,
+            "side": "sale"
           }
         ],
         "4070": [
           {
             "id": "mpmxkhdkut49imbl",
             "price": 30000,
-            "at": 1797083937749
+            "at": 1797083937749,
+            "side": "sale"
           }
         ],
         "4072": [
           {
             "id": "mpmxkhmy3jbs8d8a",
             "price": 9500,
-            "at": 1797084374815
+            "at": 1797084374815,
+            "side": "sale"
           }
         ],
         "4108": [
           {
             "id": "mpmxkhfpma6adt7q",
             "price": 40000,
-            "at": 1797084037234
+            "at": 1797084037234,
+            "side": "sale"
           }
         ],
         "4938": [
           {
             "id": "hmxi1c2nf2vw29",
             "price": 80000,
-            "at": 1796936061291
+            "at": 1796936061291,
+            "side": "sale"
           },
           {
             "id": "mpmxkhjdv085pjbb",
             "price": 50000,
-            "at": 1797084208620
+            "at": 1797084208620,
+            "side": "sale"
           }
         ],
         "4953": [
           {
             "id": "mpmxkhhv3h7zck11",
             "price": 10000,
-            "at": 1797084137645
+            "at": 1797084137645,
+            "side": "sale"
           }
         ],
         "4958": [
           {
             "id": "mpmxkhloqealvx1k",
             "price": 27000,
-            "at": 1797084316022
+            "at": 1797084316022,
+            "side": "sale"
           }
         ],
         "6339": [
           {
             "id": "mpmxktb15s3kf2yv",
             "price": 1000000,
-            "at": 1797103974304
+            "at": 1797103974304,
+            "side": "sale"
           }
         ],
         "6346": [
           {
             "id": "hmxi13ia6hmvdr",
             "price": 400000,
-            "at": 1796935661646
+            "at": 1796935661646,
+            "side": "sale"
           },
           {
             "id": "mpmxksqf2u2d56ta",
             "price": 370000,
-            "at": 1797103012566
+            "at": 1797103012566,
+            "side": "sale"
           }
         ],
         "8621": [
           {
             "id": "hmxhxezl7ko1ha",
             "price": 25000000,
-            "at": 1796929478827
+            "at": 1796929478827,
+            "side": "sale"
           }
         ]
       },
