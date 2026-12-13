@@ -88,6 +88,15 @@ const CRAFT_GROUP_TABS = [
   { key: 'jewelry', label: 'Бижутерия' },
   { key: 'other', label: 'Другое' },
 ] as const
+// У оружия «Готовое» — это все группы: внутри каждой раскрываются SA-,
+// рарные и Unidentified-варианты. Отдельная вкладка SA оставляет только их.
+const WEAPON_KIND_TABS = [
+  { key: 'base', label: 'Всё' },
+  { key: 'rare', label: 'Рарное' },
+  { key: 'sa', label: 'SA' },
+  { key: 'recipe', label: 'Рецепты' },
+  { key: 'part', label: 'Куски' },
+] as const
 type CraftGroup = Exclude<(typeof CRAFT_GROUP_TABS)[number]['key'], 'all'>
 const ARMOR_TYPE_LABEL: Record<string, string> = {
   heavy: 'Тяжёлый',
@@ -123,9 +132,111 @@ const EMPTY_STATS: MarketStats = {
 function matchesKind(item: MarketItem, kind: string): boolean {
   if (kind === 'base') return item.kind === 'base'
   if (kind === 'rare') return item.kind === 'rare'
+  if (kind === 'sa') return item.kind === 'sa'
   if (kind === 'recipe') return item.kind === 'recipe' || item.kind === 'recipe-other'
   if (kind === 'part') return item.kind === 'part'
   return true
+}
+
+/** Корень группы оружия: база, к которой относится вариант. */
+function weaponRootId(
+  item: MarketItem,
+  byId: Map<number, MarketItem>,
+  baseByName: Map<string, MarketItem>,
+): number {
+  if (item.kind === 'rare') {
+    return item.targetId != null ? Number(item.targetId) : item.id
+  }
+  if (item.kind === 'sa') {
+    const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
+    if (!parent) return item.id
+    if (parent.kind === 'rare') {
+      return parent.targetId != null ? Number(parent.targetId) : parent.id
+    }
+    return parent.id
+  }
+  if (item.source === 'unidentified') {
+    const name = item.name.replace(/^Unidentified\s+/i, '').trim().toLowerCase()
+    return baseByName.get(name)?.id ?? item.id
+  }
+  return item.id
+}
+
+/** Порядок вариантов: рарное, SA рарного, обычные SA, Unidentified. */
+function weaponVariantRank(item: MarketItem, byId: Map<number, MarketItem>): number {
+  if (item.kind === 'rare') return 0
+  if (item.kind === 'sa') {
+    const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
+    return parent?.kind === 'rare' ? 1 : 2
+  }
+  if (item.source === 'unidentified') return 3
+  return 4
+}
+
+/** Собирает оружие в группы: одна плитка на базовый предмет, варианты внутри. */
+function buildWeaponGroups(
+  items: MarketItem[],
+  byId: Map<number, MarketItem>,
+): WeaponGroup[] {
+  const weapons = items.filter(
+    (item) => item.top === 'equipment' && item.group === 'Оружие',
+  )
+  const baseByName = new Map<string, MarketItem>()
+  for (const item of weapons) {
+    if (item.kind === 'base' && item.source !== 'unidentified') {
+      baseByName.set(item.name.trim().toLowerCase(), item)
+    }
+  }
+
+  const grouped = new Map<number, MarketItem[]>()
+  for (const item of weapons) {
+    const root = weaponRootId(item, byId, baseByName)
+    const rows = grouped.get(root)
+    if (rows) rows.push(item)
+    else grouped.set(root, [item])
+  }
+
+  const groups: WeaponGroup[] = []
+  for (const [root, members] of grouped) {
+    const base =
+      members.find(
+        (item) => item.kind === 'base' && item.source !== 'unidentified',
+      ) ?? null
+    const primary =
+      base ??
+      members.find((item) => item.kind === 'rare') ??
+      members.find((item) => item.kind === 'base') ??
+      members[0]
+    const variants = members
+      .filter((item) => item.id !== primary.id)
+      .sort(
+        (a, b) =>
+          weaponVariantRank(a, byId) - weaponVariantRank(b, byId) ||
+          a.name.localeCompare(b.name, 'ru'),
+      )
+    groups.push({ key: String(root), primary, variants, members })
+  }
+  return groups
+}
+
+/** Рарное ли это оружие или SA-вариант рарного. */
+function isRareWeapon(item: MarketItem, byId: Map<number, MarketItem>): boolean {
+  let current: MarketItem | undefined = item
+  const seen = new Set<number>()
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id)
+    if (current.kind === 'rare') return true
+    if (current.kind !== 'sa' || current.saParent == null) return false
+    current = byId.get(Number(current.saParent))
+  }
+  return false
+}
+
+/** Подпись варианта в плитке: SA или Unidentified. Рарность уже даёт R. */
+function variantMark(item: MarketItem): { text: string; className: string } | null {
+  if (item.source === 'unidentified') return { text: 'U', className: 'mk-unid-mark' }
+  if (item.kind === 'sa') return { text: 'SA', className: 'mk-sa-mark' }
+  return null
 }
 
 /** К какой части экипировки относится рецепт или кусок из раздела «Крафт». */
@@ -230,6 +341,26 @@ interface FilterOptions {
 interface SetCardModel {
   set: MarketSet
   items: MarketItem[]
+}
+
+/** Оружие с вариантами: база, рарное, Unidentified и вставленные SA. */
+interface WeaponGroup {
+  /** id базового предмета; у сироты — id самого варианта. */
+  key: string
+  primary: MarketItem
+  variants: MarketItem[]
+  members: MarketItem[]
+}
+
+/** Общие пропсы плиток и строк: цены, избранное и обработчики. */
+interface MarketTileProps {
+  favorites: Set<number>
+  entryOf: (id: number, side: PriceSide) => PriceEntry | null
+  staleFor: (id: number, side: PriceSide) => MarketStale
+  onOpen: (item: MarketItem) => void
+  onToggle: (item: MarketItem) => void
+  onSave: (id: number, raw: string, side: PriceSide) => number | null
+  notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }
 
 /**
@@ -707,6 +838,12 @@ function Tile({
         <div className="mk-tile-name" title={displayName(item)}>
           {displayName(item)}
           {item.kind === 'rare' && <span className="mk-rare-mark">R</span>}
+          {(() => {
+            const mark = variantMark(item)
+            return mark ? (
+              <span className={`mk-variant-mark ${mark.className}`}>{mark.text}</span>
+            ) : null
+          })()}
         </div>
         <div className="mk-tile-meta">{tileMeta(item)}</div>
       </div>
@@ -721,6 +858,100 @@ function Tile({
           notify={notify}
         />
       </div>
+    </div>
+  )
+}
+
+/** Плитка с общими пропсами: одна и та же для базы и её вариантов. */
+function MarketTile({ item, tileProps }: { item: MarketItem; tileProps: MarketTileProps }) {
+  return (
+    <Tile
+      item={item}
+      entry={tileProps.entryOf(item.id, 'sale')}
+      buyEntry={tileProps.entryOf(item.id, 'buy')}
+      stale={tileProps.staleFor(item.id, 'sale')}
+      buyStale={tileProps.staleFor(item.id, 'buy')}
+      active={tileProps.favorites.has(item.id)}
+      onOpen={tileProps.onOpen}
+      onToggle={tileProps.onToggle}
+      onSave={tileProps.onSave}
+      notify={tileProps.notify}
+    />
+  )
+}
+
+/**
+ * Плитка оружия с раскрывающимися вариантами.
+ *
+ * Сверху — базовая вещь и её цены. Кнопка «Варианты» показывает остальные
+ * mk-tile: рарные, Unidentified и SA. Всё это живёт в разделе «Оружие»,
+ * а не отдельными строками.
+ */
+function WeaponGroupTile({
+  group,
+  variants,
+  expanded,
+  tileProps,
+  onToggleExpand,
+}: {
+  group: WeaponGroup
+  variants: MarketItem[]
+  expanded: boolean
+  tileProps: MarketTileProps
+  onToggleExpand: () => void
+}) {
+  // Счётчики считаем по видимым вариантам: на вкладках «Рарное» и «SA»
+  // часть из них скрыта фильтром, и цифры должны совпадать с раскрытием.
+  const saCount = variants.filter((item) => item.kind === 'sa').length
+  const unidCount = variants.filter(
+    (item) => item.source === 'unidentified',
+  ).length
+  const rareItems = variants.filter((item) => item.kind === 'rare').length
+  const open = expanded && variants.length > 0
+
+  return (
+    <div className={`mk-weapon-group${open ? ' mk-open' : ''}`}>
+      <MarketTile item={group.primary} tileProps={tileProps} />
+      {variants.length > 0 && (
+        <button
+          className="mk-weapon-toggle"
+          type="button"
+          aria-expanded={open}
+          onClick={onToggleExpand}
+        >
+          <span className="mk-weapon-toggle-label">
+            {open ? 'Скрыть варианты' : 'Показать варианты'}
+          </span>
+          <b>{formatPrice(variants.length)}</b>
+          <span className="mk-weapon-badges">
+            {rareItems > 0 && (
+              <span className="mk-weapon-badge mk-badge-rare">R {rareItems}</span>
+            )}
+            {saCount > 0 && (
+              <span className="mk-weapon-badge mk-badge-sa">SA {saCount}</span>
+            )}
+            {unidCount > 0 && (
+              <span className="mk-weapon-badge mk-badge-unid">U {unidCount}</span>
+            )}
+          </span>
+          <span className="mk-weapon-chevron" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+      )}
+      {open && (
+        <div className="mk-weapon-variants">
+          <div
+            className={`mk-tile-grid${
+              variants.length === 1 ? ' mk-one' : variants.length === 2 ? ' mk-two' : ''
+            }`}
+          >
+            {variants.map((item) => (
+              <MarketTile key={item.id} item={item} tileProps={tileProps} />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -1910,6 +2141,7 @@ function MarketBody({ data }: { data: MarketData }) {
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [openTop, setOpenTop] = useState<string | null>(null)
   const [openGroup, setOpenGroup] = useState<string | null>(null)
+  const [weaponExpanded, setWeaponExpanded] = useState<Record<string, boolean>>({})
   const toastTimer = useRef<number | undefined>(undefined)
 
   const notify = useCallback((text: string, kind: 'сделано' | 'ошибка' = 'сделано') => {
@@ -1931,11 +2163,15 @@ function MarketBody({ data }: { data: MarketData }) {
   }, [])
 
   const byId = useMemo(() => new Map(data.items.map((item) => [item.id, item])), [data.items])
-  // Варианты с уже вставленным SA открываются со страницы оружия, но не
-  // засоряют общий список из 654 дополнительных позиций.
+  // Варианты с уже вставленным SA не засоряют общий список и таблицу «Все
+  // предметы»: в разделе «Оружие» они раскрываются внутри группы базовой вещи.
   const listItems = useMemo(
     () => data.items.filter((item) => item.kind !== 'sa'),
     [data.items],
+  )
+  const weaponGroupsAll = useMemo(
+    () => buildWeaponGroups(data.items, byId),
+    [byId, data.items],
   )
   const setsById = useMemo(() => new Map(data.sets.map((set) => [set.id, set])), [data.sets])
 
@@ -2001,10 +2237,19 @@ function MarketBody({ data }: { data: MarketData }) {
     [matchesSet, setsByName],
   )
 
+  // В меню оружие считаем группами: та же цифра, что и число плиток.
+  // Броня, бижутерия и остальное остаются поштучно, SA-варианты не двоят счёт.
+  const menuRows = useMemo(() => {
+    const rows = listItems.filter(
+      (item) => !(item.top === 'equipment' && item.group === 'Оружие'),
+    )
+    return rows.concat(weaponGroupsAll.map((group) => group.primary))
+  }, [listItems, weaponGroupsAll])
+
   const groupData = useMemo(() => {
     const byGroup = new Map<string, MarketItem[]>()
     const subCounts = new Map<string, number>()
-    for (const item of listItems) {
+    for (const item of menuRows) {
       const key = `${item.top}/${item.group}`
       const rows = byGroup.get(key)
       if (rows) rows.push(item)
@@ -2015,13 +2260,13 @@ function MarketBody({ data }: { data: MarketData }) {
       }
     }
     return { byGroup, subCounts }
-  }, [listItems])
+  }, [menuRows])
 
   // Счётчики для меню грейдов и вкладок вида внутри выбранного грейда.
   const equipmentGradeCounts = useMemo(() => {
     const counts = new Map<string, number>()
     const groupCounts = new Map<string, number>()
-    for (const item of listItems) {
+    for (const item of menuRows) {
       if (item.top !== 'equipment') continue
       const grade = itemGrade(item)
       counts.set(grade, (counts.get(grade) || 0) + 1)
@@ -2029,7 +2274,7 @@ function MarketBody({ data }: { data: MarketData }) {
       groupCounts.set(groupKey, (groupCounts.get(groupKey) || 0) + 1)
     }
     return { counts, groupCounts }
-  }, [listItems])
+  }, [menuRows])
 
   const categoryInfo = useMemo<CategoryInfo>(() => {
     if (filters.favoritesOnly) {
@@ -2202,6 +2447,125 @@ function MarketBody({ data }: { data: MarketData }) {
     [filters.favoritesOnly, store.favorites],
   )
 
+  /**
+   * Оружие показываем группами. Вкладки «Всё / Рарное / SA» решают, какие
+   * варианты раскрывать, а поиск и свежесть применяются к каждому участнику
+   * группы: найденный SA-вариант сам раскроет свою базовую вещь.
+   */
+  const weaponDisplay = useMemo(() => {
+    if (
+      categoryInfo.top !== 'equipment' ||
+      categoryInfo.group !== 'Оружие' ||
+      categoryInfo.set ||
+      filters.kind === 'recipe' ||
+      filters.kind === 'part'
+    ) {
+      return null
+    }
+
+    const query = filters.query.trim()
+    const freshOk = (item: MarketItem) =>
+      filters.fresh === 'all' ||
+      freshGroup(staleOf(item.id, store.historyOf, now).level) === filters.fresh
+    const matchesQuery = (item: MarketItem) =>
+      !query || searchRows([item], query).length > 0
+
+    const variantsOf = (group: WeaponGroup): MarketItem[] => {
+      let list = group.variants.filter(freshOk)
+      if (filters.kind === 'rare') {
+        list = list.filter((item) => isRareWeapon(item, byId))
+      } else if (filters.kind === 'sa') {
+        list = list.filter((item) => item.kind === 'sa')
+      }
+      if (query && !matchesQuery(group.primary)) {
+        list = list.filter(matchesQuery)
+      }
+      return list
+    }
+
+    const groups = weaponGroupsAll.filter((group) => {
+      if (categoryInfo.grade && itemGrade(group.primary) !== categoryInfo.grade) {
+        return false
+      }
+      if (filters.grade !== 'all' && itemGrade(group.primary) !== filters.grade) {
+        return false
+      }
+      if (filters.setsOnly) return false
+      const primaryMatches = matchesQuery(group.primary) && freshOk(group.primary)
+      const variants = variantsOf(group)
+      if (query) return primaryMatches || variants.length > 0
+      // На вкладках «Рарное» и «SA» базовой вещи без нужного варианта не место.
+      if (filters.kind === 'rare' || filters.kind === 'sa') {
+        return variants.length > 0
+      }
+      return primaryMatches || variants.length > 0
+    })
+
+    // На вкладке «Рарное» сверху показываем сам рарный предмет, а его SA
+    // остаются в раскрытии. Иначе пользователь видел бы обычную базу.
+    const shownGroups =
+      filters.kind === 'rare'
+        ? groups.map((group) => {
+            const rare = group.members.find((item) => item.kind === 'rare')
+            if (!rare || rare.id === group.primary.id) return group
+            const variants = group.members
+              .filter((item) => item.id !== rare.id && isRareWeapon(item, byId))
+              .sort(
+                (a, b) =>
+                  weaponVariantRank(a, byId) - weaponVariantRank(b, byId) ||
+                  a.name.localeCompare(b.name, 'ru'),
+              )
+            return { ...group, primary: rare, variants }
+          })
+        : groups
+
+    const sortedPrimaries = sortRows(
+      shownGroups.map((group) => group.primary),
+      filters.sort,
+      store.historyOf,
+      now,
+    )
+    const order = new Map(sortedPrimaries.map((item, index) => [item.id, index]))
+    const ordered = shownGroups
+      .slice()
+      .sort(
+        (a, b) =>
+          (order.get(a.primary.id) ?? 0) - (order.get(b.primary.id) ?? 0),
+      )
+    const favorite = ordered.filter((group) =>
+      group.members.some((item) => store.favorites.has(item.id)),
+    )
+    const rest = ordered.filter(
+      (group) => !group.members.some((item) => store.favorites.has(item.id)),
+    )
+    const pinned = favorite.concat(rest)
+    const totalItems = pinned.reduce(
+      (sum, group) => sum + 1 + variantsOf(group).length,
+      0,
+    )
+    return {
+      groups: pinned,
+      visible: pinned.slice(0, filters.limit),
+      variantsOf,
+      totalItems,
+      label: categoryInfo.grade
+        ? `${gradeLabel(categoryInfo.grade)} · Оружие`
+        : categoryInfo.label,
+    }
+  }, [
+    byId,
+    categoryInfo.grade,
+    categoryInfo.group,
+    categoryInfo.label,
+    categoryInfo.set,
+    categoryInfo.top,
+    filters,
+    now,
+    store.favorites,
+    store.historyOf,
+    weaponGroupsAll,
+  ])
+
   const display = (() => {
     if (categoryInfo.favorites || filters.category === 'all') {
       const rows = pinFavorites(
@@ -2234,6 +2598,17 @@ function MarketBody({ data }: { data: MarketData }) {
         rows,
         visible: rows.slice(0, filters.limit),
         label: `${categoryInfo.label} · ${filters.kind === 'recipe' ? 'Рецепты' : 'Куски'}`,
+      }
+    }
+
+    if (weaponDisplay) {
+      return {
+        mode: 'weapons' as const,
+        groups: weaponDisplay.groups,
+        visible: weaponDisplay.visible,
+        variantsOf: weaponDisplay.variantsOf,
+        totalItems: weaponDisplay.totalItems,
+        label: weaponDisplay.label,
       }
     }
 
@@ -2339,28 +2714,100 @@ function MarketBody({ data }: { data: MarketData }) {
   })()
 
   const filteredCount =
-    display.mode === 'sets'
+    display.mode === 'sets' || display.mode === 'weapons'
       ? display.totalItems
       : display.rows.length
 
-  const freshRows = filterRows(categoryRows, { ignoreFresh: true })
-  const freshCounts = freshnessCounts(freshRows, store.historyOf, now)
+  // На странице оружия «свежесть» считаем по группам: «Все» совпадает
+  // с числом плиток, а устаревший SA-вариант не теряется за свежей базой.
+  const freshRows = useMemo(
+    () =>
+      weaponDisplay
+        ? weaponDisplay.groups.map((group) => group.primary)
+        : filterRows(categoryRows, { ignoreFresh: true }),
+    [categoryRows, filterRows, weaponDisplay],
+  )
+  const freshCounts = useMemo(() => {
+    if (!weaponDisplay) return freshnessCounts(freshRows, store.historyOf, now)
+    const counts: Record<string, number> = {
+      fresh: 0,
+      stale: 0,
+      archive: 0,
+      none: 0,
+    }
+    for (const group of weaponDisplay.groups) {
+      const levels = new Set(
+        group.members.map(
+          (item) => freshGroup(staleOf(item.id, store.historyOf, now).level),
+        ),
+      )
+      for (const level of levels) counts[level] += 1
+    }
+    return counts as Record<'fresh' | 'stale' | 'archive' | 'none', number>
+  }, [freshRows, now, store.historyOf, weaponDisplay])
   const stats: MarketStats = listItems.length
     ? marketStats(listItems, store.historyOf, now)
     : EMPTY_STATS
 
   const favoriteCount = store.favorites.size
 
-  const kindCounts: Record<string, number> = { base: 0, rare: 0, recipe: 0, part: 0 }
+  const kindCounts: Record<string, number> = {
+    base: 0,
+    rare: 0,
+    sa: 0,
+    recipe: 0,
+    part: 0,
+  }
   if (categoryInfo.top === 'equipment' && !categoryInfo.favorites) {
-    const kindRows = categoryInfo.set
-      ? itemsOfSet(categoryInfo.set)
-      : categoryRows.concat(
-          equipmentCraftRows(categoryInfo.group ?? null, categoryInfo.grade),
-        )
-    for (const item of filterRows(kindRows, { ignoreKind: true })) {
-      if (item.kind === 'recipe' || item.kind === 'recipe-other') kindCounts.recipe += 1
-      else if (kindCounts[item.kind] != null) kindCounts[item.kind] += 1
+    if (categoryInfo.group === 'Оружие' && !categoryInfo.set) {
+      // В оружейных вкладках считаем не отдельные SA-строки, а группы,
+      // которые они раскрывают.
+      const query = filters.query.trim()
+      const matches = (item: MarketItem) =>
+        (!query || searchRows([item], query).length > 0) &&
+        (filters.fresh === 'all' ||
+          freshGroup(staleOf(item.id, store.historyOf, now).level) === filters.fresh)
+      const groups = weaponGroupsAll.filter(
+        (group) =>
+          (!categoryInfo.grade || itemGrade(group.primary) === categoryInfo.grade) &&
+          (filters.grade === 'all' || itemGrade(group.primary) === filters.grade) &&
+          !filters.setsOnly &&
+          group.members.some(matches),
+      )
+      kindCounts.base = groups.filter((group) =>
+        group.members.some((item) => item.kind === 'base'),
+      ).length
+      kindCounts.rare = groups.filter((group) =>
+        group.members.some((item) => isRareWeapon(item, byId)),
+      ).length
+      // На вкладке SA важнее число самих вариантов, а не групп.
+      kindCounts.sa = groups.reduce(
+        (sum, group) =>
+          sum +
+          group.members.filter((item) => item.kind === 'sa' && matches(item))
+            .length,
+        0,
+      )
+      for (const item of filterRows(
+        equipmentCraftRows('Оружие', categoryInfo.grade),
+        { ignoreKind: true },
+      )) {
+        if (item.kind === 'recipe' || item.kind === 'recipe-other') {
+          kindCounts.recipe += 1
+        } else if (item.kind === 'part') {
+          kindCounts.part += 1
+        }
+      }
+    } else {
+      const kindRows = categoryInfo.set
+        ? itemsOfSet(categoryInfo.set)
+        : categoryRows.concat(
+            equipmentCraftRows(categoryInfo.group ?? null, categoryInfo.grade),
+          )
+      for (const item of filterRows(kindRows, { ignoreKind: true })) {
+        if (item.kind === 'recipe' || item.kind === 'recipe-other') kindCounts.recipe += 1
+        else if (kindCounts[item.kind] != null) kindCounts[item.kind] += 1
+      }
     }
   }
 
@@ -2406,6 +2853,10 @@ function MarketBody({ data }: { data: MarketData }) {
     setFilters((prev) => ({
       ...prev,
       category: value,
+      // Вкладка SA есть только у оружия. При уходе в броню или в общий
+      // список её нельзя оставлять: иначе фильтр покажет пустую страницу.
+      kind:
+        prev.kind === 'sa' && !value.includes('/Оружие') ? 'base' : prev.kind,
       grade: 'all',
       limit: PAGE,
       favoritesOnly: false,
@@ -2515,6 +2966,13 @@ function MarketBody({ data }: { data: MarketData }) {
       )
     },
     [notify, store],
+  )
+
+  const toggleWeapon = useCallback(
+    (key: string, expanded: boolean) => {
+      setWeaponExpanded((prev) => ({ ...prev, [key]: !expanded }))
+    },
+    [],
   )
 
   const openItem = (item: MarketItem) => setSelectedId(item.id)
@@ -3025,7 +3483,10 @@ function MarketBody({ data }: { data: MarketData }) {
               )}
               {categoryInfo.top === 'equipment' && !categoryInfo.favorites && (
                 <div className="mk-kind-tabs" role="group" aria-label="Тип предметов">
-                  {KIND_TABS.map((tab) => (
+                  {(categoryInfo.group === 'Оружие'
+                    ? WEAPON_KIND_TABS
+                    : KIND_TABS
+                  ).map((tab) => (
                     <button
                       key={tab.key}
                       className={`mk-kind-tab${
@@ -3223,6 +3684,119 @@ function MarketBody({ data }: { data: MarketData }) {
                   </section>
                 )}
               </>
+            )
+          ) : display.mode === 'weapons' ? (
+            display.groups.length === 0 ? (
+              <EmptyState
+                favoritesOnly={filters.favoritesOnly}
+                hasFavorites={favoriteCount > 0}
+                onReset={resetFilters}
+              />
+            ) : (
+              (() => {
+                const tileProps: MarketTileProps = {
+                  favorites: store.favorites,
+                  entryOf: (id, side) =>
+                    side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id),
+                  staleFor: (id, side) =>
+                    staleOf(
+                      id,
+                      side === 'buy' ? store.buyHistoryOf : store.historyOf,
+                      now,
+                    ),
+                  onOpen: openItem,
+                  onToggle: toggleFavorite,
+                  onSave: savePrice,
+                  notify,
+                }
+                const favoriteGroups = display.visible.filter((group) =>
+                  group.members.some((item) => store.favorites.has(item.id)),
+                )
+                const restGroups = display.visible.filter(
+                  (group) =>
+                    !group.members.some((item) => store.favorites.has(item.id)),
+                )
+                const renderGroups = (groups: WeaponGroup[]) => (
+                  <div className="mk-weapon-grid">
+                    {groups.map((group) => {
+                      const variants = display.variantsOf(group)
+                      // Вкладка SA сразу показывает сами варианты, а поиск
+                      // раскрывает группу, если совпал только вариант.
+                      const autoOpen =
+                        variants.length > 0 &&
+                        (filters.kind === 'sa' ||
+                          (filters.query.trim().length > 0 &&
+                            searchRows([group.primary], filters.query).length === 0))
+                      const expanded = weaponExpanded[group.key] ?? autoOpen
+                      return (
+                        <WeaponGroupTile
+                          key={group.key}
+                          group={group}
+                          variants={variants}
+                          expanded={expanded}
+                          tileProps={tileProps}
+                          onToggleExpand={() => toggleWeapon(group.key, expanded)}
+                        />
+                      )
+                    })}
+                  </div>
+                )
+                return (
+                  <>
+                    {favoriteGroups.length > 0 && (
+                      <section className="mk-grade-section mk-favorite-section">
+                        <div className="mk-grade-head">
+                          <h2>★ Избранное</h2>
+                          <span>
+                            {formatPrice(favoriteGroups.length)}{' '}
+                            {plural(
+                              favoriteGroups.length,
+                              'группа',
+                              'группы',
+                              'групп',
+                            )}
+                          </span>
+                        </div>
+                        {renderGroups(favoriteGroups)}
+                      </section>
+                    )}
+                    {GRADE_ORDER.map((grade) => {
+                      const groups = restGroups.filter(
+                        (group) => itemGrade(group.primary) === grade,
+                      )
+                      if (!groups.length) return null
+                      const variantCount = groups.reduce(
+                        (sum, group) => sum + display.variantsOf(group).length,
+                        0,
+                      )
+                      return (
+                        <section className="mk-grade-section" key={grade}>
+                          <div className="mk-grade-head">
+                            <h2>{gradeLabel(grade)}</h2>
+                            <span>
+                              {formatPrice(groups.length)}{' '}
+                              {plural(groups.length, 'группа', 'группы', 'групп')}
+                              {variantCount > 0 && (
+                                <>
+                                  {' · '}
+                                  {formatPrice(variantCount)}{' '}
+                                  {plural(
+                                    variantCount,
+                                    'вариант',
+                                    'варианта',
+                                    'вариантов',
+                                  )}
+                                </>
+                              )}
+                            </span>
+                          </div>
+                          {renderGroups(groups)}
+                        </section>
+                      )
+                    })}
+                  </>
+                )
+              })()
             )
           ) : display.visible.length === 0 ? (
             <EmptyState
@@ -3431,13 +4005,27 @@ function MarketBody({ data }: { data: MarketData }) {
                     'предмета',
                     'предметов',
                   )}`
-                : display.rows.length
-                  ? `Показано ${formatPrice(display.visible.length)} из ${formatPrice(
-                      display.rows.length,
-                    )}`
-                  : 'Ничего не найдено'}
+                : display.mode === 'weapons'
+                  ? display.groups.length
+                    ? `Показано ${formatPrice(display.visible.length)} из ${formatPrice(
+                        display.groups.length,
+                      )} групп · ${formatPrice(display.totalItems)} ${plural(
+                        display.totalItems,
+                        'позиция',
+                        'позиции',
+                        'позиций',
+                      )}`
+                    : 'Ничего не найдено'
+                  : display.rows.length
+                    ? `Показано ${formatPrice(display.visible.length)} из ${formatPrice(
+                        display.rows.length,
+                      )}`
+                    : 'Ничего не найдено'}
             </span>
-            {display.mode !== 'sets' && display.rows.length > display.visible.length && (
+            {(display.mode === 'weapons'
+              ? display.groups.length > display.visible.length
+              : display.mode !== 'sets' &&
+                display.rows.length > display.visible.length) && (
               <button
                 className="mk-more"
                 type="button"

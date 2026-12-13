@@ -729,7 +729,9 @@ export function searchRows(rows: MarketItem[], query: string): MarketItem[] {
   return rows.filter((item) => {
     const hay = `${item.name} ${item.id} ${item.group} ${item.sub ?? ''} ${item.set ?? ''} ${
       item.target ?? ''
-    } ${item.typeText ?? ''} ${item.rareEffect?.description ?? ''}`.toLowerCase()
+    } ${item.typeText ?? ''} ${item.rareEffect?.description ?? ''} ${
+      item.saEffect?.name ?? ''
+    } ${item.saEffect?.description ?? ''}`.toLowerCase()
     return tokens.every((token) => hay.includes(token))
   })
 }

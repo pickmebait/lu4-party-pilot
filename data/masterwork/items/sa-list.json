@@ -1,0 +1,5234 @@
+[
+  {
+    "id": 4681,
+    "name": "Stormbringer (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stormbringer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4681-stormbringer"
+  },
+  {
+    "id": 4682,
+    "name": "Stormbringer (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stormbringer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4682-stormbringer"
+  },
+  {
+    "id": 4683,
+    "name": "Stormbringer (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stormbringer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4683-stormbringer"
+  },
+  {
+    "id": 4684,
+    "name": "Shamshir (Guidance)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_shamshir_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4684-shamshir"
+  },
+  {
+    "id": 4685,
+    "name": "Shamshir (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_shamshir_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4685-shamshir"
+  },
+  {
+    "id": 4686,
+    "name": "Shamshir (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_shamshir_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4686-shamshir"
+  },
+  {
+    "id": 4687,
+    "name": "Katana (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_katana_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4687-katana"
+  },
+  {
+    "id": 4688,
+    "name": "Katana (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_katana_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4688-katana"
+  },
+  {
+    "id": 4689,
+    "name": "Katana (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_katana_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4689-katana"
+  },
+  {
+    "id": 4690,
+    "name": "Spirit Sword (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_spirits_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4690-spirit-sword"
+  },
+  {
+    "id": 4691,
+    "name": "Spirit Sword (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_spirits_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4691-spirit-sword"
+  },
+  {
+    "id": 4692,
+    "name": "Spirit Sword (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_spirits_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4692-spirit-sword"
+  },
+  {
+    "id": 4693,
+    "name": "Raid Sword (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_raid_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4693-raid-sword"
+  },
+  {
+    "id": 4694,
+    "name": "Raid Sword (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_raid_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4694-raid-sword"
+  },
+  {
+    "id": 4695,
+    "name": "Raid Sword (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_raid_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4695-raid-sword"
+  },
+  {
+    "id": 4696,
+    "name": "Caliburs (Guidance)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_caliburs_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4696-caliburs"
+  },
+  {
+    "id": 4697,
+    "name": "Caliburs (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_caliburs_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4697-caliburs"
+  },
+  {
+    "id": 4698,
+    "name": "Caliburs (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_caliburs_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4698-caliburs"
+  },
+  {
+    "id": 4699,
+    "name": "Sword of Delusion (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_delusion_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4699-sword-of-delusion"
+  },
+  {
+    "id": 4700,
+    "name": "Sword of Delusion (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_delusion_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4700-sword-of-delusion"
+  },
+  {
+    "id": 4701,
+    "name": "Sword of Delusion (Rsk. Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_delusion_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4701-sword-of-delusion"
+  },
+  {
+    "id": 4702,
+    "name": "Tsurugi (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_tsurugi_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4702-tsurugi"
+  },
+  {
+    "id": 4703,
+    "name": "Tsurugi (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_tsurugi_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4703-tsurugi"
+  },
+  {
+    "id": 4704,
+    "name": "Tsurugi (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_tsurugi_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4704-tsurugi"
+  },
+  {
+    "id": 4705,
+    "name": "Sword of Nightmare (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_nightmare_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4705-sword-of-nightmare"
+  },
+  {
+    "id": 4706,
+    "name": "Sword of Nightmare (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_nightmare_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4706-sword-of-nightmare"
+  },
+  {
+    "id": 4707,
+    "name": "Sword of Nightmare (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_nightmare_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4707-sword-of-nightmare"
+  },
+  {
+    "id": 4708,
+    "name": "Samurai Longsword (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_samurai_longsword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4708-samurai-longsword"
+  },
+  {
+    "id": 4709,
+    "name": "Samurai Longsword (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_samurai_longsword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4709-samurai-longsword"
+  },
+  {
+    "id": 4710,
+    "name": "Samurai Longsword (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_samurai_longsword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4710-samurai-longsword"
+  },
+  {
+    "id": 4711,
+    "name": "Flamberge (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_flamberge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4711-flamberge"
+  },
+  {
+    "id": 4712,
+    "name": "Flamberge (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_flamberge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4712-flamberge"
+  },
+  {
+    "id": 4713,
+    "name": "Flamberge (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_flamberge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4713-flamberge"
+  },
+  {
+    "id": 4714,
+    "name": "Keshanberk (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kshanberk_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4714-keshanberk"
+  },
+  {
+    "id": 4715,
+    "name": "Keshanberk (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kshanberk_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4715-keshanberk"
+  },
+  {
+    "id": 4716,
+    "name": "Keshanberk (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kshanberk_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4716-keshanberk"
+  },
+  {
+    "id": 4717,
+    "name": "Sword of Damascus (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_damascus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4717-sword-of-damascus"
+  },
+  {
+    "id": 4718,
+    "name": "Sword of Damascus (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_damascus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4718-sword-of-damascus"
+  },
+  {
+    "id": 4719,
+    "name": "Sword of Damascus (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_damascus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4719-sword-of-damascus"
+  },
+  {
+    "id": 4723,
+    "name": "Great Sword (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4723-great-sword"
+  },
+  {
+    "id": 4724,
+    "name": "Great Sword (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4724-great-sword"
+  },
+  {
+    "id": 4725,
+    "name": "Great Sword (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4725-great-sword"
+  },
+  {
+    "id": 4726,
+    "name": "Big Hammer (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_big_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4726-big-hammer"
+  },
+  {
+    "id": 4727,
+    "name": "Big Hammer (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_big_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4727-big-hammer"
+  },
+  {
+    "id": 4728,
+    "name": "Big Hammer (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_big_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4728-big-hammer"
+  },
+  {
+    "id": 4729,
+    "name": "Battle Axe (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4729-battle-axe"
+  },
+  {
+    "id": 4730,
+    "name": "Battle Axe (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4730-battle-axe"
+  },
+  {
+    "id": 4731,
+    "name": "Battle Axe (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4731-battle-axe"
+  },
+  {
+    "id": 4732,
+    "name": "Silver Axe (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_war_pick_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4732-silver-axe"
+  },
+  {
+    "id": 4733,
+    "name": "Silver Axe (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_war_pick_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4733-silver-axe"
+  },
+  {
+    "id": 4734,
+    "name": "Silver Axe (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_war_pick_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4734-silver-axe"
+  },
+  {
+    "id": 4735,
+    "name": "Skull Graver (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_skull_graver_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4735-skull-graver"
+  },
+  {
+    "id": 4736,
+    "name": "Skull Graver (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_skull_graver_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4736-skull-graver"
+  },
+  {
+    "id": 4737,
+    "name": "Skull Graver (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_skull_graver_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4737-skull-graver"
+  },
+  {
+    "id": 4738,
+    "name": "Dwarven War Hammer (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dwarven_warhammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4738-dwarven-war-hammer"
+  },
+  {
+    "id": 4739,
+    "name": "Dwarven War Hammer (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dwarven_warhammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4739-dwarven-war-hammer"
+  },
+  {
+    "id": 4740,
+    "name": "Dwarven War Hammer (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dwarven_warhammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4740-dwarven-war-hammer"
+  },
+  {
+    "id": 4741,
+    "name": "War Axe (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4741-war-axe"
+  },
+  {
+    "id": 4742,
+    "name": "War Axe (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4742-war-axe"
+  },
+  {
+    "id": 4743,
+    "name": "War Axe (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4743-war-axe"
+  },
+  {
+    "id": 4744,
+    "name": "Yaksa Mace (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_yaksa_mace_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4744-yaksa-mace"
+  },
+  {
+    "id": 4745,
+    "name": "Yaksa Mace (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_yaksa_mace_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4745-yaksa-mace"
+  },
+  {
+    "id": 4746,
+    "name": "Yaksa Mace (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_yaksa_mace_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4746-yaksa-mace"
+  },
+  {
+    "id": 4747,
+    "name": "Heavy War Axe (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_heavy_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4747-heavy-war-axe"
+  },
+  {
+    "id": 4748,
+    "name": "Heavy War Axe (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_heavy_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4748-heavy-war-axe"
+  },
+  {
+    "id": 4749,
+    "name": "Heavy War Axe (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_heavy_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4749-heavy-war-axe"
+  },
+  {
+    "id": 4750,
+    "name": "Deadman's Glory (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_deadmans_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4750-deadmans-glory"
+  },
+  {
+    "id": 4751,
+    "name": "Deadman's Glory (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_deadmans_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4751-deadmans-glory"
+  },
+  {
+    "id": 4752,
+    "name": "Deadman's Glory (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_deadmans_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4752-deadmans-glory"
+  },
+  {
+    "id": 4753,
+    "name": "Art of Battle Axe (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_art_of_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4753-art-of-battle-axe"
+  },
+  {
+    "id": 4754,
+    "name": "Art of Battle Axe (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_art_of_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4754-art-of-battle-axe"
+  },
+  {
+    "id": 4755,
+    "name": "Art of Battle Axe (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_art_of_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4755-art-of-battle-axe"
+  },
+  {
+    "id": 4759,
+    "name": "Cursed Dagger (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_cursed_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4759-cursed-dagger"
+  },
+  {
+    "id": 4760,
+    "name": "Cursed Dagger (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_cursed_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4760-cursed-dagger"
+  },
+  {
+    "id": 4761,
+    "name": "Cursed Dagger (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_cursed_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4761-cursed-dagger"
+  },
+  {
+    "id": 4762,
+    "name": "Dark Elven Dagger (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_darkelven_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4762-dark-elven-dagger"
+  },
+  {
+    "id": 4763,
+    "name": "Dark Elven Dagger (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_darkelven_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4763-dark-elven-dagger"
+  },
+  {
+    "id": 4765,
+    "name": "Stiletto (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stiletto_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4765-stiletto"
+  },
+  {
+    "id": 4766,
+    "name": "Stiletto (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stiletto_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4766-stiletto"
+  },
+  {
+    "id": 4768,
+    "name": "Grace Dagger (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_grace_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4768-grace-dagger"
+  },
+  {
+    "id": 4769,
+    "name": "Grace Dagger (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_grace_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4769-grace-dagger"
+  },
+  {
+    "id": 4770,
+    "name": "Grace Dagger (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_grace_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4770-grace-dagger"
+  },
+  {
+    "id": 4771,
+    "name": "Dark Screamer (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dark_screamer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4771-dark-screamer"
+  },
+  {
+    "id": 4772,
+    "name": "Dark Screamer (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dark_screamer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4772-dark-screamer"
+  },
+  {
+    "id": 4773,
+    "name": "Dark Screamer (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dark_screamer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4773-dark-screamer"
+  },
+  {
+    "id": 4774,
+    "name": "Crystal Dagger (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystal_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4774-crystal-dagger"
+  },
+  {
+    "id": 4775,
+    "name": "Crystal Dagger (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystal_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4775-crystal-dagger"
+  },
+  {
+    "id": 4777,
+    "name": "Kris (Evasion)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kris_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4777-kris"
+  },
+  {
+    "id": 4778,
+    "name": "Kris (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kris_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4778-kris"
+  },
+  {
+    "id": 4779,
+    "name": "Kris (Critical Damage)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kris_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4779-kris"
+  },
+  {
+    "id": 4780,
+    "name": "Demon's Dagger (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_demons_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4780-demons-dagger"
+  },
+  {
+    "id": 4781,
+    "name": "Demon's Dagger (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_demons_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4781-demons-dagger"
+  },
+  {
+    "id": 4789,
+    "name": "Chakram (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_chakram_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4789-chakram"
+  },
+  {
+    "id": 4790,
+    "name": "Chakram (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_chakram_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4790-chakram"
+  },
+  {
+    "id": 4791,
+    "name": "Chakram (Rsk. Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_chakram_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4791-chakram"
+  },
+  {
+    "id": 4792,
+    "name": "Fisted Blade (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_fist_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4792-fisted-blade"
+  },
+  {
+    "id": 4793,
+    "name": "Fisted Blade (Rsk. Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_fist_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4793-fisted-blade"
+  },
+  {
+    "id": 4794,
+    "name": "Fisted Blade (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_fist_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4794-fisted-blade"
+  },
+  {
+    "id": 4795,
+    "name": "Great Pata (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_great_pata_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4795-great-pata"
+  },
+  {
+    "id": 4796,
+    "name": "Great Pata (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_great_pata_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4796-great-pata"
+  },
+  {
+    "id": 4797,
+    "name": "Great Pata (Rsk. Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_great_pata_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4797-great-pata"
+  },
+  {
+    "id": 4798,
+    "name": "Knuckle Duster (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_knuckle_dust_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4798-knuckle-duster"
+  },
+  {
+    "id": 4799,
+    "name": "Knuckle Duster (Rsk. Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_knuckle_dust_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4799-knuckle-duster"
+  },
+  {
+    "id": 4800,
+    "name": "Knuckle Duster (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_knuckle_dust_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4800-knuckle-duster"
+  },
+  {
+    "id": 4801,
+    "name": "Arthro Nail (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_arthro_nail_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4801-arthro-nail"
+  },
+  {
+    "id": 4802,
+    "name": "Arthro Nail (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_arthro_nail_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4802-arthro-nail"
+  },
+  {
+    "id": 4803,
+    "name": "Arthro Nail (Rsk. Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_arthro_nail_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4803-arthro-nail"
+  },
+  {
+    "id": 4804,
+    "name": "Bellion Cestus (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bellion_cestus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4804-bellion-cestus"
+  },
+  {
+    "id": 4805,
+    "name": "Bellion Cestus (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bellion_cestus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4805-bellion-cestus"
+  },
+  {
+    "id": 4806,
+    "name": "Bellion Cestus (Rsk. Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bellion_cestus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4806-bellion-cestus"
+  },
+  {
+    "id": 4810,
+    "name": "Crystallized Ice Bow (Guidance)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystallized_ice_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4810-crystallized-ice-bow"
+  },
+  {
+    "id": 4811,
+    "name": "Crystallized Ice Bow (Cheap Shot)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystallized_ice_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4811-crystallized-ice-bow"
+  },
+  {
+    "id": 4812,
+    "name": "Crystallized Ice Bow (Quick Recovery)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystallized_ice_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4812-crystallized-ice-bow"
+  },
+  {
+    "id": 4813,
+    "name": "Elemental Bow (Guidance)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_elemental_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4813-elemental-bow"
+  },
+  {
+    "id": 4814,
+    "name": "Elemental Bow (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_elemental_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4814-elemental-bow"
+  },
+  {
+    "id": 4815,
+    "name": "Elemental Bow (Quick Recovery)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_elemental_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4815-elemental-bow"
+  },
+  {
+    "id": 4816,
+    "name": "Noble Elven Bow (Evasion)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_noble_elven_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4816-noble-elven-bow"
+  },
+  {
+    "id": 4817,
+    "name": "Noble Elven Bow (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_noble_elven_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4817-noble-elven-bow"
+  },
+  {
+    "id": 4818,
+    "name": "Noble Elven Bow (Cheap Shot)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_noble_elven_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4818-noble-elven-bow"
+  },
+  {
+    "id": 4819,
+    "name": "Akat Long Bow (Guidance)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_akat_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4819-akat-long-bow"
+  },
+  {
+    "id": 4820,
+    "name": "Akat Long Bow (Evasion)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_akat_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4820-akat-long-bow"
+  },
+  {
+    "id": 4821,
+    "name": "Akat Long Bow (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_akat_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4821-akat-long-bow"
+  },
+  {
+    "id": 4822,
+    "name": "Eminence Bow (Guidance)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_eminence_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4822-eminence-bow"
+  },
+  {
+    "id": 4823,
+    "name": "Eminence Bow (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_eminence_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4823-eminence-bow"
+  },
+  {
+    "id": 4824,
+    "name": "Eminence Bow (Cheap Shot)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_eminence_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4824-eminence-bow"
+  },
+  {
+    "id": 4825,
+    "name": "Dark Elven Long Bow (Guidance)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_dark_elven_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4825-dark-elven-long-bow"
+  },
+  {
+    "id": 4826,
+    "name": "Dark Elven Long Bow (Cheap Shot)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_dark_elven_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4826-dark-elven-long-bow"
+  },
+  {
+    "id": 4827,
+    "name": "Dark Elven Long Bow (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_dark_elven_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4827-dark-elven-long-bow"
+  },
+  {
+    "id": 4828,
+    "name": "Bow of Peril (Guidance)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hazard_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4828-bow-of-peril"
+  },
+  {
+    "id": 4829,
+    "name": "Bow of Peril (Quick Recovery)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hazard_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4829-bow-of-peril"
+  },
+  {
+    "id": 4830,
+    "name": "Bow of Peril (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hazard_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4830-bow-of-peril"
+  },
+  {
+    "id": 4834,
+    "name": "Scythe (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_scythe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4834-scythe"
+  },
+  {
+    "id": 4835,
+    "name": "Scythe (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_scythe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4835-scythe"
+  },
+  {
+    "id": 4836,
+    "name": "Scythe (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_scythe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4836-scythe"
+  },
+  {
+    "id": 4837,
+    "name": "Orcish Glaive (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_orcish_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4837-orcish-glaive"
+  },
+  {
+    "id": 4838,
+    "name": "Orcish Glaive (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_orcish_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4838-orcish-glaive"
+  },
+  {
+    "id": 4839,
+    "name": "Orcish Glaive (Towering Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_orcish_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4839-orcish-glaive"
+  },
+  {
+    "id": 4840,
+    "name": "Body Slasher (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_body_slasher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4840-body-slasher"
+  },
+  {
+    "id": 4841,
+    "name": "Body Slasher (Towering Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_body_slasher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4841-body-slasher"
+  },
+  {
+    "id": 4842,
+    "name": "Body Slasher (Wide Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_body_slasher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4842-body-slasher"
+  },
+  {
+    "id": 4843,
+    "name": "Bec de Corbin (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_bech_de_corbin_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4843-bec-de-corbin"
+  },
+  {
+    "id": 4844,
+    "name": "Bec de Corbin (Towering Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_bech_de_corbin_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4844-bec-de-corbin"
+  },
+  {
+    "id": 4845,
+    "name": "Bec de Corbin (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_bech_de_corbin_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4845-bec-de-corbin"
+  },
+  {
+    "id": 4846,
+    "name": "Scorpion (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_scorpion_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4846-scorpion"
+  },
+  {
+    "id": 4847,
+    "name": "Scorpion (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_scorpion_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4847-scorpion"
+  },
+  {
+    "id": 4848,
+    "name": "Scorpion (Towering Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_scorpion_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4848-scorpion"
+  },
+  {
+    "id": 4849,
+    "name": "Widow Maker (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_widow_maker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4849-widow-maker"
+  },
+  {
+    "id": 4850,
+    "name": "Widow Maker (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_widow_maker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4850-widow-maker"
+  },
+  {
+    "id": 4851,
+    "name": "Widow Maker (Wide Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_widow_maker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4851-widow-maker"
+  },
+  {
+    "id": 4852,
+    "name": "Orcish Poleaxe (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_orcish_poleaxe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4852-orcish-poleaxe"
+  },
+  {
+    "id": 4853,
+    "name": "Orcish Poleaxe (Towering Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_orcish_poleaxe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4853-orcish-poleaxe"
+  },
+  {
+    "id": 4854,
+    "name": "Orcish Poleaxe (Wide Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_orcish_poleaxe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4854-orcish-poleaxe"
+  },
+  {
+    "id": 4855,
+    "name": "Great Axe (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4855-great-axe"
+  },
+  {
+    "id": 4856,
+    "name": "Great Axe (Critical Stun)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4856-great-axe"
+  },
+  {
+    "id": 4857,
+    "name": "Great Axe (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4857-great-axe"
+  },
+  {
+    "id": 4858,
+    "name": "Lance (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_lancia_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4858-lance"
+  },
+  {
+    "id": 4859,
+    "name": "Lance (Critical Stun)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_lancia_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4859-lance"
+  },
+  {
+    "id": 4860,
+    "name": "Lance (Towering Blow)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_lancia_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4860-lance"
+  },
+  {
+    "id": 4864,
+    "name": "Heavy Doom Hammer (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heavy_doom_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4864-heavy-doom-hammer"
+  },
+  {
+    "id": 4865,
+    "name": "Heavy Doom Hammer (Mental Shield)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heavy_doom_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4865-heavy-doom-hammer"
+  },
+  {
+    "id": 4866,
+    "name": "Heavy Doom Hammer (Magic Hold)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heavy_doom_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4866-heavy-doom-hammer"
+  },
+  {
+    "id": 4867,
+    "name": "Crystal Staff (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystal_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4867-crystal-staff"
+  },
+  {
+    "id": 4868,
+    "name": "Crystal Staff (Mana Up)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystal_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4868-crystal-staff"
+  },
+  {
+    "id": 4869,
+    "name": "Crystal Staff (Blessed Body)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystal_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4869-crystal-staff"
+  },
+  {
+    "id": 4870,
+    "name": "Heavy Doom Axe (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heavy_doom_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4870-heavy-doom-axe"
+  },
+  {
+    "id": 4871,
+    "name": "Heavy Doom Axe (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heavy_doom_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4871-heavy-doom-axe"
+  },
+  {
+    "id": 4872,
+    "name": "Heavy Doom Axe (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heavy_doom_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4872-heavy-doom-axe"
+  },
+  {
+    "id": 4873,
+    "name": "Cursed Staff (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_cursed_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4873-cursed-staff"
+  },
+  {
+    "id": 4874,
+    "name": "Cursed Staff (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_cursed_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4874-cursed-staff"
+  },
+  {
+    "id": 4875,
+    "name": "Cursed Staff (Magic Weakness)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_cursed_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4875-cursed-staff"
+  },
+  {
+    "id": 4876,
+    "name": "Paradia Staff (Magic Regeneration)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paradia_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4876-paradia-staff"
+  },
+  {
+    "id": 4877,
+    "name": "Paradia Staff (Mental Shield)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paradia_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4877-paradia-staff"
+  },
+  {
+    "id": 4878,
+    "name": "Paradia Staff (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paradia_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4878-paradia-staff"
+  },
+  {
+    "id": 4879,
+    "name": "Pa'agrian Hammer (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paagrio_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4879-paagrian-hammer"
+  },
+  {
+    "id": 4880,
+    "name": "Pa'agrian Hammer (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paagrio_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4880-paagrian-hammer"
+  },
+  {
+    "id": 4881,
+    "name": "Pa'agrian Hammer (Magic Weakness)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paagrio_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4881-paagrian-hammer"
+  },
+  {
+    "id": 4882,
+    "name": "Sage's Staff (Magic Hold)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sages_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4882-sages-staff"
+  },
+  {
+    "id": 4883,
+    "name": "Sage's Staff (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sages_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4883-sages-staff"
+  },
+  {
+    "id": 4884,
+    "name": "Sage's Staff (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sages_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4884-sages-staff"
+  },
+  {
+    "id": 4885,
+    "name": "Pa'agrian Axe (Mana Up)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paagrio_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4885-paagrian-axe"
+  },
+  {
+    "id": 4886,
+    "name": "Pa'agrian Axe (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paagrio_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4886-paagrian-axe"
+  },
+  {
+    "id": 4887,
+    "name": "Pa'agrian Axe (Magic Chaos)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_paagrio_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4887-paagrian-axe"
+  },
+  {
+    "id": 4888,
+    "name": "Deadman's Staff (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_deadmans_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4888-deadmans-staff"
+  },
+  {
+    "id": 4889,
+    "name": "Deadman's Staff (Mental Shield)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_deadmans_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4889-deadmans-staff"
+  },
+  {
+    "id": 4890,
+    "name": "Deadman's Staff (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_deadmans_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4890-deadmans-staff"
+  },
+  {
+    "id": 4891,
+    "name": "Ghoul's Staff (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_ghouls_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4891-ghouls-staff"
+  },
+  {
+    "id": 4892,
+    "name": "Ghoul's Staff (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_ghouls_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4892-ghouls-staff"
+  },
+  {
+    "id": 4893,
+    "name": "Ghoul's Staff (Blessed Body)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_ghouls_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4893-ghouls-staff"
+  },
+  {
+    "id": 4894,
+    "name": "Demon's Staff (Magic Poison)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_demons_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4894-demons-staff"
+  },
+  {
+    "id": 4895,
+    "name": "Demon's Staff (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_demons_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4895-demons-staff"
+  },
+  {
+    "id": 4896,
+    "name": "Demon's Staff (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_demons_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4896-demons-staff"
+  },
+  {
+    "id": 4897,
+    "name": "Sprite's Staff (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sprites_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4897-sprites-staff"
+  },
+  {
+    "id": 4898,
+    "name": "Sprite's Staff (Mental Shield)",
+    "grade": "B",
+    "icon": "icons-mw/sprite_s_staff_magicmshield.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4898-sprites-staff"
+  },
+  {
+    "id": 4899,
+    "name": "Sprite's Staff (Empower)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sprites_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4899-sprites-staff"
+  },
+  {
+    "id": 4900,
+    "name": "Staff of Evil Spirits (Magic Focus)",
+    "grade": "B",
+    "icon": "icons-mw/staff_of_evil_sprit_magicfocus.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4900-staff-of-evil-spirits"
+  },
+  {
+    "id": 4901,
+    "name": "Staff of Evil Spirits (Blessed Body)",
+    "grade": "B",
+    "icon": "icons-mw/staff_of_evil_sprit_magicblessthebody.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4901-staff-of-evil-spirits"
+  },
+  {
+    "id": 4902,
+    "name": "Staff of Evil Spirits (Empower)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_staff_of_evil_sprit_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/4902-staff-of-evil-spirits"
+  },
+  {
+    "id": 5596,
+    "name": "Dasparion's Staff (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dasparions_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5596-dasparions-staff"
+  },
+  {
+    "id": 5597,
+    "name": "Dasparion's Staff (Conversion)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dasparions_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5597-dasparions-staff"
+  },
+  {
+    "id": 5598,
+    "name": "Dasparion's Staff (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dasparions_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5598-dasparions-staff"
+  },
+  {
+    "id": 5599,
+    "name": "Meteor Shower (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_meteor_shower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5599-meteor-shower"
+  },
+  {
+    "id": 5600,
+    "name": "Meteor Shower (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_meteor_shower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5600-meteor-shower"
+  },
+  {
+    "id": 5601,
+    "name": "Meteor Shower (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_meteor_shower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5601-meteor-shower"
+  },
+  {
+    "id": 5602,
+    "name": "Elysian (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elysian_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5602-elysian"
+  },
+  {
+    "id": 5603,
+    "name": "Elysian (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elysian_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5603-elysian"
+  },
+  {
+    "id": 5604,
+    "name": "Elysian (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elysian_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5604-elysian"
+  },
+  {
+    "id": 5605,
+    "name": "Branch of the Mother Tree (Conversion)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_worldtrees_branch_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5605-branch-of-the-mother-tree"
+  },
+  {
+    "id": 5606,
+    "name": "Branch of the Mother Tree (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_worldtrees_branch_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5606-branch-of-the-mother-tree"
+  },
+  {
+    "id": 5607,
+    "name": "Branch of the Mother Tree (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_worldtrees_branch_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5607-branch-of-the-mother-tree"
+  },
+  {
+    "id": 5608,
+    "name": "Carnage Bow (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_carnium_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5608-carnage-bow"
+  },
+  {
+    "id": 5609,
+    "name": "Carnage Bow (Critical Bleed)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_carnium_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5609-carnage-bow"
+  },
+  {
+    "id": 5610,
+    "name": "Carnage Bow (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_carnium_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5610-carnage-bow"
+  },
+  {
+    "id": 5611,
+    "name": "Soul Bow (Cheap Shot)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5611-soul-bow"
+  },
+  {
+    "id": 5612,
+    "name": "Soul Bow (Quick Recovery)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5612-soul-bow"
+  },
+  {
+    "id": 5613,
+    "name": "Soul Bow (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5613-soul-bow"
+  },
+  {
+    "id": 5614,
+    "name": "Bloody Orchid (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_bloody_orchid_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5614-bloody-orchid"
+  },
+  {
+    "id": 5615,
+    "name": "Bloody Orchid (Critical Damage)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_bloody_orchid_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5615-bloody-orchid"
+  },
+  {
+    "id": 5616,
+    "name": "Bloody Orchid (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_bloody_orchid_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5616-bloody-orchid"
+  },
+  {
+    "id": 5617,
+    "name": "Soul Separator (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_separator_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5617-soul-separator"
+  },
+  {
+    "id": 5618,
+    "name": "Soul Separator (Critical Damage)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_separator_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5618-soul-separator"
+  },
+  {
+    "id": 5619,
+    "name": "Soul Separator (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_separator_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5619-soul-separator"
+  },
+  {
+    "id": 5620,
+    "name": "Blood Tornado (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_blood_tornado_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5620-blood-tornado"
+  },
+  {
+    "id": 5621,
+    "name": "Blood Tornado (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_blood_tornado_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5621-blood-tornado"
+  },
+  {
+    "id": 5622,
+    "name": "Blood Tornado (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_blood_tornado_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5622-blood-tornado"
+  },
+  {
+    "id": 5623,
+    "name": "Dragon Grinder (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_grinder_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5623-dragon-grinder"
+  },
+  {
+    "id": 5624,
+    "name": "Dragon Grinder (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_grinder_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5624-dragon-grinder"
+  },
+  {
+    "id": 5625,
+    "name": "Dragon Grinder (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_grinder_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5625-dragon-grinder"
+  },
+  {
+    "id": 5626,
+    "name": "Halberd (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_halbard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5626-halberd"
+  },
+  {
+    "id": 5627,
+    "name": "Halberd (Critical Stun)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_halbard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5627-halberd"
+  },
+  {
+    "id": 5628,
+    "name": "Halberd (Wide Blow)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_halbard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5628-halberd"
+  },
+  {
+    "id": 5632,
+    "name": "Tallum Glaive (Guidance)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5632-tallum-glaive"
+  },
+  {
+    "id": 5633,
+    "name": "Tallum Glaive (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5633-tallum-glaive"
+  },
+  {
+    "id": 5634,
+    "name": "Tallum Glaive (Wide Blow)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5634-tallum-glaive"
+  },
+  {
+    "id": 5635,
+    "name": "Tallum Blade (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5635-tallum-blade"
+  },
+  {
+    "id": 5636,
+    "name": "Tallum Blade (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5636-tallum-blade"
+  },
+  {
+    "id": 5637,
+    "name": "Tallum Blade (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5637-tallum-blade"
+  },
+  {
+    "id": 5638,
+    "name": "Elemental Sword (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elemental_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5638-elemental-sword"
+  },
+  {
+    "id": 5639,
+    "name": "Elemental Sword (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elemental_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5639-elemental-sword"
+  },
+  {
+    "id": 5640,
+    "name": "Elemental Sword (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elemental_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5640-elemental-sword"
+  },
+  {
+    "id": 5641,
+    "name": "Sword of Miracles (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_miracle_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5641-sword-of-miracles"
+  },
+  {
+    "id": 5642,
+    "name": "Sword of Miracles (Magic Silence)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_miracle_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5642-sword-of-miracles"
+  },
+  {
+    "id": 5643,
+    "name": "Sword of Miracles (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_miracle_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5643-sword-of-miracles"
+  },
+  {
+    "id": 5644,
+    "name": "Dragon Slayer (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_slayer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5644-dragon-slayer"
+  },
+  {
+    "id": 5645,
+    "name": "Dragon Slayer (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_slayer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5645-dragon-slayer"
+  },
+  {
+    "id": 5646,
+    "name": "Dragon Slayer (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_slayer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5646-dragon-slayer"
+  },
+  {
+    "id": 5647,
+    "name": "Dark Legion's Edge (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dark_legions_edge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5647-dark-legions-edge"
+  },
+  {
+    "id": 5648,
+    "name": "Dark Legion's Edge (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dark_legions_edge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5648-dark-legions-edge"
+  },
+  {
+    "id": 5649,
+    "name": "Dark Legion's Edge (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dark_legions_edge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/5649-dark-legions-edge"
+  },
+  {
+    "id": 6307,
+    "name": "Sword of Limit (Guidance)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_limit_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6307-sword-of-limit"
+  },
+  {
+    "id": 6308,
+    "name": "Sword of Limit (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_limit_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6308-sword-of-limit"
+  },
+  {
+    "id": 6309,
+    "name": "Sword of Limit (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_limit_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6309-sword-of-limit"
+  },
+  {
+    "id": 6310,
+    "name": "Sword of Whispering Death (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_deathbreath_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6310-sword-of-whispering-death"
+  },
+  {
+    "id": 6311,
+    "name": "Sword of Whispering Death (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_deathbreath_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6311-sword-of-whispering-death"
+  },
+  {
+    "id": 6312,
+    "name": "Sword of Whispering Death (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_deathbreath_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6312-sword-of-whispering-death"
+  },
+  {
+    "id": 6313,
+    "name": "Homunkulus's Sword (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_homunkuluss_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6313-homunkuluss-sword"
+  },
+  {
+    "id": 6314,
+    "name": "Homunkulus's Sword (Conversion)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_homunkuluss_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6314-homunkuluss-sword"
+  },
+  {
+    "id": 6315,
+    "name": "Homunkulus's Sword (Magic Paralyze)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_homunkuluss_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6315-homunkuluss-sword"
+  },
+  {
+    "id": 6347,
+    "name": "Berserker Blade (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_berserker_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6347-berserker-blade"
+  },
+  {
+    "id": 6348,
+    "name": "Berserker Blade (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_berserker_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6348-berserker-blade"
+  },
+  {
+    "id": 6349,
+    "name": "Berserker Blade (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_berserker_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6349-berserker-blade"
+  },
+  {
+    "id": 6356,
+    "name": "Dark Elven Dagger (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_darkelven_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6356-dark-elven-dagger"
+  },
+  {
+    "id": 6357,
+    "name": "Stiletto (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stiletto_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6357-stiletto"
+  },
+  {
+    "id": 6358,
+    "name": "Crystal Dagger (Critical Damage)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_crystal_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6358-crystal-dagger"
+  },
+  {
+    "id": 6359,
+    "name": "Demon's Dagger (Critical Damage)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_demons_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/6359-demons-dagger"
+  },
+  {
+    "id": 7701,
+    "name": "Stick of Faith (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stick_of_faith_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7701-stick-of-faith"
+  },
+  {
+    "id": 7702,
+    "name": "Stick of Faith (Mana Up)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stick_of_faith_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7702-stick-of-faith"
+  },
+  {
+    "id": 7703,
+    "name": "Stick of Faith (Mental Shield)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stick_of_faith_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7703-stick-of-faith"
+  },
+  {
+    "id": 7704,
+    "name": "Stick of Eternity (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stick_of_eternity_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7704-stick-of-eternity"
+  },
+  {
+    "id": 7705,
+    "name": "Stick of Eternity (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stick_of_eternity_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7705-stick-of-eternity"
+  },
+  {
+    "id": 7706,
+    "name": "Stick of Eternity (Blessed Body)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_stick_of_eternity_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7706-stick-of-eternity"
+  },
+  {
+    "id": 7707,
+    "name": "Nirvana Axe (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_nirvana_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7707-nirvana-axe"
+  },
+  {
+    "id": 7708,
+    "name": "Nirvana Axe (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_nirvana_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7708-nirvana-axe"
+  },
+  {
+    "id": 7709,
+    "name": "Nirvana Axe (Magic Weakness)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_nirvana_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7709-nirvana-axe"
+  },
+  {
+    "id": 7710,
+    "name": "Club of Nature (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_club_of_nature_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7710-club-of-nature"
+  },
+  {
+    "id": 7711,
+    "name": "Club of Nature (Mental Shield)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_club_of_nature_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7711-club-of-nature"
+  },
+  {
+    "id": 7712,
+    "name": "Club of Nature (Magic Hold)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_club_of_nature_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7712-club-of-nature"
+  },
+  {
+    "id": 7713,
+    "name": "Mace of Underworld (Mana Up)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_mace_of_underworld_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7713-mace-of-underworld"
+  },
+  {
+    "id": 7714,
+    "name": "Mace of Underworld (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_mace_of_underworld_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7714-mace-of-underworld"
+  },
+  {
+    "id": 7715,
+    "name": "Mace of Underworld (Conversion)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_mace_of_underworld_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7715-mace-of-underworld"
+  },
+  {
+    "id": 7716,
+    "name": "Inferno Staff (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_inferno_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7716-inferno-staff"
+  },
+  {
+    "id": 7717,
+    "name": "Inferno Staff (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_inferno_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7717-inferno-staff"
+  },
+  {
+    "id": 7718,
+    "name": "Inferno Staff (Magic Paralyze)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_inferno_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7718-inferno-staff"
+  },
+  {
+    "id": 7719,
+    "name": "Poleaxe (Critical Stun)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_poleaxe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7719-poleaxe"
+  },
+  {
+    "id": 7720,
+    "name": "Poleaxe (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_poleaxe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7720-poleaxe"
+  },
+  {
+    "id": 7721,
+    "name": "Poleaxe (Wide Blow)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_poleaxe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7721-poleaxe"
+  },
+  {
+    "id": 7722,
+    "name": "Sword of Valhalla (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_valhalla_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7722-sword-of-valhalla"
+  },
+  {
+    "id": 7723,
+    "name": "Sword of Valhalla (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_valhalla_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7723-sword-of-valhalla"
+  },
+  {
+    "id": 7724,
+    "name": "Sword of Valhalla (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_valhalla_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7724-sword-of-valhalla"
+  },
+  {
+    "id": 7810,
+    "name": "Soulfire Dirk (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dagger_of_magicflame_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7810-soulfire-dirk"
+  },
+  {
+    "id": 7811,
+    "name": "Soulfire Dirk (Mana Up)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dagger_of_magicflame_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7811-soulfire-dirk"
+  },
+  {
+    "id": 7812,
+    "name": "Soulfire Dirk (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dagger_of_magicflame_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7812-soulfire-dirk"
+  },
+  {
+    "id": 7813,
+    "name": "Hell Knife (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hell_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7813-hell-knife"
+  },
+  {
+    "id": 7814,
+    "name": "Hell Knife (Mental Shield)",
+    "grade": "B",
+    "icon": "icons-mw/hell_knife_magicmshield.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7814-hell-knife"
+  },
+  {
+    "id": 7815,
+    "name": "Hell Knife (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hell_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/7815-hell-knife"
+  },
+  {
+    "id": 8102,
+    "name": "Pa'agrian Sword (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_paagrio_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8102-paagrian-sword"
+  },
+  {
+    "id": 8103,
+    "name": "Pa'agrian Sword (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_paagrio_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8103-paagrian-sword"
+  },
+  {
+    "id": 8104,
+    "name": "Pa'agrian Sword (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_paagrio_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8104-paagrian-sword"
+  },
+  {
+    "id": 8105,
+    "name": "Guardian Sword (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_guardians_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8105-guardian-sword"
+  },
+  {
+    "id": 8106,
+    "name": "Guardian Sword (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_guardians_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8106-guardian-sword"
+  },
+  {
+    "id": 8107,
+    "name": "Guardian Sword (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_guardians_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8107-guardian-sword"
+  },
+  {
+    "id": 8108,
+    "name": "Infernal Master (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_inferno_master_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8108-infernal-master"
+  },
+  {
+    "id": 8109,
+    "name": "Infernal Master (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_inferno_master_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8109-infernal-master"
+  },
+  {
+    "id": 8110,
+    "name": "Infernal Master (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_inferno_master_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8110-infernal-master"
+  },
+  {
+    "id": 8111,
+    "name": "Mysterious Sword (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_mystery_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8111-mysterious-sword"
+  },
+  {
+    "id": 8112,
+    "name": "Mysterious Sword (Conversion)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_mystery_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8112-mysterious-sword"
+  },
+  {
+    "id": 8113,
+    "name": "Mysterious Sword (Magic Weakness)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_mystery_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8113-mysterious-sword"
+  },
+  {
+    "id": 8114,
+    "name": "Ecliptic Sword (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_eclipse_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8114-ecliptic-sword"
+  },
+  {
+    "id": 8115,
+    "name": "Ecliptic Sword (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_eclipse_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8115-ecliptic-sword"
+  },
+  {
+    "id": 8116,
+    "name": "Ecliptic Sword (Magic Silence)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_sword_of_eclipse_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8116-ecliptic-sword"
+  },
+  {
+    "id": 8117,
+    "name": "Wizard's Tear (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_tears_of_wizard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8117-wizards-tear"
+  },
+  {
+    "id": 8118,
+    "name": "Wizard's Tear (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_tears_of_wizard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8118-wizards-tear"
+  },
+  {
+    "id": 8119,
+    "name": "Wizard's Tear (Conversion)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_tears_of_wizard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8119-wizards-tear"
+  },
+  {
+    "id": 8120,
+    "name": "Dwarven Hammer (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dwarven_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8120-dwarven-hammer"
+  },
+  {
+    "id": 8121,
+    "name": "Dwarven Hammer (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dwarven_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8121-dwarven-hammer"
+  },
+  {
+    "id": 8122,
+    "name": "Dwarven Hammer (Rsk. Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_dwarven_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8122-dwarven-hammer"
+  },
+  {
+    "id": 8123,
+    "name": "Karik Horn (Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_horn_of_karik_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8123-karik-horn"
+  },
+  {
+    "id": 8124,
+    "name": "Karik Horn (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_horn_of_karik_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8124-karik-horn"
+  },
+  {
+    "id": 8125,
+    "name": "Karik Horn (Rsk. Focus)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_horn_of_karik_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8125-karik-horn"
+  },
+  {
+    "id": 8126,
+    "name": "Destroyer Hammer (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hammer_of_destroyer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8126-destroyer-hammer"
+  },
+  {
+    "id": 8127,
+    "name": "Destroyer Hammer (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hammer_of_destroyer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8127-destroyer-hammer"
+  },
+  {
+    "id": 8128,
+    "name": "Destroyer Hammer (Rsk. Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hammer_of_destroyer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8128-destroyer-hammer"
+  },
+  {
+    "id": 8129,
+    "name": "Ice Storm Hammer (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_ice_storm_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8129-ice-storm-hammer"
+  },
+  {
+    "id": 8130,
+    "name": "Ice Storm Hammer (Rsk. Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_ice_storm_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8130-ice-storm-hammer"
+  },
+  {
+    "id": 8131,
+    "name": "Ice Storm Hammer (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_ice_storm_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8131-ice-storm-hammer"
+  },
+  {
+    "id": 8132,
+    "name": "Star Buster (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_star_buster_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8132-star-buster"
+  },
+  {
+    "id": 8133,
+    "name": "Star Buster (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_star_buster_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8133-star-buster"
+  },
+  {
+    "id": 8134,
+    "name": "Star Buster (Rsk. Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_star_buster_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8134-star-buster"
+  },
+  {
+    "id": 8135,
+    "name": "Doom Crusher (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_doom_crusher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8135-doom-crusher"
+  },
+  {
+    "id": 8136,
+    "name": "Doom Crusher (Rsk. Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_doom_crusher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8136-doom-crusher"
+  },
+  {
+    "id": 8137,
+    "name": "Doom Crusher (Rsk. Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_doom_crusher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8137-doom-crusher"
+  },
+  {
+    "id": 8138,
+    "name": "Ecliptic Axe (Conversion)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_eclipse_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8138-ecliptic-axe"
+  },
+  {
+    "id": 8139,
+    "name": "Ecliptic Axe (Empower)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_eclipse_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8139-ecliptic-axe"
+  },
+  {
+    "id": 8140,
+    "name": "Ecliptic Axe (Magic Hold)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_eclipse_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8140-ecliptic-axe"
+  },
+  {
+    "id": 8141,
+    "name": "Spell Breaker (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_spell_breaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8141-spell-breaker"
+  },
+  {
+    "id": 8142,
+    "name": "Spell Breaker (Mental Shield)",
+    "grade": "B",
+    "icon": "icons-mw/spell_breaker_magic_mental_shield.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8142-spell-breaker"
+  },
+  {
+    "id": 8143,
+    "name": "Spell Breaker (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_spell_breaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8143-spell-breaker"
+  },
+  {
+    "id": 8144,
+    "name": "Kaim Vanul's Bones (Mana Up)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bone_of_kaim_vanul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8144-kaim-vanuls-bones"
+  },
+  {
+    "id": 8145,
+    "name": "Kaim Vanul's Bones (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bone_of_kaim_vanul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8145-kaim-vanuls-bones"
+  },
+  {
+    "id": 8146,
+    "name": "Kaim Vanul's Bones (Conversion)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bone_of_kaim_vanul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8146-kaim-vanuls-bones"
+  },
+  {
+    "id": 8147,
+    "name": "Spiritual Eye (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_eye_of_soul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8147-spiritual-eye"
+  },
+  {
+    "id": 8148,
+    "name": "Spiritual Eye (Magic Poison)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_eye_of_soul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8148-spiritual-eye"
+  },
+  {
+    "id": 8149,
+    "name": "Spiritual Eye (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_eye_of_soul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8149-spiritual-eye"
+  },
+  {
+    "id": 8150,
+    "name": "Flaming Dragon Skull (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_flame_head_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8150-flaming-dragon-skull"
+  },
+  {
+    "id": 8151,
+    "name": "Flaming Dragon Skull (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_flame_head_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8151-flaming-dragon-skull"
+  },
+  {
+    "id": 8152,
+    "name": "Flaming Dragon Skull (Magic Silence)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_flame_head_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8152-flaming-dragon-skull"
+  },
+  {
+    "id": 8788,
+    "name": "Sirra's Blade (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sirr_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8788-sirras-blade"
+  },
+  {
+    "id": 8789,
+    "name": "Sirra's Blade (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sirr_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8789-sirras-blade"
+  },
+  {
+    "id": 8790,
+    "name": "Sirra's Blade (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sirr_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8790-sirras-blade"
+  },
+  {
+    "id": 8791,
+    "name": "Sword of Ipos (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_ipos_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8791-sword-of-ipos"
+  },
+  {
+    "id": 8792,
+    "name": "Sword of Ipos (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_ipos_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8792-sword-of-ipos"
+  },
+  {
+    "id": 8793,
+    "name": "Sword of Ipos (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_ipos_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8793-sword-of-ipos"
+  },
+  {
+    "id": 8794,
+    "name": "Barakiel's Axe (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_barakiel_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8794-barakiels-axe"
+  },
+  {
+    "id": 8795,
+    "name": "Barakiel's Axe (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_barakiel_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8795-barakiels-axe"
+  },
+  {
+    "id": 8796,
+    "name": "Barakiel's Axe (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_barakiel_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8796-barakiels-axe"
+  },
+  {
+    "id": 8797,
+    "name": "Behemoth's Tuning Fork (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tuning_fork_of_behemoth_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8797-behemoths-tuning-fork"
+  },
+  {
+    "id": 8798,
+    "name": "Behemoth's Tuning Fork (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tuning_fork_of_behemoth_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8798-behemoths-tuning-fork"
+  },
+  {
+    "id": 8799,
+    "name": "Behemoth's Tuning Fork (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tuning_fork_of_behemoth_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8799-behemoths-tuning-fork"
+  },
+  {
+    "id": 8800,
+    "name": "Naga Storm (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_naga_storm_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8800-naga-storm"
+  },
+  {
+    "id": 8801,
+    "name": "Naga Storm (Critical Damage)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_naga_storm_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8801-naga-storm"
+  },
+  {
+    "id": 8802,
+    "name": "Naga Storm (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_naga_storm_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8802-naga-storm"
+  },
+  {
+    "id": 8803,
+    "name": "Tiphon's Spear (Critical Stun)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tiphon_spear_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8803-tiphons-spear"
+  },
+  {
+    "id": 8804,
+    "name": "Tiphon's Spear (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tiphon_spear_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8804-tiphons-spear"
+  },
+  {
+    "id": 8805,
+    "name": "Tiphon's Spear (Wild Blow)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tiphon_spear_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8805-tiphons-spear"
+  },
+  {
+    "id": 8806,
+    "name": "Shyeed's Bow (Cheap Shot)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_shyid_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8806-shyeeds-bow"
+  },
+  {
+    "id": 8807,
+    "name": "Shyeed's Bow (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_shyid_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8807-shyeeds-bow"
+  },
+  {
+    "id": 8808,
+    "name": "Shyeed's Bow (Quick Recovery)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_shyid_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8808-shyeeds-bow"
+  },
+  {
+    "id": 8809,
+    "name": "Sobekk's Hurricane (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sobekk_hurricane_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8809-sobekks-hurricane"
+  },
+  {
+    "id": 8810,
+    "name": "Sobekk's Hurricane (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sobekk_hurricane_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8810-sobekks-hurricane"
+  },
+  {
+    "id": 8811,
+    "name": "Sobekk's Hurricane (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sobekk_hurricane_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8811-sobekks-hurricane"
+  },
+  {
+    "id": 8812,
+    "name": "Themis' Tongue (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tongue_of_themis_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8812-themis-tongue"
+  },
+  {
+    "id": 8813,
+    "name": "Themis' Tongue (Mental Shield)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tongue_of_themis_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8813-themis-tongue"
+  },
+  {
+    "id": 8814,
+    "name": "Themis' Tongue (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tongue_of_themis_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8814-themis-tongue"
+  },
+  {
+    "id": 8815,
+    "name": "Cabrio's Hand (Conversion)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hand_of_cabrio_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8815-cabrios-hand"
+  },
+  {
+    "id": 8816,
+    "name": "Cabrio's Hand (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hand_of_cabrio_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8816-cabrios-hand"
+  },
+  {
+    "id": 8817,
+    "name": "Cabrio's Hand (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hand_of_cabrio_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8817-cabrios-hand"
+  },
+  {
+    "id": 8818,
+    "name": "Daimon Crystal (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_crystal_of_deamon_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8818-daimon-crystal"
+  },
+  {
+    "id": 8819,
+    "name": "Daimon Crystal (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_crystal_of_deamon_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8819-daimon-crystal"
+  },
+  {
+    "id": 8820,
+    "name": "Daimon Crystal (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_crystal_of_deamon_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/8820-daimon-crystal"
+  },
+  {
+    "id": 10871,
+    "name": "Great Sword - Lightning (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10871-great-sword-lightning"
+  },
+  {
+    "id": 10872,
+    "name": "Great Sword - Lightning (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10872-great-sword-lightning"
+  },
+  {
+    "id": 10873,
+    "name": "Great Sword - Lightning (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10873-great-sword-lightning"
+  },
+  {
+    "id": 10875,
+    "name": "Great Axe - Thunder (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10875-great-axe-thunder"
+  },
+  {
+    "id": 10876,
+    "name": "Great Axe - Thunder (Critical Stun)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10876-great-axe-thunder"
+  },
+  {
+    "id": 10877,
+    "name": "Great Axe - Thunder (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_great_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10877-great-axe-thunder"
+  },
+  {
+    "id": 10887,
+    "name": "Dark Elven Long Bow - Concentration (Guidance)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_dark_elven_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10887-dark-elven-long-bow-concentration"
+  },
+  {
+    "id": 10888,
+    "name": "Dark Elven Long Bow - Concentration (Cheap Shot)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_dark_elven_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10888-dark-elven-long-bow-concentration"
+  },
+  {
+    "id": 10889,
+    "name": "Dark Elven Long Bow - Concentration (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_dark_elven_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10889-dark-elven-long-bow-concentration"
+  },
+  {
+    "id": 10894,
+    "name": "Sword of MasterWork (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_valhalla_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10894-sword-of-masterwork"
+  },
+  {
+    "id": 10895,
+    "name": "Sword of MasterWork (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_valhalla_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10895-sword-of-masterwork"
+  },
+  {
+    "id": 10896,
+    "name": "Sword of MasterWork (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_valhalla_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10896-sword-of-masterwork"
+  },
+  {
+    "id": 10899,
+    "name": "Spell Breaker - Hail (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_spell_breaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10899-spell-breaker-hail"
+  },
+  {
+    "id": 10900,
+    "name": "Spell Breaker - Hail (Mental Shield)",
+    "grade": "B",
+    "icon": "icons-mw/spell_breaker_magic_mental_shield.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10900-spell-breaker-hail"
+  },
+  {
+    "id": 10901,
+    "name": "Spell Breaker - Hail (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_spell_breaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10901-spell-breaker-hail"
+  },
+  {
+    "id": 10903,
+    "name": "Arthro Nail - Destruction (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_arthro_nail_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10903-arthro-nail-destruction"
+  },
+  {
+    "id": 10904,
+    "name": "Arthro Nail - Destruction (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_arthro_nail_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10904-arthro-nail-destruction"
+  },
+  {
+    "id": 10905,
+    "name": "Arthro Nail - Destruction (Rsk. Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_arthro_nail_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10905-arthro-nail-destruction"
+  },
+  {
+    "id": 10907,
+    "name": "Ice Storm Hammer - Lightning (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_ice_storm_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10907-ice-storm-hammer-lightning"
+  },
+  {
+    "id": 10908,
+    "name": "Ice Storm Hammer - Lightning (Rsk. Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_ice_storm_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10908-ice-storm-hammer-lightning"
+  },
+  {
+    "id": 10909,
+    "name": "Ice Storm Hammer - Lightning (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_ice_storm_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10909-ice-storm-hammer-lightning"
+  },
+  {
+    "id": 10917,
+    "name": "Sprite's Staff - Hail (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sprites_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10917-sprites-staff-hail"
+  },
+  {
+    "id": 10918,
+    "name": "Sprite's Staff - Hail (Mental Shield)",
+    "grade": "B",
+    "icon": "icons-mw/sprite_s_staff_magicmshield.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10918-sprites-staff-hail"
+  },
+  {
+    "id": 10919,
+    "name": "Sprite's Staff - Hail (Empower)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sprites_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10919-sprites-staff-hail"
+  },
+  {
+    "id": 10927,
+    "name": "Kris - Confusion (Evasion)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kris_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10927-kris-confusion"
+  },
+  {
+    "id": 10928,
+    "name": "Kris - Confusion (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kris_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10928-kris-confusion"
+  },
+  {
+    "id": 10929,
+    "name": "Kris - Confusion (Critical Damage)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kris_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10929-kris-confusion"
+  },
+  {
+    "id": 10931,
+    "name": "Keshanberk - Destruction (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kshanberk_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10931-keshanberk-destruction"
+  },
+  {
+    "id": 10932,
+    "name": "Keshanberk - Destruction (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kshanberk_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10932-keshanberk-destruction"
+  },
+  {
+    "id": 10933,
+    "name": "Keshanberk - Destruction (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_kshanberk_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10933-keshanberk-destruction"
+  },
+  {
+    "id": 10939,
+    "name": "Heavy War Axe - Earth (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_heavy_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10939-heavy-war-axe-earth"
+  },
+  {
+    "id": 10940,
+    "name": "Heavy War Axe - Earth (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_heavy_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10940-heavy-war-axe-earth"
+  },
+  {
+    "id": 10941,
+    "name": "Heavy War Axe - Earth (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_heavy_war_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10941-heavy-war-axe-earth"
+  },
+  {
+    "id": 10943,
+    "name": "Hell Knife - Confusion (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hell_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10943-hell-knife-confusion"
+  },
+  {
+    "id": 10944,
+    "name": "Hell Knife - Confusion (Mental Shield)",
+    "grade": "B",
+    "icon": "icons-mw/hell_knife_magicmshield.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10944-hell-knife-confusion"
+  },
+  {
+    "id": 10945,
+    "name": "Hell Knife - Confusion (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hell_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10945-hell-knife-confusion"
+  },
+  {
+    "id": 10956,
+    "name": "Guardian Sword - Great Gale (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_guardians_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10956-guardian-sword-great-gale"
+  },
+  {
+    "id": 10957,
+    "name": "Guardian Sword - Great Gale (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_guardians_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10957-guardian-sword-great-gale"
+  },
+  {
+    "id": 10958,
+    "name": "Guardian Sword - Great Gale (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_guardians_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10958-guardian-sword-great-gale"
+  },
+  {
+    "id": 10960,
+    "name": "Sword of Damascus - Earth (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_damascus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10960-sword-of-damascus-earth"
+  },
+  {
+    "id": 10961,
+    "name": "Sword of Damascus - Earth (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_damascus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10961-sword-of-damascus-earth"
+  },
+  {
+    "id": 10962,
+    "name": "Sword of Damascus - Earth (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_sword_of_damascus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10962-sword-of-damascus-earth"
+  },
+  {
+    "id": 10968,
+    "name": "Lance - Earth (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_lancia_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10968-lance-earth"
+  },
+  {
+    "id": 10969,
+    "name": "Lance - Earth (Critical Stun)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_lancia_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10969-lance-earth"
+  },
+  {
+    "id": 10970,
+    "name": "Lance - Earth (Towering Blow)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_lancia_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10970-lance-earth"
+  },
+  {
+    "id": 10972,
+    "name": "Bellion Cestus - Great Gale (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bellion_cestus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10972-bellion-cestus-great-gale"
+  },
+  {
+    "id": 10973,
+    "name": "Bellion Cestus - Great Gale (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bellion_cestus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10973-bellion-cestus-great-gale"
+  },
+  {
+    "id": 10974,
+    "name": "Bellion Cestus - Great Gale (Rsk. Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bellion_cestus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10974-bellion-cestus-great-gale"
+  },
+  {
+    "id": 10976,
+    "name": "Staff of Evil Spirits - Hail (Magic Focus)",
+    "grade": "B",
+    "icon": "icons-mw/staff_of_evil_sprit_magicfocus.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10976-staff-of-evil-spirits-hail"
+  },
+  {
+    "id": 10977,
+    "name": "Staff of Evil Spirits - Hail (Blessed Body)",
+    "grade": "B",
+    "icon": "icons-mw/staff_of_evil_sprit_magicblessthebody.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10977-staff-of-evil-spirits-hail"
+  },
+  {
+    "id": 10978,
+    "name": "Staff of Evil Spirits - Hail (Empower)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_staff_of_evil_sprit_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10978-staff-of-evil-spirits-hail"
+  },
+  {
+    "id": 10980,
+    "name": "Deadman's Glory - Landslide (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_deadmans_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10980-deadmans-glory-landslide"
+  },
+  {
+    "id": 10981,
+    "name": "Deadman's Glory - Landslide (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_deadmans_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10981-deadmans-glory-landslide"
+  },
+  {
+    "id": 10982,
+    "name": "Deadman's Glory - Landslide (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_deadmans_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10982-deadmans-glory-landslide"
+  },
+  {
+    "id": 10984,
+    "name": "Star Buster - Great Gale (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_star_buster_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10984-star-buster-great-gale"
+  },
+  {
+    "id": 10985,
+    "name": "Star Buster - Great Gale (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_star_buster_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10985-star-buster-great-gale"
+  },
+  {
+    "id": 10986,
+    "name": "Star Buster - Great Gale (Rsk. Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_star_buster_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10986-star-buster-great-gale"
+  },
+  {
+    "id": 10989,
+    "name": "Art of Battle Axe - Landslide (Health)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_art_of_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10989-art-of-battle-axe-landslide"
+  },
+  {
+    "id": 10990,
+    "name": "Art of Battle Axe - Landslide (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_art_of_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10990-art-of-battle-axe-landslide"
+  },
+  {
+    "id": 10991,
+    "name": "Art of Battle Axe - Landslide (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_art_of_battle_axe_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10991-art-of-battle-axe-landslide"
+  },
+  {
+    "id": 10993,
+    "name": "Demon's Dagger - Great Gale (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_demons_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10993-demons-dagger-great-gale"
+  },
+  {
+    "id": 10994,
+    "name": "Demon's Dagger - Great Gale (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_demons_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10994-demons-dagger-great-gale"
+  },
+  {
+    "id": 10996,
+    "name": "Demon's Dagger - Great Gale (Critical Damage)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_demons_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10996-demons-dagger-great-gale"
+  },
+  {
+    "id": 10998,
+    "name": "Kaim Vanul's Bones - Earth (Mana Up)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bone_of_kaim_vanul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10998-kaim-vanuls-bones-earth"
+  },
+  {
+    "id": 10999,
+    "name": "Kaim Vanul's Bones - Earth (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bone_of_kaim_vanul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/10999-kaim-vanuls-bones-earth"
+  },
+  {
+    "id": 11000,
+    "name": "Kaim Vanul's Bones - Earth (Conversion)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_bone_of_kaim_vanul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11000-kaim-vanuls-bones-earth"
+  },
+  {
+    "id": 11006,
+    "name": "Wizard's Tear - Cleverness (Acumen)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_tears_of_wizard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11006-wizards-tear-cleverness"
+  },
+  {
+    "id": 11007,
+    "name": "Wizard's Tear - Cleverness (Haste)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_tears_of_wizard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11007-wizards-tear-cleverness"
+  },
+  {
+    "id": 11008,
+    "name": "Wizard's Tear - Cleverness (Conversion)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_tears_of_wizard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11008-wizards-tear-cleverness"
+  },
+  {
+    "id": 11010,
+    "name": "Bow of Peril - Earth (Guidance)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hazard_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11010-bow-of-peril-earth"
+  },
+  {
+    "id": 11011,
+    "name": "Bow of Peril - Earth (Quick Recovery)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hazard_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11011-bow-of-peril-earth"
+  },
+  {
+    "id": 11012,
+    "name": "Bow of Peril - Earth (Focus)",
+    "grade": "B",
+    "icon": "icons-mw/weapon_hazard_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11012-bow-of-peril-earth"
+  },
+  {
+    "id": 11018,
+    "name": "Dasparion's Staff - Hail (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dasparions_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11018-dasparions-staff-hail"
+  },
+  {
+    "id": 11019,
+    "name": "Dasparion's Staff - Hail (Conversion)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dasparions_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11019-dasparions-staff-hail"
+  },
+  {
+    "id": 11020,
+    "name": "Dasparion's Staff - Hail (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dasparions_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11020-dasparions-staff-hail"
+  },
+  {
+    "id": 11030,
+    "name": "Meteor Shower - Earth (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_meteor_shower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11030-meteor-shower-earth"
+  },
+  {
+    "id": 11031,
+    "name": "Meteor Shower - Earth (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_meteor_shower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11031-meteor-shower-earth"
+  },
+  {
+    "id": 11032,
+    "name": "Meteor Shower - Earth (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_meteor_shower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11032-meteor-shower-earth"
+  },
+  {
+    "id": 11034,
+    "name": "Blood Tornado - Destruction (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_blood_tornado_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11034-blood-tornado-destruction"
+  },
+  {
+    "id": 11035,
+    "name": "Blood Tornado - Destruction (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_blood_tornado_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11035-blood-tornado-destruction"
+  },
+  {
+    "id": 11036,
+    "name": "Blood Tornado - Destruction (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_blood_tornado_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11036-blood-tornado-destruction"
+  },
+  {
+    "id": 11038,
+    "name": "Bloody Orchid - Confusion (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_bloody_orchid_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11038-bloody-orchid-confusion"
+  },
+  {
+    "id": 11039,
+    "name": "Bloody Orchid - Confusion (Critical Damage)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_bloody_orchid_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11039-bloody-orchid-confusion"
+  },
+  {
+    "id": 11040,
+    "name": "Bloody Orchid - Confusion (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_bloody_orchid_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11040-bloody-orchid-confusion"
+  },
+  {
+    "id": 11042,
+    "name": "Elemental Sword - Cleverness (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elemental_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11042-elemental-sword-cleverness"
+  },
+  {
+    "id": 11043,
+    "name": "Elemental Sword - Cleverness (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elemental_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11043-elemental-sword-cleverness"
+  },
+  {
+    "id": 11044,
+    "name": "Elemental Sword - Cleverness (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elemental_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11044-elemental-sword-cleverness"
+  },
+  {
+    "id": 11046,
+    "name": "Spiritual Eye - Earth (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_eye_of_soul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11046-spiritual-eye-earth"
+  },
+  {
+    "id": 11047,
+    "name": "Spiritual Eye - Earth (Magic Poison)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_eye_of_soul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11047-spiritual-eye-earth"
+  },
+  {
+    "id": 11048,
+    "name": "Spiritual Eye - Earth (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_eye_of_soul_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11048-spiritual-eye-earth"
+  },
+  {
+    "id": 11050,
+    "name": "Infernal Master - Lightning (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_inferno_master_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11050-infernal-master-lightning"
+  },
+  {
+    "id": 11051,
+    "name": "Infernal Master - Lightning (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_inferno_master_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11051-infernal-master-lightning"
+  },
+  {
+    "id": 11052,
+    "name": "Infernal Master - Lightning (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_inferno_master_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11052-infernal-master-lightning"
+  },
+  {
+    "id": 11054,
+    "name": "Carnage Bow - Great Gale (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_carnium_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11054-carnage-bow-great-gale"
+  },
+  {
+    "id": 11055,
+    "name": "Carnage Bow - Great Gale (Critical Bleed)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_carnium_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11055-carnage-bow-great-gale"
+  },
+  {
+    "id": 11056,
+    "name": "Carnage Bow - Great Gale (Mana Up)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_carnium_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11056-carnage-bow-great-gale"
+  },
+  {
+    "id": 11059,
+    "name": "Tallum Blade - Destruction (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11059-tallum-blade-destruction"
+  },
+  {
+    "id": 11060,
+    "name": "Tallum Blade - Destruction (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11060-tallum-blade-destruction"
+  },
+  {
+    "id": 11061,
+    "name": "Tallum Blade - Destruction (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_blade_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11061-tallum-blade-destruction"
+  },
+  {
+    "id": 11063,
+    "name": "Destroyer Hammer - Lightning (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hammer_of_destroyer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11063-destroyer-hammer-lightning"
+  },
+  {
+    "id": 11064,
+    "name": "Destroyer Hammer - Lightning (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hammer_of_destroyer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11064-destroyer-hammer-lightning"
+  },
+  {
+    "id": 11065,
+    "name": "Destroyer Hammer - Lightning (Rsk. Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_hammer_of_destroyer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11065-destroyer-hammer-lightning"
+  },
+  {
+    "id": 11071,
+    "name": "Halberd - Lightning (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_halbard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11071-halberd-lightning"
+  },
+  {
+    "id": 11072,
+    "name": "Halberd - Lightning (Critical Stun)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_halbard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11072-halberd-lightning"
+  },
+  {
+    "id": 11073,
+    "name": "Halberd - Lightning (Wide Blow)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_halbard_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11073-halberd-lightning"
+  },
+  {
+    "id": 11081,
+    "name": "Dark Legion's Edge - Thunder (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dark_legions_edge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11081-dark-legions-edge-thunder"
+  },
+  {
+    "id": 11082,
+    "name": "Dark Legion's Edge - Thunder (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dark_legions_edge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11082-dark-legions-edge-thunder"
+  },
+  {
+    "id": 11083,
+    "name": "Dark Legion's Edge - Thunder (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dark_legions_edge_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11083-dark-legions-edge-thunder"
+  },
+  {
+    "id": 11089,
+    "name": "Doom Crusher - Thunder (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_doom_crusher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11089-doom-crusher-thunder"
+  },
+  {
+    "id": 11090,
+    "name": "Doom Crusher - Thunder (Rsk. Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_doom_crusher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11090-doom-crusher-thunder"
+  },
+  {
+    "id": 11091,
+    "name": "Doom Crusher - Thunder (Rsk. Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_doom_crusher_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11091-doom-crusher-thunder"
+  },
+  {
+    "id": 11093,
+    "name": "Dragon Grinder - Earth (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_grinder_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11093-dragon-grinder-earth"
+  },
+  {
+    "id": 11094,
+    "name": "Dragon Grinder - Earth (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_grinder_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11094-dragon-grinder-earth"
+  },
+  {
+    "id": 11095,
+    "name": "Dragon Grinder - Earth (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_grinder_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11095-dragon-grinder-earth"
+  },
+  {
+    "id": 11097,
+    "name": "Dragon Slayer - Thunder (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_slayer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11097-dragon-slayer-thunder"
+  },
+  {
+    "id": 11098,
+    "name": "Dragon Slayer - Thunder (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_slayer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11098-dragon-slayer-thunder"
+  },
+  {
+    "id": 11099,
+    "name": "Dragon Slayer - Thunder (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_slayer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11099-dragon-slayer-thunder"
+  },
+  {
+    "id": 11101,
+    "name": "Flaming Dragon Skull - Wisdom (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_flame_head_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11101-flaming-dragon-skull-wisdom"
+  },
+  {
+    "id": 11102,
+    "name": "Flaming Dragon Skull - Wisdom (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_flame_head_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11102-flaming-dragon-skull-wisdom"
+  },
+  {
+    "id": 11103,
+    "name": "Flaming Dragon Skull - Wisdom (Magic Silence)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_dragon_flame_head_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11103-flaming-dragon-skull-wisdom"
+  },
+  {
+    "id": 11105,
+    "name": "Branch of the Mother Tree - Hail (Conversion)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_worldtrees_branch_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11105-branch-of-the-mother-tree-hail"
+  },
+  {
+    "id": 11106,
+    "name": "Branch of the Mother Tree - Hail (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_worldtrees_branch_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11106-branch-of-the-mother-tree-hail"
+  },
+  {
+    "id": 11107,
+    "name": "Branch of the Mother Tree - Hail (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_worldtrees_branch_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11107-branch-of-the-mother-tree-hail"
+  },
+  {
+    "id": 11109,
+    "name": "Sword of Miracles - Holy Spirit (Empower)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_miracle_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11109-sword-of-miracles-holy-spirit"
+  },
+  {
+    "id": 11110,
+    "name": "Sword of Miracles - Holy Spirit (Magic Silence)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_miracle_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11110-sword-of-miracles-holy-spirit"
+  },
+  {
+    "id": 11111,
+    "name": "Sword of Miracles - Holy Spirit (Acumen)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_sword_of_miracle_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11111-sword-of-miracles-holy-spirit"
+  },
+  {
+    "id": 11117,
+    "name": "Soul Separator - Thunder (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_separator_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11117-soul-separator-thunder"
+  },
+  {
+    "id": 11118,
+    "name": "Soul Separator - Thunder (Critical Damage)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_separator_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11118-soul-separator-thunder"
+  },
+  {
+    "id": 11119,
+    "name": "Soul Separator - Thunder (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_separator_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11119-soul-separator-thunder"
+  },
+  {
+    "id": 11121,
+    "name": "Elysian - Great Gale (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elysian_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11121-elysian-great-gale"
+  },
+  {
+    "id": 11122,
+    "name": "Elysian - Great Gale (Haste)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elysian_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11122-elysian-great-gale"
+  },
+  {
+    "id": 11123,
+    "name": "Elysian - Great Gale (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_elysian_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11123-elysian-great-gale"
+  },
+  {
+    "id": 11125,
+    "name": "Soul Bow - Clairvoyance (Cheap Shot)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11125-soul-bow-clairvoyance"
+  },
+  {
+    "id": 11126,
+    "name": "Soul Bow - Clairvoyance (Quick Recovery)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11126-soul-bow-clairvoyance"
+  },
+  {
+    "id": 11127,
+    "name": "Soul Bow - Clairvoyance (Focus)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_soul_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11127-soul-bow-clairvoyance"
+  },
+  {
+    "id": 11129,
+    "name": "Tallum Glaive - Earth (Guidance)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11129-tallum-glaive-earth"
+  },
+  {
+    "id": 11130,
+    "name": "Tallum Glaive - Earth (Health)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11130-tallum-glaive-earth"
+  },
+  {
+    "id": 11131,
+    "name": "Tallum Glaive - Earth (Wide Blow)",
+    "grade": "A",
+    "icon": "icons-mw/weapon_tallum_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/11131-tallum-glaive-earth"
+  },
+  {
+    "id": 33152,
+    "name": "Staff of Life (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_life_stick_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33152-staff-of-life"
+  },
+  {
+    "id": 33153,
+    "name": "Staff of Life (Conversion)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_life_stick_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33153-staff-of-life"
+  },
+  {
+    "id": 33154,
+    "name": "Staff of Life (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_life_stick_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33154-staff-of-life"
+  },
+  {
+    "id": 33155,
+    "name": "Ghost Staff (Empower)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_ghost_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33155-ghost-staff"
+  },
+  {
+    "id": 33156,
+    "name": "Ghost Staff (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_ghost_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33156-ghost-staff"
+  },
+  {
+    "id": 33157,
+    "name": "Ghost Staff (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_ghost_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33157-ghost-staff"
+  },
+  {
+    "id": 33158,
+    "name": "Bonebreaker (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_bonebreaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33158-bonebreaker"
+  },
+  {
+    "id": 33159,
+    "name": "Bonebreaker (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_bonebreaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33159-bonebreaker"
+  },
+  {
+    "id": 33160,
+    "name": "Bonebreaker (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_bonebreaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33160-bonebreaker"
+  },
+  {
+    "id": 33161,
+    "name": "Glaive (Wide Blow)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33161-glaive"
+  },
+  {
+    "id": 33162,
+    "name": "Glaive (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33162-glaive"
+  },
+  {
+    "id": 33163,
+    "name": "Glaive (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_glaive_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33163-glaive"
+  },
+  {
+    "id": 33164,
+    "name": "Elven Long Sword (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_elven_long_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33164-elven-long-sword"
+  },
+  {
+    "id": 33165,
+    "name": "Elven Long Sword (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_elven_long_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33165-elven-long-sword"
+  },
+  {
+    "id": 33166,
+    "name": "Elven Long Sword (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_elven_long_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33166-elven-long-sword"
+  },
+  {
+    "id": 33167,
+    "name": "Claymore (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_claymore_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33167-claymore"
+  },
+  {
+    "id": 33168,
+    "name": "Claymore (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_claymore_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33168-claymore"
+  },
+  {
+    "id": 33169,
+    "name": "Claymore (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_claymore_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33169-claymore"
+  },
+  {
+    "id": 33170,
+    "name": "Mithril Dagger (Critical Damage)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mithril_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33170-mithril-dagger"
+  },
+  {
+    "id": 33171,
+    "name": "Mithril Dagger (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mithril_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33171-mithril-dagger"
+  },
+  {
+    "id": 33172,
+    "name": "Mithril Dagger (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mithril_dagger_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33172-mithril-dagger"
+  },
+  {
+    "id": 33173,
+    "name": "Light Crossbow (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_cyclone_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33173-light-crossbow"
+  },
+  {
+    "id": 33174,
+    "name": "Light Crossbow (Cheap Shot)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_cyclone_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33174-light-crossbow"
+  },
+  {
+    "id": 33175,
+    "name": "Light Crossbow (Quick Recovery)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_cyclone_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33175-light-crossbow"
+  },
+  {
+    "id": 33176,
+    "name": "Scallop Jamadhr (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_scallop_jamadhr_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33176-scallop-jamadhr"
+  },
+  {
+    "id": 33177,
+    "name": "Scallop Jamadhr (Rsk. Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_scallop_jamadhr_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33177-scallop-jamadhr"
+  },
+  {
+    "id": 33178,
+    "name": "Scallop Jamadhr (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_scallop_jamadhr_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/33178-scallop-jamadhr"
+  },
+  {
+    "id": 38111,
+    "name": "Crimson Sword (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_crimson_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38111-crimson-sword"
+  },
+  {
+    "id": 38112,
+    "name": "Crimson Sword (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_crimson_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38112-crimson-sword"
+  },
+  {
+    "id": 38113,
+    "name": "Crimson Sword (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_crimson_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38113-crimson-sword"
+  },
+  {
+    "id": 38114,
+    "name": "Elven Sword (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_elven_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38114-elven-sword"
+  },
+  {
+    "id": 38115,
+    "name": "Elven Sword (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_elven_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38115-elven-sword"
+  },
+  {
+    "id": 38116,
+    "name": "Elven Sword (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_elven_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38116-elven-sword"
+  },
+  {
+    "id": 38117,
+    "name": "Sword of Revolution (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_sword_of_revolution_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38117-sword-of-revolution"
+  },
+  {
+    "id": 38118,
+    "name": "Sword of Revolution (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_sword_of_revolution_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38118-sword-of-revolution"
+  },
+  {
+    "id": 38119,
+    "name": "Sword of Revolution (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_sword_of_revolution_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38119-sword-of-revolution"
+  },
+  {
+    "id": 38120,
+    "name": "Two-Handed Sword (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_two_handed_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38120-two-handed-sword"
+  },
+  {
+    "id": 38121,
+    "name": "Two-Handed Sword (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_two_handed_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38121-two-handed-sword"
+  },
+  {
+    "id": 38122,
+    "name": "Two-Handed Sword (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_two_handed_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38122-two-handed-sword"
+  },
+  {
+    "id": 38123,
+    "name": "Titan Sword (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_giants_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38123-titan-sword"
+  },
+  {
+    "id": 38124,
+    "name": "Titan Sword (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_giants_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38124-titan-sword"
+  },
+  {
+    "id": 38125,
+    "name": "Titan Sword (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_giants_sword_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38125-titan-sword"
+  },
+  {
+    "id": 38126,
+    "name": "Gastraphetes (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_gastraphetes_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38126-gastraphetes"
+  },
+  {
+    "id": 38127,
+    "name": "Gastraphetes (Cheap Shot)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_gastraphetes_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38127-gastraphetes"
+  },
+  {
+    "id": 38128,
+    "name": "Gastraphetes (Quick Recovery)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_gastraphetes_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38128-gastraphetes"
+  },
+  {
+    "id": 38129,
+    "name": "Reinforced Long Bow (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_strengthening_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38129-reinforced-long-bow"
+  },
+  {
+    "id": 38130,
+    "name": "Reinforced Long Bow (Cheap Shot)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_strengthening_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38130-reinforced-long-bow"
+  },
+  {
+    "id": 38131,
+    "name": "Reinforced Long Bow (Quick Recovery)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_strengthening_long_bow_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38131-reinforced-long-bow"
+  },
+  {
+    "id": 38132,
+    "name": "Spiked Club (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_spike_club_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38132-spiked-club"
+  },
+  {
+    "id": 38133,
+    "name": "Spiked Club (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_spike_club_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38133-spiked-club"
+  },
+  {
+    "id": 38134,
+    "name": "Spiked Club (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_spike_club_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38134-spiked-club"
+  },
+  {
+    "id": 38135,
+    "name": "Skull Breaker (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_skull_breaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38135-skull-breaker"
+  },
+  {
+    "id": 38136,
+    "name": "Skull Breaker (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_skull_breaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38136-skull-breaker"
+  },
+  {
+    "id": 38137,
+    "name": "Skull Breaker (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_skull_breaker_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38137-skull-breaker"
+  },
+  {
+    "id": 38138,
+    "name": "Heavy Bone Club (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_heavy_bone_club_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38138-heavy-bone-club"
+  },
+  {
+    "id": 38139,
+    "name": "Heavy Bone Club (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_heavy_bone_club_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38139-heavy-bone-club"
+  },
+  {
+    "id": 38140,
+    "name": "Heavy Bone Club (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_heavy_bone_club_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38140-heavy-bone-club"
+  },
+  {
+    "id": 38141,
+    "name": "Morning Star (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_morning_star_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38141-morning-star"
+  },
+  {
+    "id": 38142,
+    "name": "Morning Star (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_morning_star_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38142-morning-star"
+  },
+  {
+    "id": 38143,
+    "name": "Morning Star (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_morning_star_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38143-morning-star"
+  },
+  {
+    "id": 38144,
+    "name": "Tarbar (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_tarbar_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38144-tarbar"
+  },
+  {
+    "id": 38145,
+    "name": "Tarbar (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_tarbar_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38145-tarbar"
+  },
+  {
+    "id": 38146,
+    "name": "Tarbar (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_tarbar_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38146-tarbar"
+  },
+  {
+    "id": 38147,
+    "name": "Titan Hammer (Rsk. Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_giants_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38147-titan-hammer"
+  },
+  {
+    "id": 38148,
+    "name": "Titan Hammer (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_giants_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38148-titan-hammer"
+  },
+  {
+    "id": 38149,
+    "name": "Titan Hammer (Rsk. Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_giants_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38149-titan-hammer"
+  },
+  {
+    "id": 38150,
+    "name": "Dwarven Pike (Wide Blow)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_dwarven_pike_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38150-dwarven-pike"
+  },
+  {
+    "id": 38151,
+    "name": "Dwarven Pike (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_dwarven_pike_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38151-dwarven-pike"
+  },
+  {
+    "id": 38152,
+    "name": "Dwarven Pike (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_dwarven_pike_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38152-dwarven-pike"
+  },
+  {
+    "id": 38153,
+    "name": "War Hammer (Wide Blow)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_war_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38153-war-hammer"
+  },
+  {
+    "id": 38154,
+    "name": "War Hammer (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_war_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38154-war-hammer"
+  },
+  {
+    "id": 38155,
+    "name": "War Hammer (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_war_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38155-war-hammer"
+  },
+  {
+    "id": 38156,
+    "name": "Winged Spear (Wide Blow)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_winged_spear_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38156-winged-spear"
+  },
+  {
+    "id": 38157,
+    "name": "Winged Spear (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_winged_spear_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38157-winged-spear"
+  },
+  {
+    "id": 38158,
+    "name": "Winged Spear (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_winged_spear_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38158-winged-spear"
+  },
+  {
+    "id": 38159,
+    "name": "War Pick (Wide Blow)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_hammer_in_flames_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38159-war-pick"
+  },
+  {
+    "id": 38160,
+    "name": "War Pick (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_hammer_in_flames_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38160-war-pick"
+  },
+  {
+    "id": 38161,
+    "name": "War Pick (Guidance)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_hammer_in_flames_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38161-war-pick"
+  },
+  {
+    "id": 38162,
+    "name": "Kukuri (Critical Damage)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_kukuri_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38162-kukuri"
+  },
+  {
+    "id": 38163,
+    "name": "Kukuri (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_kukuri_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38163-kukuri"
+  },
+  {
+    "id": 38164,
+    "name": "Kukuri (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_kukuri_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38164-kukuri"
+  },
+  {
+    "id": 38165,
+    "name": "Maingauche (Critical Damage)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_maingauche_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38165-maingauche"
+  },
+  {
+    "id": 38166,
+    "name": "Maingauche (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_maingauche_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38166-maingauche"
+  },
+  {
+    "id": 38167,
+    "name": "Maingauche (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_maingauche_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38167-maingauche"
+  },
+  {
+    "id": 38168,
+    "name": "Triple-Edged Jamadhr (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_triple-edged_jamadhr_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38168-triple-edged-jamadhr"
+  },
+  {
+    "id": 38169,
+    "name": "Triple-Edged Jamadhr (Rsk. Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_triple-edged_jamadhr_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38169-triple-edged-jamadhr"
+  },
+  {
+    "id": 38170,
+    "name": "Triple-Edged Jamadhr (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_triple-edged_jamadhr_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38170-triple-edged-jamadhr"
+  },
+  {
+    "id": 38171,
+    "name": "Bich'Hwa (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_bichhwa_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38171-bichhwa"
+  },
+  {
+    "id": 38172,
+    "name": "Bich'Hwa (Rsk. Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_bichhwa_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38172-bichhwa"
+  },
+  {
+    "id": 38173,
+    "name": "Bich'Hwa (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_bichhwa_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38173-bichhwa"
+  },
+  {
+    "id": 38174,
+    "name": "Priest Mace (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mace_of_priest_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38174-priest-mace"
+  },
+  {
+    "id": 38175,
+    "name": "Priest Mace (Conversion)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mace_of_priest_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38175-priest-mace"
+  },
+  {
+    "id": 38176,
+    "name": "Priest Mace (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mace_of_priest_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38176-priest-mace"
+  },
+  {
+    "id": 38177,
+    "name": "Staff of Magic (Empower)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_staff_of_magicpower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38177-staff-of-magic"
+  },
+  {
+    "id": 38178,
+    "name": "Staff of Magic (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_staff_of_magicpower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38178-staff-of-magic"
+  },
+  {
+    "id": 38179,
+    "name": "Staff of Magic (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_staff_of_magicpower_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38179-staff-of-magic"
+  },
+  {
+    "id": 38180,
+    "name": "Goat Head Staff (Empower)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_goathead_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38180-goat-head-staff"
+  },
+  {
+    "id": 38181,
+    "name": "Goat Head Staff (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_goathead_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38181-goat-head-staff"
+  },
+  {
+    "id": 38182,
+    "name": "Goat Head Staff (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_goathead_staff_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38182-goat-head-staff"
+  },
+  {
+    "id": 38183,
+    "name": "Atuba Hammer (Empower)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_atuba_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38183-atuba-hammer"
+  },
+  {
+    "id": 38184,
+    "name": "Atuba Hammer (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_atuba_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38184-atuba-hammer"
+  },
+  {
+    "id": 38185,
+    "name": "Atuba Hammer (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_atuba_hammer_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38185-atuba-hammer"
+  },
+  {
+    "id": 38186,
+    "name": "Atuba Mace (Empower)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_atuba_mace_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38186-atuba-mace"
+  },
+  {
+    "id": 38187,
+    "name": "Atuba Mace (Health)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_atuba_mace_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38187-atuba-mace"
+  },
+  {
+    "id": 38188,
+    "name": "Atuba Mace (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_atuba_mace_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38188-atuba-mace"
+  },
+  {
+    "id": 38189,
+    "name": "Sword of Magic Fog (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_sword_of_magic_fog_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38189-sword-of-magic-fog"
+  },
+  {
+    "id": 38190,
+    "name": "Sword of Magic Fog (Conversion)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_sword_of_magic_fog_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38190-sword-of-magic-fog"
+  },
+  {
+    "id": 38191,
+    "name": "Sword of Magic Fog (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_sword_of_magic_fog_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38191-sword-of-magic-fog"
+  },
+  {
+    "id": 38192,
+    "name": "Dagger of Mana (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_dagger_of_mana_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38192-dagger-of-mana"
+  },
+  {
+    "id": 38193,
+    "name": "Dagger of Mana (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_dagger_of_mana_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38193-dagger-of-mana"
+  },
+  {
+    "id": 38194,
+    "name": "Dagger of Mana (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_dagger_of_mana_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38194-dagger-of-mana"
+  },
+  {
+    "id": 38195,
+    "name": "Conjurer's Knife (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_conjure_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38195-conjurers-knife"
+  },
+  {
+    "id": 38196,
+    "name": "Conjurer's Knife (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_conjure_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38196-conjurers-knife"
+  },
+  {
+    "id": 38197,
+    "name": "Conjurer's Knife (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_conjure_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38197-conjurers-knife"
+  },
+  {
+    "id": 38198,
+    "name": "Shilen Knife (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_knife_o__silenus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38198-shilen-knife"
+  },
+  {
+    "id": 38199,
+    "name": "Shilen Knife (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_knife_o__silenus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38199-shilen-knife"
+  },
+  {
+    "id": 38200,
+    "name": "Shilen Knife (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_knife_o__silenus_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38200-shilen-knife"
+  },
+  {
+    "id": 38201,
+    "name": "Sage's Blood (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_blood_of_saints_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38201-sages-blood"
+  },
+  {
+    "id": 38202,
+    "name": "Sage's Blood (Conversion)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_blood_of_saints_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38202-sages-blood"
+  },
+  {
+    "id": 38203,
+    "name": "Sage's Blood (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_blood_of_saints_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38203-sages-blood"
+  },
+  {
+    "id": 38204,
+    "name": "Tome of Blood (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_tome_of_blood_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38204-tome-of-blood"
+  },
+  {
+    "id": 38205,
+    "name": "Tome of Blood (Conversion)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_tome_of_blood_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38205-tome-of-blood"
+  },
+  {
+    "id": 38206,
+    "name": "Tome of Blood (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_tome_of_blood_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38206-tome-of-blood"
+  },
+  {
+    "id": 38207,
+    "name": "Crucifix of Blood (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_crucifix_of_blood_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38207-crucifix-of-blood"
+  },
+  {
+    "id": 38208,
+    "name": "Crucifix of Blood (Conversion)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_crucifix_of_blood_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38208-crucifix-of-blood"
+  },
+  {
+    "id": 38209,
+    "name": "Crucifix of Blood (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_crucifix_of_blood_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38209-crucifix-of-blood"
+  },
+  {
+    "id": 38210,
+    "name": "Demon Fangs (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_demon_fangs_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38210-demon-fangs"
+  },
+  {
+    "id": 38211,
+    "name": "Demon Fangs (Conversion)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_demon_fangs_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38211-demon-fangs"
+  },
+  {
+    "id": 38212,
+    "name": "Demon Fangs (Mana Up)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_demon_fangs_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38212-demon-fangs"
+  },
+  {
+    "id": 38278,
+    "name": "Horn of Glory (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_horn_of_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38278-horn-of-glory"
+  },
+  {
+    "id": 38279,
+    "name": "Horn of Glory (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_horn_of_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38279-horn-of-glory"
+  },
+  {
+    "id": 38280,
+    "name": "Horn of Glory (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_horn_of_glory_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38280-horn-of-glory"
+  },
+  {
+    "id": 38281,
+    "name": "Heathen's Book (Haste)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heathens_book_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38281-heathens-book"
+  },
+  {
+    "id": 38282,
+    "name": "Heathen's Book (Health)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heathens_book_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38282-heathens-book"
+  },
+  {
+    "id": 38283,
+    "name": "Heathen's Book (Acumen)",
+    "grade": "C",
+    "icon": "icons-mw/weapon_heathens_book_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38283-heathens-book"
+  },
+  {
+    "id": 38288,
+    "name": "Mystic Knife (Acumen)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mystic_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38288-mystic-knife"
+  },
+  {
+    "id": 38289,
+    "name": "Mystic Knife (Focus)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mystic_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38289-mystic-knife"
+  },
+  {
+    "id": 38290,
+    "name": "Mystic Knife (Haste)",
+    "grade": "D",
+    "icon": "icons-mw/weapon_mystic_knife_i01.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/lu4-gamma/item/38290-mystic-knife"
+  }
+]

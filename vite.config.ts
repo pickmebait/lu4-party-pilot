@@ -50,7 +50,13 @@ export default defineConfig({
      * скачанном файле — раз в несколько секунд, прямо во время работы.
      */
     watch: {
-      ignored: ['**/data/masterwork/monsters/**', '**/public/monsters/**'],
+      ignored: [
+        '**/data/masterwork/monsters/**',
+        '**/public/monsters/**',
+        '**/data/masterwork/items/raw/**',
+        '**/data/masterwork/items/parsed/**',
+        '**/data/masterwork/posts/raw/**',
+      ],
     },
   },
   build: {

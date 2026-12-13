@@ -29,6 +29,7 @@ data/masterwork/monsters/raw/
 data/masterwork/monsters/parsed/
 data/masterwork/items/raw/
 data/masterwork/items/parsed/
+data/masterwork/posts/raw/
 
 # Локальные макеты и скриншоты дизайна
 design-mockups/

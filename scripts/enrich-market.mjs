@@ -94,6 +94,26 @@ function readRareWeaponEffects() {
   return map
 }
 
+/** Текст эффекта SA со страницы варианта: убирает заголовки вида <Passive Effect>. */
+function cardEffectText(card) {
+  return clean(
+    String(card?.description ?? '')
+      .split(/\r?\n/)
+      .map((line) => line.replace(/<[^>]+>/g, ' '))
+      .join(' '),
+  )
+}
+
+/** Физ. и маг. атака со страницы предмета: «175 / 91». */
+function weaponAttackFromCard(card) {
+  const row = (card?.stats ?? []).find((stat) =>
+    /Физ\. Атк\.\s*\/\s*Маг\. Атк\./i.test(String(stat.name ?? '')),
+  )
+  const match = String(row?.value ?? '').match(/(\d+)\s*\/\s*(\d+)/)
+  if (!match) return null
+  return { atkPhys: Number(match[1]), atkMag: Number(match[2]) }
+}
+
 const rareWeaponEffects = readRareWeaponEffects()
 const saDescriptions = new Map()
 for (const weapon of weapons) {
@@ -1000,7 +1020,13 @@ function ensureSoulCrystalVariants() {
     for (const crystal of card.soulCrystals) {
       const id = Number(crystal.id)
       if (!Number.isFinite(id)) continue
+      const variantCard = parsedById.get(id)
       const effectName = clean(crystal.additional)
+      // Точное имя есть на странице варианта. Если её ещё не скачали,
+      // собираем по образцу masterwork: «Родитель Эффект».
+      const variantName =
+        clean(variantCard?.name) ||
+        `${parent.name} ${effectName || 'SA'}`.trim()
       const requirements = (crystal.requirements ?? [])
         .map((row) => ({
           id: row.id != null ? Number(row.id) : null,
@@ -1011,23 +1037,27 @@ function ensureSoulCrystalVariants() {
 
       crystals.push({
         id,
-        name: clean(crystal.name),
+        name: variantName,
         additional: effectName || null,
-        icon: localIcon(crystal.icon) ?? parent.icon,
-        url: crystal.url ?? null,
+        icon: localIcon(variantCard?.icon) ?? localIcon(crystal.icon) ?? parent.icon,
+        url: variantCard?.url ?? crystal.url ?? null,
         requirements,
       })
       variantIds.push(id)
 
+      const variantAttack = weaponAttackFromCard(variantCard)
       const effect = {
         name: effectName || 'SA',
-        description: saDescriptions.get(effectName) ?? '',
+        // Название и описание берём со страницы самого варианта: в базе
+        // masterwork оно точнее, чем собранное из названия родителя.
+        description:
+          cardEffectText(variantCard) || saDescriptions.get(effectName) || '',
       }
       const data = {
-        name: `${parent.name} (${effectName || 'SA'})`,
+        name: variantName,
         grade: parent.grade,
-        icon: localIcon(crystal.icon) ?? parent.icon,
-        url: crystal.url ?? null,
+        icon: localIcon(variantCard?.icon) ?? localIcon(crystal.icon) ?? parent.icon,
+        url: variantCard?.url ?? crystal.url ?? null,
         top: 'equipment',
         group: 'Оружие',
         sub: parent.sub ?? null,
@@ -1049,8 +1079,8 @@ function ensureSoulCrystalVariants() {
         saParent: parent.id,
         saEffect: effect,
         saRequires: requirements,
-        atkPhys: parent.atkPhys ?? null,
-        atkMag: parent.atkMag ?? null,
+        atkPhys: variantAttack?.atkPhys ?? parent.atkPhys ?? null,
+        atkMag: variantAttack?.atkMag ?? parent.atkMag ?? null,
         enchantBonuses: parent.enchantBonuses ?? null,
         rareEffect: parent.rareEffect ?? null,
       }

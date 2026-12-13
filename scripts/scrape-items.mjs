@@ -167,13 +167,47 @@ async function ensureBrowser() {
   console.log('  браузер перезапущен')
 }
 
+async function navigateViaPage(url) {
+  await page
+    .goto(url, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+    .catch(() => {})
+  for (let i = 0; i < 25; i += 1) {
+    const state = await page
+      .evaluate(() => ({
+        title: document.title,
+        text: document.body.innerText.slice(0, 400),
+      }))
+      .catch(() => ({ title: '', text: '' }))
+    const challenged =
+      state.title.includes('Preparing Answers') ||
+      state.text.includes('Preparing Answers') ||
+      state.text.includes('Anti-DDoS')
+    if (!challenged) {
+      const html = await page.content()
+      if (html.includes('item_title')) return html
+    }
+    await sleep(1500)
+  }
+  return null
+}
+
 async function fetchViaPage(url) {
   let lastError = ''
   for (let attempt = 1; attempt <= 8; attempt += 1) {
     try {
       const result = await page.evaluate(async (target) => {
-        const res = await fetch(target, { credentials: 'include' })
-        return { status: res.status, text: await res.text() }
+        // Если вики зависла, запрос не должен висеть вечно.
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), 30_000)
+        try {
+          const res = await fetch(target, {
+            credentials: 'include',
+            signal: controller.signal,
+          })
+          return { status: res.status, text: await res.text() }
+        } finally {
+          clearTimeout(timer)
+        }
       }, url)
       if (
         result.status === 200 &&
@@ -182,7 +216,20 @@ async function fetchViaPage(url) {
       ) {
         return result.text
       }
-      lastError = `HTTP ${result.status}, ${result.text.length} bytes`
+      // Антибот-заглушка не пропускает обычный fetch: она ждёт, пока её
+      // скрипт отработает в настоящей странице. Открываем адрес заново.
+      if (
+        result.status === 200 &&
+        (result.text.includes('Preparing Answers') ||
+          result.text.includes('Anti-DDoS'))
+      ) {
+        console.log('  антибот-заглушка, открываем страницу заново')
+        const html = await navigateViaPage(url)
+        if (html) return html
+        lastError = 'антибот-заглушка не снялась'
+      } else {
+        lastError = `HTTP ${result.status}, ${result.text.length} bytes`
+      }
     } catch (error) {
       lastError = error.message
     }

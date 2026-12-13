@@ -946,6 +946,26 @@
   vertical-align: 1px;
 }
 
+.mk-variant-mark {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 3px;
+  border: 1px solid #3a4356;
+  border-radius: 3px;
+  font: 700 7px/1.4 var(--mono);
+  vertical-align: 1px;
+}
+
+.mk-variant-mark.mk-sa-mark {
+  border-color: rgba(110, 160, 220, .45);
+  color: #8fc0ef;
+}
+
+.mk-variant-mark.mk-unid-mark {
+  border-color: rgba(141, 108, 255, .45);
+  color: #c5b6ff;
+}
+
 .mk-mini-grade {
   display: inline-block;
   margin-left: 4px;
@@ -1406,6 +1426,115 @@
 .mk-age-stale { color: #e0b35e; }
 .mk-age-archive { color: #ff8f8f; }
 .mk-age-none { color: #6f7a90; }
+
+/* ------------------------------------------------------- оружие с вариантами */
+
+.mk-weapon-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 1px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(42, 50, 68, .55);
+  overflow: hidden;
+}
+
+.mk-weapon-group {
+  min-width: 0;
+  background: var(--panel);
+}
+
+.mk-weapon-group > .mk-tile {
+  min-height: 50px;
+  background: var(--panel);
+}
+
+.mk-weapon-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 27px;
+  padding: 4px 10px;
+  border: 0;
+  border-top: 1px solid rgba(42, 50, 68, .55);
+  background: rgba(255, 255, 255, .012);
+  color: #7f8ba1;
+  font: inherit;
+  font-size: 9.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mk-weapon-toggle:hover {
+  background: rgba(212, 175, 55, .055);
+  color: var(--accent-2);
+}
+
+.mk-weapon-toggle b {
+  color: #b9c3d6;
+  font: 650 10px/1 var(--mono);
+}
+
+.mk-weapon-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+}
+
+.mk-weapon-badge {
+  padding: 1px 5px;
+  border: 1px solid #3a4356;
+  border-radius: 999px;
+  font: 700 7.5px/1.45 var(--mono);
+  letter-spacing: .02em;
+}
+
+.mk-weapon-badge.mk-badge-rare {
+  border-color: rgba(214, 141, 68, .45);
+  color: #e6a15a;
+}
+
+.mk-weapon-badge.mk-badge-sa {
+  border-color: rgba(110, 160, 220, .4);
+  color: #8fc0ef;
+}
+
+.mk-weapon-badge.mk-badge-unid {
+  border-color: rgba(141, 108, 255, .4);
+  color: #c5b6ff;
+}
+
+.mk-weapon-chevron {
+  margin-left: auto;
+  color: #59657c;
+  font-size: 10px;
+  transition: transform .16s ease;
+}
+
+.mk-weapon-group.mk-open .mk-weapon-chevron {
+  transform: rotate(180deg);
+}
+
+.mk-weapon-group.mk-open > .mk-tile {
+  background: #141b27;
+}
+
+.mk-weapon-variants {
+  padding: 8px;
+  border-top: 1px solid rgba(42, 50, 68, .55);
+  background: #0d131d;
+}
+
+.mk-weapon-variants .mk-tile-grid {
+  border-radius: 7px;
+}
+
+.mk-weapon-variants .mk-tile {
+  min-height: 48px;
+}
 
 /* ------------------------------------------------------------- полоса избранного */
 
@@ -2562,6 +2691,18 @@
   .mk-tile-grid,
   .mk-tile-grid.mk-two { grid-template-columns: 1fr; }
   .mk-tile-price .mk-price-field .mk-price-input { width: 104px; font-size: 10px; }
+
+  .mk-weapon-toggle {
+    flex-wrap: wrap;
+    gap: 3px 6px;
+    padding: 5px 8px;
+  }
+
+  .mk-weapon-badges { margin-left: 0; }
+
+  .mk-weapon-chevron { margin-left: auto; }
+
+  .mk-weapon-variants { padding: 6px; }
 
   .mk-list-head { display: none; }
 
