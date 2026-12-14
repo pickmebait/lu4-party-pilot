@@ -18,7 +18,6 @@ import {
   TOP_ICONS,
   TOP_NAMES,
   assetUrl,
-  detailMeta,
   displayName,
   formatAge,
   formatDate,
@@ -37,6 +36,7 @@ import {
   meta,
   parsePrice,
   pieceRank,
+  prettyName,
   searchRows,
   setGrade,
   setDisplayName,
@@ -44,6 +44,7 @@ import {
   setsOfGroup,
   sortRows,
   sourceLabel,
+  sourceUrl,
   staleOf,
   tileMeta,
   useMarketStore,
@@ -100,11 +101,6 @@ const WEAPON_KIND_TABS = [
   { key: 'part', label: 'Куски' },
 ] as const
 type CraftGroup = Exclude<(typeof CRAFT_GROUP_TABS)[number]['key'], 'all'>
-const ARMOR_TYPE_LABEL: Record<string, string> = {
-  heavy: 'Тяжёлый',
-  light: 'Лёгкий',
-  magic: 'Магический',
-}
 const EQUIPMENT_GROUPS = ['Оружие', 'Броня', 'Бижутерия'] as const
 
 /** Запечатанная экипировка: в сетах не показывается, живёт в «Без сета». */
@@ -1206,6 +1202,212 @@ function compactPrice(value: number): string {
   return String(Math.round(n))
 }
 
+const DOSSIER_SLOT_LABEL: Record<string, string> = {
+  head: 'Шлем',
+  chest: 'Торс',
+  legs: 'Ноги',
+  gloves: 'Перчатки',
+  feet: 'Сапоги',
+  l_hand: 'Левая рука',
+  r_hand: 'Правая рука',
+  l_ear: 'Левое ухо',
+  neck: 'Шея',
+  l_ring: 'Левое кольцо',
+}
+
+const DOSSIER_KIND_LABEL: Record<string, string> = {
+  base: 'Базовый предмет',
+  rare: 'Редкий предмет',
+  recipe: 'Рецепт',
+  'recipe-other': 'Рецепт',
+  part: 'Кусок',
+  material: 'Материал',
+  sa: 'Soul Crystal',
+  potion: 'Банка',
+  scroll: 'Свиток',
+  spellbook: 'Книга умения',
+  enchant: 'Свиток',
+  ammo: 'Стрелы',
+  shot: 'Соски',
+  dye: 'Краситель',
+  key: 'Ключ',
+  blueprint: 'Чертёж',
+  'life-stone': 'Life Stone',
+  'soul-crystal': 'Soul Crystal',
+  alchemy: 'Алхимия',
+  amulet: 'Амулет',
+}
+
+const DOSSIER_KIND_BADGE: Record<string, string> = {
+  rare: 'Rare',
+  recipe: 'Recipe',
+  'recipe-other': 'Recipe',
+  part: 'Part',
+  material: 'Material',
+  sa: 'SA',
+  potion: 'Potion',
+  scroll: 'Scroll',
+  spellbook: 'Spellbook',
+  enchant: 'Enchant',
+  ammo: 'Ammo',
+  shot: 'Shot',
+  dye: 'Dye',
+  key: 'Key',
+  blueprint: 'Blueprint',
+  'life-stone': 'Life Stone',
+  'soul-crystal': 'Soul Crystal',
+  alchemy: 'Alchemy',
+  amulet: 'Amulet',
+}
+
+/** Тип экипировки по данным каталога: «Одноручный меч», «Роба», «Серьга». */
+function equipmentTypeLabel(item: MarketItem): string {
+  if (item.group === 'Оружие' || item.type === 'Weapon') {
+    const cls = String(item.weaponClass || '')
+    if (/двуруч/i.test(cls)) return 'Двуручный меч'
+    if (/парн|dual/i.test(cls)) return 'Парные мечи'
+    if (/лук|bow/i.test(cls)) return 'Лук'
+    if (/кинжал|dagger/i.test(cls)) return 'Кинжал'
+    if (/копь|spear/i.test(cls)) return 'Копьё'
+    if (/кастет|fist/i.test(cls)) return 'Кастет'
+    if (/дробящ|молот|булав|blunt|mace/i.test(cls)) return 'Дробящее оружие'
+    if (/меч|sword/i.test(cls)) return 'Одноручный меч'
+    return cls || 'Оружие'
+  }
+  if (item.group === 'Броня' || item.type === 'Armor') {
+    const name = String(item.name || '').toLowerCase()
+    if (/shield/.test(name)) return 'Щит'
+    const types = (item.setTypes?.length
+      ? item.setTypes
+      : item.armorType
+        ? [item.armorType]
+        : []
+    ).filter(Boolean)
+    if (types.length > 1) return 'Универсальная броня'
+    const type = String(types[0] || '')
+    if (type === 'magic') return 'Роба'
+    if (type === 'light') return 'Лёгкая броня'
+    if (type === 'heavy') return 'Тяжёлая броня'
+    return 'Броня'
+  }
+  if (item.group === 'Бижутерия' || item.type === 'Jewelry') {
+    if (item.jewelryType === 'earring' || item.slot === 'l_ear') return 'Серьга'
+    if (item.jewelryType === 'necklace' || item.slot === 'neck') return 'Ожерелье'
+    if (item.jewelryType === 'ring' || item.slot === 'l_ring') return 'Кольцо'
+    return 'Бижутерия'
+  }
+  return String(item.typeText || item.group || '')
+}
+
+/** Слот в терминах досье: у оружия — рука, у рецепта/куска — тип оружия. */
+function dossierSlot(item: MarketItem, target: MarketItem | null = null): string {
+  const slot = String(item.slot || target?.slot || '')
+  if (!slot) return ''
+  if (slot === 'r_hand') {
+    if (item.kind === 'recipe' || item.kind === 'recipe-other' || item.kind === 'part') {
+      return equipmentTypeLabel(target ?? item) || 'Правая рука'
+    }
+    return 'Правая рука'
+  }
+  return DOSSIER_SLOT_LABEL[slot] ?? SLOT_LABEL[slot] ?? ''
+}
+
+function dossierKindType(item: MarketItem): string {
+  if (item.top === 'equipment') return equipmentTypeLabel(item)
+  return DOSSIER_KIND_LABEL[item.kind] || item.group || 'Предмет'
+}
+
+/** Применение свитка заточки: «Оружие A» и «Оружие A-грейда». */
+function enchantTarget(item: MarketItem): { short: string; long: string } {
+  const sub = String(item.sub || '')
+  const grade = sub.replace(/-grade/i, '').trim()
+  const name = String(item.name || '').toLowerCase()
+  const target = /weapon/.test(name)
+    ? 'Оружие'
+    : /armor/.test(name)
+      ? 'Броня'
+      : /(accessory|jewel)/.test(name)
+        ? 'Бижутерия'
+        : ''
+  const short = [target, grade].filter(Boolean).join(' ') || sub
+  const long = target
+    ? `${target}${grade ? ` ${grade}-грейда` : ''}`
+    : sub
+  return { short, long }
+}
+
+function dossierSetVariant(set: MarketSet): string {
+  if (set.group === 'Броня') {
+    const type = set.types?.[0]
+    if (type === 'magic') return 'Magic · роба'
+    if (type === 'light') return 'Light · лёгкая'
+    if (type === 'heavy') return 'Heavy · тяжёлая'
+  }
+  return set.group || set.name
+}
+
+/** Подпись под именем в рельсе — как в макете «Досье». */
+function dossierMetaLine(
+  item: MarketItem,
+  target: MarketItem | null,
+  recipe: MarketRecipe | null,
+  success: number | null,
+): string {
+  if (item.top === 'equipment') {
+    return [
+      equipmentTypeLabel(item),
+      itemGrade(item),
+      dossierSlot(item),
+      item.set,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  if (item.kind === 'recipe' || item.kind === 'recipe-other') {
+    return [
+      'Рецепт',
+      itemGrade(item),
+      dossierSlot(item, target),
+      success != null ? `${success}%` : recipe?.successRate != null ? `${recipe.successRate}%` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  if (item.kind === 'part') {
+    return [
+      'Кусок',
+      itemGrade(item),
+      dossierSlot(item, target),
+      target ? displayName(target) : item.target,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  if (item.top === 'consumable') {
+    return [dossierKindType(item), itemGrade(item), 'Расходник'].filter(Boolean).join(' · ')
+  }
+  if (item.top === 'skills') {
+    const head =
+      item.group === 'Книги'
+        ? 'Книга'
+        : item.group === 'Амулеты'
+          ? 'Амулет'
+          : item.group === 'Чертежи'
+            ? 'Чертёж'
+            : item.group === 'Баф слот'
+              ? 'Баф'
+              : item.group
+    return [head, itemGrade(item), dossierKindType(item)].filter(Boolean).join(' · ')
+  }
+  if (item.top === 'enchant') {
+    return ['Свиток', itemGrade(item), enchantTarget(item).long].filter(Boolean).join(' · ')
+  }
+  return [item.group, item.sub, itemGrade(item), dossierKindType(item)]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+
 /** Цена в левой колонке досье: подпись, поле и свежесть. */
 function DossierPrice({
   item,
@@ -1599,23 +1801,59 @@ function MarketDetailModal({
 
   const usedIn = useMemo(() => {
     const rows: { item: MarketItem; success: number | null }[] = []
+    const seen = new Set<number>()
+    const covered = new Set<string>()
+
+    const usesItem = (recipe: MarketRecipe) =>
+      recipe.ingredients.some(
+        (link) =>
+          (link.id != null && Number(link.id) === item.id) ||
+          link.name === item.name ||
+          link.name === displayName(item),
+      )
+
+    const pushRow = (row: MarketItem, success: number | null) => {
+      if (seen.has(row.id) || rows.length >= 8) return
+      seen.add(row.id)
+      rows.push({ item: row, success })
+    }
+
+    // Сначала страницы рецептов: в макете «Где используется» показывает
+    // именно их, а не базовую вещь, у которой просто есть тот же рецепт.
     for (const row of itemsById.values()) {
       if (row.id === item.id) continue
+      if (row.kind !== 'recipe' && row.kind !== 'recipe-other') continue
       const variants = [row.recipe, ...(row.recipeVariants ?? [])].filter(
         (recipe): recipe is MarketRecipe => Boolean(recipe),
       )
       for (const recipe of variants) {
-        const uses = recipe.ingredients.some(
-          (link) =>
-            (link.id != null && Number(link.id) === item.id) || link.name === item.name,
-        )
-        if (!uses) continue
-        if (rows.some((existing) => existing.item.id === row.id)) break
-        rows.push({ item: row, success: recipe.successRate })
+        if (!usesItem(recipe)) continue
+        covered.add(`${recipe.result?.id ?? row.targetId}:${recipe.successRate}`)
+        pushRow(row, recipe.successRate)
+        break
+      }
+    }
+
+    // Если для какого-то рецепта отдельной страницы нет, показываем базовую
+    // вещь — но только когда её рецепт ещё не представлен страницей рецепта.
+    for (const row of itemsById.values()) {
+      if (row.id === item.id || seen.has(row.id)) continue
+      if (row.kind === 'recipe' || row.kind === 'recipe-other') continue
+      const variants = [row.recipe, ...(row.recipeVariants ?? [])].filter(
+        (recipe): recipe is MarketRecipe => Boolean(recipe),
+      )
+      for (const recipe of variants) {
+        if (!usesItem(recipe)) continue
+        const key = `${recipe.result?.id ?? row.targetId}:${recipe.successRate}`
+        if (!covered.has(key)) {
+          covered.add(key)
+          pushRow(row, recipe.successRate)
+        }
         break
       }
       if (rows.length >= 8) break
     }
+
     return rows
   }, [item.id, item.name, itemsById])
 
@@ -1657,71 +1895,196 @@ function MarketDetailModal({
     return { min, max, avg, spread }
   })()
 
+  const slotValue = dossierSlot(item, targetItem)
+  const kindType = dossierKindType(item)
   const railStats: { label: string; value: string; accent?: boolean }[] = []
-  if (item.atkPhys != null) {
-    railStats.push({ label: 'Физ. атк.', value: String(item.atkPhys), accent: true })
-  }
-  if (item.atkMag != null) railStats.push({ label: 'Маг. атк.', value: String(item.atkMag) })
-  if (item.physDef != null) {
-    railStats.push({ label: 'Физ. защ.', value: String(item.physDef), accent: true })
-  }
-  if (item.mDef != null) railStats.push({ label: 'Маг. защ.', value: String(item.mDef) })
-  if (item.mpIncrease != null) {
-    railStats.push({ label: 'Бонус MP', value: `+${item.mpIncrease}` })
-  }
-  if (item.weaponClass) railStats.push({ label: 'Класс', value: item.weaponClass })
-  if (item.weaponType) railStats.push({ label: 'Тип', value: item.weaponType })
-  if (item.twoHanded) railStats.push({ label: 'Хват', value: 'двуручное' })
-  else if (item.dual) railStats.push({ label: 'Хват', value: 'парное' })
-  if (item.armorType && ARMOR_TYPE_LABEL[item.armorType]) {
-    railStats.push({ label: 'Тип брони', value: ARMOR_TYPE_LABEL[item.armorType] })
-  }
-  if (craftPage && selectedRecipe) {
-    if (selectedRecipe.level != null) {
-      railStats.push({ label: 'Уровень', value: String(selectedRecipe.level) })
+  const facts: [string, string][] = []
+  const category =
+    item.top === 'consumable'
+      ? 'Расходники'
+      : item.top === 'skills'
+        ? 'Книги'
+        : item.top === 'enchant'
+          ? 'Заточки'
+          : item.kind === 'sa'
+            ? 'Soul Crystal'
+            : item.group || '—'
+
+  if (item.kind === 'sa') {
+    railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    if (item.saEffect?.name) {
+      railStats.push({ label: 'Эффект', value: item.saEffect.name, accent: true })
     }
-    if (selectedRecipe.mp != null) {
+    if (item.soulCrystals?.length) {
+      railStats.push({ label: 'Кристаллы', value: String(item.soulCrystals.length) })
+    }
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+    facts.push(['Категория', 'Soul Crystal'])
+    if (item.saEffect?.name) facts.push(['Эффект', item.saEffect.name])
+    if (item.soulCrystals?.length) {
+      facts.push(['Варианты', String(item.soulCrystals.length)])
+    }
+    facts.push(['Источник', sourceLabel(item)], ['ID', `#${item.id}`])
+  } else if (craftPage) {
+    // Рецепт: в рельсе — параметры крафта, как в макете «Досье».
+    if (selectedRecipe?.level != null) {
+      railStats.push({ label: 'Уровень крафта', value: String(selectedRecipe.level), accent: true })
+    }
+    if (selectedRecipe?.mp != null) {
       railStats.push({ label: 'MP', value: String(selectedRecipe.mp) })
     }
-    if (successRate != null) {
-      railStats.push({ label: 'Шанс', value: `${successRate}%`, accent: true })
+    if (successRate != null) railStats.push({ label: 'Шанс', value: `${successRate}%` })
+    if (targetItem) railStats.push({ label: 'Результат', value: displayName(targetItem) })
+    railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+    facts.push(['Категория', item.group || 'Рецепты'])
+    if (targetItem) {
+      facts.push(['Назначение', targetItem.group || kindType])
+      facts.push(['Результат', displayName(targetItem)])
+    } else if (item.target) {
+      facts.push(['Назначение', kindType], ['Результат', item.target])
     }
+    if (successRate != null) facts.push(['Шанс', `${successRate}%`])
+    facts.push(['Источник', sourceLabel(item)], ['ID', `#${item.id}`])
+  } else if (item.kind === 'part') {
+    const amountText = item.amount ? `${item.amount} шт.` : '—'
+    railStats.push({ label: 'В рецепте', value: amountText, accent: true })
+    railStats.push({
+      label: 'Для предмета',
+      value: targetItem ? displayName(targetItem) : item.target || '—',
+    })
+    railStats.push({ label: 'Тип', value: targetItem?.group || kindType })
+    railStats.push({ label: 'Слот', value: slotValue || '—' })
+    railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+    facts.push(['Категория', item.group || 'Куски'])
+    facts.push(['Назначение', targetItem ? displayName(targetItem) : item.target || '—'])
+    facts.push(['Количество', amountText])
+    facts.push(['Тип', targetItem?.group || kindType])
+    facts.push(['Источник', sourceLabel(item)], ['ID', `#${item.id}`])
+  } else if (item.top === 'equipment') {
+    if (item.group === 'Оружие') {
+      if (item.atkPhys != null) {
+        railStats.push({ label: 'Физ. атака', value: String(item.atkPhys), accent: true })
+      }
+      if (item.atkMag != null) {
+        railStats.push({ label: 'Маг. атака', value: String(item.atkMag) })
+      }
+      if (item.weaponClass) railStats.push({ label: 'Класс', value: item.weaponClass })
+    } else if (item.group === 'Броня') {
+      if (item.physDef != null) {
+        railStats.push({ label: 'Физ. защита', value: String(item.physDef), accent: true })
+      }
+    } else {
+      if (item.mDef != null) {
+        railStats.push({ label: 'Маг. защита', value: String(item.mDef), accent: true })
+      }
+    }
+    if (item.mpIncrease != null) {
+      railStats.push({ label: 'Бонус MP', value: `+${item.mpIncrease}` })
+    }
+    if (item.group !== 'Оружие') railStats.push({ label: 'Тип', value: kindType })
+    railStats.push({ label: 'Слот', value: slotValue || '—' })
+    railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+
+    facts.push(['Категория', item.group || '—'], ['Тип', kindType])
+    facts.push(['Слот', slotValue || '—'], ['Грейд', itemGrade(item)])
+    if (item.set) facts.push(['Сет', item.set])
+    else if (item.group === 'Оружие') facts.push(['Источник', sourceLabel(item)])
+    facts.push(['ID', `#${item.id}`])
+  } else if (item.top === 'consumable') {
+    railStats.push({ label: 'Группа', value: item.group || '—', accent: true })
+    railStats.push({
+      label: 'Тип',
+      value: item.kind === 'potion' ? 'Расходник' : kindType,
+    })
+    if (selectedRecipe?.level != null) {
+      railStats.push({ label: 'Крафт', value: `${selectedRecipe.level} ур.` })
+    }
+    if (selectedRecipe?.mp != null) {
+      railStats.push({ label: 'MP', value: String(selectedRecipe.mp) })
+    }
+    if (successRate != null) railStats.push({ label: 'Шанс', value: `${successRate}%` })
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+
+    facts.push(['Категория', 'Расходники'], ['Группа', item.group || '—'])
+    facts.push(['Тип', kindType], ['Грейд', itemGrade(item)])
+    facts.push(['Источник', sourceLabel(item)], ['ID', `#${item.id}`])
+  } else if (item.top === 'skills') {
+    railStats.push({ label: 'Группа', value: item.group || '—', accent: true })
+    railStats.push({ label: 'Тип', value: kindType })
+    railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+
+    facts.push(['Категория', item.group || 'Книги'], ['Группа', item.group || '—'])
+    facts.push(['Тип', kindType], ['Источник', sourceLabel(item)], ['ID', `#${item.id}`])
+  } else if (item.top === 'enchant') {
+    const enchant = enchantTarget(item)
+    railStats.push({ label: 'Применение', value: enchant.short, accent: true })
+    railStats.push({ label: 'Тип', value: kindType })
+    railStats.push({ label: 'Группа', value: item.group || 'Заточки' })
+    railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+
+    facts.push(['Категория', item.group || 'Заточки'])
+    if (item.sub) facts.push(['Подкатегория', item.sub])
+    facts.push(['Применение', enchant.long], ['Расход', '1 свиток'])
+    facts.push(['Источник', sourceLabel(item)], ['ID', `#${item.id}`])
+  } else {
+    railStats.push({ label: 'Группа', value: item.group || '—', accent: true })
+    railStats.push({ label: 'Тип', value: kindType })
+    railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    railStats.push({ label: 'ID', value: `#${item.id}` })
+    facts.push(['Категория', category], ['Тип', kindType])
+    facts.push(['Грейд', itemGrade(item)], ['Источник', sourceLabel(item)])
+    facts.push(['ID', `#${item.id}`])
   }
 
   const badges: string[] = [itemGrade(item)]
-  if (item.kind === 'rare') badges.push('Rare')
-  if (item.kind === 'sa') badges.push('SA')
-  if (item.kind === 'recipe' || item.kind === 'recipe-other') badges.push('Рецепт')
-  if (craftPage && successRate != null) badges.push(`${successRate}%`)
-  if (item.kind === 'part') badges.push('Кусок')
-  if (item.isEpic) badges.push('Epic')
-  const typeValue = item.set || item.typeText || item.type || '—'
-  const facts: [string, string][] = [
-    ['Категория', item.group || '—'],
-    ['Грейд', itemGrade(item)],
-    [item.set ? 'Сет' : 'Тип', typeValue],
-    ['ID', `#${item.id}`],
-    ['Источник', sourceLabel(item)],
-    ['Слот', SLOT_LABEL[item.slot ?? ''] || '—'],
-  ]
-  if (item.armorType && ARMOR_TYPE_LABEL[item.armorType]) {
-    facts.push(['Тип брони', ARMOR_TYPE_LABEL[item.armorType]])
-  }
-  if (item.kind === 'sa' && item.saEffect?.name) {
-    facts.push(['SA', item.saEffect.name])
-  }
-  if (craftPage) {
-    if (targetItem) facts.push(['Результат', displayName(targetItem)])
-    if (successRate != null) facts.push(['Шанс', `${successRate}%`])
+  const kindBadge =
+    item.kind === 'base'
+      ? String(item.type || '')
+      : item.kind === 'rare'
+        ? 'Rare'
+        : DOSSIER_KIND_BADGE[item.kind] || ''
+  if (kindBadge) badges.push(kindBadge)
+  if (item.kind === 'recipe' || item.kind === 'recipe-other') {
+    if (successRate != null) badges.push(`${successRate}%`)
+  } else if (item.kind === 'part') {
+    if (item.amount) badges.push(`${item.amount} шт.`)
+  } else if (item.kind === 'rare') {
+    badges.push(item.set || 'Редкий')
+  } else if (item.kind === 'sa') {
+    if (item.saEffect?.name) badges.push(item.saEffect.name)
+  } else if (item.top === 'equipment') {
+    badges.push(item.set || 'Base')
+  } else if (item.top === 'consumable') {
+    badges.push(selectedRecipe ? 'Крафт' : sourceLabel(item))
+  } else if (item.top === 'enchant') {
+    if (item.sub) badges.push(item.sub)
+  } else if (item.top === 'skills') {
+    badges.push(sourceLabel(item))
   }
 
-  /* Ингредиенты выбранного рецепта и их стоимость. */
-  const ingredientRows = (selectedRecipe?.ingredients ?? []).map((link) => ({
-    link,
-    amount: link.amount ?? 1,
-    unitPrice: unitPriceOf(link),
-    target: linkTarget(link),
-  }))
+  /* Ингредиенты выбранного рецепта и их стоимость. На странице самого рецепта
+     база иногда указывает его же первым ингредиентом — это не ингредиент. */
+  const ingredientRows = (selectedRecipe?.ingredients ?? [])
+    .filter(
+      (link) =>
+        !(
+          craftPage &&
+          ((link.id != null && Number(link.id) === item.id) ||
+            link.name === item.name ||
+            link.name === displayName(item))
+        ),
+    )
+    .map((link) => ({
+      link,
+      amount: link.amount ?? 1,
+      unitPrice: unitPriceOf(link),
+      target: linkTarget(link),
+    }))
   const hasRecipeIngredient = ingredientRows.some((row) =>
     /^Recipe:/i.test(row.link.name),
   )
@@ -2002,7 +2365,8 @@ function MarketDetailModal({
                 <div className="mk-b-set-name">
                   <b>{setDisplayName(set)}</b>
                   <span>
-                    {setGrade(set)}-грейд · {set.pieces.length} части
+                    {dossierSetVariant(set)} · {setGrade(set)}-грейд · {set.pieces.length}{' '}
+                    {plural(set.pieces.length, 'часть', 'части', 'частей')}
                   </span>
                 </div>
                 {lines.length > 0 && (
@@ -2033,6 +2397,34 @@ function MarketDetailModal({
                     ))}
                   </div>
                 )}
+                <div className="mk-b-set-pieces">
+                  {set.pieces.map((pieceId) => {
+                    const piece = itemsById.get(pieceId)
+                    if (!piece) return null
+                    const pieceEntry = priceOf(piece.id)
+                    const pieceStale = staleOf(piece.id, historyOf, now)
+                    return (
+                      <button
+                        className={`mk-b-set-piece${piece.id === item.id ? ' current' : ''}`}
+                        type="button"
+                        key={pieceId}
+                        onClick={() => onOpenItem(piece)}
+                      >
+                        <img src={iconUrl(piece)} alt="" loading="lazy" />
+                        <span className="mk-b-set-piece-name">
+                          <b>{displayName(piece)}</b>
+                          <small>{dossierSlot(piece) || piece.group}</small>
+                        </span>
+                        <span className="mk-b-set-piece-price">
+                          <b>{pieceEntry ? formatPrice(pieceEntry.price) : '—'}</b>
+                          <small className={`mk-age-${pieceStale.group}`}>
+                            {ageText(pieceEntry, pieceStale)}
+                          </small>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             )
           })}
@@ -2087,7 +2479,7 @@ function MarketDetailModal({
                   ) : (
                     <span className="mk-b-ing-icon" aria-hidden="true" />
                   )}
-                  <span className="mk-b-ing-name">{row.link.name}</span>
+                  <span className="mk-b-ing-name">{prettyName(row.link.name)}</span>
                   <span className="mk-b-ing-amount">× {formatPrice(row.amount)}</span>
                 </>
               )
@@ -2096,7 +2488,7 @@ function MarketDetailModal({
                   className="mk-b-ingredient"
                   type="button"
                   key={`${row.link.id ?? row.link.name}-${index}`}
-                  title={`Открыть карточку: ${row.link.name}`}
+                  title={`Открыть карточку: ${prettyName(row.link.name)}`}
                   onClick={() => onOpenItem(row.target as MarketItem)}
                 >
                   {content}
@@ -2124,10 +2516,10 @@ function MarketDetailModal({
                     type="button"
                     onClick={() => onOpenItem(craftResultTarget)}
                   >
-                    {craftResult.name}
+                    {prettyName(craftResult.name)}
                   </button>
                 ) : (
-                  <b>{craftResult.name}</b>
+                  <b>{prettyName(craftResult.name)}</b>
                 )}
               </div>
               <div className="mk-b-result-cost">
@@ -2358,7 +2750,7 @@ function MarketDetailModal({
               </div>
               <div className="mk-b-id-text">
                 <h2 id="market-detail-title">{displayName(item)}</h2>
-                <p>{detailMeta(item)}</p>
+                <p>{dossierMetaLine(item, targetItem, selectedRecipe, successRate)}</p>
                 <div className="mk-b-badges">
                   {badges.map((badge) => (
                     <span
@@ -2455,12 +2847,12 @@ function MarketDetailModal({
               ))}
             </dl>
 
-            {(item.url || sourceLabel(item)) && (
+            {(sourceUrl(item) || sourceLabel(item)) && (
               <div className="mk-b-source">
                 <b>{sourceLabel(item)}</b>
-                {item.url && (
-                  <a href={item.url} target="_blank" rel="noreferrer">
-                    {item.url.replace(/^https?:\/\//, '')}
+                {sourceUrl(item) && (
+                  <a href={sourceUrl(item)} target="_blank" rel="noreferrer">
+                    {sourceUrl(item).replace(/^https?:\/\//, '')}
                   </a>
                 )}
                 <small>Цены и история — в базе пати</small>
@@ -3516,19 +3908,111 @@ function MarketBody({ data }: { data: MarketData }) {
     })
   }, [data.sets, selected])
   const related = useMemo(() => {
-    if (!selected?.set) return []
-    const variants = selectedSets.length
-      ? selectedSets
-      : data.sets.filter((set) => set.name === selected.set)
-    const ids = new Set<number>()
-    for (const set of variants) {
-      for (const row of itemsOfSet(set)) ids.add(row.id)
+    if (!selected) return []
+    const seen = new Set<number>([selected.id])
+    const rows: MarketItem[] = []
+    const push = (row: MarketItem | null | undefined) => {
+      if (!row || seen.has(row.id) || rows.length >= 12) return
+      seen.add(row.id)
+      rows.push(row)
     }
-    return listItems
-      .filter((row) => ids.has(row.id) && row.id !== selected.id)
-      .sort((a, b) => pieceRank(a) - pieceRank(b) || a.name.localeCompare(b.name, 'ru'))
-      .slice(0, 12)
-  }, [data.sets, itemsOfSet, listItems, selected, selectedSets])
+
+    // Экипировка из сета: соседние части — главные связи.
+    if (selected.set) {
+      const variants = selectedSets.length
+        ? selectedSets
+        : data.sets.filter((set) => set.name === selected.set)
+      const ids = new Set<number>()
+      for (const set of variants) {
+        for (const row of itemsOfSet(set)) ids.add(row.id)
+      }
+      const pieces = listItems
+        .filter((row) => ids.has(row.id) && row.id !== selected.id)
+        .sort((a, b) => pieceRank(a) - pieceRank(b) || a.name.localeCompare(b.name, 'ru'))
+      for (const row of pieces) push(row)
+      return rows
+    }
+
+    // Вне сета связываем предмет с его рецептами, редкими версиями,
+    // результатом крафта и похожими предметами той же категории.
+    const all = [...byId.values()]
+    for (const row of all) {
+      if (row.kind === 'rare' && row.targetId === selected.id) push(row)
+    }
+    for (const row of all) {
+      if (row.kind !== 'recipe' && row.kind !== 'recipe-other') continue
+      const results = [
+        row.targetId,
+        row.recipe?.result?.id ?? null,
+        ...(row.recipeVariants ?? []).map((recipe) => recipe.result?.id ?? null),
+      ]
+      if (results.includes(selected.id)) push(row)
+    }
+    if (selected.targetId != null) push(byId.get(selected.targetId))
+
+    if (selected.kind === 'recipe' || selected.kind === 'recipe-other') {
+      for (const row of all) {
+        if (row.id === selected.id) continue
+        if (row.kind !== 'recipe' && row.kind !== 'recipe-other') continue
+        if (row.targetId != null && row.targetId === selected.targetId) push(row)
+      }
+      for (const link of selected.recipe?.ingredients ?? []) {
+        if (link.id != null) push(byId.get(link.id))
+      }
+    }
+
+    if (selected.kind === 'part') {
+      for (const row of all) {
+        if (row.kind !== 'recipe' && row.kind !== 'recipe-other') continue
+        const variants = [row.recipe, ...(row.recipeVariants ?? [])].filter(
+          (recipe): recipe is MarketRecipe => Boolean(recipe),
+        )
+        const uses = variants.some((recipe) =>
+          recipe.ingredients.some(
+            (link) =>
+              (link.id != null && Number(link.id) === selected.id) ||
+              link.name === selected.name ||
+              link.name === displayName(selected),
+          ),
+        )
+        if (uses) push(row)
+      }
+    }
+
+    if (selected.top === 'consumable') {
+      let similar = 0
+      for (const row of all) {
+        if (row.id === selected.id || row.top !== 'consumable') continue
+        if (row.group !== selected.group) continue
+        if (similar >= 6) break
+        similar += 1
+        push(row)
+      }
+      for (const link of selected.recipe?.ingredients ?? []) {
+        if (link.id != null) push(byId.get(link.id))
+      }
+    }
+
+    if (selected.top === 'enchant' || selected.top === 'skills') {
+      let similar = 0
+      for (const row of all) {
+        if (row.id === selected.id || row.top !== selected.top) continue
+        if (row.group !== selected.group) continue
+        if (similar >= 8) break
+        similar += 1
+        push(row)
+      }
+    }
+
+    return rows
+  }, [
+    byId,
+    data.sets,
+    itemsOfSet,
+    listItems,
+    selected,
+    selectedSets,
+  ])
 
   const removeEntry = (id: number, entryId: string) => {
     store.removeEntry(id, entryId)

@@ -40,6 +40,11 @@ export interface MarketRecipe {
   result: MarketRecipeLink | null
 }
 
+export interface MarketSource {
+  page?: string
+  scrapedAt?: string
+}
+
 export interface MarketItem {
   id: number
   name: string
@@ -61,7 +66,7 @@ export interface MarketItem {
   setTypes: string[]
   typeText: string
   amount: number | null
-  source: string
+  source: string | MarketSource
   catalog: boolean
   note: string | null
   /** Первый (обычно 100%) рецепт предмета, если он крафтится. */
@@ -409,7 +414,8 @@ const SOURCE_LABEL: Record<string, string> = {
   catalog: 'Каталог',
   loot: 'Дроп-база',
   rare: 'Rare-дроп',
-  ingredient: 'Деталь рецепта',
+  recipe: 'Рецепт',
+  ingredient: 'Ингредиент',
   sealed: 'Sealed-деталь',
   embedded: 'Ссылка из рецепта',
   material: 'Материал',
@@ -565,10 +571,20 @@ export const gradeClass = (grade: string): string => String(grade || 'NG').toLow
 
 // ------------------------------------------------------------- подписи
 
+/** Красивое имя по строке: «Recipe: Dragon Slayer(60%)» → с пробелом. */
+export function prettyName(name: string | null | undefined): string {
+  return String(name || '').replace(/^(Recipe:\s*.+?)(\(\d+%\))$/i, '$1 $2')
+}
+
 export function displayName(item: MarketItem): string {
   const parts = String(item.name || '').split('*')
-  if (parts.length < 2) return item.name
-  return parts[0] === parts[1] ? `${parts[0]} (парное)` : parts.join(' + ')
+  const name =
+    parts.length < 2
+      ? item.name
+      : parts[0] === parts[1]
+        ? `${parts[0]} (парное)`
+        : parts.join(' + ')
+  return prettyName(name)
 }
 
 export function assetUrl(icon: string | null | undefined): string {
@@ -652,7 +668,25 @@ export function tileMeta(item: MarketItem): string {
   return bits.filter(Boolean).join(' · ') || `#${item.id}`
 }
 
-export const sourceLabel = (item: MarketItem): string => SOURCE_LABEL[item.source] ?? 'База рынка'
+export const sourceLabel = (item: MarketItem): string => {
+  if (typeof item.source === 'string' && SOURCE_LABEL[item.source]) {
+    return SOURCE_LABEL[item.source]
+  }
+  if (item.kind === 'recipe' || item.kind === 'recipe-other') return 'Рецепт'
+  if (item.kind === 'part') return 'Ингредиент'
+  if (item.recipe) return 'Крафт'
+  if (item.source && typeof item.source === 'object') return 'Справочник'
+  return 'База рынка'
+}
+
+/** Адрес источника: поле `url` или страница из объекта `source`. */
+export function sourceUrl(item: MarketItem): string {
+  if (item.url) return item.url
+  if (item.source && typeof item.source === 'object' && item.source.page) {
+    return item.source.page
+  }
+  return ''
+}
 
 // ------------------------------------------------------------- свежесть
 
