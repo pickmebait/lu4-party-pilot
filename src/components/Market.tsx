@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ReactNode,
 } from 'react'
 import {
   FRESH_GROUPS,
@@ -1165,378 +1166,52 @@ function EmptyState({
   )
 }
 
-function PriceChart({ entries }: { entries: PriceEntry[] }) {
-  const view = entries.slice(-10)
-  if (view.length < 2) {
-    return (
-      <div className="mk-chart-empty">
-        <b>Недостаточно данных для графика</b>
-        <span>Сохраните новую цену — и здесь появится динамика.</span>
-      </div>
-    )
-  }
-
-  const W = 720
-  const H = 184
-  const L = 92
-  const R = 18
-  const T = 14
-  const B = 30
-  const prices = view.map((entry) => entry.price)
-  let min = Math.min(...prices)
-  let max = Math.max(...prices)
-  if (min === max) {
-    min = Math.max(0, min * 0.9)
-    max = max * 1.1 || 1
-  }
-  const pad = (max - min) * 0.12
-  min = Math.max(0, min - pad)
-  max += pad
-  const x = (index: number) => L + (index / (view.length - 1)) * (W - L - R)
-  const y = (price: number) => T + (1 - (price - min) / (max - min)) * (H - T - B)
-  const points = view.map((entry, index) => [x(index), y(entry.price)] as const)
-  const line = points
-    .map(([px, py], index) => `${index ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`)
-    .join(' ')
-  const area = `${line} L${x(view.length - 1).toFixed(1)} ${H - B} L${L} ${H - B} Z`
-
-  const grid = Array.from({ length: 5 }, (_, i) => {
-    const py = T + (i / 4) * (H - T - B)
-    const value = max - (i / 4) * (max - min)
-    return (
-      <Fragment key={i}>
-        <line className="mk-chart-grid" x1={L} y1={py.toFixed(1)} x2={W - R} y2={py.toFixed(1)} />
-        <text
-          className="mk-chart-axis"
-          x={L - 7}
-          y={(py + 3).toFixed(1)}
-          textAnchor="end"
-        >
-          {formatPrice(value)}
-        </text>
-      </Fragment>
-    )
-  })
-
-  const labelIndexes = [...new Set([0, Math.floor((view.length - 1) / 2), view.length - 1])]
-  const labels = labelIndexes.map((index) => {
-    const anchor = index === 0 ? 'start' : index === view.length - 1 ? 'end' : 'middle'
-    return (
-      <text
-        key={index}
-        className="mk-chart-axis"
-        x={x(index).toFixed(1)}
-        y={H - 9}
-        textAnchor={anchor}
-      >
-        {formatDate(view[index].at)}
-      </text>
-    )
-  })
-
-  const dots = view.map((entry, index) => (
-    <circle
-      key={entry.id}
-      className={`mk-chart-dot${index === view.length - 1 ? ' mk-last' : ''}`}
-      cx={x(index).toFixed(1)}
-      cy={y(entry.price).toFixed(1)}
-      r={index === view.length - 1 ? 4 : 2.7}
-    >
-      <title>{`${formatDateTime(entry.at)}: ${formatPrice(entry.price)} Adena`}</title>
-    </circle>
-  ))
-
-  const first = view[0]
-  const last = view[view.length - 1]
-  const change = first.price ? ((last.price - first.price) / first.price) * 100 : 0
-  const changeCls = change > 0.5 ? 'mk-up' : change < -0.5 ? 'mk-down' : ''
-
-  return (
-    <>
-      <svg
-        className="mk-price-chart"
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="xMidYMid meet"
-        role="img"
-        aria-label="Динамика цены"
-      >
-        <defs>
-          <linearGradient id="market-chart-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity=".22" />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {grid}
-        <path className="mk-chart-area" d={area} fill="url(#market-chart-grad)" />
-        <path className="mk-chart-line" d={line} />
-        {dots}
-        {labels}
-      </svg>
-      <div className="mk-chart-legend">
-        <span>
-          Период: <b>{formatDate(first.at)} — {formatDate(last.at)}</b>
-        </span>
-        <span>
-          Изменение:{' '}
-          <b className={changeCls}>
-            {change > 0 ? '+' : ''}
-            {change.toFixed(1).replace('.', ',')}%
-          </b>
-        </span>
-        <span>
-          Точек: <b>{view.length}</b>
-        </span>
-      </div>
-    </>
-  )
+/** Свежесть цены словами — так же, как в макете «Досье». */
+function freshNote(group: FreshKey): string {
+  if (group === 'fresh') return 'свежая'
+  if (group === 'stale') return 'устаревает'
+  if (group === 'archive') return 'архив'
+  return 'без цены'
 }
 
-/**
- * Рецепт предмета: ингредиенты, результат и параметры крафта.
- *
- * У части вещей есть два рецепта — 100% и 70%, — поэтому блок рисует каждый
- * вариант отдельно и подписывает шанс. Количество результата вики показывает
- * в скобках; если его нет, считаем, что крафтится одна штука.
- */
-function RecipeBlock({ recipes }: { recipes: MarketRecipe[] }) {
-  return (
-    <section className="mk-recipe-box">
-      <header className="mk-panel-head">
-        <b>Рецепт</b>
-        <span>
-          {recipes.length > 1
-            ? `${recipes.length} ${plural(recipes.length, 'вариант', 'варианта', 'вариантов')}`
-            : 'крафт'}
-        </span>
-      </header>
-      {recipes.map((recipe, index) => (
-        <div className="mk-recipe" key={index}>
-          <div className="mk-recipe-meta">
-            <span className="mk-recipe-chance">
-              {recipe.successRate != null ? `${formatPrice(recipe.successRate)}%` : 'Рецепт'}
-            </span>
-            <span>Уровень {recipe.level ?? '—'}</span>
-            <span>MP {recipe.mp ?? '—'}</span>
-          </div>
-          <div className="mk-recipe-flow">
-            <div className="mk-recipe-ingredients">
-              {recipe.ingredients.map((link, i) => (
-                <span
-                  className="mk-recipe-item"
-                  key={`${link.id ?? link.name}-${i}`}
-                  title={`${link.name}${link.id ? ` · #${link.id}` : ''}`}
-                >
-                  {link.icon && (
-                    <img src={assetUrl(link.icon)} alt="" width={22} height={22} loading="lazy" />
-                  )}
-                  <span className="mk-recipe-name">{link.name}</span>
-                  {link.amount != null && <b>×{formatPrice(link.amount)}</b>}
-                </span>
-              ))}
-            </div>
-            <span className="mk-recipe-arrow" aria-hidden="true">
-              →
-            </span>
-            {recipe.result && (
-              <span
-                className="mk-recipe-item result"
-                title={`${recipe.result.name}${recipe.result.id ? ` · #${recipe.result.id}` : ''}`}
-              >
-                {recipe.result.icon && (
-                  <img
-                    src={assetUrl(recipe.result.icon)}
-                    alt=""
-                    width={22}
-                    height={22}
-                    loading="lazy"
-                  />
-                )}
-                <span className="mk-recipe-name">{recipe.result.name}</span>
-                <b>×{formatPrice(recipe.result.amount ?? 1)}</b>
-              </span>
-            )}
-          </div>
-        </div>
-      ))}
-    </section>
-  )
+function latestEntry(entries: PriceEntry[]): PriceEntry | null {
+  return entries.length ? entries[entries.length - 1] : null
 }
 
-/**
- * Оружейные бонусы: SA, варианты с уже вставленным кристаллом, заточка +4
- * и ссылка на базовый предмет. Рарные эффекты рисуются отдельным блоком выше.
- */
-function WeaponBonuses({
-  item,
-  itemsById,
-  onOpenItem,
-}: {
-  item: MarketItem
-  itemsById: Map<number, MarketItem>
-  onOpenItem: (item: MarketItem) => void
-}) {
-  if (item.group !== 'Оружие') return null
-
-  const parent =
-    item.saParent != null ? itemsById.get(Number(item.saParent)) ?? null : null
-  const base =
-    item.kind === 'rare' && item.targetId != null
-      ? itemsById.get(Number(item.targetId)) ?? null
-      : null
-  const crystals = new Map<string, MarketItem>()
-  for (const crystal of item.soulCrystals ?? []) {
-    const variant = itemsById.get(Number(crystal.id))
-    if (!variant) continue
-    const key = String(crystal.additional || crystal.name || variant.name).trim().toLowerCase()
-    if (key) crystals.set(key, variant)
-  }
-
-  const rows: {
-    key: string
-    name: string
-    description: string
-    variant: MarketItem | null
-  }[] = []
-  const seen = new Set<string>()
-  for (const effect of item.saEffects ?? []) {
-    const name = String(effect.name || '').trim()
-    if (!name || seen.has(name.toLowerCase())) continue
-    seen.add(name.toLowerCase())
-    rows.push({
-      key: `sa-${name}`,
-      name,
-      description: String(effect.description || ''),
-      variant: crystals.get(name.toLowerCase()) ?? null,
-    })
-  }
-  for (const [key, variant] of crystals) {
-    if (seen.has(key)) continue
-    seen.add(key)
-    rows.push({
-      key: `crystal-${variant.id}`,
-      name: variant.name,
-      description: '',
-      variant,
-    })
-  }
-
-  const enchant = item.enchantBonuses ?? []
-  const stats: [string, string][] = []
-  if (item.atkPhys != null) stats.push(['Физ. Атк.', String(item.atkPhys)])
-  if (item.atkMag != null) stats.push(['Маг. Атк.', String(item.atkMag)])
-  if (item.weaponClass) stats.push(['Класс', item.weaponClass])
-  if (item.weaponType) stats.push(['Тип', item.weaponType])
-  if (item.twoHanded) stats.push(['Хват', 'двуручное'])
-  else if (item.dual) stats.push(['Хват', 'парное'])
-
-  const hasContent =
-    item.kind === 'sa' ||
-    rows.length > 0 ||
-    enchant.length > 0 ||
-    Boolean(item.saCommon?.description) ||
-    stats.length > 0
-  if (!hasContent) return null
-
-  return (
-    <section className="mk-weapon-box">
-      <header className="mk-panel-head">
-        <b>Оружие и SA</b>
-        <span>{item.weaponClass || item.typeText || 'Weapon'}</span>
-      </header>
-      {stats.length > 0 && (
-        <div className="mk-weapon-stats">
-          {stats.map(([label, value]) => (
-            <span key={label}>
-              <small>{label}</small>
-              <b>{value}</b>
-            </span>
-          ))}
-        </div>
-      )}
-      {item.kind === 'sa' && item.saEffect && (
-        <div className="mk-sa-current">
-          <div className="mk-sa-current-head">
-            <b>{item.saEffect.name || 'SA'}</b>
-            {(parent || base) && (
-              <button
-                className="mk-link-btn"
-                type="button"
-                onClick={() => onOpenItem((parent ?? base) as MarketItem)}
-              >
-                ← {displayName((parent ?? base) as MarketItem)}
-              </button>
-            )}
-          </div>
-          {item.saEffect.description && (
-            <p className="mk-sa-current-desc">{item.saEffect.description}</p>
-          )}
-          {(item.saRequires ?? []).length > 0 && (
-            <div className="mk-sa-requirements">
-              <span>Вставка:</span>
-              {(item.saRequires ?? []).map((row, index) => (
-                <b key={`${row.id ?? row.name}-${index}`}>
-                  {row.name}
-                  {row.amount != null ? ` ×${formatPrice(row.amount)}` : ''}
-                </b>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-      {rows.length > 0 && (
-        <div className="mk-sa-block">
-          <div className="mk-sa-title">Эффекты Soul Crystal</div>
-          {rows.map((row) => (
-            <div className="mk-sa-row" key={row.key}>
-              <b>{row.name}</b>
-              {row.description && <span>{row.description}</span>}
-              {row.variant && (
-                <button
-                  className="mk-link-btn"
-                  type="button"
-                  onClick={() => onOpenItem(row.variant as MarketItem)}
-                >
-                  Вариант →
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-      {item.saCommon?.description && (
-        <div className="mk-sa-row mk-sa-common">
-          <b>{item.saCommon.name || 'Общий SA'}</b>
-          <span>{item.saCommon.description}</span>
-        </div>
-      )}
-      {enchant.length > 0 && (
-        <div className="mk-enchant-block">
-          <div className="mk-sa-title">Заточка оружия</div>
-          {enchant.map((row) => (
-            <div className="mk-enchant-row" key={`${row.mod}-${row.description}`}>
-              <span className="mk-enchant-mod">+{row.mod}</span>
-              <span>{row.description}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      {item.kind === 'rare' && base && (
-        <div className="mk-weapon-parent">
-          <span>Базовый предмет:</span>
-          <button className="mk-link-btn" type="button" onClick={() => onOpenItem(base)}>
-            {displayName(base)}
-          </button>
-        </div>
-      )}
-    </section>
-  )
+/** Изменение цены от самой старой записи к самой новой. */
+function historyDelta(entries: PriceEntry[]): number | null {
+  if (entries.length < 2) return null
+  const first = entries[0]
+  const last = entries[entries.length - 1]
+  if (!first.price) return null
+  return ((last.price - first.price) / first.price) * 100
 }
 
-/** Большое поле цены в карточке предмета. */
-function DetailPriceEditor({
+function pctText(value: number | null): string {
+  if (value == null || !Number.isFinite(value)) return '—'
+  const sign = value > 0 ? '+' : value < 0 ? '−' : ''
+  return `${sign}${Math.abs(value).toFixed(1).replace('.', ',')}%`
+}
+
+/** Короткая подпись оси графика: 1 250 000 → 1,3 млн. */
+function compactPrice(value: number): string {
+  const n = Number(value) || 0
+  if (n >= 1_000_000_000) {
+    return `${(n / 1_000_000_000).toFixed(1).replace('.', ',')} млрд`
+  }
+  if (n >= 1_000_000) {
+    return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 1 : 2).replace('.', ',')} млн`
+  }
+  if (n >= 1_000) return `${Math.round(n / 1_000)} тыс.`
+  return String(Math.round(n))
+}
+
+/** Цена в левой колонке досье: подпись, поле и свежесть. */
+function DossierPrice({
   item,
   side,
   entry,
+  entries,
   stale,
   onSavePrice,
   notify,
@@ -1545,21 +1220,21 @@ function DetailPriceEditor({
   item: MarketItem
   side: PriceSide
   entry: PriceEntry | null
+  entries: PriceEntry[]
   stale: ReturnType<typeof staleOf>
   onSavePrice: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
   autoFocus?: boolean
 }) {
-  const meta = PRICE_SIDES.find((row) => row.key === side) ?? PRICE_SIDES[0]
-  const groupInfo = FRESH_GROUPS.find((row) => row.key === stale.group)
   const [draft, setDraft] = useState(() => formatPriceField(entry?.price))
   const inputRef = useRef<HTMLInputElement>(null)
-  const age =
-    stale.level === 'none'
-      ? 'Цена не указана'
-      : stale.days != null && stale.days < 1
-        ? 'Обновлено сегодня'
-        : `${formatAge(stale.days)} без обновления`
+  const delta = historyDelta(entries)
+  const label = side === 'sale' ? 'Цена продажи' : 'Цена скупки'
+  const hint = stale.level === 'none'
+    ? 'Цена не указана'
+    : entry
+      ? formatDateTime(entry.at)
+      : 'Цена не указана'
 
   useEffect(() => {
     setDraft(formatPriceField(entry?.price))
@@ -1578,7 +1253,7 @@ function DetailPriceEditor({
       return
     }
     if (entry && entry.price === parsed) {
-      notify(`${meta.label}: цена уже актуальна`)
+      notify(`${PRICE_SIDE_LABEL[side]}: цена уже актуальна`)
       return
     }
     const saved = onSavePrice(item.id, String(parsed), side)
@@ -1586,26 +1261,34 @@ function DetailPriceEditor({
   }
 
   return (
-    <div
-      className={`mk-detail-price-box mk-fg-${stale.group}${
-        side === 'buy' ? ' mk-detail-price-buy' : ''
-      }`}
-    >
-      <div className="mk-detail-label">
-        <span>{meta.label} · Adena</span>
-        <span>{groupInfo?.label ?? 'Нет цены'}</span>
+    <div className={`mk-b-price mk-fg-${stale.group} side-${side}`}>
+      <div className="mk-b-price-head">
+        <span className="mk-b-price-label">{label}</span>
+        <span className="mk-b-price-meta">
+          {delta != null && (
+            <span
+              className={`mk-b-price-delta${delta < 0 ? ' mk-down' : ''}`}
+              title="Изменение за период истории"
+            >
+              {pctText(delta)}
+            </span>
+          )}
+          <span className={`mk-b-age mk-age-${stale.group}`}>
+            {entry ? formatAge(stale.days) : 'нет цены'}
+          </span>
+        </span>
       </div>
-      <div className="mk-detail-price-row">
-        <span className="mk-coin" aria-hidden="true">
-          A
+      <div className="mk-b-price-row">
+        <span className="mk-b-coin" aria-hidden="true">
+          ₳
         </span>
         <input
           ref={inputRef}
-          className="mk-price-input"
+          className="mk-b-price-input"
           type="text"
           inputMode="decimal"
           placeholder="Укажите цену"
-          aria-label={`Цена ${PRICE_SIDE_OF[side]} в Adena`}
+          aria-label={`${label} в Adena`}
           value={draft}
           onChange={(event) => maskInto(event.currentTarget, setDraft)}
           onKeyDown={(event) => {
@@ -1616,7 +1299,7 @@ function DetailPriceEditor({
           }}
         />
         <button
-          className="mk-btn mk-price-save"
+          className="mk-b-price-save"
           type="button"
           aria-label={`Сохранить цену ${PRICE_SIDE_OF[side]}`}
           title={`Сохранить цену ${PRICE_SIDE_OF[side]}`}
@@ -1625,29 +1308,186 @@ function DetailPriceEditor({
           ✓
         </button>
       </div>
-      <div className="mk-detail-stale">
-        <span>{age}</span>
-        <small>
-          {entry
-            ? `Последнее: ${formatDateTime(entry.at)}`
-            : 'Добавьте цену, чтобы отслеживать устаревание'}
-        </small>
-      </div>
-      <div className="mk-fresh-scale" aria-label={`Шкала свежести: ${PRICE_SIDE_OF[side]}`}>
-        {FRESH_GROUPS.map((row) => (
-          <span
-            key={row.key}
-            className={`mk-fresh-seg mk-fg-${row.key}${
-              stale.group === row.key ? ' mk-active' : ''
-            }`}
-            title={row.short}
-          >
-            <span>{row.label}</span>
-          </span>
-        ))}
+      <div className="mk-b-price-foot">
+        <span title={hint}>{hint}</span>
+        <span className={`mk-b-price-note mk-age-${stale.group}`}>
+          {freshNote(stale.group)}
+        </span>
       </div>
     </div>
   )
+}
+
+/** Компактный график в разделе «Цена и график». */
+function DossierChart({
+  entries,
+  side,
+  entry,
+  stale,
+  onSideChange,
+}: {
+  entries: PriceEntry[]
+  side: PriceSide
+  entry: PriceEntry | null
+  stale: ReturnType<typeof staleOf>
+  onSideChange: (side: PriceSide) => void
+}) {
+  const view = entries.slice(-12)
+  const delta = historyDelta(entries)
+  const label = side === 'sale' ? 'продажа' : 'скупка'
+  const W = 640
+  const H = 176
+  const L = 58
+  const R = 10
+  const T = 12
+  const B = 28
+  const prices = view.map((row) => row.price)
+  let min = prices.length ? Math.min(...prices) : 0
+  let max = prices.length ? Math.max(...prices) : 0
+  if (min === max) {
+    min = Math.max(0, min * 0.97)
+    max = max * 1.03 || 1
+  }
+  const pad = (max - min) * 0.18
+  const lo = Math.max(0, min - pad)
+  const hi = max + pad
+  const x = (index: number) =>
+    L + (index / Math.max(1, view.length - 1)) * (W - L - R)
+  const y = (value: number) =>
+    T + (1 - (value - lo) / (hi - lo || 1)) * (H - T - B)
+  const points = view.map((row, index) => [x(index), y(row.price)] as const)
+  const line = points
+    .map(([px, py], index) => `${index ? 'L' : 'M'}${px.toFixed(1)} ${py.toFixed(1)}`)
+    .join(' ')
+  const area = points.length
+    ? `${line} L${points[points.length - 1][0].toFixed(1)} ${H - B} L${points[0][0].toFixed(1)} ${H - B} Z`
+    : ''
+  const ticks = [hi, (hi + lo) / 2, lo]
+
+  return (
+    <div className="mk-b-chart">
+      <div className="mk-b-chart-head">
+        <div className="mk-b-chart-title">
+          <b>Динамика цены</b>
+          <span>
+            {label} · {entries.length}{' '}
+            {plural(entries.length, 'срез', 'среза', 'срезов')}
+          </span>
+        </div>
+        <div className="mk-b-chart-side">
+          <span className="mk-b-chart-value">
+            {entry ? formatPrice(entry.price) : '—'}
+            <small> ₳</small>
+          </span>
+          <span className={`mk-b-chart-delta${delta != null && delta < 0 ? ' mk-down' : ''}`}>
+            {pctText(delta)}
+          </span>
+          <div className="mk-b-side-switch" role="group" aria-label="Сторона цены">
+            {PRICE_SIDES.map((row) => (
+              <button
+                key={row.key}
+                type="button"
+                className={side === row.key ? 'mk-active' : ''}
+                aria-pressed={side === row.key}
+                onClick={() => onSideChange(row.key)}
+              >
+                {row.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      {view.length < 2 ? (
+        <div className="mk-b-chart-empty">
+          <b>Недостаточно данных для графика</b>
+          <span>Сохраните ещё одну цену — и здесь появится динамика.</span>
+        </div>
+      ) : (
+        <svg
+          className="mk-b-chart-svg"
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`Динамика цены: ${label}`}
+        >
+          <defs>
+            <linearGradient id="market-b-chart-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--accent)" stopOpacity=".24" />
+              <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {ticks.map((value) => {
+            const py = y(value)
+            return (
+              <Fragment key={value}>
+                <line
+                  className="mk-b-chart-grid"
+                  x1={L}
+                  y1={py.toFixed(1)}
+                  x2={W - R}
+                  y2={py.toFixed(1)}
+                />
+                <text
+                  className="mk-b-chart-axis"
+                  x={L - 7}
+                  y={(py + 3).toFixed(1)}
+                  textAnchor="end"
+                >
+                  {compactPrice(value)}
+                </text>
+              </Fragment>
+            )
+          })}
+          <path className="mk-b-chart-area" d={area} fill="url(#market-b-chart-grad)" />
+          <path className="mk-b-chart-line" d={line} />
+          {points.map(([px, py], index) => (
+            <circle
+              key={view[index].id}
+              className={`mk-b-chart-dot${index === points.length - 1 ? ' mk-last' : ''}`}
+              cx={px.toFixed(1)}
+              cy={py.toFixed(1)}
+              r={index === points.length - 1 ? 3.4 : 2.2}
+            >
+              <title>{`${formatDateTime(view[index].at)}: ${formatPrice(view[index].price)} Adena`}</title>
+            </circle>
+          ))}
+          <text className="mk-b-chart-axis" x={L} y={H - 7}>
+            {formatDate(view[0].at)}
+          </text>
+          <text
+            className="mk-b-chart-axis"
+            x={W - R}
+            y={H - 7}
+            textAnchor="end"
+          >
+            {formatDate(view[view.length - 1].at)}
+          </text>
+        </svg>
+      )}
+      <div className="mk-b-chart-legend">
+        <span>
+          <i />
+          мин {prices.length ? formatPrice(Math.min(...prices)) : '—'}
+        </span>
+        <span>макс {prices.length ? formatPrice(Math.max(...prices)) : '—'}</span>
+        <span>обновлено {entry ? formatAge(stale.days) : 'нет цены'}</span>
+      </div>
+    </div>
+  )
+}
+
+type DossierHistoryRow = {
+  entry: PriceEntry
+  side: PriceSide
+  delta: number | null
+  current: boolean
+}
+
+type DossierSection = {
+  key: string
+  title: string
+  nav: string
+  aside?: string
+  content: ReactNode
 }
 
 function MarketDetailModal({
@@ -1687,11 +1527,58 @@ function MarketDetailModal({
   const buyEntries = buyHistoryOf(item.id)
   const stale = staleOf(item.id, historyOf, now)
   const buyStale = staleOf(item.id, buyHistoryOf, now)
-  const [historySide, setHistorySide] = useState<PriceSide>('sale')
-  const historyEntries = historySide === 'buy' ? buyEntries : entries
+  const [chartSide, setChartSide] = useState<PriceSide>('sale')
+  const [craftPick, setCraftPick] = useState<Record<number, number>>({})
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
+
   const recipes = [item.recipe, ...(item.recipeVariants ?? [])].filter(
     (recipe): recipe is MarketRecipe => Boolean(recipe),
   )
+  let defaultRecipeIndex = 0
+  recipes.forEach((recipe, index) => {
+    const best = recipes[defaultRecipeIndex]
+    if (recipe.successRate == null) return
+    if (best?.successRate == null || recipe.successRate < best.successRate) {
+      defaultRecipeIndex = index
+    }
+  })
+  const pickedIndex = craftPick[item.id]
+  const selectedIndex =
+    pickedIndex != null && pickedIndex >= 0 && pickedIndex < recipes.length
+      ? pickedIndex
+      : defaultRecipeIndex
+  const selectedRecipe = recipes[selectedIndex] ?? null
+  const successRate = selectedRecipe?.successRate ?? null
+  const craftPage = item.kind === 'recipe' || item.kind === 'recipe-other'
+
+  const itemByName = useMemo(() => {
+    const map = new Map<string, MarketItem>()
+    for (const row of itemsById.values()) {
+      map.set(row.name, row)
+      const shown = displayName(row)
+      if (!map.has(shown)) map.set(shown, row)
+    }
+    return map
+  }, [itemsById])
+
+  const linkTarget = (link: { id: number | null; name: string } | null | undefined) => {
+    if (!link) return null
+    if (link.id != null) {
+      const byId = itemsById.get(Number(link.id))
+      if (byId) return byId
+    }
+    return itemByName.get(link.name) ?? null
+  }
+
+  const unitPriceOf = (link: { id: number | null; name: string }): number | null => {
+    if (link.name === 'Adena' || link.id === 57) return 1
+    const target = linkTarget(link)
+    if (!target) return null
+    const entry = priceOf(target.id)
+    return entry ? entry.price : null
+  }
+
   const rareEffects = (() => {
     const list = item.rareEffect ? [item.rareEffect] : [...(item.rareEffects ?? [])]
     const seen = new Set<string>()
@@ -1702,6 +1589,7 @@ function MarketDetailModal({
       return true
     })
   })()
+
   const rareVariants = useMemo(() => {
     if (item.group !== 'Оружие' || item.kind !== 'base') return []
     return [...itemsById.values()]
@@ -1709,18 +1597,102 @@ function MarketDetailModal({
       .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
   }, [item.group, item.id, item.kind, itemsById])
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+  const usedIn = useMemo(() => {
+    const rows: { item: MarketItem; success: number | null }[] = []
+    for (const row of itemsById.values()) {
+      if (row.id === item.id) continue
+      const variants = [row.recipe, ...(row.recipeVariants ?? [])].filter(
+        (recipe): recipe is MarketRecipe => Boolean(recipe),
+      )
+      for (const recipe of variants) {
+        const uses = recipe.ingredients.some(
+          (link) =>
+            (link.id != null && Number(link.id) === item.id) || link.name === item.name,
+        )
+        if (!uses) continue
+        if (rows.some((existing) => existing.item.id === row.id)) break
+        rows.push({ item: row, success: recipe.successRate })
+        break
+      }
+      if (rows.length >= 8) break
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+    return rows
+  }, [item.id, item.name, itemsById])
+
+  const targetId =
+    selectedRecipe?.result?.id ?? item.recipe?.result?.id ?? item.targetId ?? null
+  const targetItem = targetId != null ? itemsById.get(Number(targetId)) ?? null : null
+  const targetEntry = targetItem ? priceOf(targetItem.id) : null
+  const targetStale = targetItem ? staleOf(targetItem.id, historyOf, now) : null
+  const targetIsSelf = !item.target && targetItem != null && targetItem.id === item.id
+
+  const historyRows = useMemo(() => {
+    const rows: DossierHistoryRow[] = []
+    for (const side of ['sale', 'buy'] as const) {
+      const list = side === 'sale' ? entries : buyEntries
+      list.forEach((entry, index) => {
+        const older = index > 0 ? list[index - 1] : null
+        rows.push({
+          entry,
+          side,
+          delta:
+            older && older.price
+              ? ((entry.price - older.price) / older.price) * 100
+              : null,
+          current: index === list.length - 1,
+        })
+      })
+    }
+    rows.sort((a, b) => b.entry.at - a.entry.at || (a.side === 'sale' ? -1 : 1))
+    return rows
+  }, [buyEntries, entries])
+
+  const rangeSummary = (() => {
+    if (entries.length < 2) return null
+    const values = entries.map((entry) => entry.price)
+    const min = Math.min(...values)
+    const max = Math.max(...values)
+    const avg = values.reduce((sum, value) => sum + value, 0) / values.length
+    const spread = min ? (max / min - 1) * 100 : 0
+    return { min, max, avg, spread }
+  })()
+
+  const railStats: { label: string; value: string; accent?: boolean }[] = []
+  if (item.atkPhys != null) {
+    railStats.push({ label: 'Физ. атк.', value: String(item.atkPhys), accent: true })
+  }
+  if (item.atkMag != null) railStats.push({ label: 'Маг. атк.', value: String(item.atkMag) })
+  if (item.physDef != null) {
+    railStats.push({ label: 'Физ. защ.', value: String(item.physDef), accent: true })
+  }
+  if (item.mDef != null) railStats.push({ label: 'Маг. защ.', value: String(item.mDef) })
+  if (item.mpIncrease != null) {
+    railStats.push({ label: 'Бонус MP', value: `+${item.mpIncrease}` })
+  }
+  if (item.weaponClass) railStats.push({ label: 'Класс', value: item.weaponClass })
+  if (item.weaponType) railStats.push({ label: 'Тип', value: item.weaponType })
+  if (item.twoHanded) railStats.push({ label: 'Хват', value: 'двуручное' })
+  else if (item.dual) railStats.push({ label: 'Хват', value: 'парное' })
+  if (item.armorType && ARMOR_TYPE_LABEL[item.armorType]) {
+    railStats.push({ label: 'Тип брони', value: ARMOR_TYPE_LABEL[item.armorType] })
+  }
+  if (craftPage && selectedRecipe) {
+    if (selectedRecipe.level != null) {
+      railStats.push({ label: 'Уровень', value: String(selectedRecipe.level) })
+    }
+    if (selectedRecipe.mp != null) {
+      railStats.push({ label: 'MP', value: String(selectedRecipe.mp) })
+    }
+    if (successRate != null) {
+      railStats.push({ label: 'Шанс', value: `${successRate}%`, accent: true })
+    }
+  }
 
   const badges: string[] = [itemGrade(item)]
   if (item.kind === 'rare') badges.push('Rare')
   if (item.kind === 'sa') badges.push('SA')
   if (item.kind === 'recipe' || item.kind === 'recipe-other') badges.push('Рецепт')
+  if (craftPage && successRate != null) badges.push(`${successRate}%`)
   if (item.kind === 'part') badges.push('Кусок')
   if (item.isEpic) badges.push('Epic')
   const typeValue = item.set || item.typeText || item.type || '—'
@@ -1732,18 +1704,611 @@ function MarketDetailModal({
     ['Источник', sourceLabel(item)],
     ['Слот', SLOT_LABEL[item.slot ?? ''] || '—'],
   ]
-  if (item.atkPhys != null || item.atkMag != null) {
-    facts.push(['Атака', `${item.atkPhys ?? '—'} / ${item.atkMag ?? '—'}`])
-  }
-  if (item.physDef != null) facts.push(['Физ. Защ.', String(item.physDef)])
-  if (item.mDef != null) facts.push(['Маг. Защ.', String(item.mDef)])
-  if (item.mpIncrease != null) facts.push(['Бонус MP', `+${item.mpIncrease}`])
   if (item.armorType && ARMOR_TYPE_LABEL[item.armorType]) {
     facts.push(['Тип брони', ARMOR_TYPE_LABEL[item.armorType]])
   }
   if (item.kind === 'sa' && item.saEffect?.name) {
     facts.push(['SA', item.saEffect.name])
   }
+  if (craftPage) {
+    if (targetItem) facts.push(['Результат', displayName(targetItem)])
+    if (successRate != null) facts.push(['Шанс', `${successRate}%`])
+  }
+
+  /* Ингредиенты выбранного рецепта и их стоимость. */
+  const ingredientRows = (selectedRecipe?.ingredients ?? []).map((link) => ({
+    link,
+    amount: link.amount ?? 1,
+    unitPrice: unitPriceOf(link),
+    target: linkTarget(link),
+  }))
+  const hasRecipeIngredient = ingredientRows.some((row) =>
+    /^Recipe:/i.test(row.link.name),
+  )
+  if (
+    selectedRecipe &&
+    item.top === 'equipment' &&
+    (itemGrade(item) === 'A' || itemGrade(item) === 'B') &&
+    item.kind !== 'recipe' &&
+    item.kind !== 'recipe-other' &&
+    !hasRecipeIngredient
+  ) {
+    const recipeItem =
+      [...itemsById.values()].find(
+        (row) =>
+          (row.kind === 'recipe' || row.kind === 'recipe-other') &&
+          row.targetId === item.id &&
+          row.recipe?.successRate === selectedRecipe.successRate,
+      ) ??
+      [...itemsById.values()].find(
+        (row) =>
+          (row.kind === 'recipe' || row.kind === 'recipe-other') &&
+          row.targetId === item.id,
+      ) ??
+      null
+    if (recipeItem) {
+      ingredientRows.unshift({
+        link: {
+          id: recipeItem.id,
+          name: recipeItem.name,
+          grade: recipeItem.grade,
+          icon: recipeItem.icon,
+          url: recipeItem.url ?? null,
+          amount: 1,
+        },
+        amount: 1,
+        unitPrice: unitPriceOf({ id: recipeItem.id, name: recipeItem.name }),
+        target: recipeItem,
+      })
+    }
+  }
+  const ingredientsComplete =
+    ingredientRows.length > 0 && ingredientRows.every((row) => row.unitPrice != null)
+  const craftCost = ingredientsComplete
+    ? ingredientRows.reduce(
+        (sum, row) => sum + (row.unitPrice ?? 0) * row.amount,
+        0,
+      )
+    : null
+  const expectedCost =
+    craftCost != null && successRate
+      ? Math.round(craftCost / (successRate / 100))
+      : null
+  const craftResult = selectedRecipe?.result ?? null
+  const craftResultTarget = linkTarget(craftResult)
+
+  const saRows = (item.saEffects ?? []).map((effect, index) => {
+    const soul =
+      (item.soulCrystals ?? []).find((candidate) => {
+        const additional = String(candidate.additional ?? '').toLowerCase()
+        const name = String(candidate.name ?? '').toLowerCase()
+        const effectName = String(effect.name ?? '').toLowerCase()
+        return additional === effectName || name.includes(effectName)
+      }) ?? (item.soulCrystals ?? [])[index]
+    return {
+      effect,
+      soul: soul ?? null,
+      target: soul ? linkTarget({ id: soul.id, name: soul.name }) : null,
+    }
+  })
+  const saParent =
+    item.saParent != null ? itemsById.get(Number(item.saParent)) ?? null : null
+
+  const scrollTo = (key: string) => {
+    sectionRefs.current[key]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  useEffect(() => {
+    dialogRef.current?.scrollTo({ top: 0 })
+  }, [item.id])
+
+  const sections: DossierSection[] = []
+  sections.push({
+    key: 'price',
+    title: 'Цена и график',
+    nav: 'Цена',
+    content: (
+      <DossierChart
+        entries={chartSide === 'buy' ? buyEntries : entries}
+        side={chartSide}
+        entry={chartSide === 'buy' ? latestEntry(buyEntries) : latestEntry(entries)}
+        stale={chartSide === 'buy' ? buyStale : stale}
+        onSideChange={setChartSide}
+      />
+    ),
+  })
+
+  if (item.kind === 'sa' && item.saEffect) {
+    const requirements = [...(item.saRequires ?? [])]
+    const crystal = requirements.find((row) => /soul crystal/i.test(row.name))
+    const others = requirements.filter((row) => row !== crystal)
+    sections.push({
+      key: 'sa',
+      title: 'Боевые свойства',
+      nav: 'Свойства',
+      aside: saParent ? displayName(saParent) : 'SA',
+      content: (
+        <div className="mk-b-panel">
+          {saParent && (
+            <button
+              className="mk-b-back"
+              type="button"
+              onClick={() => onOpenItem(saParent)}
+            >
+              ← {displayName(saParent)}
+            </button>
+          )}
+          <div className="mk-b-sa-list">
+            <div className="mk-b-sa-row">
+              <b>{item.saEffect.name || 'SA'}</b>
+              {item.saEffect.description && <span>{item.saEffect.description}</span>}
+              <span className="mk-b-sa-req">
+                {crystal && <b>{crystal.name}</b>}
+                {others.length > 0 && (
+                  <span>
+                    {others
+                      .map((row) =>
+                        row.amount != null
+                          ? `${row.name} ×${formatPrice(row.amount)}`
+                          : row.name,
+                      )
+                      .join(' · ')}
+                  </span>
+                )}
+              </span>
+            </div>
+          </div>
+        </div>
+      ),
+    })
+  } else if (saRows.length > 0) {
+    sections.push({
+      key: 'sa',
+      title: 'Боевые свойства',
+      nav: 'Свойства',
+      aside: `${saRows.length} ${plural(saRows.length, 'вариант', 'варианта', 'вариантов')}`,
+      content: (
+        <div className="mk-b-panel">
+          {item.saCommon?.description && (
+            <div className="mk-b-sa-common">
+              <b>{item.saCommon.name || 'Общее'}</b>
+              <span>{item.saCommon.description}</span>
+            </div>
+          )}
+          <div className="mk-b-sa-list">
+            {saRows.map((row, index) => {
+              const requirements = [...(row.soul?.requirements ?? [])]
+              const crystal = requirements.find((req) => /soul crystal/i.test(req.name))
+              const others = requirements.filter((req) => req !== crystal)
+              return (
+                <div className="mk-b-sa-row" key={`${row.effect.name ?? 'sa'}-${index}`}>
+                  {row.target ? (
+                    <button
+                      className="mk-b-sa-link"
+                      type="button"
+                      onClick={() => onOpenItem(row.target as MarketItem)}
+                      title={`Открыть карточку: ${row.soul?.name ?? row.effect.name}`}
+                    >
+                      {row.soul?.name ?? row.effect.name}
+                    </button>
+                  ) : (
+                    <b>{row.soul?.name ?? row.effect.name}</b>
+                  )}
+                  <span className="mk-b-sa-effect">{row.effect.description}</span>
+                  {(crystal || others.length > 0) && (
+                    <span className="mk-b-sa-req">
+                      {crystal && <b>{crystal.name}</b>}
+                      {others.length > 0 && (
+                        <span>
+                          {others
+                            .map((req) =>
+                              req.amount != null
+                                ? `${req.name} ×${formatPrice(req.amount)}`
+                                : req.name,
+                            )
+                            .join(' · ')}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ),
+    })
+  }
+
+  if (rareEffects.length > 0) {
+    sections.push({
+      key: 'rare',
+      title: 'Редкие версии',
+      nav: 'Редкие',
+      aside:
+        item.kind === 'rare'
+          ? 'Rare'
+          : `${rareEffects.length} ${plural(
+              rareEffects.length,
+              'эффект',
+              'эффекта',
+              'эффектов',
+            )}`,
+      content: (
+        <div className="mk-b-panel">
+          <div className="mk-b-rare-list">
+            {rareEffects.map((effect, index) => (
+              <div className="mk-b-rare-row" key={`${effect.name ?? 'rare'}-${index}`}>
+                {effect.name && <b>{effect.name}</b>}
+                <span>{effect.description}</span>
+              </div>
+            ))}
+          </div>
+          {rareVariants.length > 0 && (
+            <div className="mk-b-links">
+              <span>Готовые варианты:</span>
+              {rareVariants.map((row) => (
+                <button
+                  className="mk-b-link"
+                  type="button"
+                  key={row.id}
+                  onClick={() => onOpenItem(row)}
+                >
+                  {displayName(row)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      ),
+    })
+  }
+
+  if (sets.length > 0) {
+    sections.push({
+      key: 'set',
+      title: 'Сет и комплект',
+      nav: 'Сет',
+      aside: `${sets.length} ${plural(sets.length, 'вариант', 'варианта', 'вариантов')}`,
+      content: (
+        <div className="mk-b-panel mk-b-set">
+          {sets.map((set) => {
+            const rareGroups =
+              item.kind === 'rare'
+                ? (set.rareBonuses || [])
+                    .map((group) => ({
+                      ...group,
+                      bonuses: (group.bonuses || []).filter(Boolean),
+                    }))
+                    .filter((group) => group.bonuses.length > 0)
+                : []
+            const totals = (set.totals || []).filter(Boolean)
+            const shield = (set.shieldBonuses || []).filter(Boolean)
+            const bonusLines = (set.bonuses || [])
+              .filter(Boolean)
+              .concat(shield.map((line) => `Щит: ${line}`))
+            const inlineTotals = !bonusLines.length && set.group === 'Бижутерия'
+            const lines = inlineTotals ? totals : bonusLines
+            return (
+              <div className="mk-b-set-variant" key={set.id}>
+                <div className="mk-b-set-name">
+                  <b>{setDisplayName(set)}</b>
+                  <span>
+                    {setGrade(set)}-грейд · {set.pieces.length} части
+                  </span>
+                </div>
+                {lines.length > 0 && (
+                  <ul className="mk-b-bonus-list">
+                    {lines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                )}
+                {!inlineTotals && totals.length > 0 && (
+                  <div className="mk-b-set-totals">
+                    <b>Итого</b>
+                    <span>{totals.join(' · ')}</span>
+                  </div>
+                )}
+                {rareGroups.length > 0 && (
+                  <div className="mk-b-set-rare">
+                    <div className="mk-b-set-rare-title">Бонусы редких частей</div>
+                    {rareGroups.map((group) => (
+                      <div className="mk-b-set-rare-group" key={group.label}>
+                        <b>{group.label}</b>
+                        <ul>
+                          {group.bonuses.map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      ),
+    })
+  }
+
+  if (selectedRecipe) {
+    sections.push({
+      key: 'craft',
+      title: 'Крафт',
+      nav: 'Крафт',
+      aside: `${selectedRecipe.level ?? '—'} ур. · ${selectedRecipe.mp ?? '—'} MP`,
+      content: (
+        <div className="mk-b-panel mk-b-craft">
+          <div className="mk-b-chips">
+            {selectedRecipe.level != null && (
+              <span className="mk-b-chip">
+                <b>{selectedRecipe.level}</b> ур.
+              </span>
+            )}
+            {selectedRecipe.mp != null && (
+              <span className="mk-b-chip">
+                <b>{selectedRecipe.mp}</b> MP
+              </span>
+            )}
+            {successRate != null && (
+              <span className="mk-b-chip mk-b-chip-active">
+                <b>{successRate}%</b> успех
+              </span>
+            )}
+            {craftCost != null ? (
+              <span className="mk-b-chip mk-b-chip-cost">
+                <b>{formatPrice(craftCost)} ₳</b> за попытку
+              </span>
+            ) : (
+              <span
+                className="mk-b-chip mk-b-chip-muted"
+                title="Введите рыночную цену каждого ингредиента"
+              >
+                Укажите цены для пересчёта
+              </span>
+            )}
+          </div>
+          <div className="mk-b-ingredients">
+            {ingredientRows.map((row, index) => {
+              const content = (
+                <>
+                  {row.link.icon ? (
+                    <img src={assetUrl(row.link.icon)} alt="" loading="lazy" />
+                  ) : (
+                    <span className="mk-b-ing-icon" aria-hidden="true" />
+                  )}
+                  <span className="mk-b-ing-name">{row.link.name}</span>
+                  <span className="mk-b-ing-amount">× {formatPrice(row.amount)}</span>
+                </>
+              )
+              return row.target ? (
+                <button
+                  className="mk-b-ingredient"
+                  type="button"
+                  key={`${row.link.id ?? row.link.name}-${index}`}
+                  title={`Открыть карточку: ${row.link.name}`}
+                  onClick={() => onOpenItem(row.target as MarketItem)}
+                >
+                  {content}
+                </button>
+              ) : (
+                <div
+                  className="mk-b-ingredient"
+                  key={`${row.link.id ?? row.link.name}-${index}`}
+                >
+                  {content}
+                </div>
+              )
+            })}
+          </div>
+          {craftResult && (
+            <div className="mk-b-result">
+              {craftResult.icon && (
+                <img src={assetUrl(craftResult.icon)} alt="" loading="lazy" />
+              )}
+              <div className="mk-b-result-info">
+                <small>Результат</small>
+                {craftResultTarget ? (
+                  <button
+                    className="mk-b-result-name"
+                    type="button"
+                    onClick={() => onOpenItem(craftResultTarget)}
+                  >
+                    {craftResult.name}
+                  </button>
+                ) : (
+                  <b>{craftResult.name}</b>
+                )}
+              </div>
+              <div className="mk-b-result-cost">
+                <small>Ожидаемая стоимость</small>
+                <b
+                  className={expectedCost == null ? 'mk-b-muted' : ''}
+                  title={
+                    expectedCost == null
+                      ? 'Заполните цены ингредиентов'
+                      : 'Стоимость попытки / шанс успеха'
+                  }
+                >
+                  {expectedCost == null ? '—' : `${formatPrice(expectedCost)} ₳`}
+                </b>
+              </div>
+              <span className="mk-b-result-qty">×{formatPrice(craftResult.amount ?? 1)}</span>
+            </div>
+          )}
+        </div>
+      ),
+    })
+  }
+
+  if ((item.target || targetItem) && !targetIsSelf) {
+    sections.push({
+      key: 'target',
+      title: item.kind === 'recipe' ? 'Что получается' : 'Для чего',
+      nav: 'Итог',
+      aside: targetItem ? itemGrade(targetItem) : '',
+      content: (
+        <div className="mk-b-panel">
+          {targetItem ? (
+            <button
+              className="mk-b-target"
+              type="button"
+              onClick={() => onOpenItem(targetItem)}
+            >
+              <img src={iconUrl(targetItem)} alt="" loading="lazy" />
+              <span className="mk-b-target-info">
+                <b>{displayName(targetItem)}</b>
+                <span>{setItemMeta(targetItem) || itemGrade(targetItem)}</span>
+              </span>
+              <span className="mk-b-target-price">
+                <b>{targetEntry ? formatPrice(targetEntry.price) : '—'} ₳</b>
+                <small className={targetStale ? `mk-age-${targetStale.group}` : ''}>
+                  {ageText(targetEntry, targetStale ?? staleOf(targetItem.id, historyOf, now))}
+                </small>
+              </span>
+            </button>
+          ) : (
+            <div className="mk-b-target-text">{item.target}</div>
+          )}
+        </div>
+      ),
+    })
+  }
+
+  if (usedIn.length > 0 && !craftPage) {
+    sections.push({
+      key: 'usedin',
+      title: 'Где используется',
+      nav: 'Рецепты',
+      aside: `${usedIn.length} ${plural(usedIn.length, 'рецепт', 'рецепта', 'рецептов')}`,
+      content: (
+        <div className="mk-b-panel">
+          <div className="mk-b-usedin-list">
+            {usedIn.map((row) => (
+              <button
+                className="mk-b-usedin-row"
+                type="button"
+                key={row.item.id}
+                onClick={() => onOpenItem(row.item)}
+              >
+                <img src={iconUrl(row.item)} alt="" loading="lazy" />
+                <span>
+                  <b>{displayName(row.item)}</b>
+                  <small>
+                    {row.success != null ? `${row.success}% · ` : ''}
+                    {setItemMeta(row.item) || itemGrade(row.item)}
+                  </small>
+                </span>
+                <em>→</em>
+              </button>
+            ))}
+          </div>
+        </div>
+      ),
+    })
+  }
+
+  if (related.length > 0) {
+    sections.push({
+      key: 'related',
+      title: 'Связи',
+      nav: 'Связи',
+      aside: `${related.length} ${plural(related.length, 'позиция', 'позиции', 'позиций')}`,
+      content: (
+        <div className="mk-b-panel">
+          <div className="mk-b-related-list">
+            {related.map((row) => {
+              const entry = priceOf(row.id)
+              const rowStale = staleOf(row.id, historyOf, now)
+              return (
+                <button
+                  className="mk-b-related-row"
+                  type="button"
+                  key={row.id}
+                  onClick={() => onOpenItem(row)}
+                >
+                  <img src={iconUrl(row)} alt="" loading="lazy" />
+                  <span className="mk-b-related-name">
+                    <b>{displayName(row)}</b>
+                    <small>{meta(row)}</small>
+                  </span>
+                  <span className="mk-b-related-price">
+                    <b>{entry ? formatPrice(entry.price) : '—'}</b>
+                    <small className={`mk-age-${rowStale.group}`}>
+                      {ageText(entry, rowStale)}
+                    </small>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ),
+    })
+  }
+
+  sections.push({
+    key: 'history',
+    title: 'История цен',
+    nav: 'История',
+    aside: `${historyRows.length} ${plural(historyRows.length, 'запись', 'записи', 'записей')}`,
+    content: (
+      <div className="mk-b-panel mk-b-history">
+        {historyRows.length === 0 ? (
+          <div className="mk-b-history-empty">
+            История пуста — добавьте цену в левой колонке.
+          </div>
+        ) : (
+          historyRows.map((row) => (
+            <div
+              className={`mk-b-hist-row${row.current ? ' current' : ''}`}
+              key={row.entry.id}
+            >
+              <span className="mk-b-hist-date">
+                <em>{row.side === 'sale' ? 'прод.' : 'скуп.'}</em>
+                {formatDateTime(row.entry.at)}
+                {row.current && <i>текущая</i>}
+              </span>
+              <span className="mk-b-hist-price">
+                {formatPrice(row.entry.price)}
+                <small> ₳</small>
+              </span>
+              <span
+                className={`mk-b-hist-delta${
+                  row.delta != null && row.delta > 0
+                    ? ' mk-up'
+                    : row.delta != null && row.delta < 0
+                      ? ' mk-down'
+                      : ''
+                }`}
+              >
+                {pctText(row.delta)}
+              </span>
+              <button
+                className="mk-b-hist-del"
+                type="button"
+                title="Удалить запись"
+                aria-label="Удалить запись"
+                onClick={() => onDeleteEntry(item.id, row.entry.id)}
+              >
+                ×
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+    ),
+  })
 
   return (
     <div
@@ -1753,46 +2318,22 @@ function MarketDetailModal({
       }}
     >
       <div
-        className="mk-detail-dialog"
+        ref={dialogRef}
+        className="mk-detail-dialog mk-b-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="market-detail-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mk-detail-head">
-          <img
-            className="mk-detail-icon"
-            src={iconUrl(item)}
-            alt=""
-            width={62}
-            height={62}
-          />
-          <div className="mk-detail-title">
-            <div className="mk-detail-crumb">
-              <span>Рынок</span>
-              <i>/</i>
-              <span>{item.group}</span>
-              <i>/</i>
-              <span>#{item.id}</span>
-            </div>
-            <h2 id="market-detail-title">{displayName(item)}</h2>
-            <p className="mk-detail-meta-line">{detailMeta(item)}</p>
-            <div className="mk-detail-badges">
-              {badges.map((badge) => (
-                <span
-                  key={badge}
-                  className={`mk-detail-badge${
-                    badge === itemGrade(item) ? ` mk-grade mk-g-${gradeClass(itemGrade(item))}` : ''
-                  }${badge === 'Rare' ? ' mk-rare' : ''}${
-                    badge === item.set ? ' mk-set' : ''
-                  }${badge === 'Epic' ? ' mk-epic' : ''}`}
-                >
-                  {badge}
-                </span>
-              ))}
-            </div>
+        <div className="mk-b-top">
+          <div className="mk-b-crumb">
+            <span>Рынок</span>
+            <i>/</i>
+            <span>{item.group}</span>
+            <i>/</i>
+            <span>#{item.id}</span>
           </div>
-          <div className="mk-detail-actions">
+          <div className="mk-b-top-actions">
             <button
               className={`mk-fav-btn mk-modal-fav${favorites.has(item.id) ? ' mk-active' : ''}`}
               type="button"
@@ -1809,264 +2350,189 @@ function MarketDetailModal({
           </div>
         </div>
 
-        <div className="mk-detail-body">
-          <div className="mk-detail-prices">
-            <DetailPriceEditor
-              item={item}
-              side="sale"
-              entry={entries.length ? entries[entries.length - 1] : null}
-              stale={stale}
-              onSavePrice={onSavePrice}
-              notify={notify}
-              autoFocus
-            />
-            <DetailPriceEditor
-              item={item}
-              side="buy"
-              entry={buyEntries.length ? buyEntries[buyEntries.length - 1] : null}
-              stale={buyStale}
-              onSavePrice={onSavePrice}
-              notify={notify}
-            />
-          </div>
-
-          {rareEffects.length > 0 && (
-            <section className="mk-rare-box">
-              <header className="mk-panel-head">
-                <b>{item.kind === 'rare' ? 'Редкий бонус' : 'Редкие варианты'}</b>
-                <span>
-                  {rareEffects.length}{' '}
-                  {plural(rareEffects.length, 'эффект', 'эффекта', 'эффектов')}
-                </span>
-              </header>
-              <div className="mk-rare-list">
-                {rareEffects.map((effect, index) => (
-                  <div className="mk-rare-row" key={`${effect.name ?? 'rare'}-${index}`}>
-                    {effect.name && <b>{effect.name}</b>}
-                    <span>{effect.description}</span>
-                  </div>
-                ))}
+        <div className="mk-b-layout">
+          <aside className="mk-b-rail">
+            <div className="mk-b-id">
+              <div className={`mk-b-icon-frame mk-g-${gradeClass(itemGrade(item))}`}>
+                <img src={iconUrl(item)} alt="" />
               </div>
-              {rareVariants.length > 0 && (
-                <div className="mk-variant-links">
-                  <span>Готовые варианты:</span>
-                  {rareVariants.map((row) => (
-                    <button
-                      className="mk-link-btn"
-                      type="button"
-                      key={row.id}
-                      onClick={() => onOpenItem(row)}
+              <div className="mk-b-id-text">
+                <h2 id="market-detail-title">{displayName(item)}</h2>
+                <p>{detailMeta(item)}</p>
+                <div className="mk-b-badges">
+                  {badges.map((badge) => (
+                    <span
+                      key={badge}
+                      className={`mk-detail-badge${
+                        badge === itemGrade(item)
+                          ? ` mk-grade mk-g-${gradeClass(itemGrade(item))}`
+                          : ''
+                      }${badge === 'Rare' ? ' mk-rare' : ''}${
+                        badge === item.set ? ' mk-set' : ''
+                      }${badge === 'Epic' ? ' mk-epic' : ''}`}
                     >
-                      {displayName(row)}
-                    </button>
+                      {badge}
+                    </span>
                   ))}
                 </div>
-              )}
-            </section>
-          )}
+              </div>
+            </div>
 
-          <WeaponBonuses item={item} itemsById={itemsById} onOpenItem={onOpenItem} />
+            <div className="mk-b-prices">
+              <DossierPrice
+                item={item}
+                side="sale"
+                entry={latestEntry(entries)}
+                entries={entries}
+                stale={stale}
+                onSavePrice={onSavePrice}
+                notify={notify}
+                autoFocus
+              />
+              <DossierPrice
+                item={item}
+                side="buy"
+                entry={latestEntry(buyEntries)}
+                entries={buyEntries}
+                stale={buyStale}
+                onSavePrice={onSavePrice}
+                notify={notify}
+              />
+            </div>
 
-          {(item.epicBonuses?.length ?? 0) > 0 && (
-            <section className="mk-set-bonus-box">
-              <header className="mk-panel-head">
-                <b>Бонусы предмета</b>
-                <span>Epic</span>
-              </header>
-              <ul className="mk-set-bonus-list">
-                {item.epicBonuses?.map((line) => (
-                  <li key={line}>{line}</li>
+            {rangeSummary && (
+              <div className="mk-b-summary">
+                <div className="mk-b-summary-head">
+                  <span>Range</span>
+                  <b>Диапазон продаж</b>
+                  <em>
+                    {entries.length} {plural(entries.length, 'цена', 'цены', 'цен')}
+                  </em>
+                </div>
+                <div className="mk-b-summary-grid">
+                  <div className="mk-b-summary-row">
+                    <span>Средняя</span>
+                    <b>{formatPrice(Math.round(rangeSummary.avg))} ₳</b>
+                  </div>
+                  <div className="mk-b-summary-row">
+                    <span>Минимум</span>
+                    <b>{formatPrice(rangeSummary.min)} ₳</b>
+                  </div>
+                  <div className="mk-b-summary-row">
+                    <span>Максимум</span>
+                    <b>{formatPrice(rangeSummary.max)} ₳</b>
+                  </div>
+                  <div className="mk-b-summary-row">
+                    <span>Разброс</span>
+                    <b className={rangeSummary.spread >= 0 ? 'mk-up' : 'mk-down'}>
+                      {pctText(rangeSummary.spread)}
+                    </b>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {railStats.length > 0 && (
+              <div className="mk-b-stats">
+                {railStats.map((stat) => (
+                  <div
+                    className={`mk-b-stat${stat.accent ? ' accent' : ''}`}
+                    key={stat.label}
+                  >
+                    <span>{stat.label}</span>
+                    <b>{stat.value}</b>
+                  </div>
                 ))}
-              </ul>
-            </section>
-          )}
+              </div>
+            )}
 
-          {sets.length > 0 && (
-            <section className="mk-set-bonus-box">
-              <header className="mk-panel-head">
-                <b>Бонусы сета</b>
-                <span>{item.set}</span>
-              </header>
-              {sets.map((set) => {
-                const rareGroups =
-                  item.kind === 'rare'
-                    ? (set.rareBonuses || [])
-                        .map((group) => ({
-                          ...group,
-                          bonuses: (group.bonuses || []).filter(Boolean),
-                        }))
-                        .filter((group) => group.bonuses.length > 0)
-                    : []
-                const totals = (set.totals || []).filter(Boolean)
-                const shield = (set.shieldBonuses || []).filter(Boolean)
-                const bonusLines = (set.bonuses || [])
-                  .filter(Boolean)
-                  .concat(shield.map((line) => `Щит: ${line}`))
-                // У бижутерии нет общих бонусов, поэтому её суммарная защита
-                // показывается в том же списке, что и бонусы комплекта брони.
-                const inlineTotals = !bonusLines.length && set.group === 'Бижутерия'
-                const lines = inlineTotals ? totals : bonusLines
-                return (
-                  <div className="mk-set-bonus-variant" key={set.id}>
-                    <div className="mk-set-bonus-name">{setDisplayName(set)}</div>
-                    {lines.length > 0 && (
-                      <ul className="mk-set-bonus-list">
-                        {lines.map((line) => (
-                          <li key={line}>{line}</li>
-                        ))}
-                      </ul>
+            <dl className="mk-b-facts">
+              {facts.map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd title={value}>{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {(item.url || sourceLabel(item)) && (
+              <div className="mk-b-source">
+                <b>{sourceLabel(item)}</b>
+                {item.url && (
+                  <a href={item.url} target="_blank" rel="noreferrer">
+                    {item.url.replace(/^https?:\/\//, '')}
+                  </a>
+                )}
+                <small>Цены и история — в базе пати</small>
+              </div>
+            )}
+
+            <div className="mk-b-rail-mark" aria-hidden="true">
+              <img src={iconUrl(item)} alt="" />
+            </div>
+            <div className="mk-b-rail-foot">
+              <span>Const Party Pilot</span>
+              <em>архив рынка · #{item.id}</em>
+            </div>
+          </aside>
+
+          <div className="mk-b-main">
+            <nav className="mk-b-nav" aria-label="Разделы карточки">
+              {sections.map((section, index) => (
+                <button
+                  key={section.key}
+                  type="button"
+                  onClick={() => scrollTo(section.key)}
+                >
+                  {String(index + 1).padStart(2, '0')} {section.nav}
+                </button>
+              ))}
+            </nav>
+
+            <div className="mk-b-sections">
+              {sections.map((section, index) => (
+                <section
+                  className="mk-b-section"
+                  key={section.key}
+                  id={`mk-b-${item.id}-${section.key}`}
+                  ref={(node) => {
+                    sectionRefs.current[section.key] = node
+                  }}
+                >
+                  <div className="mk-b-section-head">
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <b>{section.title}</b>
+                    {section.key !== 'craft' && section.aside && (
+                      <i className="mk-b-section-aside">{section.aside}</i>
                     )}
-                    {!inlineTotals && totals.length > 0 && (
-                      <div className="mk-set-bonus-totals">
-                        <b>Итого</b>
-                        <span>{totals.join(' · ')}</span>
-                      </div>
-                    )}
-                    {rareGroups.length > 0 && (
-                      <div className="mk-set-bonus-rare">
-                        <div className="mk-set-rare-title">Бонусы редких частей</div>
-                        {rareGroups.map((group) => (
-                          <div className="mk-set-rare-group" key={group.label}>
-                            <b>{group.label}</b>
-                            <ul>
-                              {group.bonuses.map((line) => (
-                                <li key={line}>{line}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
+                    {section.key === 'craft' && recipes.length > 1 && (
+                      <div className="mk-b-recipe-switch" role="group" aria-label="Рецепт">
+                        <span>Рецепт</span>
+                        {recipes.map((recipe, recipeIndex) => {
+                          const label =
+                            recipe.successRate != null ? `${recipe.successRate}%` : 'Рецепт'
+                          return (
+                            <button
+                              key={`${recipe.successRate ?? 'x'}-${recipeIndex}`}
+                              type="button"
+                              className={recipeIndex === selectedIndex ? 'mk-active' : ''}
+                              aria-pressed={recipeIndex === selectedIndex}
+                              title={`Рецепт ${label}`}
+                              onClick={() =>
+                                setCraftPick((prev) => ({ ...prev, [item.id]: recipeIndex }))
+                              }
+                            >
+                              {label}
+                            </button>
+                          )
+                        })}
                       </div>
                     )}
                   </div>
-                )
-              })}
-            </section>
-          )}
-
-          {recipes.length > 0 && <RecipeBlock recipes={recipes} />}
-
-          <section className="mk-chart-box">
-            <header className="mk-panel-head">
-              <b>Динамика цены</b>
-              <div className="mk-price-side-switch" role="group" aria-label="Сторона цены">
-                {PRICE_SIDES.map((row) => (
-                  <button
-                    key={row.key}
-                    type="button"
-                    className={historySide === row.key ? 'mk-active' : ''}
-                    aria-pressed={historySide === row.key}
-                    onClick={() => setHistorySide(row.key)}
-                  >
-                    {row.label}
-                  </button>
-                ))}
-              </div>
-              <span>
-                {historyEntries.length}{' '}
-                {plural(historyEntries.length, 'запись', 'записи', 'записей')}
-              </span>
-            </header>
-            <div id="market-modal-chart">
-              <PriceChart entries={historyEntries} />
+                  {section.content}
+                </section>
+              ))}
             </div>
-          </section>
-
-          <section className="mk-history-box">
-            <header className="mk-panel-head">
-              <b>История обновлений</b>
-              <span>
-                {historyEntries.length}{' '}
-                {plural(historyEntries.length, 'запись', 'записи', 'записей')}
-              </span>
-            </header>
-            <div id="market-history-list">
-              {historyEntries.length === 0 ? (
-                <div className="mk-h-empty">Записей пока нет. Введите цену выше.</div>
-              ) : (
-                historyEntries
-                  .slice()
-                  .reverse()
-                  .map((entry, index, reversed) => {
-                    const older = reversed[index + 1]
-                    let delta = <span className="mk-h-delta">—</span>
-                    if (older && older.price) {
-                      const pct = ((entry.price - older.price) / older.price) * 100
-                      const cls = pct > 0.5 ? 'mk-up' : pct < -0.5 ? 'mk-down' : ''
-                      delta = (
-                        <span className={`mk-h-delta ${cls}`}>
-                          {pct > 0 ? '+' : ''}
-                          {pct.toFixed(1).replace('.', ',')}%
-                        </span>
-                      )
-                    }
-                    return (
-                      <div className="mk-h-row" key={entry.id}>
-                        <span className="mk-h-date">
-                          {formatDateTime(entry.at)}
-                          {index === 0 && <em>текущая</em>}
-                        </span>
-                        <span className="mk-h-price">
-                          {formatPrice(entry.price)} <small>A</small>
-                        </span>
-                        {delta}
-                        <button
-                          className="mk-h-del"
-                          type="button"
-                          title="Удалить запись"
-                          aria-label="Удалить запись"
-                          onClick={() => onDeleteEntry(item.id, entry.id)}
-                        >
-                          ×
-                        </button>
-                      </div>
-                    )
-                  })
-              )}
-            </div>
-          </section>
-
-          {related.length > 0 && (
-            <section className="mk-set-mini">
-              <div className="mk-panel-head">
-                <b>В сете «{item.set}»</b>
-                <span>{formatPrice(related.length)}</span>
-              </div>
-              <div className="mk-set-mini-list">
-                {related.map((row) => {
-                  const entry = priceOf(row.id)
-                  const rowStale = staleOf(row.id, historyOf, now)
-                  return (
-                    <button
-                      className="mk-set-mini-row"
-                      type="button"
-                      key={row.id}
-                      onClick={() => onOpenItem(row)}
-                    >
-                      <img src={iconUrl(row)} alt="" loading="lazy" width={26} height={26} />
-                      <span className="mk-set-mini-name">
-                        <b>{displayName(row)}</b>
-                        <small>{setItemMeta(row) || itemGrade(row)}</small>
-                      </span>
-                      <span className="mk-set-mini-price">
-                        <b>{entry ? formatPrice(entry.price) : '—'}</b>
-                        <small className={`mk-age-${rowStale.group}`}>
-                          {ageText(entry, rowStale)}
-                        </small>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </section>
-          )}
-
-          <div className="mk-detail-facts">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <small>{label}</small>
-                <b title={value}>{value}</b>
-              </div>
-            ))}
           </div>
         </div>
       </div>
