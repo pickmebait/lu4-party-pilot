@@ -5,16 +5,84 @@
   "masterHash": "2c86f24f5f5c208add168c38ee156d45d8f9f814b1c79bc4d92c6c784ac82d3e",
   "tokens": [],
   "db": {
-    "version": 1,
-    "updatedAt": "2026-12-14T11:20:37.100Z",
-    "updatedBy": "",
-    "chars": [],
+    "version": 15,
+    "updatedAt": "2026-12-14T11:21:25.778Z",
+    "updatedBy": "Мастер",
+    "chars": [
+      {
+        "id": "cmxn6oqao195cd8",
+        "name": "yellow",
+        "cls": "Shillien Elder",
+        "level": 70,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-14T11:23:00.768Z"
+      }
+    ],
     "warehouse": {
       "stacks": [],
       "log": []
     },
     "goals": [],
     "sets": [],
-    "customNames": {}
+    "customNames": {},
+    "schedule": {
+      "prime": {},
+      "primeTheme": {},
+      "offs": [],
+      "checklist": []
+    },
+    "history": [],
+    "raids": {
+      "kills": {},
+      "accounts": {},
+      "favorites": [],
+      "queueHidden": []
+    },
+    "market": {
+      "prices": {},
+      "favorites": []
+    }
   }
 }
