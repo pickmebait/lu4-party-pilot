@@ -1,0 +1,20 @@
+{
+  "partyId": "nusc774y27",
+  "name": "lol",
+  "createdAt": "2026-12-14T11:20:37.100Z",
+  "masterHash": "2c86f24f5f5c208add168c38ee156d45d8f9f814b1c79bc4d92c6c784ac82d3e",
+  "tokens": [],
+  "db": {
+    "version": 1,
+    "updatedAt": "2026-12-14T11:20:37.100Z",
+    "updatedBy": "",
+    "chars": [],
+    "warehouse": {
+      "stacks": [],
+      "log": []
+    },
+    "goals": [],
+    "sets": [],
+    "customNames": {}
+  }
+}
