@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 15,
-    "updatedAt": "2026-12-14T10:41:05.111Z",
+    "updatedAt": "2026-12-14T10:44:23.545Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -13769,14 +13769,6 @@
     },
     "market": {
       "prices": {
-        "80": [
-          {
-            "id": "mpmxn56rh41roo2y",
-            "price": 4560000,
-            "at": 1797244862872,
-            "side": "sale"
-          }
-        ],
         "887": [
           {
             "id": "hmxi1btgiwb3mt",
