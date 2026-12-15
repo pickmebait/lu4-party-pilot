@@ -44,7 +44,6 @@ import {
   setsOfGroup,
   sortRows,
   sourceLabel,
-  sourceUrl,
   staleOf,
   tileMeta,
   useMarketStore,
@@ -1781,8 +1780,25 @@ function MarketDetailModal({
     return entry ? entry.price : null
   }
 
+  const rareCandidates = useMemo(
+    () =>
+      [...itemsById.values()]
+        .filter(
+          (row) =>
+            row.kind === 'rare' && row.id !== item.id && row.targetId === item.id,
+        )
+        .sort((a, b) => a.name.localeCompare(b.name, 'ru')),
+    [item.id, itemsById],
+  )
+
   const rareEffects = (() => {
     const list = item.rareEffect ? [item.rareEffect] : [...(item.rareEffects ?? [])]
+    if (!list.length) {
+      for (const row of rareCandidates) {
+        if (row.rareEffect) list.push(row.rareEffect)
+        else if (row.rareEffects?.length) list.push(...row.rareEffects)
+      }
+    }
     const seen = new Set<string>()
     return list.filter((effect) => {
       const key = `${effect.name ?? ''}|${effect.description ?? ''}`
@@ -1793,11 +1809,9 @@ function MarketDetailModal({
   })()
 
   const rareVariants = useMemo(() => {
-    if (item.group !== 'Оружие' || item.kind !== 'base') return []
-    return [...itemsById.values()]
-      .filter((row) => row.kind === 'rare' && row.targetId === item.id)
-      .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
-  }, [item.group, item.id, item.kind, itemsById])
+    if (item.top !== 'equipment' || item.kind !== 'base') return []
+    return rareCandidates
+  }, [item.kind, item.top, rareCandidates])
 
   const usedIn = useMemo(() => {
     const rows: { item: MarketItem; success: number | null }[] = []
@@ -2079,12 +2093,19 @@ function MarketDetailModal({
             link.name === displayName(item))
         ),
     )
-    .map((link) => ({
-      link,
-      amount: link.amount ?? 1,
-      unitPrice: unitPriceOf(link),
-      target: linkTarget(link),
-    }))
+    .map((link) => {
+      const target = linkTarget(link)
+      const amount = link.amount ?? 1
+      const unitPrice = unitPriceOf(link)
+      return {
+        link,
+        amount,
+        unitPrice,
+        totalPrice: unitPrice != null ? unitPrice * amount : null,
+        target,
+        stale: target ? staleOf(target.id, historyOf, now) : null,
+      }
+    })
   const hasRecipeIngredient = ingredientRows.some((row) =>
     /^Recipe:/i.test(row.link.name),
   )
@@ -2110,6 +2131,7 @@ function MarketDetailModal({
       ) ??
       null
     if (recipeItem) {
+      const recipePrice = unitPriceOf({ id: recipeItem.id, name: recipeItem.name })
       ingredientRows.unshift({
         link: {
           id: recipeItem.id,
@@ -2120,8 +2142,10 @@ function MarketDetailModal({
           amount: 1,
         },
         amount: 1,
-        unitPrice: unitPriceOf({ id: recipeItem.id, name: recipeItem.name }),
+        unitPrice: recipePrice,
+        totalPrice: recipePrice,
         target: recipeItem,
+        stale: staleOf(recipeItem.id, historyOf, now),
       })
     }
   }
@@ -2139,6 +2163,15 @@ function MarketDetailModal({
       : null
   const craftResult = selectedRecipe?.result ?? null
   const craftResultTarget = linkTarget(craftResult)
+  const craftResultEntry = craftResultTarget ? priceOf(craftResultTarget.id) : null
+  const craftResultPrice = craftResultEntry?.price ?? null
+  const craftResultAmount = craftResult?.amount ?? 1
+  const craftResultValue =
+    craftResultPrice != null ? craftResultPrice * craftResultAmount : null
+  const craftCostOver =
+    craftCost != null && craftResultValue != null && craftCost > craftResultValue
+  const expectedCostOver =
+    expectedCost != null && craftResultValue != null && expectedCost > craftResultValue
 
   const saRows = (item.saEffects ?? []).map((effect, index) => {
     const soul =
@@ -2156,6 +2189,68 @@ function MarketDetailModal({
   })
   const saParent =
     item.saParent != null ? itemsById.get(Number(item.saParent)) ?? null : null
+
+  const saRequirementCost = (
+    requirements: { id: number | null; name: string; amount: number | null }[],
+  ) => {
+    if (!requirements.length) return null
+    let total = 0
+    for (const requirement of requirements) {
+      const price = unitPriceOf(requirement)
+      if (price == null) return null
+      total += price * (requirement.amount ?? 1)
+    }
+    return total
+  }
+
+  const renderSaRequirements = (
+    requirements: { id: number | null; name: string; amount: number | null }[],
+  ) => (
+    <span className="mk-b-sa-req">
+      {requirements.map((requirement, index) => {
+        const target = linkTarget(requirement)
+        const label = `${requirement.name}${
+          requirement.amount != null ? ` ×${formatPrice(requirement.amount)}` : ''
+        }`
+        return (
+          <Fragment key={`${requirement.id ?? requirement.name}-${index}`}>
+            {index > 0 && <span className="mk-b-sa-sep">·</span>}
+            {target ? (
+              <button
+                className="mk-b-sa-req-link"
+                type="button"
+                title={`Открыть карточку: ${requirement.name}`}
+                onClick={() => onOpenItem(target)}
+              >
+                {label}
+              </button>
+            ) : (
+              <span>{label}</span>
+            )}
+          </Fragment>
+        )
+      })}
+    </span>
+  )
+
+  const renderSaCost = (
+    requirements: { id: number | null; name: string; amount: number | null }[],
+  ) => {
+    if (!requirements.length) return null
+    const total = saRequirementCost(requirements)
+    return (
+      <span
+        className={`mk-b-sa-cost${total == null ? ' mk-b-sa-cost-missing' : ''}`}
+        title={
+          total == null
+            ? 'Введите цены Gemstone и Soul Crystal в списке рынка'
+            : 'Стоимость Gemstone и Soul Crystal'
+        }
+      >
+        {total == null ? 'Укажите стоимость' : `${formatPrice(total)} ₳`}
+      </span>
+    )
+  }
 
   const scrollTo = (key: string) => {
     sectionRefs.current[key]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -2191,8 +2286,6 @@ function MarketDetailModal({
 
   if (item.kind === 'sa' && item.saEffect) {
     const requirements = [...(item.saRequires ?? [])]
-    const crystal = requirements.find((row) => /soul crystal/i.test(row.name))
-    const others = requirements.filter((row) => row !== crystal)
     sections.push({
       key: 'sa',
       title: 'Боевые свойства',
@@ -2209,24 +2302,18 @@ function MarketDetailModal({
               ← {displayName(saParent)}
             </button>
           )}
-          <div className="mk-b-sa-list">
-            <div className="mk-b-sa-row">
+          <div className="mk-b-sa-list merged">
+            <div className="mk-b-sa-row merged">
               <b>{item.saEffect.name || 'SA'}</b>
-              {item.saEffect.description && <span>{item.saEffect.description}</span>}
-              <span className="mk-b-sa-req">
-                {crystal && <b>{crystal.name}</b>}
-                {others.length > 0 && (
-                  <span>
-                    {others
-                      .map((row) =>
-                        row.amount != null
-                          ? `${row.name} ×${formatPrice(row.amount)}`
-                          : row.name,
-                      )
-                      .join(' · ')}
-                  </span>
-                )}
-              </span>
+              {item.saEffect.description && (
+                <span className="mk-b-sa-effect">{item.saEffect.description}</span>
+              )}
+              {requirements.length > 0 && (
+                <span className="mk-b-sa-foot">
+                  {renderSaRequirements(requirements)}
+                  {renderSaCost(requirements)}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -2246,13 +2333,14 @@ function MarketDetailModal({
               <span>{item.saCommon.description}</span>
             </div>
           )}
-          <div className="mk-b-sa-list">
+          <div className="mk-b-sa-list merged">
             {saRows.map((row, index) => {
               const requirements = [...(row.soul?.requirements ?? [])]
-              const crystal = requirements.find((req) => /soul crystal/i.test(req.name))
-              const others = requirements.filter((req) => req !== crystal)
               return (
-                <div className="mk-b-sa-row" key={`${row.effect.name ?? 'sa'}-${index}`}>
+                <div
+                  className="mk-b-sa-row merged"
+                  key={`${row.effect.name ?? 'sa'}-${index}`}
+                >
                   {row.target ? (
                     <button
                       className="mk-b-sa-link"
@@ -2266,20 +2354,10 @@ function MarketDetailModal({
                     <b>{row.soul?.name ?? row.effect.name}</b>
                   )}
                   <span className="mk-b-sa-effect">{row.effect.description}</span>
-                  {(crystal || others.length > 0) && (
-                    <span className="mk-b-sa-req">
-                      {crystal && <b>{crystal.name}</b>}
-                      {others.length > 0 && (
-                        <span>
-                          {others
-                            .map((req) =>
-                              req.amount != null
-                                ? `${req.name} ×${formatPrice(req.amount)}`
-                                : req.name,
-                            )
-                            .join(' · ')}
-                        </span>
-                      )}
+                  {requirements.length > 0 && (
+                    <span className="mk-b-sa-foot">
+                      {renderSaRequirements(requirements)}
+                      {renderSaCost(requirements)}
                     </span>
                   )}
                 </div>
@@ -2291,7 +2369,7 @@ function MarketDetailModal({
     })
   }
 
-  if (rareEffects.length > 0) {
+  if (rareEffects.length > 0 || rareVariants.length > 0) {
     sections.push({
       key: 'rare',
       title: 'Редкие версии',
@@ -2299,12 +2377,19 @@ function MarketDetailModal({
       aside:
         item.kind === 'rare'
           ? 'Rare'
-          : `${rareEffects.length} ${plural(
-              rareEffects.length,
-              'эффект',
-              'эффекта',
-              'эффектов',
-            )}`,
+          : rareEffects.length > 0
+            ? `${rareEffects.length} ${plural(
+                rareEffects.length,
+                'эффект',
+                'эффекта',
+                'эффектов',
+              )}`
+            : `${rareVariants.length} ${plural(
+                rareVariants.length,
+                'версия',
+                'версии',
+                'версий',
+              )}`,
       content: (
         <div className="mk-b-panel">
           <div className="mk-b-rare-list">
@@ -2325,7 +2410,9 @@ function MarketDetailModal({
                   key={row.id}
                   onClick={() => onOpenItem(row)}
                 >
-                  {displayName(row)}
+                  {displayName(row) === displayName(item)
+                    ? `${displayName(row)} — редкая`
+                    : displayName(row)}
                 </button>
               ))}
             </div>
@@ -2344,70 +2431,56 @@ function MarketDetailModal({
       content: (
         <div className="mk-b-panel mk-b-set">
           {sets.map((set) => {
-            const rareGroups =
-              item.kind === 'rare'
-                ? (set.rareBonuses || [])
-                    .map((group) => ({
-                      ...group,
-                      bonuses: (group.bonuses || []).filter(Boolean),
-                    }))
-                    .filter((group) => group.bonuses.length > 0)
-                : []
+            const rareGroups = (set.rareBonuses || [])
+              .map((group) => ({
+                ...group,
+                bonuses: (group.bonuses || []).filter(Boolean),
+              }))
+              .filter((group) => group.bonuses.length > 0)
             const totals = (set.totals || []).filter(Boolean)
             const shield = (set.shieldBonuses || []).filter(Boolean)
             const bonusLines = (set.bonuses || [])
               .filter(Boolean)
               .concat(shield.map((line) => `Щит: ${line}`))
-            const inlineTotals = !bonusLines.length && set.group === 'Бижутерия'
-            const lines = inlineTotals ? totals : bonusLines
+            const pieceRows = sortSetItems(
+              set.pieces
+                .map((pieceId) => itemsById.get(pieceId))
+                .filter((piece): piece is MarketItem => Boolean(piece)),
+            )
             return (
-              <div className="mk-b-set-variant" key={set.id}>
-                <div className="mk-b-set-name">
-                  <b>{setDisplayName(set)}</b>
+              <div className="mk-b-set-variant" key={set.id} title={setDisplayName(set)}>
+                <div className="mk-b-set-meta">
+                  <span>{dossierSetVariant(set)}</span>
+                  <span>{setGrade(set)}-грейд</span>
                   <span>
-                    {dossierSetVariant(set)} · {setGrade(set)}-грейд · {set.pieces.length}{' '}
-                    {plural(set.pieces.length, 'часть', 'части', 'частей')}
+                    {set.pieces.length} {plural(set.pieces.length, 'часть', 'части', 'частей')}
                   </span>
                 </div>
-                {lines.length > 0 && (
+                {bonusLines.length > 0 && (
                   <ul className="mk-b-bonus-list">
-                    {lines.map((line) => (
+                    {bonusLines.map((line) => (
                       <li key={line}>{line}</li>
                     ))}
                   </ul>
                 )}
-                {!inlineTotals && totals.length > 0 && (
-                  <div className="mk-b-set-totals">
-                    <b>Итого</b>
-                    <span>{totals.join(' · ')}</span>
-                  </div>
-                )}
-                {rareGroups.length > 0 && (
-                  <div className="mk-b-set-rare">
-                    <div className="mk-b-set-rare-title">Бонусы редких частей</div>
-                    {rareGroups.map((group) => (
-                      <div className="mk-b-set-rare-group" key={group.label}>
-                        <b>{group.label}</b>
-                        <ul>
-                          {group.bonuses.map((line) => (
-                            <li key={line}>{line}</li>
-                          ))}
-                        </ul>
-                      </div>
+                {totals.length > 0 && (
+                  <div className="mk-b-totals">
+                    {totals.map((total) => (
+                      <span className="mk-b-total" key={total}>
+                        {total}
+                      </span>
                     ))}
                   </div>
                 )}
                 <div className="mk-b-set-pieces">
-                  {set.pieces.map((pieceId) => {
-                    const piece = itemsById.get(pieceId)
-                    if (!piece) return null
+                  {pieceRows.map((piece) => {
                     const pieceEntry = priceOf(piece.id)
                     const pieceStale = staleOf(piece.id, historyOf, now)
                     return (
                       <button
                         className={`mk-b-set-piece${piece.id === item.id ? ' current' : ''}`}
                         type="button"
-                        key={pieceId}
+                        key={piece.id}
                         onClick={() => onOpenItem(piece)}
                       >
                         <img src={iconUrl(piece)} alt="" loading="lazy" />
@@ -2425,6 +2498,21 @@ function MarketDetailModal({
                     )
                   })}
                 </div>
+                {rareGroups.length > 0 && (
+                  <div className="mk-b-set-rare">
+                    <b className="mk-b-set-rare-title">Бонусы редких частей</b>
+                    {rareGroups.map((group) => (
+                      <div className="mk-b-set-rare-group" key={group.label}>
+                        <b>{group.label}</b>
+                        <ul>
+                          {group.bonuses.map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           })}
@@ -2458,7 +2546,16 @@ function MarketDetailModal({
               </span>
             )}
             {craftCost != null ? (
-              <span className="mk-b-chip mk-b-chip-cost">
+              <span
+                className={`mk-b-chip mk-b-chip-cost${
+                  craftCostOver ? ' mk-b-cost-over' : ''
+                }`}
+                title={
+                  craftCostOver
+                    ? 'Стоимость попытки выше цены продажи результата'
+                    : undefined
+                }
+              >
                 <b>{formatPrice(craftCost)} ₳</b> за попытку
               </span>
             ) : (
@@ -2481,6 +2578,20 @@ function MarketDetailModal({
                   )}
                   <span className="mk-b-ing-name">{prettyName(row.link.name)}</span>
                   <span className="mk-b-ing-amount">× {formatPrice(row.amount)}</span>
+                  <span
+                    className={`mk-b-ing-price mk-age-${row.stale?.group ?? 'none'}`}
+                    title={
+                      row.unitPrice != null
+                        ? `Цена продажи: ${formatPrice(row.unitPrice)} ₳ за шт. · Итого: ${formatPrice(
+                            row.unitPrice * row.amount,
+                          )} ₳`
+                        : 'Цена продажи не указана'
+                    }
+                  >
+                    {row.totalPrice != null
+                      ? `${formatPrice(row.totalPrice)} ₳`
+                      : 'Без цены'}
+                  </span>
                 </>
               )
               return row.target ? (
@@ -2522,7 +2633,14 @@ function MarketDetailModal({
                   <b>{prettyName(craftResult.name)}</b>
                 )}
               </div>
-              <div className="mk-b-result-cost">
+              <div
+                className={`mk-b-result-cost${expectedCostOver ? ' mk-b-cost-over' : ''}`}
+                title={
+                  expectedCostOver
+                    ? 'Ожидаемая стоимость крафта выше цены продажи результата'
+                    : undefined
+                }
+              >
                 <small>Ожидаемая стоимость</small>
                 <b
                   className={expectedCost == null ? 'mk-b-muted' : ''}
@@ -2543,10 +2661,16 @@ function MarketDetailModal({
     })
   }
 
-  if ((item.target || targetItem) && !targetIsSelf) {
+  const targetPage =
+    item.kind === 'recipe' || item.kind === 'recipe-other' || item.kind === 'part'
+
+  if (targetPage && (item.target || targetItem) && !targetIsSelf) {
     sections.push({
       key: 'target',
-      title: item.kind === 'recipe' ? 'Что получается' : 'Для чего',
+      title:
+        item.kind === 'recipe' || item.kind === 'recipe-other'
+          ? 'Что получается'
+          : 'Для чего',
       nav: 'Итог',
       aside: targetItem ? itemGrade(targetItem) : '',
       content: (
@@ -2846,18 +2970,6 @@ function MarketDetailModal({
                 </div>
               ))}
             </dl>
-
-            {(sourceUrl(item) || sourceLabel(item)) && (
-              <div className="mk-b-source">
-                <b>{sourceLabel(item)}</b>
-                {sourceUrl(item) && (
-                  <a href={sourceUrl(item)} target="_blank" rel="noreferrer">
-                    {sourceUrl(item).replace(/^https?:\/\//, '')}
-                  </a>
-                )}
-                <small>Цены и история — в базе пати</small>
-              </div>
-            )}
 
             <div className="mk-b-rail-mark" aria-hidden="true">
               <img src={iconUrl(item)} alt="" />
@@ -3829,6 +3941,13 @@ function MarketBody({ data }: { data: MarketData }) {
         ? `${value}/${categoryInfo.group}`
         : value
     chooseCategory(next)
+    if (next === 'all') {
+      // «Все предметы» — корень дерева: раскрытые разделы и группы закрываем,
+      // иначе после перехода остаётся ощущение выбранной категории.
+      setOpenTop(null)
+      setOpenGroup(null)
+      return
+    }
     revealCategory(next)
   }
 
@@ -3899,14 +4018,23 @@ function MarketBody({ data }: { data: MarketData }) {
 
   const openItem = (item: MarketItem) => setSelectedId(item.id)
   const selected = selectedId == null ? null : byId.get(selectedId) || null
+  // Сет брони и сет бижутерии — разные вещи, даже если совпадает название.
+  // Для рецептов и кусков вид экипировки определяется по результату крафта.
+  const selectedSetGroup = useMemo(() => {
+    if (!selected) return null
+    if (selected.top === 'craft') return equipmentGroupOf(selected, byId)
+    if (selected.top === 'equipment') return selected.group
+    return null
+  }, [byId, selected])
   const selectedSets = useMemo(() => {
-    if (!selected?.set) return []
+    if (!selected?.set || !selectedSetGroup) return []
     return data.sets.filter((set) => {
       if (set.name !== selected.set) return false
+      if (set.group !== selectedSetGroup) return false
       if (set.group !== 'Броня' || !selected.setTypes.length) return true
       return set.types.some((type) => selected.setTypes.includes(type))
     })
-  }, [data.sets, selected])
+  }, [data.sets, selected, selectedSetGroup])
   const related = useMemo(() => {
     if (!selected) return []
     const seen = new Set<number>([selected.id])
@@ -3921,7 +4049,9 @@ function MarketBody({ data }: { data: MarketData }) {
     if (selected.set) {
       const variants = selectedSets.length
         ? selectedSets
-        : data.sets.filter((set) => set.name === selected.set)
+        : data.sets.filter(
+            (set) => set.name === selected.set && set.group === selectedSetGroup,
+          )
       const ids = new Set<number>()
       for (const set of variants) {
         for (const row of itemsOfSet(set)) ids.add(row.id)
@@ -4011,6 +4141,7 @@ function MarketBody({ data }: { data: MarketData }) {
     itemsOfSet,
     listItems,
     selected,
+    selectedSetGroup,
     selectedSets,
   ])
 
@@ -5050,12 +5181,6 @@ function MarketBody({ data }: { data: MarketData }) {
             )}
           </div>
 
-          <p className="mk-note">
-            Продажа и скупка в Adena · цвет цены: свежая / устаревшая 7+ / архив 30+ дней ·{' '}
-            <span title="Предметы, которые не показываются на рынке">
-              {formatPrice(data.excluded.length)} исключённых предметов
-            </span>
-          </p>
           </div>
         </div>
       </div>
