@@ -301,6 +301,13 @@ interface Filters {
   limit: number
   setsOnly: boolean
   favoritesOnly: boolean
+  priceMin: string
+  priceMax: string
+  hasCraft: boolean
+  hasSa: boolean
+  hasSale: boolean
+  hasBuy: boolean
+  rareOnly: boolean
 }
 
 const INITIAL_FILTERS: Filters = {
@@ -314,6 +321,13 @@ const INITIAL_FILTERS: Filters = {
   limit: PAGE,
   setsOnly: false,
   favoritesOnly: false,
+  priceMin: '',
+  priceMax: '',
+  hasCraft: false,
+  hasSa: false,
+  hasSale: false,
+  hasBuy: false,
+  rareOnly: false,
 }
 
 interface CategoryInfo {
@@ -333,6 +347,7 @@ interface FilterOptions {
   ignoreFresh?: boolean
   ignoreGrade?: boolean
   ignoreSets?: boolean
+  ignoreExtra?: boolean
 }
 
 interface SetCardModel {
@@ -3107,6 +3122,7 @@ export function MarketView() {
 function MarketBody({ data }: { data: MarketData }) {
   const store = useMarketStore(data.items)
   const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   const [toast, setToast] = useState<{ text: string; kind: 'сделано' | 'ошибка' } | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -3401,6 +3417,58 @@ function MarketBody({ data }: { data: MarketData }) {
     filters.kind,
   ])
 
+  const priceMinValue = parsePrice(filters.priceMin)
+  const priceMaxValue = parsePrice(filters.priceMax)
+
+  /**
+   * Дополнительные условия из раскрывающейся панели. Держим их отдельно,
+   * чтобы одинаково применять к таблице, плиткам, сетам и группам оружия.
+   */
+  const matchesExtra = useCallback(
+    (item: MarketItem): boolean => {
+      if (
+        filters.hasCraft &&
+        !(
+          item.recipe ||
+          item.recipeVariants?.length ||
+          item.kind === 'recipe' ||
+          item.kind === 'recipe-other'
+        )
+      ) {
+        return false
+      }
+      if (filters.hasSa && !(item.kind === 'sa' || item.saVariantIds?.length)) {
+        return false
+      }
+      if (filters.hasSale && !store.priceOf(item.id)) return false
+      if (filters.hasBuy && !store.buyPriceOf(item.id)) return false
+      if (
+        filters.rareOnly &&
+        !(item.isRare || item.kind === 'rare' || isRareWeapon(item, byId))
+      ) {
+        return false
+      }
+      if (priceMinValue != null || priceMaxValue != null) {
+        const price = store.priceOf(item.id)?.price ?? null
+        if (price == null) return false
+        if (priceMinValue != null && price < priceMinValue) return false
+        if (priceMaxValue != null && price > priceMaxValue) return false
+      }
+      return true
+    },
+    [
+      byId,
+      filters.hasBuy,
+      filters.hasCraft,
+      filters.hasSa,
+      filters.hasSale,
+      filters.rareOnly,
+      priceMaxValue,
+      priceMinValue,
+      store,
+    ],
+  )
+
   const filterRows = useCallback(
     (rows: MarketItem[], options: FilterOptions = {}) => {
       let out = searchRows(rows, filters.query)
@@ -3429,9 +3497,19 @@ function MarketBody({ data }: { data: MarketData }) {
       ) {
         out = out.filter((item) => craftGroupOf(item, byId) === filters.craftGroup)
       }
+      if (!options.ignoreExtra) out = out.filter(matchesExtra)
       return out
     },
-    [byId, categoryInfo.favorites, categoryInfo.top, filters, isLoose, now, store.historyOf],
+    [
+      byId,
+      categoryInfo.favorites,
+      categoryInfo.top,
+      filters,
+      isLoose,
+      matchesExtra,
+      now,
+      store.historyOf,
+    ],
   )
 
   const pinFavorites = useCallback(
@@ -3473,11 +3551,14 @@ function MarketBody({ data }: { data: MarketData }) {
       !query || searchRows([item], query).length > 0
 
     const variantsOf = (group: WeaponGroup): MarketItem[] => {
-      let list = group.variants.filter(freshOk)
+      let list = group.variants.filter(freshOk).filter(matchesExtra)
       if (filters.kind === 'rare') {
         list = list.filter((item) => isRareWeapon(item, byId))
       } else if (filters.kind === 'sa') {
         list = list.filter((item) => item.kind === 'sa')
+      }
+      if (filters.rareOnly) {
+        list = list.filter((item) => item.isRare || isRareWeapon(item, byId))
       }
       if (query && !matchesQuery(group.primary)) {
         list = list.filter(matchesQuery)
@@ -3493,7 +3574,9 @@ function MarketBody({ data }: { data: MarketData }) {
         return false
       }
       if (filters.setsOnly) return false
-      const primaryMatches = matchesQuery(group.primary) && freshOk(group.primary)
+      if (!group.members.some(matchesExtra)) return false
+      const primaryMatches =
+        matchesQuery(group.primary) && freshOk(group.primary) && matchesExtra(group.primary)
       const variants = variantsOf(group)
       if (query) return primaryMatches || variants.length > 0
       // На вкладках «Рарное» и «SA» базовой вещи без нужного варианта не место.
@@ -3506,7 +3589,7 @@ function MarketBody({ data }: { data: MarketData }) {
     // На вкладке «Рарное» сверху показываем сам рарный предмет, а его SA
     // остаются в раскрытии. Иначе пользователь видел бы обычную базу.
     const shownGroups =
-      filters.kind === 'rare'
+      filters.kind === 'rare' || filters.rareOnly
         ? groups.map((group) => {
             const rare = group.members.find((item) => item.kind === 'rare')
             if (!rare || rare.id === group.primary.id) return group
@@ -3562,6 +3645,7 @@ function MarketBody({ data }: { data: MarketData }) {
     categoryInfo.set,
     categoryInfo.top,
     filters,
+    matchesExtra,
     now,
     store.favorites,
     store.historyOf,
@@ -3983,6 +4067,125 @@ function MarketBody({ data }: { data: MarketData }) {
       limit: PAGE,
     }))
 
+  const setPricePreset = (min: number | null, max: number | null) => {
+    const active = priceMinValue === min && priceMaxValue === max
+    setFilters((prev) => ({
+      ...prev,
+      priceMin: active || min == null ? '' : formatPriceField(min),
+      priceMax: active || max == null ? '' : formatPriceField(max),
+      limit: PAGE,
+    }))
+  }
+
+  const shortPrice = (value: number): string =>
+    value >= 1_000_000
+      ? `${(Math.round(value / 100_000) / 10).toLocaleString('ru-RU')} млн`
+      : formatPrice(value)
+
+  const priceRangeLabel = (min: number, max: number): string =>
+    min >= 1_000_000 && max >= 1_000_000
+      ? `${shortPrice(min).replace(' млн', '')}–${shortPrice(max)}`
+      : `${shortPrice(min)}–${shortPrice(max)}`
+
+  const activeChips: { key: string; label: string; clear: () => void }[] = []
+
+  if (activeGrade !== 'all') {
+    activeChips.push({
+      key: 'grade',
+      label: `Грейд ${activeGrade === 'EPIC' ? 'Epic' : activeGrade}`,
+      clear: () => {
+        if (categoryInfo.grade) {
+          setCategory(
+            categoryInfo.group ? `group:equipment/${categoryInfo.group}` : 'top:equipment',
+          )
+        } else {
+          setFilter({ grade: 'all' })
+        }
+      },
+    })
+  }
+
+  if (filters.fresh !== 'all') {
+    const fresh = FRESH_GROUPS.find((group) => group.key === filters.fresh)
+    activeChips.push({
+      key: 'fresh',
+      label: fresh?.label ?? 'Свежесть',
+      clear: () => setFilter({ fresh: 'all' }),
+    })
+  }
+
+  if (priceMinValue != null || priceMaxValue != null) {
+    const label =
+      priceMinValue != null && priceMaxValue != null
+        ? priceRangeLabel(priceMinValue, priceMaxValue)
+        : priceMinValue != null
+          ? `от ${shortPrice(priceMinValue)}`
+          : `до ${shortPrice(priceMaxValue as number)}`
+    activeChips.push({
+      key: 'price',
+      label,
+      clear: () => setFilter({ priceMin: '', priceMax: '' }),
+    })
+  }
+
+  if (filters.setsOnly) {
+    activeChips.push({
+      key: 'sets',
+      label: 'Только сеты',
+      clear: () => setFilter({ setsOnly: false }),
+    })
+  }
+
+  if (filters.favoritesOnly) {
+    activeChips.push({
+      key: 'favorites',
+      label: 'Избранное',
+      clear: () => setFilter({ favoritesOnly: false }),
+    })
+  }
+
+  if (filters.hasCraft) {
+    activeChips.push({
+      key: 'craft',
+      label: 'Есть крафт',
+      clear: () => setFilter({ hasCraft: false }),
+    })
+  }
+
+  if (filters.hasSa) {
+    activeChips.push({
+      key: 'sa',
+      label: 'Есть SA',
+      clear: () => setFilter({ hasSa: false }),
+    })
+  }
+
+  if (filters.hasSale) {
+    activeChips.push({
+      key: 'sale',
+      label: 'Есть продажа',
+      clear: () => setFilter({ hasSale: false }),
+    })
+  }
+
+  if (filters.hasBuy) {
+    activeChips.push({
+      key: 'buy',
+      label: 'Есть скупка',
+      clear: () => setFilter({ hasBuy: false }),
+    })
+  }
+
+  if (filters.rareOnly) {
+    activeChips.push({
+      key: 'rare',
+      label: 'Редкие версии',
+      clear: () => setFilter({ rareOnly: false }),
+    })
+  }
+
+  const activeFilterCount = activeChips.length
+
   const savePrice = useCallback(
     (id: number, raw: string, side: PriceSide = 'sale'): number | null => {
       const price = store.setPrice(id, raw, side)
@@ -4156,17 +4359,56 @@ function MarketBody({ data }: { data: MarketData }) {
       <FreshDash stats={stats} active={filters.fresh} onPick={toggleFresh} />
 
       <section className="mk-filters" aria-label="Фильтры рынка">
-        <div className="mk-filter-row">
+        <div className="mk-toolbar">
           <div className="mk-search">
             <input
               className="mk-input"
               type="search"
               placeholder="Название, ID, сет или категория…"
+              aria-label="Поиск по рынку"
               autoComplete="off"
               value={filters.query}
               onChange={(event) => setFilter({ query: event.target.value })}
             />
           </div>
+          <button
+            className={`mk-btn mk-filter-toggle${filtersOpen ? ' is-open' : ''}`}
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="market-filter-panel"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <svg
+              className="mk-sliders"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <path d="M2 4.5h6M11.5 4.5h2.5M2 8h2M7.5 8h6.5M2 11.5h8M13.5 11.5h.5" />
+              <circle cx="9.5" cy="4.5" r="1.5" />
+              <circle cx="5.5" cy="8" r="1.5" />
+              <circle cx="11.5" cy="11.5" r="1.5" />
+            </svg>
+            Фильтры
+            {activeFilterCount > 0 && (
+              <span className="mk-toggle-badge">{activeFilterCount}</span>
+            )}
+            <svg
+              className={`mk-chevron${filtersOpen ? ' is-open' : ''}`}
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2.5 4.5 6 8l3.5-3.5" />
+            </svg>
+          </button>
           <select
             className="mk-select mk-filter-sort"
             value={filters.sort}
@@ -4181,112 +4423,32 @@ function MarketBody({ data }: { data: MarketData }) {
             <option value="grade">По грейду</option>
             <option value="id">По ID</option>
           </select>
-          <label className="mk-switch">
-            <input
-              type="checkbox"
-              checked={filters.setsOnly}
-              onChange={(event) => setFilter({ setsOnly: event.target.checked })}
-            />
-            только сеты
-          </label>
-          <button
-            className="mk-btn mk-tiny mk-ghost"
-            type="button"
-            onClick={resetFilters}
-          >
-            ↺ Сбросить
-          </button>
-          <div className="mk-filter-hint">
-            Цены продажи и скупки редактируются прямо в списке · Enter сохраняет
-          </div>
-        </div>
-
-        <div className="mk-filter-row">
-          <div className="mk-grade-chips" aria-label="Фильтр по грейду">
-            <button
-              className={`mk-grade-chip${activeGrade === 'all' ? ' mk-active' : ''}`}
-              type="button"
-              aria-pressed={activeGrade === 'all'}
-              onClick={() =>
-                categoryInfo.grade
-                  ? chooseCategory(
-                      categoryInfo.group
-                        ? `group:equipment/${categoryInfo.group}`
-                        : 'top:equipment',
-                    )
-                  : setFilter({ grade: 'all' })
-              }
-            >
-              Все
-            </button>
-            {GRADE_ORDER.map((grade) => (
-              <button
-                key={grade}
-                className={`mk-grade-chip mk-g-${gradeClass(grade)}${
-                  activeGrade === grade ? ' mk-active' : ''
-                }`}
-                type="button"
-                aria-pressed={activeGrade === grade}
-                onClick={() =>
-                  categoryInfo.top === 'equipment'
-                    ? setCategory(`grade:${grade}`, true)
-                    : setFilter({ grade })
-                }
-              >
-                {grade === 'EPIC' ? 'Epic' : grade}
-              </button>
-            ))}
-          </div>
-          <span className="mk-divider" aria-hidden="true" />
-          <div className="mk-chips" aria-label="Фильтр по свежести">
-            <button
-              className={`mk-chip${filters.fresh === 'all' ? ' mk-active' : ''}`}
-              type="button"
-              aria-pressed={filters.fresh === 'all'}
-              onClick={() => setFilter({ fresh: 'all' })}
-            >
-              Все<span className="mk-chip-count">{formatPrice(freshRows.length)}</span>
-            </button>
-            {FRESH_GROUPS.map((group) => (
-              <button
-                key={group.key}
-                className={`mk-chip mk-fg-${group.key}${
-                  filters.fresh === group.key ? ' mk-active' : ''
-                }`}
-                type="button"
-                title={group.short}
-                aria-pressed={filters.fresh === group.key}
-                onClick={() => toggleFresh(group.key)}
-              >
-                {group.label}
-                <span className="mk-chip-count">{formatPrice(freshCounts[group.key] || 0)}</span>
-              </button>
-            ))}
-          </div>
-          <span className="mk-divider" aria-hidden="true" />
-          <button
-            className={`mk-chip mk-fav-filter${filters.favoritesOnly ? ' mk-active' : ''}`}
-            type="button"
-            aria-pressed={filters.favoritesOnly}
-            onClick={() =>
-              setFilters((prev) => ({
-                ...prev,
-                favoritesOnly: !prev.favoritesOnly,
-                limit: PAGE,
-              }))
-            }
-          >
-            <span className="mk-fav-filter-star" aria-hidden="true">
-              ★
-            </span>
-            Избранное
-            <span className="mk-count">{formatPrice(favoriteCount)}</span>
-          </button>
-          <div className="mk-filter-hint">
+          <span className="mk-found">
             <b>{formatPrice(filteredCount)}</b>{' '}
             {plural(filteredCount, 'позиция', 'позиции', 'позиций')}
-          </div>
+          </span>
         </div>
+
+        {activeChips.length > 0 && (
+          <div className="mk-active-row" aria-label="Активные фильтры">
+            <span className="mk-active-label">Активно</span>
+            {activeChips.map((chip) => (
+              <span className="mk-active-tag" key={chip.key}>
+                {chip.label}
+                <button
+                  type="button"
+                  aria-label={`Убрать фильтр «${chip.label}»`}
+                  onClick={chip.clear}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            <button className="mk-link-reset" type="button" onClick={resetFilters}>
+              Сбросить
+            </button>
+          </div>
+        )}
 
         <div className="mk-filter-row mk-filter-category-row">
           <label className="mk-filter-label" htmlFor="market-category">
@@ -4372,6 +4534,252 @@ function MarketBody({ data }: { data: MarketData }) {
               )
             })}
           </select>
+        </div>
+
+        <div
+          className="mk-filter-panel"
+          id="market-filter-panel"
+          hidden={!filtersOpen}
+        >
+          <div className="mk-filter-main">
+            <div className="mk-filter-group mk-grade-group">
+              <span className="mk-filter-label">Грейд</span>
+              <div className="mk-grade-chips" aria-label="Фильтр по грейду">
+                <button
+                  className={`mk-grade-chip${activeGrade === 'all' ? ' mk-active' : ''}`}
+                  type="button"
+                  aria-pressed={activeGrade === 'all'}
+                  onClick={() =>
+                    categoryInfo.grade
+                      ? chooseCategory(
+                          categoryInfo.group
+                            ? `group:equipment/${categoryInfo.group}`
+                            : 'top:equipment',
+                        )
+                      : setFilter({ grade: 'all' })
+                  }
+                >
+                  Все
+                </button>
+                {GRADE_ORDER.map((grade) => (
+                  <button
+                    key={grade}
+                    className={`mk-grade-chip mk-g-${gradeClass(grade)}${
+                      activeGrade === grade ? ' mk-active' : ''
+                    }`}
+                    type="button"
+                    aria-pressed={activeGrade === grade}
+                    onClick={() =>
+                      categoryInfo.top === 'equipment'
+                        ? setCategory(`grade:${grade}`, true)
+                        : setFilter({ grade })
+                    }
+                  >
+                    {grade === 'EPIC' ? 'Epic' : grade}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mk-filter-group mk-fresh-group">
+              <span className="mk-filter-label">Свежесть</span>
+              <div className="mk-chips" aria-label="Фильтр по свежести">
+                <button
+                  className={`mk-chip${filters.fresh === 'all' ? ' mk-active' : ''}`}
+                  type="button"
+                  aria-pressed={filters.fresh === 'all'}
+                  onClick={() => setFilter({ fresh: 'all' })}
+                >
+                  Все<span className="mk-chip-count">{formatPrice(freshRows.length)}</span>
+                </button>
+                {FRESH_GROUPS.map((group) => (
+                  <button
+                    key={group.key}
+                    className={`mk-chip mk-fg-${group.key}${
+                      filters.fresh === group.key ? ' mk-active' : ''
+                    }`}
+                    type="button"
+                    title={group.short}
+                    aria-pressed={filters.fresh === group.key}
+                    onClick={() => toggleFresh(group.key)}
+                  >
+                    {group.label}
+                    <span className="mk-chip-count">
+                      {formatPrice(freshCounts[group.key] || 0)}
+                    </span>
+                  </button>
+                ))}
+                <button
+                  className={`mk-chip mk-fav-filter${
+                    filters.favoritesOnly ? ' mk-active' : ''
+                  }`}
+                  type="button"
+                  aria-pressed={filters.favoritesOnly}
+                  onClick={() => setFilter({ favoritesOnly: !filters.favoritesOnly })}
+                >
+                  <span className="mk-fav-filter-star" aria-hidden="true">
+                    ★
+                  </span>
+                  Избранное
+                  <span className="mk-count">{formatPrice(favoriteCount)}</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="mk-filter-group mk-price-group">
+              <span className="mk-filter-label">Цена продажи, Adena</span>
+              <div className="mk-price-row">
+                <input
+                  className="mk-range-input"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="от"
+                  aria-label="Цена продажи от"
+                  value={filters.priceMin}
+                  onChange={(event) => setFilter({ priceMin: event.target.value })}
+                  onBlur={() => setFilter({ priceMin: maskPrice(filters.priceMin) })}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') event.currentTarget.blur()
+                  }}
+                />
+                <span className="mk-price-dash" aria-hidden="true">
+                  —
+                </span>
+                <input
+                  className="mk-range-input"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="до"
+                  aria-label="Цена продажи до"
+                  value={filters.priceMax}
+                  onChange={(event) => setFilter({ priceMax: event.target.value })}
+                  onBlur={() => setFilter({ priceMax: maskPrice(filters.priceMax) })}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') event.currentTarget.blur()
+                  }}
+                />
+              </div>
+              <div className="mk-price-presets" aria-label="Быстрый диапазон цен">
+                <button
+                  className={`mk-price-preset${
+                    priceMinValue == null && priceMaxValue === 1_000_000
+                      ? ' mk-active'
+                      : ''
+                  }`}
+                  type="button"
+                  aria-pressed={priceMinValue == null && priceMaxValue === 1_000_000}
+                  onClick={() => setPricePreset(null, 1_000_000)}
+                >
+                  до 1 млн
+                </button>
+                <button
+                  className={`mk-price-preset${
+                    priceMinValue === 1_000_000 && priceMaxValue === 10_000_000
+                      ? ' mk-active'
+                      : ''
+                  }`}
+                  type="button"
+                  aria-pressed={
+                    priceMinValue === 1_000_000 && priceMaxValue === 10_000_000
+                  }
+                  onClick={() => setPricePreset(1_000_000, 10_000_000)}
+                >
+                  1–10 млн
+                </button>
+                <button
+                  className={`mk-price-preset${
+                    priceMinValue === 10_000_000 && priceMaxValue == null
+                      ? ' mk-active'
+                      : ''
+                  }`}
+                  type="button"
+                  aria-pressed={priceMinValue === 10_000_000 && priceMaxValue == null}
+                  onClick={() => setPricePreset(10_000_000, null)}
+                >
+                  от 10 млн
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mk-filter-extra">
+            <span className="mk-filter-label">Наличие и наборы</span>
+            <div className="mk-avail-row">
+              <label className={`mk-check-tile${filters.hasCraft ? ' is-on' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={filters.hasCraft}
+                  onChange={(event) => setFilter({ hasCraft: event.target.checked })}
+                />
+                <span>Есть крафт</span>
+              </label>
+              <label
+                className={`mk-check-tile${filters.hasSa ? ' is-on' : ''}`}
+                title="Есть варианты с Soul Crystal"
+              >
+                <input
+                  type="checkbox"
+                  checked={filters.hasSa}
+                  onChange={(event) => setFilter({ hasSa: event.target.checked })}
+                />
+                <span>Есть SA</span>
+              </label>
+              <label className={`mk-check-tile${filters.hasSale ? ' is-on' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={filters.hasSale}
+                  onChange={(event) => setFilter({ hasSale: event.target.checked })}
+                />
+                <span>Есть продажа</span>
+              </label>
+              <label className={`mk-check-tile${filters.hasBuy ? ' is-on' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={filters.hasBuy}
+                  onChange={(event) => setFilter({ hasBuy: event.target.checked })}
+                />
+                <span>Есть скупка</span>
+              </label>
+              <label className={`mk-check-tile${filters.rareOnly ? ' is-on' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={filters.rareOnly}
+                  onChange={(event) => setFilter({ rareOnly: event.target.checked })}
+                />
+                <span>Редкие версии</span>
+              </label>
+              <label className={`mk-check-tile${filters.setsOnly ? ' is-on' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={filters.setsOnly}
+                  onChange={(event) => setFilter({ setsOnly: event.target.checked })}
+                />
+                <span>Только сеты</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="mk-filter-foot">
+            <span className="mk-filter-tip">
+              Цены продажи и скупки редактируются прямо в списке · Enter сохраняет
+            </span>
+            <div className="mk-filter-actions">
+              <button
+                className="mk-btn mk-tiny mk-ghost"
+                type="button"
+                onClick={resetFilters}
+              >
+                Сбросить всё
+              </button>
+              <button
+                className="mk-btn mk-tiny"
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+              >
+                Свернуть
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
