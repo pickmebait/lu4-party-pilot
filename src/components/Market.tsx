@@ -58,6 +58,7 @@ import {
   type PriceSide,
 } from '@/lib/market'
 import { plural } from '@/lib/util'
+import { SegPill } from './SegPill'
 import { SyncMessage } from './SyncMessage'
 
 /*
@@ -82,6 +83,21 @@ const PRICE_SIDE_OF: Record<PriceSide, string> = {
   sale: 'продажи',
   buy: 'скупки',
 }
+/** Быстрые диапазоны цены продажи. «кк» — миллионы Adena. */
+const PRICE_PRESETS: { label: string; min: number | null; max: number | null }[] = [
+  { label: 'до 1 кк', min: null, max: 1_000_000 },
+  { label: '1–10 кк', min: 1_000_000, max: 10_000_000 },
+  { label: 'от 10 кк', min: 10_000_000, max: null },
+  { label: 'от 25 кк', min: 25_000_000, max: null },
+  { label: 'от 50 кк', min: 50_000_000, max: null },
+  { label: 'от 100 кк', min: 100_000_000, max: null },
+]
+
+/** Вид раздела «Рынок». Пока один — «Цены», дальше добавим новые. */
+const MARKET_VIEWS = [
+  { key: 'prices', label: 'Цены', title: 'Цены и история рынка' },
+] as const
+type MarketViewKey = (typeof MARKET_VIEWS)[number]['key']
 const CRAFT_GROUP_TABS = [
   { key: 'all', label: 'Все' },
   { key: 'weapon', label: 'Оружие' },
@@ -1203,14 +1219,14 @@ function pctText(value: number | null): string {
   return `${sign}${Math.abs(value).toFixed(1).replace('.', ',')}%`
 }
 
-/** Короткая подпись оси графика: 1 250 000 → 1,3 млн. */
+/** Короткая подпись оси графика: 1 250 000 → 1,3 кк. */
 function compactPrice(value: number): string {
   const n = Number(value) || 0
   if (n >= 1_000_000_000) {
     return `${(n / 1_000_000_000).toFixed(1).replace('.', ',')} млрд`
   }
   if (n >= 1_000_000) {
-    return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 1 : 2).replace('.', ',')} млн`
+    return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 1 : 2).replace('.', ',')} кк`
   }
   if (n >= 1_000) return `${Math.round(n / 1_000)} тыс.`
   return String(Math.round(n))
@@ -2841,6 +2857,15 @@ function MarketDetailModal({
     ),
   })
 
+  // Броня и бижутерия: «Редкие версии» идём сразу после сета и комплекта.
+  const setIndex = sections.findIndex((section) => section.key === 'set')
+  const rareIndex = sections.findIndex((section) => section.key === 'rare')
+  if (setIndex > -1 && rareIndex > -1) {
+    const [rareSection] = sections.splice(rareIndex, 1)
+    const targetSet = sections.findIndex((section) => section.key === 'set')
+    sections.splice(targetSet + 1, 0, rareSection)
+  }
+
   return (
     <div
       className="mk-modal"
@@ -3123,6 +3148,7 @@ function MarketBody({ data }: { data: MarketData }) {
   const store = useMarketStore(data.items)
   const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [marketView, setMarketView] = useState<MarketViewKey>('prices')
   const [now, setNow] = useState(() => Date.now())
   const [toast, setToast] = useState<{ text: string; kind: 'сделано' | 'ошибка' } | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -4079,12 +4105,12 @@ function MarketBody({ data }: { data: MarketData }) {
 
   const shortPrice = (value: number): string =>
     value >= 1_000_000
-      ? `${(Math.round(value / 100_000) / 10).toLocaleString('ru-RU')} млн`
+      ? `${(Math.round(value / 100_000) / 10).toLocaleString('ru-RU')} кк`
       : formatPrice(value)
 
   const priceRangeLabel = (min: number, max: number): string =>
     min >= 1_000_000 && max >= 1_000_000
-      ? `${shortPrice(min).replace(' млн', '')}–${shortPrice(max)}`
+      ? `${shortPrice(min).replace(' кк', '')}–${shortPrice(max)}`
       : `${shortPrice(min)}–${shortPrice(max)}`
 
   const activeChips: { key: string; label: string; clear: () => void }[] = []
@@ -4356,6 +4382,17 @@ function MarketBody({ data }: { data: MarketData }) {
 
   return (
     <section className="view market-view" aria-label="Рынок">
+      <div className="view-head mk-view-head">
+        <div className="view-actions affil">
+          <SegPill
+            варианты={MARKET_VIEWS}
+            значение={marketView}
+            onВыбрать={setMarketView}
+            ariaLabel="Вид раздела рынка"
+          />
+        </div>
+      </div>
+
       <FreshDash stats={stats} active={filters.fresh} onPick={toggleFresh} />
 
       <section className="mk-filters" aria-label="Фильтры рынка">
@@ -4627,7 +4664,7 @@ function MarketBody({ data }: { data: MarketData }) {
             </div>
 
             <div className="mk-filter-group mk-price-group">
-              <span className="mk-filter-label">Цена продажи, Adena</span>
+              <span className="mk-filter-label">Цена продажи</span>
               <div className="mk-price-row">
                 <input
                   className="mk-range-input"
@@ -4660,44 +4697,21 @@ function MarketBody({ data }: { data: MarketData }) {
                 />
               </div>
               <div className="mk-price-presets" aria-label="Быстрый диапазон цен">
-                <button
-                  className={`mk-price-preset${
-                    priceMinValue == null && priceMaxValue === 1_000_000
-                      ? ' mk-active'
-                      : ''
-                  }`}
-                  type="button"
-                  aria-pressed={priceMinValue == null && priceMaxValue === 1_000_000}
-                  onClick={() => setPricePreset(null, 1_000_000)}
-                >
-                  до 1 млн
-                </button>
-                <button
-                  className={`mk-price-preset${
-                    priceMinValue === 1_000_000 && priceMaxValue === 10_000_000
-                      ? ' mk-active'
-                      : ''
-                  }`}
-                  type="button"
-                  aria-pressed={
-                    priceMinValue === 1_000_000 && priceMaxValue === 10_000_000
-                  }
-                  onClick={() => setPricePreset(1_000_000, 10_000_000)}
-                >
-                  1–10 млн
-                </button>
-                <button
-                  className={`mk-price-preset${
-                    priceMinValue === 10_000_000 && priceMaxValue == null
-                      ? ' mk-active'
-                      : ''
-                  }`}
-                  type="button"
-                  aria-pressed={priceMinValue === 10_000_000 && priceMaxValue == null}
-                  onClick={() => setPricePreset(10_000_000, null)}
-                >
-                  от 10 млн
-                </button>
+                {PRICE_PRESETS.map((preset) => {
+                  const active =
+                    priceMinValue === preset.min && priceMaxValue === preset.max
+                  return (
+                    <button
+                      key={preset.label}
+                      className={`mk-price-preset${active ? ' mk-active' : ''}`}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setPricePreset(preset.min, preset.max)}
+                    >
+                      {preset.label}
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </div>
@@ -4757,12 +4771,6 @@ function MarketBody({ data }: { data: MarketData }) {
                 <span>Только сеты</span>
               </label>
             </div>
-          </div>
-
-          <div className="mk-filter-foot">
-            <span className="mk-filter-tip">
-              Цены продажи и скупки редактируются прямо в списке · Enter сохраняет
-            </span>
             <div className="mk-filter-actions">
               <button
                 className="mk-btn mk-tiny mk-ghost"
