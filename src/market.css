@@ -3999,6 +3999,11 @@
 
 .mk-b-set-variant { padding: 1px 0 2px; }
 
+.mk-b-set-variant.mk-b-set-epic {
+  padding-left: 9px;
+  border-left: 2px solid rgba(141, 108, 255, .45);
+}
+
 .mk-b-set-variant + .mk-b-set-variant {
   margin-top: 8px;
   padding-top: 9px;

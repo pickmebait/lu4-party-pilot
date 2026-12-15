@@ -2458,7 +2458,10 @@ function MarketDetailModal({
       key: 'set',
       title: 'Сет и комплект',
       nav: 'Сет',
-      aside: `${sets.length} ${plural(sets.length, 'вариант', 'варианта', 'вариантов')}`,
+      aside:
+        sets.length === 1 && sets[0].isEpic
+          ? '1 предмет'
+          : `${sets.length} ${plural(sets.length, 'вариант', 'варианта', 'вариантов')}`,
       content: (
         <div className="mk-b-panel mk-b-set">
           {sets.map((set) => {
@@ -2479,10 +2482,10 @@ function MarketDetailModal({
                 .filter((piece): piece is MarketItem => Boolean(piece)),
             )
             return (
-              <div className="mk-b-set-variant" key={set.id} title={setDisplayName(set)}>
+              <div className={`mk-b-set-variant${set.isEpic ? ' mk-b-set-epic' : ''}`} key={set.id} title={setDisplayName(set)}>
                 <div className="mk-b-set-meta">
                   <span>{dossierSetVariant(set)}</span>
-                  <span>{setGrade(set)}-грейд</span>
+                  <span>{set.isEpic ? 'Epic' : `${setGrade(set)}-грейд`}</span>
                   <span>
                     {set.pieces.length} {plural(set.pieces.length, 'часть', 'части', 'частей')}
                   </span>
@@ -2864,6 +2867,16 @@ function MarketDetailModal({
     const [rareSection] = sections.splice(rareIndex, 1)
     const targetSet = sections.findIndex((section) => section.key === 'set')
     sections.splice(targetSet + 1, 0, rareSection)
+  }
+
+  // Эпическая бижутерия: бонусы одиночного «сета» показываем сразу
+  // под ценой и графиком, до остальных блоков.
+  if (item.isEpic) {
+    const epicIndex = sections.findIndex((section) => section.key === 'set')
+    if (epicIndex > 1) {
+      const [setSection] = sections.splice(epicIndex, 1)
+      sections.splice(1, 0, setSection)
+    }
   }
 
   return (
@@ -4256,6 +4269,11 @@ function MarketBody({ data }: { data: MarketData }) {
     return null
   }, [byId, selected])
   const selectedSets = useMemo(() => {
+    // Эпическая бижутерия — одиночный «сет» из одного предмета. Показываем
+    // его в карточке так же, как обычный комплект: с бонусами и ценой части.
+    if (selected?.isEpic && !selected.set && selected.group === 'Бижутерия') {
+      return [epicItemCard(selected).set]
+    }
     if (!selected?.set || !selectedSetGroup) return []
     return data.sets.filter((set) => {
       if (set.name !== selected.set) return false
