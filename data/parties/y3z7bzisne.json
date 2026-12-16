@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 15,
-    "updatedAt": "2026-12-16T21:42:38.002Z",
+    "updatedAt": "2026-12-16T21:42:47.289Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -13845,6 +13845,14 @@
             "id": "hmxi17r2u4ht45",
             "price": 100,
             "at": 1796935859670,
+            "side": "sale"
+          }
+        ],
+        "1869": [
+          {
+            "id": "mpmxqnpf1x2i6ncq",
+            "price": 300,
+            "at": 1797457364853,
             "side": "sale"
           }
         ],
