@@ -226,7 +226,7 @@ export const TOP_ICONS: Record<string, string> = {
 
 export const GROUP_ORDER: Record<string, string[]> = {
   equipment: ['Оружие', 'Броня', 'Бижутерия'],
-  resources: ['Ресурсы', 'Кристаллы'],
+  resources: ['Ресурсы', 'Кристаллы', 'Кузница'],
   enchant: ['Заточки'],
   consumable: [
     'Соски',
@@ -237,6 +237,7 @@ export const GROUP_ORDER: Record<string, string[]> = {
     'Life Stone',
     'Soul Crystal',
     'Стрелы',
+    'Другое',
   ],
   alchemy: ['Алхимия'],
   skills: ['Баф слот', 'Книги', 'Амулеты', 'Чертежи'],

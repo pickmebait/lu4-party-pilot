@@ -507,6 +507,7 @@ function maskInto(input: HTMLInputElement, setValue: (value: string) => void): v
 function PriceInput({
   item,
   entry,
+  stale,
   side,
   onSave,
   notify,
@@ -514,6 +515,7 @@ function PriceInput({
 }: {
   item: MarketItem
   entry: PriceEntry | null
+  stale: ReturnType<typeof staleOf>
   side: PriceSide
   onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
@@ -540,7 +542,9 @@ function PriceInput({
       notify('Введите цену числом: от 1 до 999 999 999 999', 'ошибка')
       return
     }
-    if (entry && parsed === entry.price) {
+    // Ту же сумму принимаем как обновление, если цена уже не свежая:
+    // так её можно продлить, не меняя значение.
+    if (entry && parsed === entry.price && stale.level === 0) {
       setValue(formatPriceField(entry.price))
       return
     }
@@ -573,6 +577,9 @@ function PriceInput({
       onChange={(event) => maskInto(event.currentTarget, setValue)}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
+        // Enter и Escape обрабатываем сами: не даём событию всплыть
+        // до строки/плитки и открыть карточку предмета.
+        event.stopPropagation()
         if (event.key === 'Enter') {
           event.preventDefault()
           event.currentTarget.blur()
@@ -616,6 +623,7 @@ function PriceField({
       <PriceInput
         item={item}
         entry={entry}
+        stale={stale}
         side={side}
         onSave={onSave}
         notify={notify}
@@ -1491,7 +1499,9 @@ function DossierPrice({
       notify('Введите цену числом: от 1 до 999 999 999 999', 'ошибка')
       return
     }
-    if (entry && entry.price === parsed) {
+    // Ту же сумму принимаем как обновление, если цена уже не свежая:
+    // так её можно продлить, не меняя значение.
+    if (entry && entry.price === parsed && stale.level === 0) {
       notify(`${PRICE_SIDE_LABEL[side]}: цена уже актуальна`)
       return
     }

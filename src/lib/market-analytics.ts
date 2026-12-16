@@ -484,11 +484,11 @@ function itemStats(item: MarketItem, entries: PriceEntry[], now: number): ItemSt
 export function categoryOf(item: MarketItem | null | undefined): MarketCategory {
   if (!item) return 'other'
   if (item.kind === 'recipe' || item.kind === 'recipe-other') return 'recipes'
+  if (item.top === 'consumable' || item.top === 'alchemy') return 'consumables'
   if (item.top === 'resources' || item.kind === 'material') return 'resources'
   if (item.top === 'equipment' || item.kind === 'part' || item.kind === 'rare') {
     return 'equipment'
   }
-  if (item.top === 'consumable' || item.top === 'alchemy') return 'consumables'
   return 'other'
 }
 

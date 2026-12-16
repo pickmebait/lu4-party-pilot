@@ -223,6 +223,7 @@ function copyJewelryData(item) {
 const TOP_BY_GROUP = {
   Ресурсы: 'resources',
   Кристаллы: 'resources',
+  Кузница: 'resources',
   Заточки: 'enchant',
   Алхимия: 'alchemy',
 }
