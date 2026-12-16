@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { formatDateTime, type MarketData, type PriceMap } from '@/lib/market'
+import type { MarketData, PriceMap } from '@/lib/market'
 import {
   computeMarketAnalytics,
   formatOne,
@@ -26,7 +26,6 @@ import {
   IconChart,
   IconCoins,
   IconFlask,
-  IconRefresh,
   LineChart,
   MarketIcon,
   Sparkline,
@@ -119,7 +118,15 @@ export function MarketAnalyticsView({
   const [period, setPeriod] = useState<(typeof PERIODS)[number]['key']>(30)
   const [mode, setMode] = useState<'chart' | 'table'>('chart')
   const [visible, setVisible] = useState<Set<string>>(
-    () => new Set(['index', 'resources', 'equipment']),
+    () =>
+      new Set([
+        'index',
+        'resources',
+        'enchant',
+        'recipes',
+        'pieces',
+        'consumables',
+      ]),
   )
   const [trendFilter, setTrendFilter] = useState<TrendFilter>('all')
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -151,7 +158,7 @@ export function MarketAnalyticsView({
       values: analytics.index,
       opacity: 1,
     },
-    ...analytics.categories.map((category) => ({
+    ...analytics.dynamics.map((category) => ({
       key: category.key,
       label: category.label,
       color: category.color,
@@ -201,19 +208,10 @@ export function MarketAnalyticsView({
     setPendingScroll(signal.itemId)
   }
 
-  const updated = analytics.updatedAt ? formatDateTime(analytics.updatedAt) : 'цены не заданы'
-
   return (
     <div className="an-view an-view-c">
       <div className="view-head mk-view-head an-head">
         <div className="view-actions affil">{viewSwitch}</div>
-        <span className="an-head-note">
-          <b>Аналитика</b> · живые цены и история за 90 дней
-        </span>
-        <span className="an-head-spacer" />
-        <span className="an-updated">
-          <IconRefresh /> обновлено {updated}
-        </span>
       </div>
 
       <div className="an-page an-page-c">
@@ -401,7 +399,7 @@ export function MarketAnalyticsView({
                     )}
                   </div>
                   <div className="an-chart-foot">
-                    {analytics.categories.map((category) => {
+                    {analytics.dynamics.map((category) => {
                       const value = changeOf(category.series, period)
                       return (
                         <span key={category.key}>

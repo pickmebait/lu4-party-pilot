@@ -417,14 +417,6 @@ export function MarketDealsView({
     <div className="an-view an-view-b">
       <div className="view-head mk-view-head an-head">
         <div className="view-actions affil">{viewSwitch}</div>
-        <span className="an-head-note">
-          <b>Возможности</b> · крафт, переработка и флипы по текущим ценам
-        </span>
-        <span className="an-head-spacer" />
-        <span className="an-updated">
-          {analytics.counts.craftPositive} крафтов · {analytics.counts.processPositive} переработок ·{' '}
-          {analytics.counts.flipCount} флипов
-        </span>
       </div>
 
       <div className="an-page an-page-b">

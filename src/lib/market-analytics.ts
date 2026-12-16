@@ -30,6 +30,15 @@ export interface DealFocus {
 }
 export type MarketCategory = 'resources' | 'equipment' | 'recipes' | 'consumables' | 'other'
 export type CategoryKey = Exclude<MarketCategory, 'other'>
+export type ChartKey =
+  | 'resources'
+  | 'enchant'
+  | 'recipes'
+  | 'pieces'
+  | 'consumables'
+  | 'weapons'
+  | 'armor'
+  | 'jewelry'
 
 export const CATEGORY_LABELS: Record<MarketCategory, string> = {
   resources: 'Ресурсы',
@@ -198,6 +207,15 @@ export interface CategorySeries {
   change30: number | null
 }
 
+export interface ChartCategorySeries {
+  key: ChartKey
+  label: string
+  color: string
+  series: History
+  change7: number | null
+  change30: number | null
+}
+
 export interface HeatCell {
   change: number | null
   label: string
@@ -231,6 +249,7 @@ export interface MarketAnalytics {
   labels: string[]
   updatedAt: number | null
   categories: CategorySeries[]
+  dynamics: ChartCategorySeries[]
   index: History
   indexChange7: number | null
   indexChange30: number | null
@@ -481,7 +500,8 @@ export function categoryLabelOf(item: MarketItem): string {
   return CATEGORY_LABELS[category]
 }
 
-function resourceGroup(name: string): string {
+function resourceGroup(name: string, kind?: string): string {
+  if (kind === 'shot') return 'shot'
   const text = String(name || '')
   if (/Crystal|Gemstone|Stone of Purity|Soul Ore|Spirit Ore|Enria|Asofe|Thons/i.test(text)) {
     return 'crystal'
@@ -495,8 +515,9 @@ function resourceGroup(name: string): string {
   return 'other'
 }
 
-function resourceLabel(name: string): string {
-  const group = resourceGroup(name)
+function resourceLabel(name: string, kind?: string): string {
+  const group = resourceGroup(name, kind)
+  if (group === 'shot') return 'Соски'
   if (group === 'organic') return 'Органика'
   if (group === 'crystal') return 'Кристаллы'
   if (group === 'metal') return 'Металл'
@@ -508,10 +529,13 @@ function resourceLabel(name: string): string {
  * назад. Базовая точка у каждого предмета своя, поэтому в индекс не попадает
  * разница в абсолютных ценах между металлом и эпической бижутерией.
  */
-function categorySeries(stats: ItemStats[], key: CategoryKey): History {
+function seriesFor(
+  stats: ItemStats[],
+  accept: (item: MarketItem) => boolean,
+): History {
   const rows = stats.filter(
     (row) =>
-      categoryOf(row.item) === key &&
+      accept(row.item) &&
       row.entries.length >= 6 &&
       row.history[HISTORY_DAYS - 1 - 30] != null,
   )
@@ -530,6 +554,67 @@ function categorySeries(stats: ItemStats[], key: CategoryKey): History {
     return 100 * (1 + sum / count)
   })
 }
+
+function categorySeries(stats: ItemStats[], key: CategoryKey): History {
+  return seriesFor(stats, (item) => categoryOf(item) === key)
+}
+
+/** Серии графика «Динамика рынка»: сверху вниз в легенде и подписях. */
+const DYNAMIC_SERIES: {
+  key: ChartKey
+  label: string
+  color: string
+  accept: (item: MarketItem) => boolean
+}[] = [
+  {
+    key: 'resources',
+    label: 'Ресурсы',
+    color: 'var(--ok)',
+    accept: (item) => categoryOf(item) === 'resources',
+  },
+  {
+    key: 'enchant',
+    label: 'Заточки',
+    color: '#58c7d6',
+    accept: (item) => item.top === 'enchant' || item.kind === 'enchant',
+  },
+  {
+    key: 'recipes',
+    label: 'Рецепты',
+    color: 'var(--an-purple)',
+    accept: (item) => item.kind === 'recipe' || item.kind === 'recipe-other',
+  },
+  {
+    key: 'pieces',
+    label: 'Куски',
+    color: 'var(--warn)',
+    accept: (item) => item.kind === 'part',
+  },
+  {
+    key: 'consumables',
+    label: 'Расходники',
+    color: 'var(--an-orange)',
+    accept: (item) => categoryOf(item) === 'consumables',
+  },
+  {
+    key: 'weapons',
+    label: 'Оружие',
+    color: 'var(--an-blue)',
+    accept: (item) => item.top === 'equipment' && item.group === 'Оружие',
+  },
+  {
+    key: 'armor',
+    label: 'Броня',
+    color: '#9fb0c9',
+    accept: (item) => item.top === 'equipment' && item.group === 'Броня',
+  },
+  {
+    key: 'jewelry',
+    label: 'Бижутерия',
+    color: '#f08bc4',
+    accept: (item) => item.top === 'equipment' && item.group === 'Бижутерия',
+  },
+]
 
 function seriesChange(series: History, days: number): number | null {
   return changeOf(series, days)
@@ -762,6 +847,11 @@ function craftAction(profit: number, margin: number): string {
 
 // ------------------------------------------------------------ переработка
 
+/** Ресурсы и соски — только переработка, в списке крафта их не дублируем. */
+function isProcessOutput(item: MarketItem): boolean {
+  return item.kind === 'material' || item.kind === 'shot'
+}
+
 function processingAction(profit: number): string {
   return profit > 0 ? 'Переработать' : 'Купить на рынке'
 }
@@ -842,6 +932,17 @@ export function computeMarketAnalytics(
       key,
       label: CATEGORY_LABELS[key],
       color: CATEGORY_COLORS[key],
+      series,
+      change7: seriesChange(series, 7),
+      change30: seriesChange(series, 30),
+    }
+  })
+  const dynamics: ChartCategorySeries[] = DYNAMIC_SERIES.map((row) => {
+    const series = seriesFor(statsList, row.accept)
+    return {
+      key: row.key,
+      label: row.label,
+      color: row.color,
       series,
       change7: seriesChange(series, 7),
       change30: seriesChange(series, 30),
@@ -939,7 +1040,9 @@ export function computeMarketAnalytics(
   }
 
   const craftList: CraftDeal[] = []
-  for (const [outputId, candidates] of collectCandidates(() => true)) {
+  for (const [outputId, candidates] of collectCandidates(
+    (candidate) => !isProcessOutput(candidate.out),
+  )) {
     const stats = statsById.get(outputId)
     const best = candidates[0]
     if (!stats || !best) continue
@@ -975,7 +1078,7 @@ export function computeMarketAnalytics(
   const processing: ProcessDeal[] = []
   const processByOutput = new Map<number, ProcessDeal>()
   for (const [outputId, candidates] of collectCandidates(
-    (candidate) => candidate.out.kind === 'material',
+    (candidate) => isProcessOutput(candidate.out),
   )) {
     if (processByOutput.has(outputId)) continue
     const stats = statsById.get(outputId)
@@ -1002,9 +1105,9 @@ export function computeMarketAnalytics(
       profit: main.profit,
       margin: main.margin,
       action: main.action,
-      resourceGroup: resourceGroup(best.out.name),
-      category: 'resources',
-      categoryLabel: resourceLabel(best.out.name),
+      resourceGroup: resourceGroup(best.out.name, best.out.kind),
+      category: best.out.kind === 'shot' ? 'consumables' : 'resources',
+      categoryLabel: resourceLabel(best.out.name, best.out.kind),
       variants,
     }
     processing.push(row)
@@ -1314,6 +1417,7 @@ export function computeMarketAnalytics(
     labels,
     updatedAt,
     categories,
+    dynamics,
     index,
     indexChange7: seriesChange(index, 7),
     indexChange30: seriesChange(index, 30),
