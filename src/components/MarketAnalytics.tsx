@@ -30,6 +30,7 @@ import {
   MarketIcon,
   Sparkline,
 } from './MarketWidgets'
+import { plural } from '@/lib/util'
 
 const PERIODS = [
   { key: 7, label: '7д' },
@@ -55,9 +56,20 @@ const KIND_LABEL: Record<Signal['kind'], string> = {
 }
 
 function changeOf(values: (number | null)[], days: number): number | null {
-  const last = values[values.length - 1]
-  const before = values[Math.max(0, values.length - 1 - days)]
-  if (last == null || before == null || before <= 0) return null
+  const lastIndex = values.length - 1
+  const last = values[lastIndex]
+  if (last == null) return null
+  const from = Math.max(0, lastIndex - days)
+  let baseIndex = -1
+  for (let index = from; index <= lastIndex; index += 1) {
+    if (values[index] != null) {
+      baseIndex = index
+      break
+    }
+  }
+  if (baseIndex < 0 || baseIndex >= lastIndex) return null
+  const before = values[baseIndex]
+  if (before == null || before <= 0) return null
   return last / before - 1
 }
 
@@ -139,6 +151,12 @@ export function MarketAnalyticsView({
     setPendingScroll(null)
   }, [mode, pendingScroll])
 
+  const observed = analytics.observedDays
+  const daysWord = (value: number) => plural(value, 'день', 'дня', 'дней')
+  const weekDays = observed > 0 ? Math.min(7, observed) : 7
+  const monthDays = observed > 0 ? Math.min(30, observed) : 30
+  const activePeriod = observed > 0 ? Math.min(period, observed) : period
+
   const indexNow = analytics.index[analytics.index.length - 1]
   const resources = analytics.categories.find((row) => row.key === 'resources')
   const consumables = analytics.categories.find((row) => row.key === 'consumables')
@@ -167,7 +185,7 @@ export function MarketAnalyticsView({
     })),
   ]
   const visibleChart = chartSeries.filter((row) => visible.has(row.key))
-  const chartChange = changeOf(analytics.index, period)
+  const chartChange = changeOf(analytics.index, activePeriod)
   const selectedRow = analytics.trends.rows.find((row) => row.id === selectedId) ?? null
 
   const tableRows = analytics.trends.rows.filter(
@@ -224,7 +242,9 @@ export function MarketAnalyticsView({
                 <b className={toneClass(analytics.indexChange30)}>
                   {formatPct(analytics.indexChange30)}
                 </b>
-                <span>за 30 дней</span>
+                <span>
+                  за {observed > 0 ? `${monthDays} ${daysWord(monthDays)}` : '30 дней'}
+                </span>
               </>
             }
             cls="gold"
@@ -261,7 +281,9 @@ export function MarketAnalyticsView({
             value={formatPct(consumables?.change30)}
             sub={
               <>
-                <span className="an-kpi-name">7 дней</span>
+                <span className="an-kpi-name">
+                  {weekDays} {daysWord(weekDays)}
+                </span>
                 <b className={toneClass(consumables?.change7 ?? null)}>
                   {formatPct(consumables?.change7)}
                 </b>
@@ -328,7 +350,9 @@ export function MarketAnalyticsView({
             <section className="panel an-panel an-trend-panel">
               <div className="panel-head">
                 <h2>Динамика рынка</h2>
-                <span className="count">90 дней</span>
+                <span className="count">
+                  {observed > 0 ? `история ${observed} ${daysWord(observed)}` : '90 дней'}
+                </span>
                 <span className="spacer" />
                 <div className="seg seg-sm">
                   <button
@@ -368,7 +392,9 @@ export function MarketAnalyticsView({
                       <span className={`an-index-chg ${toneClass(chartChange)}`}>
                         {formatPct(chartChange)}
                       </span>
-                      <span className="an-mut">{period} дней</span>
+                      <span className="an-mut">
+                        {activePeriod} {daysWord(activePeriod)}
+                      </span>
                     </div>
                     <div className="an-legend">
                       {chartSeries.map((row) => (
@@ -388,11 +414,11 @@ export function MarketAnalyticsView({
                     <LineChart
                       series={visibleChart}
                       labels={analytics.labels}
-                      period={period}
+                      period={activePeriod}
                       height={280}
                       width={980}
                       fillMain={visible.has('index')}
-                      ariaLabel="Динамика рынка за 90 дней"
+                      ariaLabel={`Динамика рынка за ${activePeriod} ${daysWord(activePeriod)}`}
                     />
                     {!visibleChart.length && (
                       <div className="an-empty">Нет данных за выбранный период</div>
@@ -400,7 +426,7 @@ export function MarketAnalyticsView({
                   </div>
                   <div className="an-chart-foot">
                     {analytics.dynamics.map((category) => {
-                      const value = changeOf(category.series, period)
+                      const value = changeOf(category.series, activePeriod)
                       return (
                         <span key={category.key}>
                           <i style={{ background: category.color }} />
@@ -436,8 +462,8 @@ export function MarketAnalyticsView({
                     <div className="an-tr-head">
                       <span>Предмет</span>
                       <span>Цена</span>
-                      <span className="an-cell-r">7д</span>
-                      <span className="an-cell-r">30д</span>
+                      <span className="an-cell-r">{weekDays}д</span>
+                      <span className="an-cell-r">{monthDays}д</span>
                       <span className="an-cell-r">Объём</span>
                       <span>Действие</span>
                     </div>
@@ -468,7 +494,8 @@ export function MarketAnalyticsView({
                     ))}
                     {!tableRows.length && (
                       <div className="an-empty">
-                        Нет цен с историей. Добавьте цены в разделе «Цены».
+                        Нет цен с историей. Добавьте цены минимум за два разных дня в
+                        разделе «Цены».
                       </div>
                     )}
                   </div>
@@ -480,7 +507,9 @@ export function MarketAnalyticsView({
               <section className="panel an-panel an-heat">
                 <div className="panel-head">
                   <h2>Тепловая карта</h2>
-                  <span className="count">30 дней</span>
+                  <span className="count">
+                    {analytics.heatSpanDays} {daysWord(analytics.heatSpanDays)}
+                  </span>
                 </div>
                 <div className="an-heat-body">
                   {analytics.heatmap.map((row) => (
@@ -498,14 +527,17 @@ export function MarketAnalyticsView({
                     </div>
                   ))}
                   <div className="an-heat-legend">
-                    <span>−30 дн</span>
+                    <span>−{analytics.heatSpanDays} дн</span>
                     <i style={{ background: 'color-mix(in srgb, var(--err) 30%, transparent)' }} />
                     <i style={{ background: 'color-mix(in srgb, var(--err) 12%, transparent)' }} />
                     <i style={{ background: 'color-mix(in srgb, var(--ok) 12%, transparent)' }} />
                     <i style={{ background: 'color-mix(in srgb, var(--ok) 30%, transparent)' }} />
                     <span>сегодня</span>
                     <span className="spacer" />
-                    <span>изменение за 5 дней</span>
+                    <span>
+                      изменение за {analytics.heatBlockDays}{' '}
+                      {daysWord(analytics.heatBlockDays)}
+                    </span>
                   </div>
                 </div>
               </section>
@@ -544,7 +576,9 @@ export function MarketAnalyticsView({
             <section className="panel an-panel an-movers">
               <div className="panel-head">
                 <h2>Движения недели</h2>
-                <span className="count">7 дней</span>
+                <span className="count">
+                  {weekDays} {daysWord(weekDays)}
+                </span>
               </div>
               <div className="an-movers-body">
                 <div className="an-movers-label">
@@ -567,7 +601,9 @@ export function MarketAnalyticsView({
                     </span>
                     <span className={`an-mover-val ${toneClass(row.change7)}`}>
                       {formatPct(row.change7)}
-                      <small>30д {formatPct(row.change30)}</small>
+                      <small>
+                        {monthDays}д {formatPct(row.change30)}
+                      </small>
                     </span>
                   </button>
                 ))}
@@ -594,7 +630,9 @@ export function MarketAnalyticsView({
                     </span>
                     <span className={`an-mover-val ${toneClass(row.change7)}`}>
                       {formatPct(row.change7)}
-                      <small>30д {formatPct(row.change30)}</small>
+                      <small>
+                        {monthDays}д {formatPct(row.change30)}
+                      </small>
                     </span>
                   </button>
                 ))}

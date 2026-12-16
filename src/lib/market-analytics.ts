@@ -5,9 +5,9 @@
  * цен Db.market.prices. Ничего не пишет в базу и не придумывает цены: если по
  * предмету нет истории, он просто не попадает в тренды и индекс.
  *
- * Индекс и категории строятся по предметам, у которых есть цена месяц назад.
- * Так в расчёт не попадают предметы с одной-двумя записями — иначе случайная
- * цена сдвигала бы весь рынок.
+ * Индекс и категории строятся по предметам, у которых есть цены минимум за
+ * два разных дня. Пока история пати короче 30 дней, изменение считается за
+ * фактически накопленный период, а подписи показывают его длину.
  */
 
 import {
@@ -19,6 +19,7 @@ import {
   type PriceEntry,
   type PriceMap,
 } from './market'
+import { plural } from './util'
 
 const DAY = 86_400_000
 export const HISTORY_DAYS = 90
@@ -248,6 +249,10 @@ export interface MarketAnalytics {
   generatedAt: number
   labels: string[]
   updatedAt: number | null
+  /** Сколько дней покрывает история цен пати (1…90, 0 — цен нет). */
+  observedDays: number
+  heatBlockDays: number
+  heatSpanDays: number
   categories: CategorySeries[]
   dynamics: ChartCategorySeries[]
   index: History
@@ -412,10 +417,30 @@ function dailyHistory(entries: PriceEntry[], now: number, days = HISTORY_DAYS): 
 function changeOf(history: History, days: number): number | null {
   const lastIndex = history.length - 1
   const last = history[lastIndex]
-  const beforeIndex = Math.max(0, lastIndex - days)
-  const before = history[beforeIndex]
-  if (last == null || before == null || before <= 0) return null
+  if (last == null) return null
+  // Сравниваем с самой ранней доступной ценой в окне: пока истории меньше
+  // месяца, изменение честно считается за фактически накопленный период.
+  const from = Math.max(0, lastIndex - days)
+  let baseIndex = -1
+  for (let index = from; index <= lastIndex; index += 1) {
+    if (history[index] != null) {
+      baseIndex = index
+      break
+    }
+  }
+  if (baseIndex < 0 || baseIndex >= lastIndex) return null
+  const before = history[baseIndex]
+  if (before == null || before <= 0) return null
   return last / before - 1
+}
+
+/** Есть ли у предмета цена минимум за два разных дня. */
+function hasPriceTrend(row: ItemStats): boolean {
+  if (row.entries.length < 2) return false
+  return (
+    startOfDay(row.entries[0].at) <
+    startOfDay(row.entries[row.entries.length - 1].at)
+  )
 }
 
 function volatilityOf(history: History, days = 14): number | null {
@@ -533,21 +558,24 @@ function seriesFor(
   stats: ItemStats[],
   accept: (item: MarketItem) => boolean,
 ): History {
-  const rows = stats.filter(
-    (row) =>
-      accept(row.item) &&
-      row.entries.length >= 6 &&
-      row.history[HISTORY_DAYS - 1 - 30] != null,
-  )
+  const rows: { history: History; baseIndex: number; base: number }[] = []
+  for (const row of stats) {
+    if (!accept(row.item) || !hasPriceTrend(row)) continue
+    const baseIndex = row.history.findIndex((value) => value != null)
+    if (baseIndex < 0) continue
+    const base = row.history[baseIndex]
+    if (base == null || base <= 0) continue
+    rows.push({ history: row.history, baseIndex, base })
+  }
   if (!rows.length) return Array.from({ length: HISTORY_DAYS }, () => null)
   return Array.from({ length: HISTORY_DAYS }, (_, day) => {
     let sum = 0
     let count = 0
     for (const row of rows) {
+      if (day < row.baseIndex) continue
       const value = row.history[day]
-      const base = row.history[HISTORY_DAYS - 1 - 30]
-      if (value == null || base == null || base <= 0) continue
-      sum += value / base - 1
+      if (value == null) continue
+      sum += value / row.base - 1
       count += 1
     }
     if (!count) return null
@@ -924,6 +952,26 @@ export function computeMarketAnalytics(
   }
   const statsList = [...statsById.values()]
 
+  // Период наблюдения: от самой ранней цены пати до сегодняшнего дня.
+  let earliestAt: number | null = null
+  for (const row of statsList) {
+    const first = row.entries[0]?.at
+    if (first != null && (earliestAt == null || first < earliestAt)) earliestAt = first
+  }
+  const observedDays =
+    earliestAt == null
+      ? 0
+      : Math.min(
+          HISTORY_DAYS,
+          Math.max(1, Math.round((startOfDay(now) - startOfDay(earliestAt)) / DAY) + 1),
+        )
+  const weekDays = observedDays > 0 ? Math.min(7, observedDays) : 7
+  const monthDays = observedDays > 0 ? Math.min(30, observedDays) : 30
+  const daysWord = (value: number) => plural(value, 'день', 'дня', 'дней')
+  const weekPhrase = weekDays >= 7 ? 'за неделю' : `за ${weekDays} ${daysWord(weekDays)}`
+  const monthPhrase = monthDays >= 30 ? 'за месяц' : `за ${monthDays} ${daysWord(monthDays)}`
+  const monthPhraseCap = `За${monthPhrase.slice(2)}`
+
   const categories: CategorySeries[] = (
     ['resources', 'equipment', 'recipes', 'consumables'] as CategoryKey[]
   ).map((key) => {
@@ -950,14 +998,9 @@ export function computeMarketAnalytics(
   })
   const index = buildIndex(categories)
 
-  // Предметы для трендов: история должна покрывать хотя бы месяц. Иначе
-  // изменение за 7 дней считается от одной случайной записи.
-  const trendStats = statsList.filter(
-    (row) =>
-      row.price != null &&
-      row.entries.length >= 6 &&
-      row.history[HISTORY_DAYS - 1 - 30] != null,
-  )
+  // Предметы для трендов: цена должна быть минимум за два разных дня.
+  // Пока истории мало, изменение считается за фактически доступный период.
+  const trendStats = statsList.filter((row) => row.price != null && hasPriceTrend(row))
 
   const variantOf = (
     stats: ItemStats,
@@ -1221,11 +1264,20 @@ export function computeMarketAnalytics(
   const gainers = allTrendRows.slice(0, 5)
   const losers = allTrendRows.slice(-5).reverse()
 
+  // Тепловая карта подстраивает шаг под накопленную историю: при 30+ днях
+  // это прежние 6 блоков по 5 дней, при короткой истории — более частые срезы.
+  const heatBlockDays =
+    observedDays >= 30
+      ? 5
+      : observedDays > 0
+        ? Math.max(1, Math.floor((observedDays - 1) / 6))
+        : 5
+  const heatSpanDays = heatBlockDays * 6
   const heatmap: HeatRow[] = categories.map((category) => {
     const cells: HeatCell[] = []
     for (let block = 0; block < 6; block += 1) {
-      const from = 30 - block * 5
-      const to = 25 - block * 5
+      const from = heatSpanDays - block * heatBlockDays
+      const to = from - heatBlockDays
       const a = category.series[HISTORY_DAYS - 1 - from]
       const b = category.series[HISTORY_DAYS - 1 - to]
       cells.push({
@@ -1259,11 +1311,17 @@ export function computeMarketAnalytics(
   const topGain = gainers[0] ?? null
   const consumableGain =
     trendStats
-      .filter((row) => categoryOf(row.item) === 'consumables' && row.change7 != null)
+      .filter(
+        (row) =>
+          categoryOf(row.item) === 'consumables' && (row.change7 ?? 0) > 0,
+      )
       .sort((a, b) => (b.change7 ?? 0) - (a.change7 ?? 0))[0] ?? null
   const recipeGain =
     trendStats
-      .filter((row) => categoryOf(row.item) === 'recipes' && row.change30 != null)
+      .filter(
+        (row) =>
+          categoryOf(row.item) === 'recipes' && (row.change30 ?? 0) > 0,
+      )
       .sort((a, b) => (b.change30 ?? 0) - (a.change30 ?? 0))[0] ?? null
 
   const signals: Signal[] = []
@@ -1289,8 +1347,8 @@ export function computeMarketAnalytics(
     push({
       tone: 'good',
       kind: 'trend',
-      title: `${topGain.name}: ${formatPct(topGain.change7)} за неделю`,
-      text: `За месяц ${formatPct(topGain.change30)}. ${topGain.categoryLabel}, цена ${formatPrice(topGain.price)}.`,
+      title: `${topGain.name}: ${formatPct(topGain.change7)} ${weekPhrase}`,
+      text: `${monthPhraseCap} ${formatPct(topGain.change30)}. ${topGain.categoryLabel}, цена ${formatPrice(topGain.price)}.`,
       metric: formatPct(topGain.change7),
       action: topGain.action,
       itemId: topGain.id,
@@ -1340,7 +1398,7 @@ export function computeMarketAnalytics(
       tone: 'info',
       kind: 'trend',
       title: `${consumableGain.item.name}: спрос на расходники`,
-      text: `Цена ${formatPct(consumableGain.change7)} за неделю и ${formatPct(consumableGain.change30)} за месяц. Обновлений ${formatNum(consumableGain.updates7)}/нед.`,
+      text: `Цена ${formatPct(consumableGain.change7)} ${weekPhrase} и ${formatPct(consumableGain.change30)} ${monthPhrase}. Обновлений ${formatNum(consumableGain.updates7)}/нед.`,
       metric: formatPct(consumableGain.change7),
       action: 'Закупить',
       itemId: consumableGain.item.id,
@@ -1363,7 +1421,7 @@ export function computeMarketAnalytics(
       tone: 'info',
       kind: 'trend',
       title: `${recipeGain.item.name}: рецепт дорожает`,
-      text: `${formatPct(recipeGain.change30)} за месяц. Крафт предмета становится дороже — следите за спредом с готовым.`,
+      text: `${formatPct(recipeGain.change30)} ${monthPhrase}. Крафт предмета становится дороже — следите за спредом с готовым.`,
       metric: formatPct(recipeGain.change30),
       action: 'Наблюдать',
       itemId: recipeGain.item.id,
@@ -1416,6 +1474,9 @@ export function computeMarketAnalytics(
     generatedAt: now,
     labels,
     updatedAt,
+    observedDays,
+    heatBlockDays,
+    heatSpanDays,
     categories,
     dynamics,
     index,
