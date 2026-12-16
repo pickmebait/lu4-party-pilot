@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 15,
-    "updatedAt": "2026-12-16T21:45:47.062Z",
+    "updatedAt": "2026-12-16T21:46:05.125Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -13983,6 +13983,12 @@
             "id": "hmxi198vl10spn",
             "price": 2000,
             "at": 1796935929393,
+            "side": "sale"
+          },
+          {
+            "id": "mpmxqntnjm6h6mv0",
+            "price": 1600,
+            "at": 1797457562482,
             "side": "sale"
           }
         ],
