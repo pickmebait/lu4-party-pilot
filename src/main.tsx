@@ -5,6 +5,8 @@ import './styles.css'
 import './landing.css'
 import './mobile.css'
 import './market.css'
+import './market-craft.css'
+import './market-analytics.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

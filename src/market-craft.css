@@ -1,0 +1,1873 @@
+/*
+ * Стили вида «Крафт» в разделе «Рынок».
+ *
+ * Всё скоуплено под .craft-view: в market.css уже заняты короткие имена
+ * .chip, .panel, .icon-btn, .grade, .ico, поэтому у мастерской свой префикс
+ * cv- и собственные правила. Цвета берутся из палитры приложения, чтобы
+ * крафт перекрашивался вместе с остальным интерфейсом.
+ */
+
+.craft-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.craft-view .cv-head {
+  flex: none;
+  margin-bottom: 8px;
+}
+
+.craft-view .cv-head-note {
+  font-size: 11.5px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-head-note b {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.craft-view .cv-head-spacer {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ каркас */
+
+.craft-view .cv-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr) 322px;
+  gap: 10px;
+}
+
+.craft-view .cv-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel) 92%, transparent),
+    color-mix(in srgb, var(--panel-2) 94%, transparent)
+  );
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+.craft-view .cv-catalog {
+  min-height: 0;
+}
+
+.craft-view .cv-center {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.craft-view .cv-buy {
+  min-height: 0;
+}
+
+.craft-view .cv-panel-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--lift) 1.2%, transparent);
+}
+
+.craft-view .cv-panel-head h2 {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.craft-view .cv-count {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--lift) 5%, transparent);
+  font-size: 10px;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-spacer {
+  flex: 1;
+}
+
+/* --------------------------------------------------------------- мелочи */
+
+.craft-view .cv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 23px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--lift) 2%, transparent);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.craft-view .cv-chip.is-craft {
+  border-color: color-mix(in srgb, var(--ok) 26%, transparent);
+  background: color-mix(in srgb, var(--ok) 7%, transparent);
+  color: var(--ok-text);
+}
+
+.craft-view .cv-chip.is-gold {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--accent-2);
+}
+
+.craft-view .cv-chip.is-dim {
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.craft-view .cv-ghost:hover {
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--lift) 3.5%, transparent);
+  color: var(--text);
+}
+
+.craft-view .cv-ghost svg {
+  width: 13px;
+  height: 13px;
+}
+
+.craft-view .cv-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-deep) 82%, var(--accent) 8%),
+    var(--accent-deep)
+  );
+  color: var(--accent-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--lift) 5%, transparent);
+  cursor: pointer;
+}
+
+.craft-view .cv-gold:hover {
+  border-color: color-mix(in srgb, var(--accent-line) 62%, var(--accent));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-deep) 74%, var(--accent) 12%),
+    color-mix(in srgb, var(--accent-deep) 90%, var(--accent) 4%)
+  );
+}
+
+.craft-view .cv-gold svg {
+  width: 14px;
+  height: 14px;
+}
+
+.craft-view .cv-ico {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--panel) 85%, var(--lift) 3%),
+    var(--panel-2)
+  );
+  object-fit: contain;
+}
+
+.craft-view .cv-ico.is-sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.craft-view .cv-ico.is-xs {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+.craft-view .cv-ico.is-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+}
+
+.craft-view .cv-ico.is-xl {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.craft-view .cv-ico.is-gold {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.craft-view .cv-ico-fallback {
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.craft-view .cv-grade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.craft-view .cv-grade.is-a {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--accent-2);
+}
+
+.craft-view .cv-grade.is-b {
+  border-color: color-mix(in srgb, #d68d44 45%, transparent);
+  color: #e6a15a;
+}
+
+.craft-view .cv-grade.is-c {
+  border-color: color-mix(in srgb, #6ea0dc 45%, transparent);
+  color: #8fc0ef;
+}
+
+.craft-view .cv-grade.is-d {
+  border-color: color-mix(in srgb, #6ebe8c 40%, transparent);
+  color: #8fd8ae;
+}
+
+.craft-view .cv-grade.is-ng {
+  border-color: var(--line-2);
+  color: color-mix(in srgb, var(--muted) 75%, var(--text));
+}
+
+.craft-view .cv-dot {
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--muted-dim);
+  flex: none;
+}
+
+.craft-view .cv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 26px 14px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-empty svg {
+  width: 24px;
+  height: 24px;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------- план в шапке */
+
+.craft-view .cv-plan-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.craft-view .cv-plan-pill b {
+  color: var(--accent-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-plan-icos {
+  display: flex;
+}
+
+.craft-view .cv-plan-icos .cv-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  margin-left: -5px;
+}
+
+.craft-view .cv-plan-icos .cv-ico:first-child {
+  margin-left: 0;
+}
+
+/* ---------------------------------------------------------------- каталог */
+
+.craft-view .cv-catalog-tools {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px 7px;
+  border-bottom: 1px solid var(--line);
+}
+
+.craft-view .cv-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.craft-view .cv-search svg {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--muted-dim);
+  pointer-events: none;
+}
+
+.craft-view .cv-search input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px 0 31px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: color-mix(in srgb, var(--panel-2) 62%, transparent);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.craft-view .cv-search input::placeholder {
+  color: color-mix(in srgb, var(--muted) 62%, var(--bg));
+}
+
+.craft-view .cv-search input:focus {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.craft-view .cv-grades {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.craft-view .cv-grade-btn {
+  height: 22px;
+  min-width: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted-dim);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.craft-view .cv-grade-btn:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.craft-view .cv-grade-btn.is-on {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
+
+.craft-view .cv-catalog-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 1px;
+  font-size: 10px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-catalog-count b {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.craft-view .cv-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 5px;
+}
+
+.craft-view .cv-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.craft-view .cv-row:hover {
+  background: color-mix(in srgb, var(--lift) 3%, transparent);
+}
+
+.craft-view .cv-row.is-on {
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 8%, transparent),
+    color-mix(in srgb, var(--accent) 1.5%, transparent)
+  );
+}
+
+.craft-view .cv-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-view .cv-row-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-row.is-on .cv-row-name {
+  color: var(--accent-2);
+}
+
+.craft-view .cv-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 10px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-row-sub b {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.craft-view .cv-row-chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-row-chevron svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ------------------------------------------------------------------ вкладки */
+
+.craft-view .cv-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  overflow: auto hidden;
+}
+
+.craft-view .cv-tab {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 37px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.craft-view .cv-tab:hover {
+  background: color-mix(in srgb, var(--lift) 3%, transparent);
+  color: var(--text);
+}
+
+.craft-view .cv-tab.is-on {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent-2);
+}
+
+.craft-view .cv-tab-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.craft-view .cv-tab .cv-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+}
+
+.craft-view .cv-tab-all {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent-2);
+}
+
+.craft-view .cv-tab-all svg {
+  width: 15px;
+  height: 15px;
+}
+
+.craft-view .cv-tab-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lift) 6%, transparent);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.craft-view .cv-tab.is-on .cv-tab-n {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-2);
+}
+
+.craft-view .cv-tab-x {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted-dim);
+  cursor: pointer;
+}
+
+.craft-view .cv-tab-x:hover {
+  background: color-mix(in srgb, var(--lift) 8%, transparent);
+  color: var(--text);
+}
+
+.craft-view .cv-tab-x svg {
+  width: 10px;
+  height: 10px;
+}
+
+.craft-view .cv-tab-add {
+  flex: none;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px dashed var(--line-2);
+  border-radius: 7px;
+  background: none;
+  color: var(--muted-dim);
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.craft-view .cv-tab-add:hover {
+  border-color: var(--accent-line);
+  color: var(--accent-2);
+}
+
+/* -------------------------------------------------------------- карточка */
+
+.craft-view .cv-hero {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      360px 100px at 10% 20%,
+      color-mix(in srgb, var(--accent) 7%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--panel), var(--panel-2));
+}
+
+.craft-view .cv-hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-view .cv-hero h1 {
+  margin: 0;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.craft-view .cv-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.craft-view .cv-hero-recipe {
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-hero-recipe b {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.craft-view .cv-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.craft-view .cv-stats {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.craft-view .cv-stat {
+  padding: 8px 12px;
+  background: linear-gradient(180deg, var(--panel), var(--panel-2));
+}
+
+.craft-view .cv-stat > span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-stat b {
+  display: block;
+  margin-top: 3px;
+  font-size: 17px;
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-stat b small {
+  margin-left: 3px;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-stat.is-gold b {
+  color: var(--accent-2);
+}
+
+/* ------------------------------------------------------------ дерево */
+
+.craft-view .cv-tree-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.craft-view .cv-tree-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.craft-view .cv-tree {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 5px 8px 12px 10px;
+}
+
+.craft-view .cv-node {
+  position: relative;
+}
+
+.craft-view .cv-tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 7px 4px 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+
+.craft-view .cv-tree-row:hover {
+  background: color-mix(in srgb, var(--lift) 2.8%, transparent);
+}
+
+.craft-view .cv-toggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted-dim);
+  cursor: pointer;
+}
+
+.craft-view .cv-toggle:hover {
+  background: color-mix(in srgb, var(--lift) 6%, transparent);
+  color: var(--text);
+}
+
+.craft-view .cv-toggle svg {
+  width: 10px;
+  height: 10px;
+  transition: transform 0.15s ease;
+}
+
+.craft-view .cv-tree-row.is-open > .cv-toggle svg {
+  transform: rotate(90deg);
+}
+
+.craft-view .cv-toggle.is-blank {
+  visibility: hidden;
+}
+
+.craft-view .cv-tree-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-view .cv-tree-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.8px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-root-chip {
+  height: 17px;
+  padding: 0 4px;
+  font-size: 8px;
+}
+
+.craft-view .cv-tree-sub {
+  margin-top: 1px;
+  font-size: 9.5px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-tree-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.craft-view .cv-tree-crafts {
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--ok) 18%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ok) 7%, transparent);
+  color: var(--ok-text);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.craft-view .cv-tree-qty {
+  min-width: 42px;
+  text-align: right;
+  font-size: 11px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-tree-children {
+  position: relative;
+  margin-left: 17px;
+  padding-left: 9px;
+  border-left: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------ весь план */
+
+.craft-view .cv-route {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel) 55%, transparent),
+    color-mix(in srgb, var(--panel-2) 72%, transparent)
+  );
+  overflow: hidden;
+}
+
+.craft-view .cv-route-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.craft-view .cv-stack {
+  display: flex;
+  flex: none;
+}
+
+.craft-view .cv-stack .cv-ico {
+  width: 38px;
+  height: 38px;
+  margin-left: -11px;
+  border: 2px solid var(--panel-2);
+  border-radius: 9px;
+}
+
+.craft-view .cv-stack .cv-ico:first-child {
+  margin-left: 0;
+}
+
+.craft-view .cv-route-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-view .cv-route-head h1 {
+  margin: 0;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-route-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+
+.craft-view .cv-recipe-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--event-siege) 24%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--event-siege) 6%, transparent);
+  color: color-mix(in srgb, var(--event-siege) 72%, var(--text));
+  font-size: 9px;
+}
+
+.craft-view .cv-route-recipe {
+  font-size: 9.5px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-route-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  padding-left: 6px;
+}
+
+.craft-view .cv-route-stat > span {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-route-stat b {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-route-stat.is-gold b {
+  color: var(--accent-2);
+}
+
+.craft-view .cv-route-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--lift) 1.2%, transparent);
+}
+
+.craft-view .cv-plan-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--accent-line);
+  border-radius: 5px;
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.craft-view .cv-plan-tag svg {
+  width: 12px;
+  height: 12px;
+}
+
+.craft-view .cv-tool-label {
+  margin-left: 2px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+  white-space: nowrap;
+}
+
+.craft-view .cv-progress-label {
+  font-size: 9.5px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+}
+
+.craft-view .cv-progress {
+  width: 92px;
+  height: 4px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--lift) 7%, transparent);
+  overflow: hidden;
+}
+
+.craft-view .cv-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.craft-view .cv-route-tools .cv-ghost {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 9.5px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-route-empty {
+  flex: 1;
+  border: 1px dashed var(--line-2);
+  border-radius: 12px;
+}
+
+.craft-view .cv-route-empty .cv-ghost {
+  margin-top: 2px;
+}
+
+/* -------------------------------------------------------------- маршрут */
+
+.craft-view .cv-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 18px 22px;
+}
+
+.craft-view .cv-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.craft-view .cv-timeline::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 16px;
+  bottom: 30px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 40%, transparent),
+    color-mix(in srgb, var(--ok) 25%, transparent) 55%,
+    color-mix(in srgb, var(--in) 12%, transparent)
+  );
+}
+
+.craft-view .cv-tier {
+  position: relative;
+  padding: 0 0 16px 40px;
+}
+
+.craft-view .cv-tier:last-child {
+  padding-bottom: 0;
+}
+
+.craft-view .cv-tier-marker {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  background: var(--panel-2);
+  color: var(--muted-dim);
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-tier.is-final .cv-tier-marker {
+  border-color: var(--accent);
+  background: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--accent-deep) 72%, var(--accent) 12%),
+    var(--panel-2)
+  );
+  color: var(--accent-2);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.craft-view .cv-tier.is-ready .cv-tier-marker {
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  color: var(--ok-text);
+}
+
+.craft-view .cv-tier-marker svg {
+  width: 12px;
+  height: 12px;
+}
+
+.craft-view .cv-tier.is-raw .cv-tier-marker {
+  color: var(--muted);
+}
+
+.craft-view .cv-tier-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 3px 0 8px;
+}
+
+.craft-view .cv-tier-head h3 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.craft-view .cv-tier.is-final .cv-tier-head h3 {
+  color: var(--accent-2);
+}
+
+.craft-view .cv-tier-head > span {
+  font-size: 9.5px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-tier-line {
+  flex: 1;
+  min-width: 10px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--lift) 6%, transparent),
+    transparent
+  );
+}
+
+.craft-view .cv-tier-money {
+  font-size: 9.5px;
+  color: var(--accent-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-tier-done {
+  font-size: 9px;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.craft-view .cv-tier.is-ready .cv-tier-done {
+  color: var(--ok-text);
+}
+
+/* ------------------------------------------------------------- сырьё */
+
+.craft-view .cv-leaf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.craft-view .cv-leaf {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--lift) 2%, transparent);
+}
+
+.craft-view .cv-leaf .cv-ico {
+  width: 21px;
+  height: 21px;
+  border-radius: 4px;
+}
+
+.craft-view .cv-leaf-name {
+  font-size: 9.8px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.craft-view .cv-leaf-qty {
+  font-size: 9.8px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.craft-view .cv-leaf.is-more {
+  padding: 7px 8px;
+  border-style: dashed;
+  color: var(--muted-dim);
+  font-size: 9.5px;
+}
+
+.craft-view .cv-leaf.is-adena {
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.craft-view .cv-adena-badge {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-2);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.craft-view .cv-leaf.is-recipe {
+  border-color: color-mix(in srgb, var(--event-siege) 20%, transparent);
+  background: color-mix(in srgb, var(--event-siege) 4%, transparent);
+}
+
+.craft-view .cv-leaf.is-recipe .cv-leaf-name {
+  color: color-mix(in srgb, var(--event-siege) 72%, var(--text));
+}
+
+/* ---------------------------------------------------------- карточки шагов */
+
+.craft-view .cv-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.craft-view .cv-card {
+  position: relative;
+  flex: 1 1 222px;
+  min-width: 170px;
+  max-width: 345px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel) 68%, transparent),
+    color-mix(in srgb, var(--panel-2) 80%, transparent)
+  );
+  overflow: hidden;
+}
+
+.craft-view .cv-card:hover {
+  border-color: var(--line-2);
+}
+
+.craft-view .cv-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+}
+
+.craft-view .cv-card .cv-ico {
+  width: 31px;
+  height: 31px;
+  border-radius: 6px;
+}
+
+.craft-view .cv-card-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-view .cv-card-name {
+  font-size: 11.2px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-card-qty {
+  margin-top: 1px;
+  font-size: 9px;
+  color: var(--muted-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-card-qty b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.craft-view .cv-card-crafts {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--ok) 18%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+  color: var(--ok-text);
+  font-size: 9px;
+}
+
+.craft-view .cv-card-recipe {
+  padding: 0 9px 8px;
+  font-size: 8.8px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-card-mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 5px 9px 7px;
+  border-top: 1px solid color-mix(in srgb, var(--lift) 4.5%, transparent);
+}
+
+.craft-view .cv-card-mats span {
+  padding: 1px 4px;
+  border: 1px solid color-mix(in srgb, var(--lift) 3.5%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lift) 3%, transparent);
+  font-size: 8.6px;
+  color: var(--muted-dim);
+  white-space: nowrap;
+}
+
+.craft-view .cv-card-mats span b {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.craft-view .cv-sc-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--lift) 2%, transparent);
+  color: transparent;
+  cursor: pointer;
+}
+
+.craft-view .cv-sc-check svg {
+  width: 10px;
+  height: 10px;
+}
+
+.craft-view .cv-sc-check:hover {
+  border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+  color: color-mix(in srgb, var(--ok) 65%, transparent);
+}
+
+.craft-view .cv-card.is-done {
+  border-color: color-mix(in srgb, var(--ok) 28%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ok) 8%, var(--panel)),
+    color-mix(in srgb, var(--ok) 4%, var(--panel-2))
+  );
+}
+
+.craft-view .cv-card.is-done .cv-sc-check {
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok-text);
+}
+
+.craft-view .cv-card.is-done .cv-card-name {
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------------- результат */
+
+.craft-view .cv-card.is-final {
+  flex: 1 1 100%;
+  max-width: none;
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background:
+    radial-gradient(
+      420px 120px at 12% 20%,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, var(--panel), var(--panel-2));
+}
+
+.craft-view .cv-final-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+}
+
+.craft-view .cv-card.is-final .cv-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+}
+
+.craft-view .cv-final-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.craft-view .cv-final-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.craft-view .cv-final-sub {
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-final-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+
+.craft-view .cv-final-check {
+  margin-right: 4px;
+}
+
+.craft-view .cv-card.is-final.is-done {
+  border-color: color-mix(in srgb, var(--ok) 34%, transparent);
+}
+
+.craft-view .cv-final-side {
+  flex: none;
+  text-align: right;
+}
+
+.craft-view .cv-final-side span {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-final-side b {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-cards.is-multi .cv-card.is-final {
+  flex: 1 1 330px;
+}
+
+.craft-view .cv-cards.is-multi .cv-final-row {
+  gap: 9px;
+  padding: 10px 11px;
+}
+
+.craft-view .cv-cards.is-multi .cv-card.is-final .cv-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.craft-view .cv-cards.is-multi .cv-final-name {
+  font-size: 12.5px;
+}
+
+.craft-view .cv-cards.is-multi .cv-final-side b {
+  font-size: 15px;
+}
+
+/* -------------------------------------------------------------- закупка */
+
+.craft-view .cv-buy-summary {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  border-bottom: 1px solid var(--line);
+  background: var(--line);
+}
+
+.craft-view .cv-buy-summary > div {
+  padding: 9px 12px;
+  background: var(--panel-2);
+}
+
+.craft-view .cv-buy-summary span {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-buy-summary b {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-buy-summary b small {
+  margin-left: 3px;
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-buy-summary .is-gold b {
+  color: var(--accent-2);
+}
+
+.craft-view .cv-buy-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.craft-view .cv-buy-reset {
+  height: 24px;
+  padding: 0 7px;
+  font-size: 9.5px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-buy-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 8px 9px;
+}
+
+.craft-view .cv-buy-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 4px 5px;
+  background: linear-gradient(
+    180deg,
+    var(--panel-2) 75%,
+    color-mix(in srgb, var(--panel-2) 0%, transparent)
+  );
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-buy-group b {
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-size: 9.5px;
+}
+
+.craft-view .cv-buy-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 32px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.craft-view .cv-buy-row:hover {
+  background: color-mix(in srgb, var(--lift) 2.5%, transparent);
+}
+
+.craft-view .cv-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel-2) 40%, transparent);
+  color: transparent;
+}
+
+.craft-view .cv-check svg {
+  width: 10px;
+  height: 10px;
+}
+
+.craft-view .cv-buy-row.is-done .cv-check {
+  border-color: color-mix(in srgb, var(--ok) 60%, transparent);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  color: var(--ok-text);
+}
+
+.craft-view .cv-buy-row.is-done .cv-buy-name {
+  color: var(--muted-dim);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+
+.craft-view .cv-buy-row .cv-ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+.craft-view .cv-buy-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.craft-view .cv-buy-name {
+  display: block;
+  font-size: 10.8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.craft-view .cv-buy-sub {
+  display: block;
+  font-size: 8.8px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-buy-qty {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.craft-view .cv-buy-qty small {
+  font-size: 9px;
+  color: var(--muted-dim);
+}
+
+.craft-view .cv-adena-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-2);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.craft-view .cv-buy-foot {
+  flex: none;
+  display: flex;
+  gap: 6px;
+  padding: 9px 10px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel-2) 30%, transparent);
+}
+
+.craft-view .cv-buy-foot .cv-gold {
+  flex: 1;
+}
+
+/* --------------------------------------------------------------- адаптив */
+
+@media (max-width: 1360px) {
+  .craft-view .cv-layout {
+    grid-template-columns: 250px minmax(0, 1fr) 300px;
+  }
+
+  .craft-view .cv-head-note {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .craft-view {
+    overflow: auto;
+  }
+
+  .craft-view .cv-layout {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .craft-view .cv-catalog {
+    min-height: 340px;
+    max-height: 420px;
+  }
+
+  .craft-view .cv-center {
+    min-height: 620px;
+  }
+
+  .craft-view .cv-buy {
+    min-height: 460px;
+  }
+
+  .craft-view .cv-buy-list {
+    max-height: 420px;
+  }
+
+  .craft-view .cv-hero {
+    flex-wrap: wrap;
+  }
+
+  .craft-view .cv-hero-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 980px) {
+  .craft-view .cv-tool-label {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .craft-view .cv-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .craft-view .cv-route-head {
+    flex-wrap: wrap;
+  }
+
+  .craft-view .cv-route-head h1 {
+    white-space: normal;
+  }
+
+  .craft-view .cv-route-stats {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .craft-view .cv-route-tools {
+    flex-wrap: wrap;
+  }
+
+  .craft-view .cv-progress {
+    width: 60px;
+  }
+
+  .craft-view .cv-scroll {
+    padding: 10px;
+  }
+
+  .craft-view .cv-tier {
+    padding-left: 34px;
+  }
+
+  .craft-view .cv-card {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .craft-view .cv-card.is-final .cv-ico {
+    width: 40px;
+    height: 40px;
+  }
+
+  .craft-view .cv-final-name {
+    font-size: 12.5px;
+  }
+
+  .craft-view .cv-cards.is-multi .cv-final-row {
+    flex-wrap: wrap;
+  }
+}

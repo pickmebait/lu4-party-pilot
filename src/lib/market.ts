@@ -29,6 +29,8 @@ export interface MarketRecipeLink {
   icon: string | null
   url: string | null
   amount: number | null
+  /** Тип ссылки в рецепте: материал, рецепт или альтернативный рецепт. */
+  kind?: string | null
 }
 
 /** Рецепт крафта: что нужно, что получается и сколько стоит по MP. */

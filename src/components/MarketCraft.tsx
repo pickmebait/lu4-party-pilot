@@ -1,0 +1,2286 @@
+/*
+ * «Крафт» в разделе «Рынок».
+ *
+ * Дерево строится по рецептам из public/market.json: у каждого рецепта есть
+ * ингредиенты, а у ингредиентов — свои рецепты. Так получается вложенный
+ * крафт до первичного сырья. План из нескольких предметов, отметки шагов и
+ * список закупки живут только в браузере (localStorage): это личный рабочий
+ * список и в базе пати ему делать нечего.
+ */
+
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import {
+  assetUrl,
+  formatPrice,
+  type MarketData,
+  type MarketItem,
+  type MarketRecipe,
+  type MarketRecipeLink,
+} from '@/lib/market'
+import { plural } from '@/lib/util'
+
+const CRAFT_KEY = 'lu4.market.craft.v1'
+const MAX_DEPTH = 6
+const DEFAULT_PLAN = [5471, 5419]
+const GRADES = ['all', 'A', 'B', 'C', 'D', 'NG'] as const
+const GRADE_RANK: Record<string, number> = {
+  S: 0,
+  A: 1,
+  B: 2,
+  C: 3,
+  D: 4,
+  NG: 5,
+}
+
+type GradeFilter = (typeof GRADES)[number]
+
+type Notify = (text: string, kind?: 'сделано' | 'ошибка') => void
+
+interface CraftEntry {
+  recipeId: number
+  count: number
+}
+
+interface CraftOutput {
+  id: number
+  name: string
+  icon: string | null
+  amount: number
+  grade: string
+  group: string
+}
+
+interface CraftRecipe {
+  id: number
+  name: string
+  grade: string
+  level: number | null
+  mp: number | null
+  successRate: number
+  output: CraftOutput
+  ingredients: MarketRecipeLink[]
+  ingredientCount: number
+}
+
+interface CatalogRecipe extends CraftRecipe {
+  variants: number
+}
+
+interface CraftNode {
+  id: number | null
+  name: string
+  icon: string | null
+  grade: string | null
+  kind: string
+  amount: number
+  children: CraftNode[]
+  recipeId: number | null
+  level: number | null
+  mp: number | null
+  successRate: number | null
+  yield: number
+  crafts: number
+  /** Стабильный ключ для раскрытия веток и отметок шагов. */
+  key: string
+  depth: number
+}
+
+interface CraftTree {
+  recipe: CraftRecipe
+  output: CraftOutput
+  root: CraftNode
+}
+
+interface CraftModel {
+  catalog: CatalogRecipe[]
+  recipeById: Map<number, CraftRecipe>
+  getTree: (id: number) => CraftTree | null
+}
+
+interface Producer {
+  item: MarketItem
+  recipe: MarketRecipe
+}
+
+interface RouteNode extends CraftNode {
+  ingredients: Map<number | string, CraftNode>
+}
+
+interface CraftRoute {
+  stats: ReturnType<typeof planStats>
+  tiers: Map<number, Map<number | string, RouteNode>>
+  depths: number[]
+  entries: CraftEntry[]
+  steps: number
+}
+
+interface BuyGroup {
+  key: string
+  name: string
+  rows: CraftNode[]
+}
+
+interface StoredCraft {
+  plan?: unknown
+  activeId?: unknown
+  grade?: unknown
+  done?: unknown
+  buyDone?: unknown
+}
+
+const nodeKey = (node: { id: number | null; name: string }): number | string =>
+  node.id ?? node.name
+
+const gradeModifier = (grade: string | null | undefined): string =>
+  `is-${String(grade || 'NG').toLowerCase()}`
+
+const isRecipeKind = (kind: string | null | undefined): boolean =>
+  kind === 'recipe' || kind === 'recipe-other'
+
+/* ------------------------------------------------------------------ модель */
+
+function buildCraftModel(data: MarketData): CraftModel {
+  const byId = new Map(data.items.map((item) => [item.id, item]))
+  const recipes: CraftRecipe[] = []
+
+  for (const item of data.items) {
+    if (!isRecipeKind(item.kind)) continue
+    const recipe = item.recipe
+    const result = recipe?.result
+    if (!recipe || !result || result.id == null) continue
+    const outputItem = byId.get(result.id)
+    recipes.push({
+      id: item.id,
+      name: item.name,
+      grade: item.grade,
+      level: recipe.level,
+      mp: recipe.mp,
+      successRate: recipe.successRate ?? 100,
+      output: {
+        id: result.id,
+        name: result.name,
+        icon: result.icon || item.icon,
+        amount: result.amount || 1,
+        grade: result.grade || item.grade,
+        group: outputItem?.group || item.group,
+      },
+      ingredients: (recipe.ingredients || []).map((link) => ({
+        ...link,
+        kind: link.kind || byId.get(link.id ?? -1)?.kind || 'material',
+      })),
+      ingredientCount: (recipe.ingredients || []).length,
+    })
+  }
+
+  recipes.sort((a, b) => {
+    const rank = (GRADE_RANK[a.grade] ?? 9) - (GRADE_RANK[b.grade] ?? 9)
+    return rank || a.output.name.localeCompare(b.output.name)
+  })
+
+  // В каталоге одна строка на предмет: варианты 60/100% не дублируются.
+  // Остаётся лучший рецепт, а число вариантов показывается подписью.
+  const unique = new Map<string, CatalogRecipe>()
+  for (const recipe of recipes) {
+    const key = `${recipe.output.id}|${recipe.output.name}`
+    const seen = unique.get(key)
+    if (!seen) {
+      unique.set(key, { ...recipe, variants: 1 })
+      continue
+    }
+    seen.variants += 1
+    if (recipe.successRate > seen.successRate) {
+      unique.set(key, { ...recipe, variants: seen.variants })
+    }
+  }
+  const catalog = [...unique.values()]
+  const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]))
+  const coveredOutputs = new Set(recipes.map((recipe) => recipe.output.id))
+
+  // У части предметов рецепт встроен в сам предмет (без отдельного предмета-
+  // рецепта). Для них «В крафт» использует синтетический id -id предмета,
+  // чтобы дерево открывалось, а каталог мастерской не менялся.
+  for (const item of data.items) {
+    if (isRecipeKind(item.kind)) continue
+    const recipe = item.recipe
+    const result = recipe?.result
+    if (!recipe || !result || result.id == null) continue
+    if (coveredOutputs.has(result.id)) continue
+    const outputItem = byId.get(result.id)
+    recipeById.set(-item.id, {
+      id: -item.id,
+      name: item.name,
+      grade: item.grade,
+      level: recipe.level,
+      mp: recipe.mp,
+      successRate: recipe.successRate ?? 100,
+      output: {
+        id: result.id,
+        name: result.name,
+        icon: result.icon || item.icon,
+        amount: result.amount || 1,
+        grade: result.grade || item.grade,
+        group: outputItem?.group || item.group,
+      },
+      ingredients: (recipe.ingredients || []).map((link) => ({
+        ...link,
+        kind: link.kind || byId.get(link.id ?? -1)?.kind || 'material',
+      })),
+      ingredientCount: (recipe.ingredients || []).length,
+    })
+  }
+
+  // Кто производит предмет. Рецепты-предметы важнее обычных крафтов при
+  // равном шансе: так в дереве остаётся рецепт, а не случайная альтернатива.
+  const producers = new Map<number, Producer[]>()
+  for (const item of data.items) {
+    const variants = [item.recipe, ...(item.recipeVariants || [])]
+    for (const recipe of variants) {
+      if (!recipe?.result || recipe.result.id == null) continue
+      const list = producers.get(recipe.result.id) || []
+      list.push({ item, recipe })
+      producers.set(recipe.result.id, list)
+    }
+  }
+  for (const list of producers.values()) {
+    list.sort((a, b) => {
+      const rate = (b.recipe.successRate ?? 0) - (a.recipe.successRate ?? 0)
+      if (rate) return rate
+      const aRecipe = String(a.item.kind || '').startsWith('recipe') ? 1 : 0
+      const bRecipe = String(b.item.kind || '').startsWith('recipe') ? 1 : 0
+      return bRecipe - aRecipe
+    })
+  }
+
+  const trees = new Map<number, CraftTree>()
+
+  const producerFor = (id: number | null): Producer | null => {
+    if (id == null) return null
+    return producers.get(id)?.[0] || null
+  }
+
+  const makeNode = (
+    link: MarketRecipeLink,
+    amount: number,
+    depth: number,
+    pathIds: Set<number>,
+    parentKey: string,
+    index: number,
+  ): CraftNode => {
+    const rawKind =
+      link.kind || byId.get(link.id ?? -1)?.kind || 'material'
+    const kind = rawKind === 'recipe-other' ? 'recipe' : rawKind
+    const node: CraftNode = {
+      id: link.id,
+      name: link.name,
+      icon: link.icon,
+      grade: link.grade,
+      kind,
+      amount,
+      children: [],
+      recipeId: null,
+      level: null,
+      mp: null,
+      successRate: null,
+      yield: 1,
+      crafts: 1,
+      key: `${parentKey}.${index}`,
+      depth,
+    }
+
+    if (kind === 'recipe' || depth >= MAX_DEPTH) return node
+
+    const producer = producerFor(link.id)
+    if (!producer || (link.id != null && pathIds.has(link.id))) return node
+
+    const yieldAmount = producer.recipe.result?.amount || 1
+    const crafts = Math.max(1, Math.ceil(amount / yieldAmount))
+    const nextPath = new Set(pathIds)
+    if (link.id != null) nextPath.add(link.id)
+
+    node.recipeId = producer.item.id
+    node.level = producer.recipe.level
+    node.mp = producer.recipe.mp
+    node.successRate = producer.recipe.successRate
+    node.yield = yieldAmount
+    node.crafts = crafts
+    node.children = (producer.recipe.ingredients || [])
+      .filter(
+        (ingredient) =>
+          !(
+            ingredient.id === producer.item.id &&
+            String(ingredient.kind || '').startsWith('recipe')
+          ),
+      )
+      .map((ingredient, childIndex) =>
+        makeNode(
+          ingredient,
+          (ingredient.amount || 1) * crafts,
+          depth + 1,
+          nextPath,
+          node.key,
+          childIndex,
+        ),
+      )
+    return node
+  }
+
+  const buildTree = (recipe: CraftRecipe): CraftTree => {
+    const root: CraftNode = {
+      id: recipe.output.id,
+      name: recipe.output.name,
+      icon: recipe.output.icon,
+      grade: recipe.output.grade,
+      kind: 'craft',
+      amount: recipe.output.amount || 1,
+      children: [],
+      recipeId: recipe.id,
+      level: recipe.level,
+      mp: recipe.mp,
+      successRate: recipe.successRate,
+      yield: recipe.output.amount || 1,
+      crafts: 1,
+      key: `t${recipe.id}`,
+      depth: 0,
+    }
+    root.children = recipe.ingredients
+      .filter((ingredient) => ingredient.id !== recipe.id)
+      .map((ingredient, index) =>
+        makeNode(
+          ingredient,
+          ingredient.amount || 1,
+          1,
+          new Set([recipe.output.id]),
+          root.key,
+          index,
+        ),
+      )
+    return { recipe, output: recipe.output, root }
+  }
+
+  return {
+    catalog,
+    recipeById,
+    getTree(id: number) {
+      const key = Number(id)
+      const cached = trees.get(key)
+      if (cached) return cached
+      const recipe = recipeById.get(key)
+      if (!recipe) return null
+      const tree = buildTree(recipe)
+      trees.set(key, tree)
+      return tree
+    },
+  }
+}
+
+/* --------------------------------------------------------------- деревья */
+
+function defaultOpen(root: CraftNode): Set<string> {
+  const open = new Set([root.key])
+  let branch =
+    root.children.find((node) => /Mithril Alloy/i.test(node.name)) ||
+    root.children.find((node) => node.children.length)
+  let guard = 0
+  while (branch && guard < 3) {
+    open.add(branch.key)
+    branch = branch.children.find((node) => node.children.length)
+    guard += 1
+  }
+  return open
+}
+
+function openAll(root: CraftNode): Set<string> {
+  const open = new Set<string>()
+  const walk = (node: CraftNode) => {
+    open.add(node.key)
+    node.children.forEach(walk)
+  }
+  walk(root)
+  return open
+}
+
+function countNodes(root: CraftNode): number {
+  return 1 + root.children.reduce((sum, child) => sum + countNodes(child), 0)
+}
+
+function treeStats(root: CraftNode, count = 1) {
+  let crafts = 0
+  let maxDepth = 0
+  let adena = 0
+  const leaves = new Map<number | string, CraftNode>()
+  const recipeIds = new Set<number>()
+
+  const walk = (node: CraftNode) => {
+    maxDepth = Math.max(maxDepth, node.depth)
+    if (node.recipeId != null) {
+      crafts += (node.crafts || 1) * count
+      recipeIds.add(node.recipeId)
+    }
+    if (/^adena$/i.test(node.name)) {
+      adena += node.amount * count
+      return
+    }
+    if (!node.children.length || node.recipeId == null) {
+      if (node.kind !== 'recipe') {
+        const key = nodeKey(node)
+        const previous = leaves.get(key)
+        if (previous) previous.amount += node.amount * count
+        else leaves.set(key, { ...node, amount: node.amount * count })
+      }
+      return
+    }
+    node.children.forEach(walk)
+  }
+
+  walk(root)
+  return { crafts, maxDepth, leaves, adena, recipeIds }
+}
+
+function planStats(
+  entries: CraftEntry[],
+  getTree: (id: number) => CraftTree | null,
+) {
+  let crafts = 0
+  let adena = 0
+  let maxDepth = 0
+  const leaves = new Map<number | string, CraftNode>()
+  const recipeIds = new Set<number>()
+
+  for (const entry of entries) {
+    const tree = getTree(entry.recipeId)
+    if (!tree) continue
+    const stats = treeStats(tree.root, entry.count)
+    crafts += stats.crafts
+    adena += stats.adena
+    maxDepth = Math.max(maxDepth, stats.maxDepth)
+    for (const leaf of stats.leaves.values()) {
+      const key = nodeKey(leaf)
+      const previous = leaves.get(key)
+      if (previous) previous.amount += leaf.amount
+      else leaves.set(key, { ...leaf })
+    }
+    for (const id of stats.recipeIds) recipeIds.add(id)
+  }
+
+  return { crafts, adena, maxDepth, leaves, recipeIds }
+}
+
+function materialGroup(name = '', kind = ''): string {
+  if (/adena/i.test(name)) return 'adena'
+  if (kind === 'recipe') return 'recipe'
+  if (/crystal|gemstone|stone/i.test(name)) return 'crystal'
+  if (
+    /ore|alloy|coke|coal|charcoal|nugget|mold|hardener|enria|asofe|steel|mithril|silver|gold|oriharukon|thons|anvil|frame|lock|lubricant|plate|metal|thread/i.test(
+      name,
+    )
+  ) {
+    return 'metal'
+  }
+  if (/hemp|leather|braid|fiber|bone|cloth|suede|rope|cord|varnish|powder/i.test(name)) {
+    return 'organic'
+  }
+  return 'other'
+}
+
+const GROUP_NAMES: Record<string, string> = {
+  metal: 'Руды и металл',
+  crystal: 'Кристаллы и камни',
+  organic: 'Ткани и органика',
+  other: 'Прочее',
+}
+
+function groupLeaves(leaves: Map<number | string, CraftNode>): BuyGroup[] {
+  const groups = new Map<string, CraftNode[]>()
+  for (const leaf of leaves.values()) {
+    const key = materialGroup(leaf.name, leaf.kind)
+    const rows = groups.get(key)
+    if (rows) rows.push(leaf)
+    else groups.set(key, [leaf])
+  }
+  return ['metal', 'crystal', 'organic', 'other']
+    .filter((key) => groups.has(key))
+    .map((key) => ({
+      key,
+      name: GROUP_NAMES[key],
+      rows: (groups.get(key) || []).sort(
+        (a, b) => b.amount - a.amount || a.name.localeCompare(b.name),
+      ),
+    }))
+}
+
+/**
+ * Собирает крафты плана по слоям. Один и тот же предмет на одном слое
+ * складывается в одну позицию: так маршрут остаётся читаемым, даже когда
+ * несколько финальных вещей требуют одинаковые заготовки.
+ */
+function collectCrafts(root: CraftNode, count: number) {
+  const byDepth = new Map<number, Map<number | string, RouteNode>>()
+  const walk = (node: CraftNode) => {
+    if (node.recipeId != null && node.depth > 0) {
+      const bucket =
+        byDepth.get(node.depth) || new Map<number | string, RouteNode>()
+      byDepth.set(node.depth, bucket)
+      const key = nodeKey(node)
+      const entry = bucket.get(key)
+      if (!entry) {
+        const ingredients = new Map<number | string, CraftNode>()
+        for (const child of node.children) {
+          ingredients.set(nodeKey(child), {
+            ...child,
+            amount: child.amount * count,
+          })
+        }
+        bucket.set(key, {
+          ...node,
+          amount: node.amount * count,
+          crafts: (node.crafts || 1) * count,
+          ingredients,
+        })
+      } else {
+        entry.amount += node.amount * count
+        entry.crafts += (node.crafts || 1) * count
+        for (const child of node.children) {
+          const childKey = nodeKey(child)
+          const previous = entry.ingredients.get(childKey)
+          if (previous) previous.amount += child.amount * count
+          else {
+            entry.ingredients.set(childKey, {
+              ...child,
+              amount: child.amount * count,
+            })
+          }
+        }
+      }
+    }
+    node.children.forEach(walk)
+  }
+  walk(root)
+  return byDepth
+}
+
+function buildRoute(
+  entries: CraftEntry[],
+  getTree: (id: number) => CraftTree | null,
+): CraftRoute {
+  const stats = planStats(entries, getTree)
+  const tiers = new Map<number, Map<number | string, RouteNode>>()
+
+  for (const entry of entries) {
+    const tree = getTree(entry.recipeId)
+    if (!tree) continue
+    const flat = collectCrafts(tree.root, entry.count)
+    for (const [depth, bucket] of flat) {
+      let target = tiers.get(depth)
+      if (!target) {
+        target = new Map<number | string, RouteNode>()
+        tiers.set(depth, target)
+      }
+      for (const [key, node] of bucket) {
+        const previous = target.get(key)
+        if (!previous) {
+          target.set(key, {
+            ...node,
+            ingredients: new Map(
+              [...node.ingredients].map(([childKey, child]) => [
+                childKey,
+                { ...child },
+              ]),
+            ),
+          })
+          continue
+        }
+        previous.amount += node.amount
+        previous.crafts += node.crafts
+        for (const [childKey, child] of node.ingredients) {
+          const old = previous.ingredients.get(childKey)
+          if (old) old.amount += child.amount
+          else previous.ingredients.set(childKey, { ...child })
+        }
+      }
+    }
+  }
+
+  const depths = [...tiers.keys()].sort((a, b) => b - a)
+  const steps =
+    [...tiers.values()].reduce((sum, bucket) => sum + bucket.size, 0) +
+    entries.length
+  return { stats, tiers, depths, entries, steps }
+}
+
+function countRouteDone(route: CraftRoute, done: Set<string>): number {
+  let count = 0
+  for (const [depth, bucket] of route.tiers) {
+    for (const node of bucket.values()) {
+      if (done.has(`all:${depth}:${nodeKey(node)}`)) count += 1
+    }
+  }
+  for (const entry of route.entries) {
+    if (done.has(`final:all:${entry.recipeId}`)) count += 1
+  }
+  return count
+}
+
+/* ---------------------------------------------------------------- хранение */
+
+interface InitialCraft {
+  plan: CraftEntry[]
+  activeId: number | 'all'
+  grade: GradeFilter
+  done: string[]
+  buyDone: string[]
+}
+
+function readCraftState(model: CraftModel): InitialCraft {
+  const fallbackPlan = DEFAULT_PLAN.filter((id) =>
+    model.recipeById.has(id),
+  ).map((recipeId) => ({ recipeId, count: 1 }))
+  const fallback: InitialCraft = {
+    plan: fallbackPlan,
+    activeId: fallbackPlan[0]?.recipeId ?? 'all',
+    grade: 'all',
+    done: [],
+    buyDone: [],
+  }
+
+  try {
+    const raw = window.localStorage.getItem(CRAFT_KEY)
+    if (!raw) return fallback
+    const parsed = JSON.parse(raw) as StoredCraft
+    if (!parsed || typeof parsed !== 'object') return fallback
+    if (!Array.isArray(parsed.plan)) return fallback
+
+    const plan: CraftEntry[] = []
+    for (const row of parsed.plan) {
+      if (!row || typeof row !== 'object') continue
+      const recipeId = Number((row as { recipeId?: unknown }).recipeId)
+      if (!Number.isFinite(recipeId) || !model.recipeById.has(recipeId)) {
+        continue
+      }
+      if (plan.some((entry) => entry.recipeId === recipeId)) continue
+      const rawCount = Number((row as { count?: unknown }).count)
+      plan.push({
+        recipeId,
+        count: Number.isFinite(rawCount) ? Math.max(1, Math.floor(rawCount)) : 1,
+      })
+    }
+
+    let activeId: number | 'all'
+    if (parsed.activeId === 'all') {
+      activeId = 'all'
+    } else {
+      const active = Number(parsed.activeId)
+      activeId = plan.some((entry) => entry.recipeId === active)
+        ? active
+        : plan[0]?.recipeId ?? 'all'
+    }
+
+    const grade =
+      typeof parsed.grade === 'string' &&
+      (GRADES as readonly string[]).includes(parsed.grade)
+        ? (parsed.grade as GradeFilter)
+        : 'all'
+    const done = Array.isArray(parsed.done)
+      ? parsed.done.filter((item): item is string => typeof item === 'string')
+      : []
+    const buyDone = Array.isArray(parsed.buyDone)
+      ? parsed.buyDone.filter(
+          (item): item is string => typeof item === 'string',
+        )
+      : []
+
+    return { plan, activeId, grade, done, buyDone }
+  } catch {
+    return fallback
+  }
+}
+
+function copyText(text: string, ok: string, notify: Notify): void {
+  if (!navigator.clipboard?.writeText) {
+    notify('Буфер обмена недоступен', 'ошибка')
+    return
+  }
+  navigator.clipboard
+    .writeText(text)
+    .then(() => notify(ok))
+    .catch(() => notify('Не удалось скопировать', 'ошибка'))
+}
+
+/* ------------------------------------------------------------------- иконки */
+
+function IconSearch() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      aria-hidden="true"
+    >
+      <circle cx="7" cy="7" r="4.2" />
+      <path d="m10.2 10.2 3 3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function IconPlus() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 2v8M2 6h8" />
+    </svg>
+  )
+}
+
+function IconClose() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="m3 3 6 6M9 3 3 9" />
+    </svg>
+  )
+}
+
+function IconCheck() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m2.5 6.2 2.2 2.2 4.8-5" />
+    </svg>
+  )
+}
+
+function IconChevron() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m4 2.5 3.5 3.5L4 9.5" />
+    </svg>
+  )
+}
+
+function IconBag() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 8h14l1 12H4L5 8Z" />
+      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
+    </svg>
+  )
+}
+
+function IconAnvil() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 8h11a3 3 0 0 0 3 3h2v2h-4l-2 3v4h-2v-4H8v4H6v-4l-2-3V8Z" />
+      <path d="M4 8V6h7v2" />
+    </svg>
+  )
+}
+
+function IconCopy() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      aria-hidden="true"
+    >
+      <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+      <path d="M10.5 5.5v-2a1.5 1.5 0 0 0-1.5-1.5H4a1.5 1.5 0 0 0-1.5 1.5V9A1.5 1.5 0 0 0 4 10.5h1.5" />
+    </svg>
+  )
+}
+
+function IconLayers() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m8 2 6 3-6 3-6-3 6-3Z" />
+      <path d="m2 8 6 3 6-3M2 11l6 3 6-3" />
+    </svg>
+  )
+}
+
+function IconExpand() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 2H2v4M10 14h4v-4M14 6V2h-4M2 10v4h4" />
+    </svg>
+  )
+}
+
+function IconCollapse() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 6h4V2M14 10h-4v4M10 2v4h4M6 14v-4H2" />
+    </svg>
+  )
+}
+
+function IconStar() {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="m8 1.8 1.8 4 4.4.4-3.3 3 .9 4.3L8 11.4l-3.8 2.1.9-4.3-3.3-3 4.4-.4L8 1.8Z" />
+    </svg>
+  )
+}
+
+function CraftIcon({
+  icon,
+  name,
+  size,
+  className,
+}: {
+  icon?: string | null
+  name: string
+  size?: 'sm' | 'xs' | 'lg' | 'xl'
+  className?: string
+}) {
+  const [failedIcon, setFailedIcon] = useState<string | null>(null)
+  const classes = [
+    'cv-ico',
+    size ? `is-${size}` : '',
+    className || '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  if (!icon || failedIcon === icon) {
+    return (
+      <span className={`${classes} cv-ico-fallback`} aria-hidden="true">
+        {name.trim().charAt(0).toUpperCase() || '?'}
+      </span>
+    )
+  }
+  return (
+    <img
+      className={classes}
+      src={assetUrl(icon)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailedIcon(icon)}
+    />
+  )
+}
+
+function GradeBadge({ grade }: { grade: string | null | undefined }) {
+  return (
+    <span className={`cv-grade ${gradeModifier(grade)}`}>
+      {grade || 'NG'}
+    </span>
+  )
+}
+
+/* -------------------------------------------------------------------- шапка */
+
+function CraftPlanPill({
+  plan,
+  getTree,
+}: {
+  plan: CraftEntry[]
+  getTree: (id: number) => CraftTree | null
+}) {
+  if (!plan.length) {
+    return (
+      <div className="cv-plan-pill" title="План крафта пуст">
+        <span>План пуст</span>
+        <b>＋</b>
+      </div>
+    )
+  }
+  return (
+    <div className="cv-plan-pill" title="Предметы в плане крафта">
+      <span className="cv-plan-icos">
+        {plan.slice(0, 3).map((entry) => {
+          const tree = getTree(entry.recipeId)
+          if (!tree) return null
+          return (
+            <CraftIcon
+              key={entry.recipeId}
+              icon={tree.output.icon}
+              name={tree.output.name}
+            />
+          )
+        })}
+      </span>
+      <span>В плане</span>
+      <b>{plan.length}</b>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ каталог */
+
+function CraftCatalogPanel({
+  catalog,
+  catalogCount,
+  query,
+  grade,
+  activeId,
+  planIds,
+  searchRef,
+  onQuery,
+  onGrade,
+  onPick,
+}: {
+  catalog: CatalogRecipe[]
+  catalogCount: number
+  query: string
+  grade: GradeFilter
+  activeId: number | 'all'
+  planIds: Set<number>
+  searchRef: RefObject<HTMLInputElement>
+  onQuery: (value: string) => void
+  onGrade: (value: GradeFilter) => void
+  onPick: (recipeId: number) => void
+}) {
+  return (
+    <aside className="cv-panel cv-catalog">
+      <div className="cv-panel-head">
+        <h2>Рецепты</h2>
+        <span className="cv-count">{formatPrice(catalogCount)}</span>
+        <span className="cv-spacer" />
+        <span className="cv-chip is-dim" title="Показаны лучшие варианты рецептов">
+          все варианты
+        </span>
+      </div>
+      <div className="cv-catalog-tools">
+        <div className="cv-search">
+          <IconSearch />
+          <input
+            ref={searchRef}
+            type="search"
+            placeholder="Найти рецепт…"
+            autoComplete="off"
+            value={query}
+            aria-label="Поиск рецепта"
+            onChange={(event) => onQuery(event.target.value)}
+          />
+        </div>
+        <div className="cv-grades">
+          {GRADES.map((value) => (
+            <button
+              key={value}
+              className={`cv-grade-btn${grade === value ? ' is-on' : ''}`}
+              type="button"
+              onClick={() => onGrade(value)}
+            >
+              {value === 'all' ? 'Все' : value}
+            </button>
+          ))}
+        </div>
+        <div className="cv-catalog-count">
+          <span>
+            <b>{formatPrice(catalog.length)}</b>{' '}
+            {plural(catalog.length, 'рецепт', 'рецепта', 'рецептов')}
+          </span>
+          <span>из {formatPrice(catalogCount)}</span>
+        </div>
+      </div>
+      <div className="cv-list">
+        {catalog.map((recipe) => (
+          <button
+            key={recipe.id}
+            className={`cv-row${recipe.id === activeId ? ' is-on' : ''}`}
+            type="button"
+            onClick={() => onPick(recipe.id)}
+          >
+            <CraftIcon icon={recipe.output.icon} name={recipe.output.name} />
+            <span className="cv-row-main">
+              <span className="cv-row-name">
+                {recipe.output.name} <GradeBadge grade={recipe.grade} />
+              </span>
+              <span className="cv-row-sub">
+                <b>{recipe.successRate}%</b>
+                <i className="cv-dot" />
+                {recipe.ingredientCount} ингр.
+                <i className="cv-dot" />
+                ур. {recipe.level ?? '—'}
+                {recipe.variants > 1 && (
+                  <>
+                    <i className="cv-dot" />
+                    {recipe.variants} вар.
+                  </>
+                )}
+                {planIds.has(recipe.id) && (
+                  <>
+                    <i className="cv-dot" />
+                    в плане
+                  </>
+                )}
+              </span>
+            </span>
+            <span className="cv-row-chevron">
+              <IconChevron />
+            </span>
+          </button>
+        ))}
+        {catalog.length === 0 && (
+          <div className="cv-empty">
+            <IconSearch />
+            <span>
+              Ничего не найдено.
+              <br />
+              Попробуйте другое название или грейд.
+            </span>
+          </div>
+        )}
+      </div>
+    </aside>
+  )
+}
+
+/* --------------------------------------------------------------------- вкладки */
+
+function CraftTabs({
+  plan,
+  activeId,
+  getTree,
+  onSelect,
+  onClose,
+  onAdd,
+}: {
+  plan: CraftEntry[]
+  activeId: number | 'all'
+  getTree: (id: number) => CraftTree | null
+  onSelect: (id: number | 'all') => void
+  onClose: (id: number) => void
+  onAdd: () => void
+}) {
+  return (
+    <div className="cv-tabs" role="tablist" aria-label="Предметы плана">
+      <button
+        className={`cv-tab${activeId === 'all' ? ' is-on' : ''}`}
+        type="button"
+        role="tab"
+        aria-selected={activeId === 'all'}
+        title="Крафт по всем предметам плана"
+        onClick={() => onSelect('all')}
+      >
+        <span className="cv-tab-all">
+          <IconLayers />
+        </span>
+        <span>Все</span>
+        <b className="cv-tab-n">{plan.length}</b>
+      </button>
+      {plan.map((entry) => {
+        const tree = getTree(entry.recipeId)
+        if (!tree) return null
+        return (
+          <div
+            key={entry.recipeId}
+            className={`cv-tab${entry.recipeId === activeId ? ' is-on' : ''}`}
+          >
+            <button
+              className="cv-tab-main"
+              type="button"
+              role="tab"
+              aria-selected={entry.recipeId === activeId}
+              onClick={() => onSelect(entry.recipeId)}
+            >
+              <CraftIcon icon={tree.output.icon} name={tree.output.name} />
+              <span>{tree.output.name}</span>
+            </button>
+            <button
+              className="cv-tab-x"
+              type="button"
+              title="Убрать из плана"
+              aria-label={`Убрать «${tree.output.name}» из плана`}
+              onClick={() => onClose(entry.recipeId)}
+            >
+              <IconClose />
+            </button>
+          </div>
+        )
+      })}
+      <button className="cv-tab-add" type="button" onClick={onAdd}>
+        ＋ Добавить предмет
+      </button>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------- дерево крафта */
+
+function CraftTreeNode({
+  node,
+  open,
+  onToggle,
+  hideRoot = false,
+}: {
+  node: CraftNode
+  open: Set<string>
+  onToggle: (key: string) => void
+  hideRoot?: boolean
+}) {
+  if (hideRoot && node.depth === 0) {
+    return (
+      <>
+        {node.children.map((child) => (
+          <CraftTreeNode
+            key={child.key}
+            node={child}
+            open={open}
+            onToggle={onToggle}
+          />
+        ))}
+      </>
+    )
+  }
+
+  const hasKids = node.children.length > 0
+  const isOpen = hasKids && open.has(node.key)
+  const sub = node.recipeId
+    ? `${node.successRate ?? 100}% · ур. ${node.level ?? '—'} · выход ${formatPrice(
+        node.yield,
+      )} · ${node.children.length} ${plural(
+        node.children.length,
+        'ингредиент',
+        'ингредиента',
+        'ингредиентов',
+      )}`
+    : node.kind === 'recipe'
+      ? 'рецепт · покупается на рынке'
+      : 'базовый ресурс · закупка'
+  const qty = Math.max(1, Math.round(node.amount))
+
+  return (
+    <div className="cv-node">
+      <div className={`cv-tree-row${isOpen ? ' is-open' : ''}`}>
+        {hasKids ? (
+          <button
+            className="cv-toggle"
+            type="button"
+            aria-label={isOpen ? 'Свернуть ветку' : 'Развернуть ветку'}
+            aria-expanded={isOpen}
+            onClick={() => onToggle(node.key)}
+          >
+            <IconChevron />
+          </button>
+        ) : (
+          <span className="cv-toggle is-blank" />
+        )}
+        <CraftIcon icon={node.icon} name={node.name} />
+        <span className="cv-tree-main">
+          <span className="cv-tree-name">
+            {node.name} <GradeBadge grade={node.grade} />
+            {node.depth === 0 && (
+              <span className="cv-chip is-gold cv-root-chip">результат</span>
+            )}
+          </span>
+          <span className="cv-tree-sub">{sub}</span>
+        </span>
+        <span className="cv-tree-right">
+          <span className="cv-tree-crafts">
+            {node.recipeId
+              ? `крафт ×${formatPrice(node.crafts || 1)}`
+              : 'закупить'}
+          </span>
+          <span className="cv-tree-qty">×{formatPrice(qty)}</span>
+        </span>
+      </div>
+      {hasKids && isOpen && (
+        <div className="cv-tree-children">
+          {node.children.map((child) => (
+            <CraftTreeNode
+              key={child.key}
+              node={child}
+              open={open}
+              onToggle={onToggle}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* --------------------------------------------------------------- предмет */
+
+function CraftItemDetail({
+  tree,
+  stats,
+  positions,
+  open,
+  onToggle,
+  onCollapse,
+  onExpand,
+  onCopy,
+  onAdd,
+}: {
+  tree: CraftTree
+  stats: ReturnType<typeof treeStats>
+  positions: number
+  open: Set<string>
+  onToggle: (key: string) => void
+  onCollapse: () => void
+  onExpand: () => void
+  onCopy: () => void
+  onAdd: () => void
+}) {
+  return (
+    <>
+      <div className="cv-hero">
+        <CraftIcon
+          icon={tree.output.icon}
+          name={tree.output.name}
+          size="xl"
+          className="is-gold"
+        />
+        <div className="cv-hero-main">
+          <h1>{tree.output.name}</h1>
+          <div className="cv-hero-meta">
+            <GradeBadge grade={tree.output.grade} />
+            <span className="cv-chip">{tree.output.group || 'Крафт'}</span>
+            <span className="cv-chip is-craft">
+              {tree.recipe.successRate}% шанс
+            </span>
+            <span className="cv-chip">
+              ур. {tree.recipe.level ?? '—'} · MP {tree.recipe.mp ?? '—'}
+            </span>
+            <span className="cv-chip is-dim">
+              выход ×{formatPrice(tree.output.amount)}
+            </span>
+          </div>
+          <div className="cv-hero-recipe">
+            Рецепт: <b>{tree.recipe.name}</b> ·{' '}
+            {tree.recipe.ingredientCount}{' '}
+            {plural(
+              tree.recipe.ingredientCount,
+              'ингредиент',
+              'ингредиента',
+              'ингредиентов',
+            )}
+          </div>
+        </div>
+        <div className="cv-hero-actions">
+          <button className="cv-ghost" type="button" onClick={onCopy}>
+            <IconCopy /> Состав
+          </button>
+          <button className="cv-gold" type="button" onClick={onAdd}>
+            <IconPlus /> Ещё предмет
+          </button>
+        </div>
+      </div>
+
+      <div className="cv-stats">
+        <div className="cv-stat">
+          <span>Глубина дерева</span>
+          <b>
+            {stats.maxDepth + 1}
+            <small>ур.</small>
+          </b>
+        </div>
+        <div className="cv-stat">
+          <span>Крафтов всего</span>
+          <b>{formatPrice(stats.crafts)}</b>
+        </div>
+        <div className="cv-stat">
+          <span>Базовых ресурсов</span>
+          <b>
+            {formatPrice(stats.leaves.size)}
+            <small>поз.</small>
+          </b>
+        </div>
+        <div className="cv-stat is-gold">
+          <span>Адена за крафт</span>
+          <b>
+            {formatPrice(stats.adena)}
+            <small>A</small>
+          </b>
+        </div>
+      </div>
+
+      <section className="cv-panel cv-tree-panel">
+        <div className="cv-panel-head">
+          <h2>Дерево крафта</h2>
+          <span className="cv-count">
+            {positions} {plural(positions, 'позиция', 'позиции', 'позиций')}
+          </span>
+          <span className="cv-spacer" />
+          <div className="cv-tree-tools">
+            <button className="cv-ghost" type="button" onClick={onCollapse}>
+              <IconCollapse /> Свернуть
+            </button>
+            <button className="cv-ghost" type="button" onClick={onExpand}>
+              <IconExpand /> Развернуть
+            </button>
+          </div>
+        </div>
+        <div className="cv-tree">
+          <CraftTreeNode
+            node={tree.root}
+            open={open}
+            onToggle={onToggle}
+            hideRoot
+          />
+        </div>
+      </section>
+    </>
+  )
+}
+
+/* ---------------------------------------------------------------- весь план */
+
+function CraftAllPlan({
+  route,
+  done,
+  doneCount,
+  getTree,
+  onToggleStep,
+  onReset,
+  onAdd,
+}: {
+  route: CraftRoute
+  done: Set<string>
+  doneCount: number
+  getTree: (id: number) => CraftTree | null
+  onToggleStep: (key: string) => void
+  onReset: () => void
+  onAdd: () => void
+}) {
+  if (!route.entries.length) {
+    return (
+      <div className="cv-empty cv-route-empty">
+        <IconAnvil />
+        <span>
+          В плане пока ничего нет.
+          <br />
+          Добавьте предмет из каталога слева.
+        </span>
+        <button className="cv-ghost" type="button" onClick={onAdd}>
+          <IconPlus /> Добавить предмет
+        </button>
+      </div>
+    )
+  }
+
+  const leaves = [...route.stats.leaves.values()].sort(
+    (a, b) => b.amount - a.amount,
+  )
+  const shownLeaves = leaves.slice(0, 16)
+  const recipeCount = route.stats.recipeIds.size
+  const names = route.entries
+    .map((entry) => getTree(entry.recipeId)?.output.name)
+    .filter((name): name is string => Boolean(name))
+  const percent = route.steps
+    ? Math.round((doneCount / route.steps) * 100)
+    : 0
+
+  return (
+    <div className="cv-route">
+      <div className="cv-route-head">
+        <span className="cv-stack">
+          {route.entries.slice(0, 3).map((entry) => {
+            const tree = getTree(entry.recipeId)
+            if (!tree) return null
+            return (
+              <CraftIcon
+                key={entry.recipeId}
+                icon={tree.output.icon}
+                name={tree.output.name}
+              />
+            )
+          })}
+        </span>
+        <div className="cv-route-main">
+          <h1>Сводный маршрут</h1>
+          <div className="cv-route-sub">
+            <span className="cv-recipe-tag">
+              {route.entries.length}{' '}
+              {plural(
+                route.entries.length,
+                'предмет',
+                'предмета',
+                'предметов',
+              )}
+            </span>
+            <span className="cv-route-recipe">
+              {names.slice(0, 2).join(', ')}
+              {names.length > 2 ? ` и ещё ${names.length - 2}` : ''}
+            </span>
+          </div>
+        </div>
+        <div className="cv-route-stats">
+          <div className="cv-route-stat">
+            <span>Слоёв</span>
+            <b>{route.depths.length + 2}</b>
+          </div>
+          <div className="cv-route-stat">
+            <span>Крафтов</span>
+            <b>{formatPrice(route.stats.crafts)}</b>
+          </div>
+          <div className="cv-route-stat is-gold">
+            <span>Адена</span>
+            <b>{formatPrice(route.stats.adena)}</b>
+          </div>
+        </div>
+      </div>
+
+      <div className="cv-route-tools">
+        <span className="cv-plan-tag">
+          <IconLayers /> Весь план
+        </span>
+        <span className="cv-tool-label">
+          {route.entries.length}{' '}
+          {plural(route.entries.length, 'предмет', 'предмета', 'предметов')} ·{' '}
+          {formatPrice(route.stats.crafts)}{' '}
+          {plural(route.stats.crafts, 'крафт', 'крафта', 'крафтов')}
+        </span>
+        <span className="cv-spacer" />
+        <span className="cv-progress-label">
+          {doneCount} из {route.steps} шагов
+        </span>
+        <span className="cv-progress">
+          <i style={{ width: `${percent}%` }} />
+        </span>
+        <button className="cv-ghost" type="button" onClick={onReset}>
+          Сбросить ✓
+        </button>
+      </div>
+
+      <div className="cv-scroll">
+        <div className="cv-timeline">
+          <div className="cv-tier is-raw">
+            <div className="cv-tier-marker">
+              <IconBag />
+            </div>
+            <div className="cv-tier-head">
+              <h3>Сырьё · закупка</h3>
+              <span>
+                {leaves.length}{' '}
+                {plural(leaves.length, 'ресурс', 'ресурса', 'ресурсов')} ·{' '}
+                {recipeCount}{' '}
+                {plural(recipeCount, 'рецепт', 'рецепта', 'рецептов')}
+              </span>
+              <span className="cv-tier-line" />
+              <span className="cv-tier-money">
+                {formatPrice(route.stats.adena)} адены
+              </span>
+            </div>
+            <div className="cv-leaf-chips">
+              {shownLeaves.map((leaf) => (
+                <span
+                  className="cv-leaf"
+                  key={nodeKey(leaf)}
+                  title={leaf.name}
+                >
+                  <CraftIcon icon={leaf.icon} name={leaf.name} size="sm" />
+                  <span className="cv-leaf-name">{leaf.name}</span>
+                  <span className="cv-leaf-qty">
+                    ×{formatPrice(leaf.amount)}
+                  </span>
+                </span>
+              ))}
+              {leaves.length > shownLeaves.length && (
+                <span className="cv-leaf is-more">
+                  +{leaves.length - shownLeaves.length} ещё
+                </span>
+              )}
+              <span className="cv-leaf is-adena">
+                <span className="cv-adena-badge">A</span>
+                <span className="cv-leaf-name">Адена</span>
+                <span className="cv-leaf-qty">
+                  ×{formatPrice(route.stats.adena)}
+                </span>
+              </span>
+              <span className="cv-leaf is-recipe">
+                <CraftIcon
+                  icon="icons-mw/etc_recipe_violet_i00.png"
+                  name="Рецепты"
+                  size="sm"
+                />
+                <span className="cv-leaf-name">Рецепты</span>
+                <span className="cv-leaf-qty">×{recipeCount}</span>
+              </span>
+            </div>
+          </div>
+
+          {route.depths.map((depth, index) => {
+            const bucket = route.tiers.get(depth)
+            if (!bucket) return null
+            const nodes = [...bucket.values()].sort(
+              (a, b) => b.crafts - a.crafts,
+            )
+            const crafts = nodes.reduce((sum, node) => sum + node.crafts, 0)
+            const ready = nodes.filter((node) =>
+              done.has(`all:${depth}:${nodeKey(node)}`),
+            ).length
+            const allDone = ready === nodes.length
+            const label =
+              index === route.depths.length - 1 ? 'сборка' : 'переработка'
+            return (
+              <div
+                key={depth}
+                className={`cv-tier${allDone ? ' is-ready' : ''}`}
+              >
+                <div className="cv-tier-marker">
+                  {allDone ? <IconCheck /> : index + 1}
+                </div>
+                <div className="cv-tier-head">
+                  <h3>
+                    Слой {index + 1} · {label}
+                  </h3>
+                  <span>
+                    {nodes.length}{' '}
+                    {plural(nodes.length, 'позиция', 'позиции', 'позиций')} ·{' '}
+                    {formatPrice(crafts)}{' '}
+                    {plural(crafts, 'крафт', 'крафта', 'крафтов')}
+                  </span>
+                  <span className="cv-tier-line" />
+                  <span className="cv-tier-done">
+                    {ready}/{nodes.length}
+                  </span>
+                </div>
+                <div className="cv-cards">
+                  {nodes.map((node) => {
+                    const key = `all:${depth}:${nodeKey(node)}`
+                    const isDone = done.has(key)
+                    const recipe = node.recipeId
+                      ? getTree(node.recipeId)?.recipe
+                      : undefined
+                    const ingredients = [...node.ingredients.values()]
+                      .sort((a, b) => b.amount - a.amount)
+                      .slice(0, 4)
+                    const rest = node.ingredients.size - ingredients.length
+                    return (
+                      <article
+                        key={key}
+                        className={`cv-card${isDone ? ' is-done' : ''}`}
+                      >
+                        <div className="cv-card-top">
+                          <CraftIcon
+                            icon={node.icon}
+                            name={node.name}
+                            size="sm"
+                          />
+                          <div className="cv-card-main">
+                            <div className="cv-card-name" title={node.name}>
+                              {node.name}
+                            </div>
+                            <div className="cv-card-qty">
+                              нужно <b>×{formatPrice(node.amount)}</b>
+                            </div>
+                          </div>
+                          <span className="cv-card-crafts">
+                            {formatPrice(node.crafts)} кр.
+                          </span>
+                          <button
+                            className="cv-sc-check"
+                            type="button"
+                            title={
+                              isDone ? 'Снять отметку' : 'Отметить готовым'
+                            }
+                            aria-pressed={isDone}
+                            onClick={() => onToggleStep(key)}
+                          >
+                            <IconCheck />
+                          </button>
+                        </div>
+                        <div className="cv-card-recipe">
+                          {recipe?.name || 'рецепт'}
+                        </div>
+                        <div className="cv-card-mats">
+                          {ingredients.map((child) => (
+                            <span key={nodeKey(child)}>
+                              {child.name}{' '}
+                              <b>×{formatPrice(child.amount)}</b>
+                            </span>
+                          ))}
+                          {rest > 0 && <span>+{rest}</span>}
+                        </div>
+                      </article>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
+
+          <div
+            className={`cv-tier is-final${
+              route.entries.every((entry) =>
+                done.has(`final:all:${entry.recipeId}`),
+              ) && route.entries.length
+                ? ' is-ready'
+                : ''
+            }`}
+          >
+            <div className="cv-tier-marker">
+              {route.entries.every((entry) =>
+                done.has(`final:all:${entry.recipeId}`),
+              ) ? (
+                <IconCheck />
+              ) : (
+                <IconStar />
+              )}
+            </div>
+            <div className="cv-tier-head">
+              <h3>Результат</h3>
+              <span>
+                {route.entries.length}{' '}
+                {plural(
+                  route.entries.length,
+                  'предмет',
+                  'предмета',
+                  'предметов',
+                )}{' '}
+                · финальная сборка
+              </span>
+              <span className="cv-tier-line" />
+              <span className="cv-tier-done">
+                {doneCount}/{route.steps}
+              </span>
+            </div>
+            <div className="cv-cards is-multi">
+              {route.entries.map((entry) => {
+                const tree = getTree(entry.recipeId)
+                if (!tree) return null
+                const stats = treeStats(tree.root, entry.count)
+                const key = `final:all:${entry.recipeId}`
+                const isDone = done.has(key)
+                return (
+                  <article
+                    key={key}
+                    className={`cv-card is-final${isDone ? ' is-done' : ''}`}
+                  >
+                    <div className="cv-final-row">
+                      <CraftIcon
+                        icon={tree.output.icon}
+                        name={tree.output.name}
+                        size="lg"
+                      />
+                      <div className="cv-final-main">
+                        <div className="cv-final-name">
+                          {tree.output.name} <GradeBadge grade={tree.output.grade} />
+                        </div>
+                        <div className="cv-final-sub">
+                          {tree.recipe.name} · {tree.recipe.successRate}%
+                        </div>
+                        <div className="cv-final-tags">
+                          <span className="cv-chip is-craft">
+                            {formatPrice(stats.crafts)}{' '}
+                            {plural(
+                              stats.crafts,
+                              'крафт',
+                              'крафта',
+                              'крафтов',
+                            )}
+                          </span>
+                          <span className="cv-chip is-dim">
+                            {stats.leaves.size} ресурсов
+                          </span>
+                          <span className="cv-chip is-gold">
+                            {formatPrice(stats.adena)} адены
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        className="cv-sc-check cv-final-check"
+                        type="button"
+                        title={isDone ? 'Снять отметку' : 'Готово'}
+                        aria-pressed={isDone}
+                        onClick={() => onToggleStep(key)}
+                      >
+                        <IconCheck />
+                      </button>
+                      <div className="cv-final-side">
+                        <span>на выходе</span>
+                        <b>×{entry.count}</b>
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ закупка */
+
+function CraftBuyRail({
+  stats,
+  groups,
+  recipes,
+  positions,
+  marked,
+  buyDone,
+  onToggle,
+  onReset,
+  onCopy,
+}: {
+  stats: ReturnType<typeof planStats>
+  groups: BuyGroup[]
+  recipes: CraftRecipe[]
+  positions: number
+  marked: number
+  buyDone: Set<string>
+  onToggle: (key: string) => void
+  onReset: () => void
+  onCopy: () => void
+}) {
+  return (
+    <aside className="cv-panel cv-buy">
+      <div className="cv-panel-head">
+        <h2>Список закупки</h2>
+        <span className="cv-count">{positions}</span>
+        <span className="cv-spacer" />
+        <span className="cv-chip is-dim" title="Базовые ресурсы, рецепты и адена">
+          база
+        </span>
+      </div>
+
+      <div className="cv-buy-summary">
+        <div>
+          <span>Позиций закупки</span>
+          <b>{formatPrice(positions)}</b>
+        </div>
+        <div>
+          <span>Крафтов</span>
+          <b>{formatPrice(stats.crafts)}</b>
+        </div>
+        <div>
+          <span>Адена</span>
+          <b>
+            {formatPrice(stats.adena)}
+            <small>A</small>
+          </b>
+        </div>
+        <div className="is-gold">
+          <span>Слоёв в плане</span>
+          <b>
+            {stats.maxDepth + 1}
+            <small>ур.</small>
+          </b>
+        </div>
+      </div>
+
+      <div className="cv-buy-tools">
+        <span className="cv-chip" title="Отмечайте купленное">
+          {marked} отмечено
+        </span>
+        <span className="cv-spacer" />
+        <button className="cv-ghost cv-buy-reset" type="button" onClick={onReset}>
+          Сбросить ✓
+        </button>
+      </div>
+
+      <div className="cv-buy-list">
+        {groups.map((group) => {
+          const total = group.rows.reduce(
+            (sum, leaf) => sum + leaf.amount,
+            0,
+          )
+          return (
+            <div key={group.key}>
+              <div className="cv-buy-group">
+                {group.name}
+                <span className="cv-spacer" />
+                <b>{formatPrice(total)} шт.</b>
+              </div>
+              {group.rows.map((leaf) => {
+                const key = `${group.key}:${nodeKey(leaf)}`
+                const isDone = buyDone.has(key)
+                return (
+                  <button
+                    key={key}
+                    className={`cv-buy-row${isDone ? ' is-done' : ''}`}
+                    type="button"
+                    onClick={() => onToggle(key)}
+                  >
+                    <span className="cv-check">
+                      <IconCheck />
+                    </span>
+                    <CraftIcon
+                      icon={leaf.icon}
+                      name={leaf.name}
+                      size="sm"
+                    />
+                    <span className="cv-buy-main">
+                      <span className="cv-buy-name">{leaf.name}</span>
+                      <span className="cv-buy-sub">базовый ресурс</span>
+                    </span>
+                    <span className="cv-buy-qty">×{formatPrice(leaf.amount)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )
+        })}
+
+        {recipes.length > 0 && (
+          <div>
+            <div className="cv-buy-group">
+              Рецепты
+              <span className="cv-spacer" />
+              <b>{recipes.length}</b>
+            </div>
+            {recipes.map((recipe) => {
+              const key = `recipe:${recipe.id}`
+              const isDone = buyDone.has(key)
+              return (
+                <button
+                  key={key}
+                  className={`cv-buy-row${isDone ? ' is-done' : ''}`}
+                  type="button"
+                  onClick={() => onToggle(key)}
+                >
+                  <span className="cv-check">
+                    <IconCheck />
+                  </span>
+                  <CraftIcon
+                    icon={recipe.output.icon}
+                    name={recipe.output.name}
+                    size="sm"
+                  />
+                  <span className="cv-buy-main">
+                    <span className="cv-buy-name">{recipe.name}</span>
+                    <span className="cv-buy-sub">изучить один раз</span>
+                  </span>
+                  <span className="cv-buy-qty">
+                    <small>1</small>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        <div>
+          <div className="cv-buy-group">
+            Оплата крафта
+            <span className="cv-spacer" />
+            <b>{formatPrice(stats.adena)}</b>
+          </div>
+          <button
+            className={`cv-buy-row${buyDone.has('adena') ? ' is-done' : ''}`}
+            type="button"
+            onClick={() => onToggle('adena')}
+          >
+            <span className="cv-check">
+              <IconCheck />
+            </span>
+            <span className="cv-adena-ico">A</span>
+            <span className="cv-buy-main">
+              <span className="cv-buy-name">Адена</span>
+              <span className="cv-buy-sub">сборы крафта</span>
+            </span>
+            <span className="cv-buy-qty">×{formatPrice(stats.adena)}</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="cv-buy-foot">
+        <button className="cv-gold" type="button" onClick={onCopy}>
+          <IconCopy /> Скопировать список
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+/* ------------------------------------------------------------------- экран */
+
+export interface CraftFocus {
+  recipeId: number
+}
+
+export function MarketCraftView({
+  data,
+  notify,
+  viewSwitch,
+  focus,
+  onFocusHandled,
+}: {
+  data: MarketData
+  notify: Notify
+  viewSwitch: ReactNode
+  focus?: CraftFocus | null
+  onFocusHandled?: () => void
+}) {
+  const model = useMemo(() => buildCraftModel(data), [data])
+  const initial = useMemo(() => readCraftState(model), [model])
+  const [plan, setPlan] = useState<CraftEntry[]>(initial.plan)
+  const [activeId, setActiveId] = useState<number | 'all'>(initial.activeId)
+  const [grade, setGrade] = useState<GradeFilter>(initial.grade)
+  const [query, setQuery] = useState('')
+  const [done, setDone] = useState<Set<string>>(() => new Set(initial.done))
+  const [buyDone, setBuyDone] = useState<Set<string>>(
+    () => new Set(initial.buyDone),
+  )
+  const [openMap, setOpenMap] = useState<Record<number, Set<string>>>({})
+  const searchRef = useRef<HTMLInputElement>(null)
+  const focusRef = useRef<CraftFocus | null>(null)
+
+  // Переход «В крафт» из вида «Возможности»: добавляем рецепт в план
+  // мастерской (если его там ещё нет) и сразу открываем его дерево.
+  useEffect(() => {
+    if (!focus || focusRef.current === focus) return
+    focusRef.current = focus
+    if (model.recipeById.has(focus.recipeId)) {
+      const recipeId = focus.recipeId
+      setPlan((previous) =>
+        previous.some((entry) => entry.recipeId === recipeId)
+          ? previous
+          : [...previous, { recipeId, count: 1 }],
+      )
+      setActiveId(recipeId)
+      setGrade('all')
+      setQuery('')
+    }
+    onFocusHandled?.()
+  }, [focus, model, onFocusHandled])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        CRAFT_KEY,
+        JSON.stringify({
+          plan,
+          activeId,
+          grade,
+          done: [...done],
+          buyDone: [...buyDone],
+        }),
+      )
+    } catch {
+      // Приватный режим или переполненное хранилище: план просто не
+      // переживёт перезагрузку, экран продолжает работать.
+    }
+  }, [plan, activeId, grade, done, buyDone])
+
+  useEffect(() => {
+    if (activeId !== 'all' && !plan.some((entry) => entry.recipeId === activeId)) {
+      setActiveId(plan[0]?.recipeId ?? 'all')
+    }
+  }, [activeId, plan])
+
+  const planIds = useMemo(
+    () => new Set(plan.map((entry) => entry.recipeId)),
+    [plan],
+  )
+
+  const catalog = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return model.catalog.filter((recipe) => {
+      if (grade !== 'all' && recipe.grade !== grade) return false
+      if (!needle) return true
+      return (
+        recipe.output.name.toLowerCase().includes(needle) ||
+        recipe.name.toLowerCase().includes(needle) ||
+        String(recipe.output.id).includes(needle)
+      )
+    })
+  }, [grade, model.catalog, query])
+
+  const activeTree =
+    activeId === 'all' ? null : model.getTree(activeId)
+  const currentTab: number | 'all' = activeTree ? activeId : 'all'
+  const detail = useMemo(() => {
+    if (!activeTree) return null
+    return {
+      stats: treeStats(activeTree.root),
+      positions: countNodes(activeTree.root),
+    }
+  }, [activeTree])
+
+  const open = useMemo(() => {
+    if (!activeTree) return new Set<string>()
+    return openMap[activeTree.recipe.id] ?? defaultOpen(activeTree.root)
+  }, [activeTree, openMap])
+
+  const route = useMemo(() => buildRoute(plan, model.getTree), [model, plan])
+  const doneCount = useMemo(
+    () => countRouteDone(route, done),
+    [done, route],
+  )
+  const buyGroups = useMemo(
+    () => groupLeaves(route.stats.leaves),
+    [route.stats.leaves],
+  )
+  const buyRecipes = useMemo(
+    () =>
+      [...route.stats.recipeIds]
+        .map((id) => model.recipeById.get(id))
+        .filter((recipe): recipe is CraftRecipe => Boolean(recipe)),
+    [model.recipeById, route.stats.recipeIds],
+  )
+  const positions = route.stats.leaves.size + buyRecipes.length
+  const markedBuy = useMemo(() => {
+    let count = 0
+    for (const group of buyGroups) {
+      for (const leaf of group.rows) {
+        if (buyDone.has(`${group.key}:${nodeKey(leaf)}`)) count += 1
+      }
+    }
+    for (const recipe of buyRecipes) {
+      if (buyDone.has(`recipe:${recipe.id}`)) count += 1
+    }
+    if (buyDone.has('adena')) count += 1
+    return count
+  }, [buyDone, buyGroups, buyRecipes])
+
+  const focusCatalog = () => {
+    searchRef.current?.focus()
+    searchRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+    })
+  }
+
+  const openRecipe = (recipeId: number) => {
+    setPlan((previous) =>
+      previous.some((entry) => entry.recipeId === recipeId)
+        ? previous
+        : [...previous, { recipeId, count: 1 }],
+    )
+    setActiveId(recipeId)
+  }
+
+  const closeRecipe = (recipeId: number) => {
+    const rest = plan.filter((entry) => entry.recipeId !== recipeId)
+    setPlan(rest)
+    if (activeId === recipeId) setActiveId(rest[0]?.recipeId ?? 'all')
+  }
+
+  const toggleStep = (key: string) => {
+    setDone((previous) => {
+      const next = new Set(previous)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  const toggleBuy = (key: string) => {
+    setBuyDone((previous) => {
+      const next = new Set(previous)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  const toggleNode = (key: string) => {
+    if (!activeTree) return
+    const recipeId = activeTree.recipe.id
+    setOpenMap((previous) => {
+      const current = new Set(
+        previous[recipeId] ?? defaultOpen(activeTree.root),
+      )
+      if (current.has(key)) current.delete(key)
+      else current.add(key)
+      return { ...previous, [recipeId]: current }
+    })
+  }
+
+  const collapseTree = () => {
+    if (!activeTree) return
+    setOpenMap((previous) => ({
+      ...previous,
+      [activeTree.recipe.id]: new Set([activeTree.root.key]),
+    }))
+  }
+
+  const expandTree = () => {
+    if (!activeTree) return
+    setOpenMap((previous) => ({
+      ...previous,
+      [activeTree.recipe.id]: openAll(activeTree.root),
+    }))
+  }
+
+  const copyComposition = () => {
+    if (!activeTree) return
+    const stats = treeStats(activeTree.root)
+    const lines = [
+      `${activeTree.output.name} ×1`,
+      `Рецепт: ${activeTree.recipe.name}`,
+      '',
+      ...[...stats.leaves.values()]
+        .sort((a, b) => b.amount - a.amount)
+        .map((leaf) => `${leaf.name} ×${formatPrice(leaf.amount)}`),
+      `Адена: ${formatPrice(stats.adena)}`,
+    ]
+    copyText(lines.join('\n'), 'Состав скопирован', notify)
+  }
+
+  const copyBuy = () => {
+    if (!plan.length) {
+      notify('План пуст', 'ошибка')
+      return
+    }
+    const names = plan
+      .map((entry) => model.getTree(entry.recipeId)?.output.name)
+      .filter((name): name is string => Boolean(name))
+      .join(', ')
+    const lines = [
+      `Список закупки: ${names}`,
+      `${positions} позиций · ${formatPrice(route.stats.crafts)} крафтов · ${formatPrice(route.stats.adena)} адены`,
+      '',
+    ]
+    buyGroups.forEach((group) => {
+      lines.push(`[${group.name}]`)
+      group.rows.forEach((leaf) =>
+        lines.push(`${leaf.name} ×${formatPrice(leaf.amount)}`),
+      )
+      lines.push('')
+    })
+    if (buyRecipes.length) {
+      lines.push('[Рецепты]')
+      buyRecipes.forEach((recipe) => lines.push(recipe.name))
+      lines.push('')
+    }
+    lines.push(`[Адена] ${formatPrice(route.stats.adena)}`)
+    copyText(lines.join('\n'), 'Список закупки скопирован', notify)
+  }
+
+  return (
+    <div className="craft-view">
+      <div className="view-head mk-view-head cv-head">
+        <div className="view-actions affil">{viewSwitch}</div>
+        <span className="cv-head-note">
+          <b>Мастерская</b> · рецепты, ресурсы и вложенный крафт
+        </span>
+        <span className="cv-head-spacer" />
+        <CraftPlanPill plan={plan} getTree={model.getTree} />
+      </div>
+
+      <div className="cv-layout">
+        <CraftCatalogPanel
+          catalog={catalog}
+          catalogCount={model.catalog.length}
+          query={query}
+          grade={grade}
+          activeId={currentTab}
+          planIds={planIds}
+          searchRef={searchRef}
+          onQuery={setQuery}
+          onGrade={setGrade}
+          onPick={openRecipe}
+        />
+
+        <section className="cv-center">
+          <CraftTabs
+            plan={plan}
+            activeId={currentTab}
+            getTree={model.getTree}
+            onSelect={setActiveId}
+            onClose={closeRecipe}
+            onAdd={focusCatalog}
+          />
+          {activeTree && detail ? (
+            <CraftItemDetail
+              tree={activeTree}
+              stats={detail.stats}
+              positions={detail.positions}
+              open={open}
+              onToggle={toggleNode}
+              onCollapse={collapseTree}
+              onExpand={expandTree}
+              onCopy={copyComposition}
+              onAdd={focusCatalog}
+            />
+          ) : (
+            <CraftAllPlan
+              route={route}
+              done={done}
+              doneCount={doneCount}
+              getTree={model.getTree}
+              onToggleStep={toggleStep}
+              onReset={() => setDone(new Set())}
+              onAdd={focusCatalog}
+            />
+          )}
+        </section>
+
+        <CraftBuyRail
+          stats={route.stats}
+          groups={buyGroups}
+          recipes={buyRecipes}
+          positions={positions}
+          marked={markedBuy}
+          buyDone={buyDone}
+          onToggle={toggleBuy}
+          onReset={() => setBuyDone(new Set())}
+          onCopy={copyBuy}
+        />
+      </div>
+    </div>
+  )
+}

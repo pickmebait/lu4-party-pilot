@@ -57,7 +57,11 @@ import {
   type PriceEntry,
   type PriceSide,
 } from '@/lib/market'
+import type { DealFocus, DealType } from '@/lib/market-analytics'
 import { plural } from '@/lib/util'
+import { MarketAnalyticsView } from './MarketAnalytics'
+import { MarketCraftView, type CraftFocus } from './MarketCraft'
+import { MarketDealsView } from './MarketDeals'
 import { SegPill } from './SegPill'
 import { SyncMessage } from './SyncMessage'
 
@@ -93,9 +97,12 @@ const PRICE_PRESETS: { label: string; min: number | null; max: number | null }[]
   { label: 'от 100 кк', min: 100_000_000, max: null },
 ]
 
-/** Вид раздела «Рынок». Пока один — «Цены», дальше добавим новые. */
+/** Вид раздела «Рынок»: цены, крафт, аналитика и сделки. */
 const MARKET_VIEWS = [
   { key: 'prices', label: 'Цены', title: 'Цены и история рынка' },
+  { key: 'craft', label: 'Крафт', title: 'Мастерская: рецепты и дерево крафта' },
+  { key: 'analytics', label: 'Аналитика', title: 'Тренды, индекс и сигналы рынка' },
+  { key: 'deals', label: 'Возможности', title: 'Крафт, переработка и флипы' },
 ] as const
 type MarketViewKey = (typeof MARKET_VIEWS)[number]['key']
 const CRAFT_GROUP_TABS = [
@@ -3162,6 +3169,8 @@ function MarketBody({ data }: { data: MarketData }) {
   const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [marketView, setMarketView] = useState<MarketViewKey>('prices')
+  const [dealFocus, setDealFocus] = useState<DealFocus | null>(null)
+  const [craftFocus, setCraftFocus] = useState<CraftFocus | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const [toast, setToast] = useState<{ text: string; kind: 'сделано' | 'ошибка' } | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -4398,16 +4407,91 @@ function MarketBody({ data }: { data: MarketData }) {
     notify('Запись истории удалена')
   }
 
+  const viewSwitch = (
+    <SegPill
+      варианты={MARKET_VIEWS}
+      значение={marketView}
+      onВыбрать={setMarketView}
+      ariaLabel="Вид раздела рынка"
+    />
+  )
+
+  // Переход из аналитики в «Возможности»: запоминаем предмет и тип сделки,
+  // чтобы справа открылся именно его расчёт, а не первая строка списка.
+  const openDeal = (itemId: number, type?: DealType) => {
+    setDealFocus({ itemId, type })
+    setMarketView('deals')
+  }
+
+  // Переход «В крафт» из «Возможностей»: открываем мастерскую и добавляем
+  // выбранный рецепт в её план (план крафта хранится в localStorage).
+  const openCraft = (recipeId: number) => {
+    setCraftFocus({ recipeId })
+    setMarketView('craft')
+  }
+
+  const toastView = (
+    <div className="mk-toast" role="status" aria-live="polite">
+      {toast && (
+        <SyncMessage
+          вид={toast.kind}
+          сообщение={{ текст: toast.text, убратьЧерезМс: 2200 }}
+        />
+      )}
+    </div>
+  )
+
+  // Крафт — отдельный экран со своей шапкой и общим переключателем вида.
+  if (marketView === 'craft') {
+    return (
+      <section className="view market-view" aria-label="Рынок">
+        <MarketCraftView
+          data={data}
+          notify={notify}
+          viewSwitch={viewSwitch}
+          focus={craftFocus}
+          onFocusHandled={() => setCraftFocus(null)}
+        />
+        {toastView}
+      </section>
+    )
+  }
+
+  if (marketView === 'analytics') {
+    return (
+      <section className="view market-view" aria-label="Рынок">
+        <MarketAnalyticsView
+          data={data}
+          prices={store.prices}
+          viewSwitch={viewSwitch}
+          onOpenDeal={openDeal}
+        />
+        {toastView}
+      </section>
+    )
+  }
+
+  if (marketView === 'deals') {
+    return (
+      <section className="view market-view" aria-label="Рынок">
+        <MarketDealsView
+          data={data}
+          prices={store.prices}
+          viewSwitch={viewSwitch}
+          focus={dealFocus}
+          notify={notify}
+          onOpenCraft={openCraft}
+        />
+        {toastView}
+      </section>
+    )
+  }
+
   return (
     <section className="view market-view" aria-label="Рынок">
       <div className="view-head mk-view-head">
         <div className="view-actions affil">
-          <SegPill
-            варианты={MARKET_VIEWS}
-            значение={marketView}
-            onВыбрать={setMarketView}
-            ariaLabel="Вид раздела рынка"
-          />
+          {viewSwitch}
         </div>
       </div>
 
@@ -5639,14 +5723,7 @@ function MarketBody({ data }: { data: MarketData }) {
         />
       )}
 
-      <div className="mk-toast" role="status" aria-live="polite">
-        {toast && (
-          <SyncMessage
-            вид={toast.kind}
-            сообщение={{ текст: toast.text, убратьЧерезМс: 2200 }}
-          />
-        )}
-      </div>
+      {toastView}
     </section>
   )
 }
