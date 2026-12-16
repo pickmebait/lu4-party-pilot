@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 15,
-    "updatedAt": "2026-12-16T22:02:03.206Z",
+    "updatedAt": "2026-12-16T22:02:10.319Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -14127,6 +14127,22 @@
             "id": "mpmxqoe62b198sm9g",
             "price": 3600,
             "at": 1797458519603,
+            "side": "sale"
+          }
+        ],
+        "2132": [
+          {
+            "id": "mpmxqoe9131azbres",
+            "price": 12000,
+            "at": 1797458523447,
+            "side": "sale"
+          }
+        ],
+        "2133": [
+          {
+            "id": "mpmxqoebj21bfkgzp",
+            "price": 36000,
+            "at": 1797458526686,
             "side": "sale"
           }
         ],
