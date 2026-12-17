@@ -4334,10 +4334,35 @@ button.mk-b-ingredient:hover { background: var(--surface); }
   white-space: nowrap;
 }
 
+.mk-b-ing-mode {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: 600 7.5px/1 var(--mono);
+  letter-spacing: .03em;
+  white-space: nowrap;
+}
+
+.mk-b-ing-mode.is-buy {
+  border-color: rgba(157, 183, 216, .38);
+  color: #9db7d8;
+}
+
+.mk-b-ing-mode.is-craft {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
+
 .mk-b-ing-price.mk-age-fresh { color: #8fd8ae; }
 .mk-b-ing-price.mk-age-stale { color: #e0b35e; }
 .mk-b-ing-price.mk-age-archive { color: #ff8f8f; }
 .mk-b-ing-price.mk-age-none { color: var(--muted-2); }
+.mk-b-ing-price.is-craft { color: var(--text); }
 
 .mk-b-result {
   display: flex;

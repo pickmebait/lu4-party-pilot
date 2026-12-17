@@ -176,7 +176,6 @@ export interface ProcessDeal extends DealBase {
 export interface FlipDeal extends DealBase {
   type: 'flip'
   spread: number
-  fee: number
 }
 
 export type Deal = CraftDeal | ProcessDeal | FlipDeal
@@ -1162,8 +1161,7 @@ export function computeMarketAnalytics(
   const flipByOutput = new Map<number, FlipDeal>()
   for (const stats of statsList) {
     if (stats.price == null || stats.buy == null) continue
-    const fee = stats.price * 0.02
-    const profit = stats.price - fee - stats.buy
+    const profit = stats.price - stats.buy
     if (profit <= 0) continue
     const risk = riskOf(stats, 1)
     const row: FlipDeal = {
@@ -1207,7 +1205,6 @@ export function computeMarketAnalytics(
       spark: stats.history.slice(-14).map((value) => value ?? 0),
       history: stats.history,
       spread: stats.price / stats.buy - 1,
-      fee,
     }
     flips.push(row)
   }
@@ -1386,7 +1383,7 @@ export function computeMarketAnalytics(
       tone: 'good',
       kind: 'flip',
       title: `${bestFlip.name}: спред ${formatPctPlain(bestFlip.spread, 0)}`,
-      text: `Купить за ${formatMoney(bestFlip.cost)}, выставить за ${formatMoney(bestFlip.value)}. После комиссии ${formatMoney(bestFlip.profit)}.`,
+      text: `Купить за ${formatMoney(bestFlip.cost)}, выставить за ${formatMoney(bestFlip.value)}. Прибыль ${formatSignedMoney(bestFlip.profit)}.`,
       metric: `+${formatMoney(bestFlip.profit)}`,
       action: 'Купить и продать',
       itemId: bestFlip.outputId,

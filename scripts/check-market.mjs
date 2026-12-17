@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url'
 
 const ТЕСТ = `
 import {
+  createEffectivePriceResolver,
   formatAge,
   formatDate,
   formatDateTime,
@@ -68,6 +69,96 @@ const свежая = staleOf(1, () => история, МОМЕНТ + 6 * сут�
 равно('ноль не цена', parsePrice(0), null)
 равно('пустая строка не цена', parsePrice(''), null)
 равно('цена сверх потолка обрезается', parsePrice('9999999999999'), 999_999_999_999)
+
+/* ------------------------------------------------- эффективная цена ресурса */
+
+const предмет = (id: number, name: string, recipe: any = null, variants: any[] = []) =>
+  ({ id, name, kind: recipe ? 'material' : 'material', grade: 'NG', recipe, recipeVariants: variants }) as any
+const рецепт = (
+  результат: [number, string],
+  ингредиенты: [number, string, number][],
+  opts: { chance?: number; amount?: number } = {},
+) => ({
+  level: 1,
+  mp: 10,
+  successRate: opts.chance ?? 100,
+  ingredients: ингредиенты.map(([id, name, amount]) => ({
+    id,
+    name,
+    grade: null,
+    icon: null,
+    url: null,
+    amount,
+  })),
+  result: {
+    id: результат[0],
+    name: результат[1],
+    grade: null,
+    icon: null,
+    url: null,
+    amount: opts.amount ?? 1,
+  },
+})
+
+const руда = предмет(1, 'Руда')
+const уголь = предмет(2, 'Уголь')
+const слиток = предмет(3, 'Слиток', рецепт([3, 'Слиток'], [[1, 'Руда', 2], [2, 'Уголь', 3], [57, 'Adena', 50]]))
+const дешёвый = предмет(4, 'Дешёвый', рецепт([4, 'Дешёвый'], [[1, 'Руда', 1]]))
+const редкий = предмет(5, 'Редкий', рецепт([5, 'Редкий'], [[3, 'Слиток', 2]], { chance: 50, amount: 2 }))
+const рецептПредмет = предмет(6, 'Рецепт: Слиток', рецепт([3, 'Слиток'], [[1, 'Руда', 1]]))
+const циклА = предмет(7, 'Цикл А', рецепт([7, 'Цикл А'], [[8, 'Цикл Б', 1], [1, 'Руда', 1]]))
+const циклБ = предмет(8, 'Цикл Б', рецепт([8, 'Цикл Б'], [[7, 'Цикл А', 1]]))
+const дыра = предмет(9, 'Дыра', рецепт([9, 'Дыра'], [[999, 'Неизвестно', 1]]))
+const все = [руда, уголь, слиток, дешёвый, редкий, рецептПредмет, циклА, циклБ, дыра]
+const поId = new Map(все.map((i) => [i.id, i]))
+const цены: Record<number, number> = { 1: 100, 2: 40, 3: 1000 }
+const эффективная = createEffectivePriceResolver(поId, (id) => цены[id] ?? null)
+
+равно('без рецепта берётся рыночная цена', эффективная(руда), {
+  price: 100,
+  mode: 'buy',
+  marketPrice: 100,
+  craftPrice: null,
+})
+равно('без своей цены берётся стоимость крафта', эффективная(дешёвый), {
+  price: 100,
+  mode: 'craft',
+  marketPrice: null,
+  craftPrice: 100,
+})
+равно('крафт дешевле рынка — берём крафт', эффективная(слиток), {
+  price: 370,
+  mode: 'craft',
+  marketPrice: 1000,
+  craftPrice: 370,
+})
+цены[3] = 300
+const эффективная2 = createEffectivePriceResolver(поId, (id) => цены[id] ?? null)
+равно('рынок дешевле крафта — берём рынок', эффективная2(слиток), {
+  price: 300,
+  mode: 'buy',
+  marketPrice: 300,
+  craftPrice: 370,
+})
+цены[5] = 500
+const эффективная3 = createEffectivePriceResolver(поId, (id) => цены[id] ?? null)
+равно('шанс и количество на выходе учтены в крафте', эффективная3(редкий), {
+  price: 500,
+  mode: 'buy',
+  marketPrice: 500,
+  craftPrice: 600,
+})
+delete цены[5]
+const эффективная4 = createEffectivePriceResolver(поId, (id) => цены[id] ?? null)
+равно('без своей цены шанс и выход дают стоимость крафта', эффективная4(редкий), {
+  price: 600,
+  mode: 'craft',
+  marketPrice: null,
+  craftPrice: 600,
+})
+равно('рецепт-предмет не крафтит сам себя', эффективная(рецептПредмет), null)
+равно('цикл рецептов не зацикливает расчёт', эффективная(циклА), null)
+равно('неизвестный ингредиент не ломает расчёт', эффективная(дыра), null)
 
 export default { пройдено, ошибки }
 `

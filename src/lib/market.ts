@@ -921,6 +921,121 @@ function migrateLegacyMarket(items: MarketItem[]): void {
   mergeMarketState({ prices, favorites })
 }
 
+/** Как получаем ресурс по выбранной цене: покупаем на рынке или крафтим. */
+export type EffectivePriceMode = 'buy' | 'craft'
+
+export interface EffectivePrice {
+  /** Цена за 1 шт.: минимальная из рыночной и стоимости крафта. */
+  price: number
+  /** Что именно выбрано для этой цены. */
+  mode: EffectivePriceMode
+  /** Последняя цена продажи на рынке, если она есть. */
+  marketPrice: number | null
+  /** Ожидаемая стоимость крафта из ингредиентов, если она считается. */
+  craftPrice: number | null
+}
+
+const isAdenaLink = (link: Pick<MarketRecipeLink, 'id' | 'name'>): boolean =>
+  (link.id != null && Number(link.id) === 57) || /^adena$/i.test(link.name)
+
+/**
+ * Цена ресурса для расчётов в карточке: своя рыночная цена или стоимость
+ * крафта из ингредиентов — что доступно и дешевле. Крафт считается рекурсивно
+ * с учётом шанса успеха и количества предметов на выходе рецепта.
+ */
+export function createEffectivePriceResolver(
+  itemsById: Map<number, MarketItem>,
+  marketPriceOf: (id: number) => number | null,
+  itemsByName?: Map<string, MarketItem>,
+): (item: MarketItem) => EffectivePrice | null {
+  const byName = itemsByName ?? new Map<string, MarketItem>()
+  if (!itemsByName) {
+    for (const item of itemsById.values()) {
+      if (!byName.has(item.name)) byName.set(item.name, item)
+    }
+  }
+  const cache = new Map<number, EffectivePrice | null>()
+
+  function targetOf(link: Pick<MarketRecipeLink, 'id' | 'name'>): MarketItem | null {
+    if (link.id != null) {
+      const byId = itemsById.get(Number(link.id))
+      if (byId) return byId
+    }
+    return byName.get(link.name) ?? null
+  }
+
+  function craftPriceOf(item: MarketItem, stack: Set<number>): number | null {
+    if (stack.has(item.id)) return null
+    const recipes: MarketRecipe[] = []
+    for (const recipe of [item.recipe, ...(item.recipeVariants ?? [])]) {
+      const result = recipe?.result
+      if (!recipe || !result || !recipe.ingredients?.length) continue
+      if (result.id != null) {
+        // Рецепт-предмет хранит чужой результат — крафтом самого рецепта он не является.
+        if (Number(result.id) !== item.id) continue
+      } else if (result.name !== item.name) {
+        continue
+      }
+      recipes.push(recipe)
+    }
+    if (!recipes.length) return null
+
+    const next = new Set(stack)
+    next.add(item.id)
+    let best: number | null = null
+
+    for (const recipe of recipes) {
+      let total = 0
+      let complete = true
+      for (const link of recipe.ingredients) {
+        const amount = Math.max(1, Number(link.amount) || 1)
+        let unit: number | null = null
+        if (isAdenaLink(link)) {
+          unit = 1
+        } else {
+          const target = targetOf(link)
+          if (target) unit = resolveItem(target, next)?.price ?? null
+        }
+        if (unit == null || unit <= 0) {
+          complete = false
+          break
+        }
+        total += unit * amount
+      }
+      if (!complete || total <= 0) continue
+      const chance = Math.min(1, Math.max(0.01, (recipe.successRate ?? 100) / 100))
+      const output = Math.max(1, Number(recipe.result?.amount) || 1)
+      const perUnit = total / chance / output
+      if (perUnit > 0 && (best == null || perUnit < best)) best = perUnit
+    }
+    return best
+  }
+
+  function resolveItem(item: MarketItem, stack: Set<number>): EffectivePrice | null {
+    const topLevel = stack.size === 0
+    if (topLevel && cache.has(item.id)) return cache.get(item.id) ?? null
+    const rawMarket = marketPriceOf(item.id)
+    const marketPrice = rawMarket != null && rawMarket > 0 ? rawMarket : null
+    const craftPrice = craftPriceOf(item, stack)
+    let result: EffectivePrice | null = null
+    if (marketPrice != null && craftPrice != null) {
+      // При равенстве (в пределах адены) проще купить готовое.
+      result =
+        craftPrice < marketPrice - 0.01
+          ? { price: craftPrice, mode: 'craft', marketPrice, craftPrice }
+          : { price: marketPrice, mode: 'buy', marketPrice, craftPrice }
+    } else if (marketPrice != null) {
+      result = { price: marketPrice, mode: 'buy', marketPrice, craftPrice: null }
+    } else if (craftPrice != null) {
+      result = { price: craftPrice, mode: 'craft', marketPrice: null, craftPrice }
+    }
+    if (topLevel) cache.set(item.id, result)
+    return result
+  }
+
+  return (item) => resolveItem(item, new Set())
+}
+
 export interface MarketStore {
   prices: PriceMap
   favorites: Set<number>

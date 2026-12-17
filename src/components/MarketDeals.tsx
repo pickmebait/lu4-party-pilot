@@ -107,7 +107,7 @@ function whyList(item: Deal): string[] {
   if (item.type === 'flip') {
     return [
       `Спред <b>${formatPctPlain(item.spread)}</b>: купить за ${formatMoney(item.cost)}, продать за ${formatMoney(item.value)}.`,
-      `Комиссия рынка <b>${formatMoney(item.fee)}</b> уже учтена в прибыли ${formatSignedMoney(item.profit)}.`,
+      `Прибыль <b class="${item.profit >= 0 ? 'up' : 'down'}">${formatSignedMoney(item.profit)}</b>: ${formatMoney(item.value)} − ${formatMoney(item.cost)}.`,
       `Ликвидность <b>${item.liquidity}/5</b>, обновлений ${formatNum(item.volume)}/нед. Выход из позиции — до недели.`,
       `За 7 дней цена <b class="${(item.trend7 ?? 0) >= 0 ? 'up' : 'down'}">${formatPct(item.trend7)}</b>.`,
     ]
@@ -366,11 +366,7 @@ export function MarketDealsView({
   const topExpense = expenseRows[0] ?? null
 
   const optionFirst = d?.cost ?? 0
-  const optionSecond = d
-    ? d.type === 'flip'
-      ? d.value - d.fee
-      : d.value
-    : 0
+  const optionSecond = d?.value ?? 0
   const maxOption = Math.max(optionFirst, optionSecond, 1)
   const firstIsBest = Boolean(
     isFlip || (d && d.cost <= d.value * d.chance),
@@ -381,7 +377,7 @@ export function MarketDealsView({
         first: 'Купить сейчас',
         second: 'Продать после флипа',
         firstSub: 'спред рынка',
-        secondSub: 'после комиссии 2%',
+        secondSub: 'цена продажи',
       }
     : d?.type === 'process'
       ? {
@@ -618,39 +614,24 @@ export function MarketDealsView({
                     value={formatMoney(d.value)}
                     sub={isFlip ? 'цена выставления' : 'если продать сейчас'}
                   />
-                  {isFlip ? (
-                    <Stat
-                      label="Комиссия 2%"
-                      value={formatMoney(current.fee)}
-                      sub="удерживает рынок"
-                    />
-                  ) : (
-                    <Stat
-                      label="Прибыль"
-                      value={formatSignedMoney(d.profit)}
-                      sub={
-                        d.chance < 1
+                  <Stat
+                    label="Прибыль"
+                    value={formatSignedMoney(d.profit)}
+                    sub={
+                      isFlip
+                        ? 'цена продажи минус закупка'
+                        : d.chance < 1
                           ? `шанс ${Math.round(d.chance * 100)}% · ожидаемая`
                           : 'за вычетом всех затрат'
-                      }
-                      tone={positive ? 'up' : 'down'}
-                    />
-                  )}
-                  {isFlip ? (
-                    <Stat
-                      label="Прибыль"
-                      value={formatSignedMoney(d.profit)}
-                      sub="после комиссии"
-                      tone={positive ? 'up' : 'down'}
-                    />
-                  ) : (
-                    <Stat
-                      label="Маржа"
-                      value={formatPct(d.margin)}
-                      sub="к вложению"
-                      tone={positive ? 'up' : 'down'}
-                    />
-                  )}
+                    }
+                    tone={positive ? 'up' : 'down'}
+                  />
+                  <Stat
+                    label="Маржа"
+                    value={formatPct(d.margin)}
+                    sub="к вложению"
+                    tone={positive ? 'up' : 'down'}
+                  />
                 </div>
 
                 <div className="an-detail-grid">
@@ -672,21 +653,15 @@ export function MarketDealsView({
                             <small>100%</small>
                           </div>
                           <div className="an-econ-row">
-                            <i style={{ background: 'var(--err)' }} />
-                            <span>Комиссия рынка</span>
-                            <b>{formatMoney(current.fee)}</b>
-                            <small>2%</small>
-                          </div>
-                          <div className="an-econ-row">
                             <i style={{ background: 'var(--ok)' }} />
-                            <span>Чистая прибыль</span>
+                            <span>Прибыль</span>
                             <b className="up">{formatSignedMoney(d.profit)}</b>
                             <small>{formatPctPlain(d.margin)}</small>
                           </div>
                         </div>
                         <div className="an-econ-sum">
                           <span>Безубыток</span>
-                          <b>{formatMoney(d.cost / 0.98)}</b>
+                          <b>{formatMoney(d.cost)}</b>
                         </div>
                       </>
                     ) : (

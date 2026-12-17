@@ -18,6 +18,7 @@ import {
   TOP_ICONS,
   TOP_NAMES,
   assetUrl,
+  createEffectivePriceResolver,
   displayName,
   formatAge,
   formatDate,
@@ -1820,12 +1821,24 @@ function MarketDetailModal({
     return itemByName.get(link.name) ?? null
   }
 
+  const effectivePriceOf = useMemo(
+    () =>
+      createEffectivePriceResolver(
+        itemsById,
+        (id) => priceOf(id)?.price ?? null,
+        itemByName,
+      ),
+    [itemByName, itemsById, priceOf],
+  )
+
+  const isAdenaLink = (link: { id: number | null; name: string }): boolean =>
+    link.name === 'Adena' || link.id === 57
+
   const unitPriceOf = (link: { id: number | null; name: string }): number | null => {
-    if (link.name === 'Adena' || link.id === 57) return 1
+    if (isAdenaLink(link)) return 1
     const target = linkTarget(link)
     if (!target) return null
-    const entry = priceOf(target.id)
-    return entry ? entry.price : null
+    return effectivePriceOf(target)?.price ?? null
   }
 
   const rareCandidates = useMemo(
@@ -2144,7 +2157,9 @@ function MarketDetailModal({
     .map((link) => {
       const target = linkTarget(link)
       const amount = link.amount ?? 1
-      const unitPrice = unitPriceOf(link)
+      const adena = isAdenaLink(link)
+      const effective = !adena && target ? effectivePriceOf(target) : null
+      const unitPrice = adena ? 1 : effective?.price ?? null
       return {
         link,
         amount,
@@ -2152,6 +2167,9 @@ function MarketDetailModal({
         totalPrice: unitPrice != null ? unitPrice * amount : null,
         target,
         stale: target ? staleOf(target.id, historyOf, now) : null,
+        priceMode: adena ? null : effective?.mode ?? null,
+        marketPrice: effective?.marketPrice ?? null,
+        craftPrice: effective?.craftPrice ?? null,
       }
     })
   const hasRecipeIngredient = ingredientRows.some((row) =>
@@ -2194,6 +2212,9 @@ function MarketDetailModal({
         totalPrice: recipePrice,
         target: recipeItem,
         stale: staleOf(recipeItem.id, historyOf, now),
+        priceMode: null,
+        marketPrice: null,
+        craftPrice: null,
       })
     }
   }
@@ -2620,6 +2641,34 @@ function MarketDetailModal({
           </div>
           <div className="mk-b-ingredients">
             {ingredientRows.map((row, index) => {
+              const isRecipeRow =
+                /^Recipe:/i.test(row.link.name) ||
+                row.link.kind === 'recipe' ||
+                row.link.kind === 'recipe-other' ||
+                row.target?.kind === 'recipe' ||
+                row.target?.kind === 'recipe-other'
+              const modeLabel =
+                row.priceMode && !isAdenaLink(row.link) && !isRecipeRow
+                  ? row.priceMode === 'craft'
+                    ? 'скрафтить'
+                    : 'купить'
+                  : null
+              const priceTitle =
+                row.unitPrice == null
+                  ? 'Цена продажи не указана'
+                  : `${
+                      row.priceMode === 'craft' ? 'Стоимость крафта' : 'Цена продажи'
+                    }: ${formatPrice(row.unitPrice)} ₳ за шт. · Итого: ${formatPrice(
+                      row.totalPrice ?? row.unitPrice * row.amount,
+                    )} ₳${
+                      row.priceMode === 'craft'
+                        ? row.marketPrice != null
+                          ? ` · на рынке ${formatPrice(row.marketPrice)} ₳`
+                          : ' · рыночной цены нет'
+                        : row.craftPrice != null
+                          ? ` · крафт ${formatPrice(row.craftPrice)} ₳`
+                          : ''
+                    }`
               const content = (
                 <>
                   {row.link.icon ? (
@@ -2628,16 +2677,26 @@ function MarketDetailModal({
                     <span className="mk-b-ing-icon" aria-hidden="true" />
                   )}
                   <span className="mk-b-ing-name">{prettyName(row.link.name)}</span>
+                  {modeLabel && (
+                    <span
+                      className={`mk-b-ing-mode is-${row.priceMode}`}
+                      title={
+                        row.priceMode === 'craft'
+                          ? 'Цена взята из стоимости крафта'
+                          : 'Цена взята с рынка'
+                      }
+                    >
+                      {modeLabel}
+                    </span>
+                  )}
                   <span className="mk-b-ing-amount">× {formatPrice(row.amount)}</span>
                   <span
-                    className={`mk-b-ing-price mk-age-${row.stale?.group ?? 'none'}`}
-                    title={
-                      row.unitPrice != null
-                        ? `Цена продажи: ${formatPrice(row.unitPrice)} ₳ за шт. · Итого: ${formatPrice(
-                            row.unitPrice * row.amount,
-                          )} ₳`
-                        : 'Цена продажи не указана'
-                    }
+                    className={`mk-b-ing-price${
+                      row.priceMode === 'craft'
+                        ? ' is-craft'
+                        : ` mk-age-${row.stale?.group ?? 'none'}`
+                    }`}
+                    title={priceTitle}
                   >
                     {row.totalPrice != null
                       ? `${formatPrice(row.totalPrice)} ₳`
