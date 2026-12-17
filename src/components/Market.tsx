@@ -2,6 +2,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -596,16 +597,14 @@ function PriceInput({
   )
 }
 
-/** Одно поле цены: подпись, ввод и свежесть. */
-function PriceField({
+/** Ячейка цены в B-строке: поле ввода и свежесть под ним. */
+function BCell({
   item,
   entry,
   stale,
   side,
   onSave,
   notify,
-  showLabel = true,
-  className,
 }: {
   item: MarketItem
   entry: PriceEntry | null
@@ -613,14 +612,13 @@ function PriceField({
   side: PriceSide
   onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
-  showLabel?: boolean
-  className?: string
 }) {
   const level = stale.level === 'none' ? 'none' : (stale.group as string)
-  const meta = PRICE_SIDES.find((row) => row.key === side) ?? PRICE_SIDES[0]
   return (
-    <div className={`mk-price-field${className ? ` ${className}` : ''}`}>
-      {showLabel && <span className="mk-price-side">{meta.short}</span>}
+    <div
+      className={`mk-vb-cell mk-vb-cell-${side}`}
+      onClick={(event) => event.stopPropagation()}
+    >
       <PriceInput
         item={item}
         entry={entry}
@@ -628,65 +626,26 @@ function PriceField({
         side={side}
         onSave={onSave}
         notify={notify}
+        className="mk-vb-price"
       />
-      <span className={`mk-price-age mk-age-${level}`} title={priceTitle(entry, side)}>
+      <span className={`mk-vb-age mk-age-${level}`} title={priceTitle(entry, side)}>
         {ageText(entry, stale)}
       </span>
     </div>
   )
 }
 
-/** Пара цен: продажа и скупка. */
-function PricePair({
+/**
+ * Строка B: фиксированная высота 56 px, две колонки цен по 106 px.
+ *
+ * Метку грейда показываем только у экипировки (в таблице — у всех, как
+ * раньше): у ресурсов и рецептов она дублировала бы мету. R, SA и U остаются
+ * у всех предметов.
+ */
+function BItemRow({
   item,
-  entry,
-  buyEntry,
-  stale,
-  buyStale,
-  onSave,
-  notify,
-  showLabels = true,
-  className,
-}: {
-  item: MarketItem
-  entry: PriceEntry | null
-  buyEntry: PriceEntry | null
-  stale: ReturnType<typeof staleOf>
-  buyStale: ReturnType<typeof staleOf>
-  onSave: (id: number, raw: string, side: PriceSide) => number | null
-  notify: (text: string, kind?: 'сделано' | 'ошибка') => void
-  showLabels?: boolean
-  className?: string
-}) {
-  return (
-    <div
-      className={`mk-price-pair${className ? ` ${className}` : ''}`}
-      onClick={(event) => event.stopPropagation()}
-    >
-      <PriceField
-        item={item}
-        entry={entry}
-        stale={stale}
-        side="sale"
-        onSave={onSave}
-        notify={notify}
-        showLabel={showLabels}
-      />
-      <PriceField
-        item={item}
-        entry={buyEntry}
-        stale={buyStale}
-        side="buy"
-        onSave={onSave}
-        notify={notify}
-        showLabel={showLabels}
-      />
-    </div>
-  )
-}
-
-function ItemRow({
-  item,
+  metaText,
+  showGrade,
   entry,
   buyEntry,
   stale,
@@ -698,6 +657,8 @@ function ItemRow({
   notify,
 }: {
   item: MarketItem
+  metaText: string
+  showGrade: boolean
   entry: PriceEntry | null
   buyEntry: PriceEntry | null
   stale: ReturnType<typeof staleOf>
@@ -709,160 +670,19 @@ function ItemRow({
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }) {
   const level = stale.level === 'none' ? 'none' : (stale.group as string)
+  const mark = variantMark(item)
   return (
     <div
-      className={`mk-item-row${level === 'fresh' ? '' : ` mk-${level}`}`}
+      className={`mk-vb-row${level === 'fresh' ? '' : ` mk-${level}`}`}
       role="button"
       tabIndex={0}
+      title={displayName(item)}
       onClick={(event) => {
         if ((event.target as HTMLElement).closest('input,button')) return
         onOpen(item)
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onOpen(item)
-        }
-      }}
-    >
-      <FavoriteButton item={item} active={active} onToggle={onToggle} />
-      <div className="mk-item-main">
-        <img
-          className="mk-icon"
-          src={iconUrl(item)}
-          alt=""
-          loading="lazy"
-          width={30}
-          height={30}
-        />
-        <div className="mk-item-copy">
-          <div className="mk-item-name">
-            {displayName(item)}
-            {item.kind === 'rare' && <span className="mk-rare-mark">R</span>}
-            <ItemGradeMark item={item} />
-          </div>
-          <div className="mk-item-meta">{meta(item)}</div>
-        </div>
-      </div>
-      <PricePair
-        item={item}
-        entry={entry}
-        buyEntry={buyEntry}
-        stale={stale}
-        buyStale={buyStale}
-        onSave={onSave}
-        notify={notify}
-      />
-    </div>
-  )
-}
-
-function SetItemRow({
-  item,
-  entry,
-  buyEntry,
-  stale,
-  buyStale,
-  active,
-  onOpen,
-  onToggle,
-  onSave,
-  notify,
-}: {
-  item: MarketItem
-  entry: PriceEntry | null
-  buyEntry: PriceEntry | null
-  stale: ReturnType<typeof staleOf>
-  buyStale: ReturnType<typeof staleOf>
-  active: boolean
-  onOpen: (item: MarketItem) => void
-  onToggle: (item: MarketItem) => void
-  onSave: (id: number, raw: string, side: PriceSide) => number | null
-  notify: (text: string, kind?: 'сделано' | 'ошибка') => void
-}) {
-  const unit = item.kind === 'part' && item.amount ? ` · ${item.amount} шт.` : ''
-  return (
-    <div
-      className="mk-set-item"
-      role="button"
-      tabIndex={0}
-      onClick={(event) => {
         if ((event.target as HTMLElement).closest('input,button')) return
-        onOpen(item)
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onOpen(item)
-        }
-      }}
-    >
-      <FavoriteButton item={item} active={active} onToggle={onToggle} />
-      <div className="mk-si-main">
-        <img
-          className="mk-icon"
-          src={iconUrl(item)}
-          alt=""
-          loading="lazy"
-          width={26}
-          height={26}
-        />
-        <div className="mk-item-copy">
-          <div className="mk-si-name" title={displayName(item)}>
-            {displayName(item)}
-            {item.kind === 'rare' && <span className="mk-rare-mark">R</span>}
-          </div>
-          <div className="mk-si-meta">{setItemMeta(item) + unit}</div>
-        </div>
-      </div>
-      <div className="mk-si-price">
-        <PricePair
-          item={item}
-          entry={entry}
-          buyEntry={buyEntry}
-          stale={stale}
-          buyStale={buyStale}
-          onSave={onSave}
-          notify={notify}
-        />
-      </div>
-    </div>
-  )
-}
-
-function Tile({
-  item,
-  entry,
-  buyEntry,
-  stale,
-  buyStale,
-  active,
-  onOpen,
-  onToggle,
-  onSave,
-  notify,
-}: {
-  item: MarketItem
-  entry: PriceEntry | null
-  buyEntry: PriceEntry | null
-  stale: ReturnType<typeof staleOf>
-  buyStale: ReturnType<typeof staleOf>
-  active: boolean
-  onOpen: (item: MarketItem) => void
-  onToggle: (item: MarketItem) => void
-  onSave: (id: number, raw: string, side: PriceSide) => number | null
-  notify: (text: string, kind?: 'сделано' | 'ошибка') => void
-}) {
-  return (
-    <div
-      className="mk-tile"
-      role="button"
-      tabIndex={0}
-      onClick={(event) => {
-        if ((event.target as HTMLElement).closest('input,button')) return
-        onOpen(item)
-      }}
-      onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
           onOpen(item)
@@ -871,156 +691,90 @@ function Tile({
     >
       <FavoriteButton item={item} active={active} onToggle={onToggle} />
       <img
-        className="mk-icon"
+        className="mk-vb-ico"
         src={iconUrl(item)}
         alt=""
         loading="lazy"
-        width={26}
-        height={26}
+        width={28}
+        height={28}
       />
-      <div className="mk-tile-main">
-        <div className="mk-tile-name" title={displayName(item)}>
-          {displayName(item)}
+      <div className="mk-vb-main">
+        <div className="mk-vb-name">
+          <span className="mk-vb-name-text">{displayName(item)}</span>
           {item.kind === 'rare' && <span className="mk-rare-mark">R</span>}
-          {(() => {
-            const mark = variantMark(item)
-            return mark ? (
-              <span className={`mk-variant-mark ${mark.className}`}>{mark.text}</span>
-            ) : null
-          })()}
+          {mark && <span className={`mk-variant-mark ${mark.className}`}>{mark.text}</span>}
+          {showGrade && <ItemGradeMark item={item} />}
         </div>
-        <div className="mk-tile-meta">{tileMeta(item)}</div>
+        <div className="mk-vb-meta">{metaText}</div>
       </div>
-      <div className="mk-tile-price">
-        <PricePair
-          item={item}
-          entry={entry}
-          buyEntry={buyEntry}
-          stale={stale}
-          buyStale={buyStale}
-          onSave={onSave}
-          notify={notify}
-        />
-      </div>
+      <BCell
+        item={item}
+        entry={entry}
+        stale={stale}
+        side="sale"
+        onSave={onSave}
+        notify={notify}
+      />
+      <BCell
+        item={item}
+        entry={buyEntry}
+        stale={buyStale}
+        side="buy"
+        onSave={onSave}
+        notify={notify}
+      />
     </div>
   )
 }
 
-/** Плитка с общими пропсами: одна и та же для базы и её вариантов. */
-function MarketTile({ item, tileProps }: { item: MarketItem; tileProps: MarketTileProps }) {
+/** Мини-шапка B-списка: две колонки цен по 106 px. */
+function BListHead() {
   return (
-    <Tile
-      item={item}
-      entry={tileProps.entryOf(item.id, 'sale')}
-      buyEntry={tileProps.entryOf(item.id, 'buy')}
-      stale={tileProps.staleFor(item.id, 'sale')}
-      buyStale={tileProps.staleFor(item.id, 'buy')}
-      active={tileProps.favorites.has(item.id)}
-      onOpen={tileProps.onOpen}
-      onToggle={tileProps.onToggle}
-      onSave={tileProps.onSave}
-      notify={tileProps.notify}
-    />
+    <div className="mk-vb-lhead">
+      <span />
+      <span />
+      <span>Предмет</span>
+      <span className="mk-vb-phead">Продажа, Adena</span>
+      <span className="mk-vb-phead">Скупка, Adena</span>
+    </div>
   )
 }
 
-/**
- * Плитка оружия с раскрывающимися вариантами.
- *
- * Сверху — базовая вещь и её цены. Кнопка «Варианты» показывает остальные
- * mk-tile: рарные, Unidentified и SA. Всё это живёт в разделе «Оружие»,
- * а не отдельными строками.
- */
-function WeaponGroupTile({
-  group,
-  variants,
-  expanded,
-  tileProps,
-  onToggleExpand,
+/** Разделитель секций внутри B-списка (избранное / остальные / без сета). */
+function BListDivider({
+  label,
+  count,
+  muted,
 }: {
-  group: WeaponGroup
-  variants: MarketItem[]
-  expanded: boolean
-  tileProps: MarketTileProps
-  onToggleExpand: () => void
+  label: ReactNode
+  count: ReactNode
+  muted?: boolean
 }) {
-  // Счётчики считаем по видимым вариантам: на вкладках «Рарное» и «SA»
-  // часть из них скрыта фильтром, и цифры должны совпадать с раскрытием.
-  const saCount = variants.filter((item) => item.kind === 'sa').length
-  const unidCount = variants.filter(
-    (item) => item.source === 'unidentified',
-  ).length
-  const rareItems = variants.filter((item) => item.kind === 'rare').length
-  const open = expanded && variants.length > 0
-
   return (
-    <div className={`mk-weapon-group${open ? ' mk-open' : ''}`}>
-      <MarketTile item={group.primary} tileProps={tileProps} />
-      {variants.length > 0 && (
-        <button
-          className="mk-weapon-toggle"
-          type="button"
-          aria-expanded={open}
-          onClick={onToggleExpand}
-        >
-          <span className="mk-weapon-toggle-label">
-            {open ? 'Скрыть варианты' : 'Показать варианты'}
-          </span>
-          <b>{formatPrice(variants.length)}</b>
-          <span className="mk-weapon-badges">
-            {rareItems > 0 && (
-              <span className="mk-weapon-badge mk-badge-rare">R {rareItems}</span>
-            )}
-            {saCount > 0 && (
-              <span className="mk-weapon-badge mk-badge-sa">SA {saCount}</span>
-            )}
-            {unidCount > 0 && (
-              <span className="mk-weapon-badge mk-badge-unid">U {unidCount}</span>
-            )}
-          </span>
-          <span className="mk-weapon-chevron" aria-hidden="true">
-            ▾
-          </span>
-        </button>
-      )}
-      {open && (
-        <div className="mk-weapon-variants">
-          <div
-            className={`mk-tile-grid${
-              variants.length === 1 ? ' mk-one' : variants.length === 2 ? ' mk-two' : ''
-            }`}
-          >
-            {variants.map((item) => (
-              <MarketTile key={item.id} item={item} tileProps={tileProps} />
-            ))}
-          </div>
-        </div>
-      )}
+    <div className={`mk-vb-divider${muted ? ' mk-muted' : ''}`}>
+      <span>{label}</span>
+      <b>{count}</b>
     </div>
   )
 }
 
-function SetCard({
+/** Карточка сета в стиле B: теги бонусов, мини-шапка и ровные строки. */
+function BSetCard({
   card,
-  single,
-  favorites,
   rareMode,
+  onOpenSet,
+  favorites,
   entryOf,
   staleFor,
-  onOpenSet,
-  ...rowProps
+  onOpen,
+  onToggle,
+  onSave,
+  notify,
 }: {
   card: SetCardModel
-  single: boolean
-  favorites: Set<number>
   rareMode: boolean
-  entryOf: (id: number, side: PriceSide) => PriceEntry | null
-  staleFor: (id: number, side: PriceSide) => MarketStale
   onOpenSet: (set: MarketSet) => void
-} & Omit<
-  Parameters<typeof SetItemRow>[0],
-  'item' | 'entry' | 'buyEntry' | 'stale' | 'buyStale' | 'active'
->) {
+} & MarketTileProps) {
   const { set, items } = card
   const grade = setGrade(set)
   const isEpicItemCard = set.id.startsWith('epic-item-')
@@ -1033,19 +787,36 @@ function SetCard({
   // У комплектов бижутерии нет общих бонусов, поэтому показываем сумму защиты
   // и MP в том же зелёном блоке, что и бонусы брони. У эпического предмета
   // бонусы свои, а защита и MP всё равно должны быть видны рядом с ними.
-  if (!bonusLines.length && set.group === 'Бижутерия') bonusLines.push(...totals)
-  else if (isEpicItemCard) bonusLines.push(...totals)
+  const plainTotals: string[] = []
+  if (!bonusLines.length && set.group === 'Бижутерия') {
+    bonusLines.push(...totals)
+    plainTotals.push(...totals)
+  } else if (isEpicItemCard) {
+    bonusLines.push(...totals)
+    plainTotals.push(...totals)
+  }
+  const plainSet = new Set(plainTotals)
+  const bonusLabel = isEpicItemCard
+    ? 'Бонусы предмета'
+    : bonuses.length > 0 || shield.length > 0
+      ? 'Бонусы сета'
+      : 'Характеристики сета'
   const rareGroups = rareMode
     ? (set.rareBonuses || [])
         .map((group) => ({ ...group, bonuses: (group.bonuses || []).filter(Boolean) }))
         .filter((group) => group.bonuses.length > 0)
     : []
   const footTotals = set.group === 'Броня' ? totals : []
+  const partWord = isEpicItemCard
+    ? plural(shown.length, 'предмет', 'предмета', 'предметов')
+    : plural(shown.length, 'часть', 'части', 'частей')
+  const rowMeta = (item: MarketItem) =>
+    setItemMeta(item) + (item.kind === 'part' && item.amount ? ` · ${item.amount} шт.` : '')
 
   return (
-    <article className={`mk-set-card${single ? ' mk-single' : ''}${set.isEpic ? ' mk-epic' : ''}`}>
-      <header className="mk-set-head">
-        <div className="mk-set-title-row">
+    <article className={`mk-vb-card mk-vb-set-card${set.isEpic ? ' mk-epic' : ''}`}>
+      <header className="mk-vb-chead">
+        <div className="mk-vb-trow">
           <h3>
             <button
               className="mk-set-link"
@@ -1055,62 +826,547 @@ function SetCard({
                   ? `Открыть страницу предмета ${set.name}`
                   : `Открыть страницу сета ${setDisplayName(set)}`
               }
-              onClick={() => (isEpicItemCard ? rowProps.onOpen(items[0]) : onOpenSet(set))}
+              onClick={() => (isEpicItemCard ? onOpen(items[0]) : onOpenSet(set))}
             >
               {setDisplayName(set)}
             </button>
           </h3>
           <span className={`mk-grade-badge mk-g-${gradeClass(grade)}`}>{grade}</span>
         </div>
-        <div className="mk-set-sub">{set.group}</div>
+        <div className="mk-vb-csub">
+          {set.group} · {formatPrice(shown.length)} {partWord}
+        </div>
       </header>
       {bonusLines.length > 0 && (
-        <ul className="mk-set-bonuses">
-          {bonusLines.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      )}
-      {rareGroups.length > 0 && (
-        <div className="mk-set-rare">
-          <div className="mk-set-rare-title">Бонусы редких частей</div>
-          {rareGroups.map((group) => (
-            <div className="mk-set-rare-group" key={group.label}>
-              <b>{group.label}</b>
-              <ul>
-                {group.bonuses.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="mk-vb-bonus">
+          <div className="mk-vb-blabel">{bonusLabel}</div>
+          <div className="mk-vb-tags">
+            {bonusLines.map((line, index) => (
+              <span
+                className={`mk-vb-btag${plainSet.has(line) ? ' mk-vb-plain' : ''}`}
+                key={`${line}:${index}`}
+              >
+                {line}
+              </span>
+            ))}
+          </div>
         </div>
       )}
-      <div className="mk-set-items">
+      {rareGroups.length > 0 && (
+        <div className="mk-vb-rare">
+          <div className="mk-vb-blabel mk-vb-gold">Бонусы редких частей</div>
+          <div className="mk-vb-tags">
+            {rareGroups.map((group, groupIndex) =>
+              group.bonuses.map((line, lineIndex) => (
+                <span
+                  className="mk-vb-btag mk-vb-gold"
+                  key={`${group.label}:${groupIndex}:${lineIndex}`}
+                >
+                  {group.label && <i>{group.label}</i>}
+                  {group.label && line ? ' · ' : ''}
+                  {line}
+                </span>
+              )),
+            )}
+          </div>
+        </div>
+      )}
+      <BListHead />
+      <div className="mk-vb-rows">
         {shown.map((item) => (
-          <SetItemRow
+          <BItemRow
             key={item.id}
             item={item}
+            metaText={rowMeta(item)}
+            showGrade={item.top === 'equipment'}
             entry={entryOf(item.id, 'sale')}
             buyEntry={entryOf(item.id, 'buy')}
             stale={staleFor(item.id, 'sale')}
             buyStale={staleFor(item.id, 'buy')}
             active={favorites.has(item.id)}
-            {...rowProps}
+            onOpen={onOpen}
+            onToggle={onToggle}
+            onSave={onSave}
+            notify={notify}
           />
         ))}
       </div>
-      <footer className="mk-set-foot">
-        {footTotals.length > 0 && (
-          <ul className="mk-set-totals">
-            {footTotals.map((line) => (
-              <li key={line}>{line}</li>
+      <footer className="mk-vb-cfoot">
+        {footTotals.length > 0 ? (
+          <span className="mk-vb-stats">{footTotals.join(' · ')}</span>
+        ) : (
+          <span />
+        )}
+        <span className="mk-vb-count">
+          {formatPrice(shown.length)} {partWord}
+        </span>
+      </footer>
+    </article>
+  )
+}
+
+type WeaponEffect = { name: string; description: string }
+
+function pushWeaponEffect(
+  out: WeaponEffect[],
+  seen: Set<string>,
+  effect: { name?: string; description?: string } | null | undefined,
+): void {
+  if (!effect) return
+  const name = (effect.name || '').trim()
+  const description = (effect.description || '').trim()
+  if (!name && !description) return
+  const key = `${name}\u0000${description}`
+  if (seen.has(key)) return
+  seen.add(key)
+  out.push({ name, description })
+}
+
+/** Возможные SA семейства: эффекты базы и общий бонус, иначе — из SA-вариантов. */
+function weaponSaEffects(group: WeaponGroup): WeaponEffect[] {
+  const out: WeaponEffect[] = []
+  const seen = new Set<string>()
+  for (const effect of group.primary.saEffects ?? []) pushWeaponEffect(out, seen, effect)
+  pushWeaponEffect(out, seen, group.primary.saCommon)
+  if (!out.length) {
+    for (const member of group.members) {
+      if (member.kind === 'sa') pushWeaponEffect(out, seen, member.saEffect)
+    }
+  }
+  return out
+}
+
+/** Редкие эффекты семейства: у базы список всех редких версий, иначе — у редких вариантов. */
+function weaponRareEffects(group: WeaponGroup): WeaponEffect[] {
+  const out: WeaponEffect[] = []
+  const seen = new Set<string>()
+  for (const effect of group.primary.rareEffects ?? []) pushWeaponEffect(out, seen, effect)
+  pushWeaponEffect(out, seen, group.primary.rareEffect)
+  if (!out.length) {
+    for (const member of group.members) {
+      if (member.kind !== 'rare') continue
+      const list = member.rareEffects?.length
+        ? member.rareEffects
+        : member.rareEffect
+          ? [member.rareEffect]
+          : []
+      for (const effect of list) pushWeaponEffect(out, seen, effect)
+    }
+  }
+  return out
+}
+
+/**
+ * Карточка семейства оружия в стиле B: шапка с иконкой, возможные SA,
+ * редкая версия, строки базы и раскрываемых вариантов.
+ */
+function BWeaponCard({
+  group,
+  variants,
+  expanded,
+  favorites,
+  entryOf,
+  staleFor,
+  onOpen,
+  onToggle,
+  onSave,
+  notify,
+  onToggleExpand,
+}: {
+  group: WeaponGroup
+  variants: MarketItem[]
+  expanded: boolean
+  onToggleExpand: () => void
+} & MarketTileProps) {
+  const open = expanded && variants.length > 0
+  const rows = open ? [group.primary, ...variants] : [group.primary]
+  // Счётчики считаем по видимым вариантам: на вкладках «Рарное» и «SA»
+  // часть из них скрыта фильтром, и цифры должны совпадать с раскрытием.
+  const rareCount = variants.filter((item) => item.kind === 'rare').length
+  const saCount = variants.filter((item) => item.kind === 'sa').length
+  const unidCount = variants.filter((item) => item.source === 'unidentified').length
+  const grade = itemGrade(group.primary)
+  const saEffects = weaponSaEffects(group)
+  const rareEffects = weaponRareEffects(group)
+  const phys = group.primary.atkPhys
+  const mag = group.primary.atkMag
+  const totalRows = 1 + variants.length
+  const countLabel =
+    variants.length > 0
+      ? `${formatPrice(variants.length)} ${plural(
+          variants.length,
+          'вариант',
+          'варианта',
+          'вариантов',
+        )} · ${formatPrice(totalRows)} ${plural(totalRows, 'строка', 'строки', 'строк')}`
+      : `${formatPrice(totalRows)} ${plural(totalRows, 'строка', 'строки', 'строк')}`
+
+  return (
+    <article className={`mk-vb-card mk-vb-wcard${open ? ' mk-open' : ''}`}>
+      <header className="mk-vb-whead">
+        <span className="mk-vb-crest">
+          <img
+            src={iconUrl(group.primary)}
+            alt=""
+            loading="lazy"
+            width={32}
+            height={32}
+          />
+        </span>
+        <div className="mk-vb-wmain">
+          <div className="mk-vb-trow">
+            <h3>
+              <button
+                className="mk-set-link"
+                type="button"
+                title={`Открыть страницу предмета ${displayName(group.primary)}`}
+                onClick={() => onOpen(group.primary)}
+              >
+                {displayName(group.primary)}
+              </button>
+            </h3>
+            <span className={`mk-grade-badge mk-g-${gradeClass(grade)}`}>{grade}</span>
+          </div>
+          <div className="mk-vb-csub">{tileMeta(group.primary)}</div>
+        </div>
+        {(rareCount > 0 || saCount > 0) && (
+          <div className="mk-vb-wbadges">
+            {rareCount > 0 && (
+              <span className="mk-vb-tb mk-vb-tb-r">R {formatPrice(rareCount)}</span>
+            )}
+            {saCount > 0 && (
+              <span className="mk-vb-tb mk-vb-tb-sa">SA {formatPrice(saCount)}</span>
+            )}
+          </div>
+        )}
+      </header>
+      {saEffects.length > 0 && (
+        <div className="mk-vb-bonus">
+          <div className="mk-vb-blabel">Возможные SA</div>
+          <div className="mk-vb-tags">
+            {saEffects.map((effect, index) => (
+              <span className="mk-vb-btag mk-vb-sa" key={`${effect.name}:${index}`}>
+                {effect.name && <b>{effect.name}</b>}
+                {effect.name && effect.description ? ' · ' : ''}
+                {effect.description}
+              </span>
             ))}
-          </ul>
+          </div>
+        </div>
+      )}
+      {rareEffects.length > 0 && (
+        <div className="mk-vb-rare">
+          <div className="mk-vb-blabel mk-vb-gold">Редкая версия</div>
+          <div className="mk-vb-tags">
+            {rareEffects.map((effect, index) => (
+              <span className="mk-vb-btag mk-vb-gold" key={`${effect.name}:${index}`}>
+                {effect.name && <i>{effect.name}</i>}
+                {effect.name && effect.description ? ' · ' : ''}
+                {effect.description}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      <BListHead />
+      <div className="mk-vb-rows">
+        {rows.map((item) => (
+          <BItemRow
+            key={item.id}
+            item={item}
+            metaText={tileMeta(item)}
+            showGrade={item.top === 'equipment'}
+            entry={entryOf(item.id, 'sale')}
+            buyEntry={entryOf(item.id, 'buy')}
+            stale={staleFor(item.id, 'sale')}
+            buyStale={staleFor(item.id, 'buy')}
+            active={favorites.has(item.id)}
+            onOpen={onOpen}
+            onToggle={onToggle}
+            onSave={onSave}
+            notify={notify}
+          />
+        ))}
+      </div>
+      {variants.length > 0 && (
+        <button
+          className="mk-weapon-toggle"
+          type="button"
+          aria-expanded={open}
+          onClick={onToggleExpand}
+        >
+          <span className="mk-weapon-toggle-label">
+            {open ? 'Скрыть варианты' : 'Показать варианты'}
+          </span>
+          <b>{formatPrice(variants.length)}</b>
+          <span className="mk-weapon-badges">
+            {rareCount > 0 && (
+              <span className="mk-weapon-badge mk-badge-rare">R {formatPrice(rareCount)}</span>
+            )}
+            {saCount > 0 && (
+              <span className="mk-weapon-badge mk-badge-sa">SA {formatPrice(saCount)}</span>
+            )}
+            {unidCount > 0 && (
+              <span className="mk-weapon-badge mk-badge-unid">
+                U {formatPrice(unidCount)}
+              </span>
+            )}
+          </span>
+          <span className="mk-weapon-chevron" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+      )}
+      <footer className="mk-vb-cfoot">
+        <span className="mk-vb-stats">
+          {phys != null && (
+            <>
+              Физ. Атк. <b>{formatPrice(phys)}</b>
+            </>
+          )}
+          {phys != null && mag != null && ' · '}
+          {mag != null && (
+            <>
+              Маг. Атк. <b>{formatPrice(mag)}</b>
+            </>
+          )}
+        </span>
+        <span className="mk-vb-count">{countLabel}</span>
+      </footer>
+    </article>
+  )
+}
+
+/** Делит список на count колонок максимально близких размеров. */
+function splitIntoCols<T>(items: T[], count: number): T[][] {
+  const n = Math.min(Math.max(1, count), items.length)
+  if (n <= 0) return []
+  const base = Math.floor(items.length / n)
+  const extra = items.length % n
+  const cols: T[][] = []
+  let start = 0
+  for (let i = 0; i < n; i += 1) {
+    const size = base + (i < extra ? 1 : 0)
+    cols.push(items.slice(start, start + size))
+    start += size
+  }
+  return cols
+}
+
+/**
+ * Колонок в карточке подгруппы: 3 на широкой ленте, 2 на средней, 1 на узкой.
+ * Считаем по ширине самой ленты, а не окна: боковая панель съедает ~300 px,
+ * и при пороге по окну в трёх колонках не помещались даже названия предметов.
+ */
+function resColsForWidth(width: number): number {
+  if (width >= 1276) return 3
+  if (width >= 862) return 2
+  return 1
+}
+
+type TileSection = {
+  key: string
+  label: string
+  subtitle?: string
+  items: MarketItem[]
+}
+
+/**
+ * Группирует строки плиточных разделов в секции: уровни ресурсов,
+ * подкатегории (Grade / Tier), выбранную подкатегорию или грейды.
+ */
+function collectTileSections(rows: MarketItem[], info: CategoryInfo): TileSection[] {
+  const sections: TileSection[] = []
+  if (info.top === 'resources') {
+    if (info.sub) {
+      sections.push({
+        key: 'all',
+        label: info.label,
+        subtitle: info.group ?? undefined,
+        items: rows,
+      })
+    } else if (info.group && info.group !== 'Ресурсы') {
+      sections.push({ key: info.group, label: info.group, items: rows })
+    } else {
+      const levelOrder = SUB_ORDERS['resources/Ресурсы'] ?? []
+      const levelRows = info.group === 'Ресурсы' ? rows : rows.filter((item) => item.group === 'Ресурсы')
+      const otherRows = info.group === 'Ресурсы' ? [] : rows.filter((item) => item.group !== 'Ресурсы')
+      for (const sub of levelOrder) {
+        const items = levelRows.filter((item) => item.sub === sub)
+        if (items.length) sections.push({ key: sub, label: sub, items })
+      }
+      const otherGroups = Array.from(new Set(otherRows.map((item) => item.group)))
+      for (const groupName of otherGroups) {
+        sections.push({
+          key: groupName,
+          label: groupName,
+          items: otherRows.filter((item) => item.group === groupName),
+        })
+      }
+      // Ни одна строка ресурсов не должна пропасть из-за незнакомой подкатегории.
+      const placed = new Set(sections.flatMap((section) => section.items.map((item) => item.id)))
+      const leftover = rows.filter((item) => !placed.has(item.id))
+      if (leftover.length) {
+        sections.push({ key: 'other', label: info.group ?? 'Ресурсы', items: leftover })
+      }
+    }
+    return sections
+  }
+  // Заточки, алхимию и т.п. делим по подкатегориям (Grade / Tier), остальное — по грейду.
+  const subKey = info.top
+    ? info.group
+      ? `${info.top}/${info.group}`
+      : (Object.keys(SUB_ORDERS).find((key) => key.startsWith(`${info.top}/`)) ?? '')
+    : ''
+  const subOrder = !info.sub && subKey ? SUB_ORDERS[subKey] ?? [] : []
+  if (subOrder.length) {
+    for (const sub of subOrder) {
+      const items = rows.filter((item) => item.sub === sub)
+      if (items.length) sections.push({ key: sub, label: sub, items })
+    }
+  } else if (info.sub) {
+    sections.push({
+      key: 'all',
+      label: info.label,
+      subtitle: info.group ?? undefined,
+      items: rows,
+    })
+  } else {
+    for (const grade of GRADE_ORDER) {
+      const items = rows.filter((item) => itemGrade(item) === grade)
+      if (items.length) sections.push({ key: grade, label: gradeLabel(grade), items })
+    }
+  }
+  return sections
+}
+
+/**
+ * Карточка подгруппы в стиле B: уровень, грейд или Tier на всю ширину,
+ * строки внутри разложены в 3/2/1 колонок.
+ */
+function BSectionCard({
+  title,
+  subtitle,
+  items,
+  allItems,
+  columns,
+  favorites,
+  entryOf,
+  staleFor,
+  onOpen,
+  onToggle,
+  onSave,
+  notify,
+}: {
+  title: string
+  subtitle?: string
+  items: MarketItem[]
+  /** Полный состав секции: при пагинации больше, чем видимых строк items. */
+  allItems?: MarketItem[]
+  columns: number
+} & MarketTileProps) {
+  const parts = splitIntoCols(items, columns)
+  const totalItems = allItems ?? items
+  const totalCount = totalItems.length
+  const complete = items.length >= totalCount
+  const sales = totalItems
+    .map((item) => entryOf(item.id, 'sale')?.price)
+    .filter((price): price is number => price != null)
+  const minSale = sales.length ? Math.min(...sales) : null
+  const countLabel = `${formatPrice(totalCount)} ${plural(
+    totalCount,
+    'предмет',
+    'предмета',
+    'предметов',
+  )}`
+
+  return (
+    <article className="mk-vb-card mk-vb-section-card">
+      <header className="mk-vb-chead">
+        <div className="mk-vb-trow">
+          <h3>{title}</h3>
+          <span className="mk-vb-count">{countLabel}</span>
+        </div>
+        {subtitle && subtitle !== title && <div className="mk-vb-csub">{subtitle}</div>}
+      </header>
+      <div
+        className="mk-vb-rescols"
+        style={{ gridTemplateColumns: `repeat(${parts.length}, minmax(0, 1fr))` }}
+      >
+        {parts.map((part, index) => (
+          <div className="mk-vb-rescol" key={`${title}:${index}`}>
+            <BListHead />
+            <div className="mk-vb-rows">
+              {part.map((item) => (
+                <BItemRow
+                  key={item.id}
+                  item={item}
+                  metaText={tileMeta(item)}
+                  showGrade={item.top === 'equipment'}
+                  entry={entryOf(item.id, 'sale')}
+                  buyEntry={entryOf(item.id, 'buy')}
+                  stale={staleFor(item.id, 'sale')}
+                  buyStale={staleFor(item.id, 'buy')}
+                  active={favorites.has(item.id)}
+                  onOpen={onOpen}
+                  onToggle={onToggle}
+                  onSave={onSave}
+                  notify={notify}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <footer className="mk-vb-cfoot">
+        <span>{complete ? `Все ${countLabel}` : `Показано ${formatPrice(items.length)} из ${formatPrice(totalCount)}`}</span>
+        {minSale != null && (
+          <span>
+            Продажа от <b>{formatPrice(minSale)}</b>
+          </span>
         )}
       </footer>
     </article>
   )
+}
+
+/** Выравнивает блоки B-карточек в одной строке сетки по высоте. */
+function syncBCardRows(root: HTMLElement): void {
+  const grids = root.querySelectorAll<HTMLElement>('.mk-vb-cards')
+  if (!grids.length) return
+  const parts = [
+    '.mk-vb-chead',
+    '.mk-vb-whead',
+    '.mk-vb-bonus',
+    '.mk-vb-rare',
+    '.mk-vb-lhead',
+    '.mk-vb-rows',
+  ]
+  for (const grid of grids) {
+    const cards = Array.from(grid.children).filter(
+      (node): node is HTMLElement =>
+        node instanceof HTMLElement && node.classList.contains('mk-vb-card'),
+    )
+    const rowGroups = new Map<number, HTMLElement[]>()
+    for (const card of cards) {
+      const top = Math.round(card.getBoundingClientRect().top)
+      const row = rowGroups.get(top)
+      if (row) row.push(card)
+      else rowGroups.set(top, [card])
+    }
+    for (const rowCards of rowGroups.values()) {
+      for (const selector of parts) {
+        const blocks = rowCards
+          .map((card) => card.querySelector<HTMLElement>(`:scope > ${selector}`))
+          .filter((block): block is HTMLElement => block !== null)
+        for (const block of blocks) block.style.minHeight = ''
+        if (blocks.length < 2) continue
+        const height = Math.max(...blocks.map((block) => block.getBoundingClientRect().height))
+        const target = `${Math.ceil(height)}px`
+        for (const block of blocks) block.style.minHeight = target
+      }
+    }
+  }
 }
 
 function FreshDash({
@@ -3247,6 +3503,8 @@ function MarketBody({ data }: { data: MarketData }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null)
   const [weaponExpanded, setWeaponExpanded] = useState<Record<string, boolean>>({})
   const toastTimer = useRef<number | undefined>(undefined)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [resCols, setResCols] = useState(() => resColsForWidth(window.innerWidth))
 
   const notify = useCallback((text: string, kind: 'сделано' | 'ошибка' = 'сделано') => {
     setToast({ text, kind })
@@ -3264,6 +3522,21 @@ function MarketBody({ data }: { data: MarketData }) {
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000)
     return () => window.clearInterval(timer)
+  }, [])
+
+  useLayoutEffect(() => {
+    const root = scrollRef.current
+    const measure = () =>
+      setResCols(resColsForWidth(root ? root.clientWidth : window.innerWidth))
+    measure()
+    window.addEventListener('resize', measure)
+    const observer =
+      typeof ResizeObserver !== 'undefined' && root ? new ResizeObserver(measure) : null
+    if (observer && root) observer.observe(root)
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer?.disconnect()
+    }
   }, [])
 
   const byId = useMemo(() => new Map(data.items.map((item) => [item.id, item])), [data.items])
@@ -3929,6 +4202,41 @@ function MarketBody({ data }: { data: MarketData }) {
       label: categoryInfo.sub ? `${categoryInfo.group} · ${categoryInfo.label}` : categoryInfo.label,
     }
   })()
+
+  // Высота B-карточек в одной строке сетки выравнивается по блокам:
+  // заголовок, бонусы, редкие части, мини-шапка и строки предметов.
+  useEffect(() => {
+    const root = scrollRef.current
+    if (!root) return
+    let raf = 0
+    const schedule = () => {
+      if (raf) window.cancelAnimationFrame(raf)
+      raf = window.requestAnimationFrame(() => {
+        raf = 0
+        if (scrollRef.current) syncBCardRows(scrollRef.current)
+      })
+    }
+    schedule()
+    window.addEventListener('resize', schedule)
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null
+    observer?.observe(root)
+    return () => {
+      window.removeEventListener('resize', schedule)
+      observer?.disconnect()
+      if (raf) window.cancelAnimationFrame(raf)
+    }
+  }, [
+    display,
+    resCols,
+    weaponExpanded,
+    filters,
+    store.favorites,
+    store.historyOf,
+    store.buyHistoryOf,
+  ])
+
+  const resourcesMode = display.mode === 'tiles' && categoryInfo.top === 'resources'
 
   const filteredCount =
     display.mode === 'sets' || display.mode === 'weapons'
@@ -5255,60 +5563,69 @@ function MarketBody({ data }: { data: MarketData }) {
             </div>
           )}
 
-          <div className="mk-scroll">
-          {display.mode === 'sets' ? (
-            display.cards.length === 0 && display.loose.length === 0 ? (
-              <EmptyState
-                favoritesOnly={filters.favoritesOnly}
-                hasFavorites={favoriteCount > 0}
-                onReset={resetFilters}
-              />
-            ) : display.cards.length === 1 && categoryInfo.set ? (
-              <div className="mk-set-grid mk-single">
-                <SetCard
-                  card={display.cards[0]}
-                  single
-                  favorites={store.favorites}
-                  rareMode={filters.kind === 'rare'}
-                  entryOf={(id, side) =>
-                    side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
-                  }
-                  staleFor={(id, side) =>
-                    staleOf(id, side === 'buy' ? store.buyHistoryOf : store.historyOf, now)
-                  }
-                  onOpenSet={pickSet}
-                  onOpen={openItem}
-                  onToggle={toggleFavorite}
-                  onSave={savePrice}
-                  notify={notify}
+          <div className="mk-scroll" ref={scrollRef}>
+            {display.mode === 'sets' ? (
+              display.cards.length === 0 && display.loose.length === 0 ? (
+                <EmptyState
+                  favoritesOnly={filters.favoritesOnly}
+                  hasFavorites={favoriteCount > 0}
+                  onReset={resetFilters}
                 />
-              </div>
-            ) : (
-              <>
-                {display.favoriteRows.length > 0 && (
-                  <section className="mk-favorite-strip" aria-label="Избранные предметы">
-                    <div className="mk-strip-head">
-                      <h2>
-                        <span aria-hidden="true">★</span> Избранное
-                      </h2>
-                      <span>
-                        {formatPrice(display.favoriteRows.length)}{' '}
-                        {plural(display.favoriteRows.length, 'предмет', 'предмета', 'предметов')}
-                      </span>
-                    </div>
+              ) : display.cards.length === 1 && categoryInfo.set ? (
+                <div className="mk-vb-cards mk-vb-single">
+                  <BSetCard
+                    card={display.cards[0]}
+                    favorites={store.favorites}
+                    rareMode={filters.kind === 'rare'}
+                    entryOf={(id, side) =>
+                      side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
+                    }
+                    staleFor={(id, side) =>
+                      staleOf(
+                        id,
+                        side === 'buy' ? store.buyHistoryOf : store.historyOf,
+                        now,
+                      )
+                    }
+                    onOpenSet={pickSet}
+                    onOpen={openItem}
+                    onToggle={toggleFavorite}
+                    onSave={savePrice}
+                    notify={notify}
+                  />
+                </div>
+              ) : (
+                <>
+                  {display.favoriteRows.length > 0 && (
                     <div
-                      className={`mk-tile-grid${
-                        display.favoriteRows.length === 1
-                          ? ' mk-one'
-                          : display.favoriteRows.length === 2
-                            ? ' mk-two'
-                            : ''
-                      }`}
+                      className="mk-vb-list mk-vb-fav-list"
+                      aria-label="Избранные предметы"
                     >
-                      {display.favoriteRows.slice(0, 12).map((item) => (
-                        <Tile
+                      <BListHead />
+                      <BListDivider
+                        label={
+                          <>
+                            <span aria-hidden="true">★</span> Избранное
+                          </>
+                        }
+                        count={
+                          <>
+                            {formatPrice(display.favoriteRows.length)}{' '}
+                            {plural(
+                              display.favoriteRows.length,
+                              'предмет',
+                              'предмета',
+                              'предметов',
+                            )}
+                          </>
+                        }
+                      />
+                      {display.favoriteRows.map((item) => (
+                        <BItemRow
                           key={item.id}
                           item={item}
+                          metaText={meta(item)}
+                          showGrade={item.top === 'equipment'}
                           entry={store.priceOf(item.id)}
                           buyEntry={store.buyPriceOf(item.id)}
                           stale={staleOf(item.id, store.historyOf, now)}
@@ -5321,53 +5638,86 @@ function MarketBody({ data }: { data: MarketData }) {
                         />
                       ))}
                     </div>
-                  </section>
-                )}
+                  )}
 
-                {GRADE_ORDER.map((grade) => {
-                  const group = display.cards.filter((card) => setGrade(card.set) === grade)
-                  if (!group.length) return null
-                  const gradeItems = group.reduce((sum, card) => sum + card.items.length, 0)
-                  const epicCards = group.every((card) => card.set.id.startsWith('epic-item-'))
-                  return (
-                    <section className="mk-grade-section" key={grade}>
+                  {GRADE_ORDER.map((grade) => {
+                    const group = display.cards.filter((card) => setGrade(card.set) === grade)
+                    if (!group.length) return null
+                    const gradeItems = group.reduce((sum, card) => sum + card.items.length, 0)
+                    const epicCards = group.every((card) =>
+                      card.set.id.startsWith('epic-item-'),
+                    )
+                    return (
+                      <section className="mk-grade-section" key={grade}>
+                        <div className="mk-grade-head">
+                          <h2>{gradeLabel(grade)}</h2>
+                          <span>
+                            {epicCards ? (
+                              <>
+                                {formatPrice(group.length)}{' '}
+                                {plural(group.length, 'предмет', 'предмета', 'предметов')}
+                              </>
+                            ) : (
+                              <>
+                                {formatPrice(group.length)}{' '}
+                                {plural(group.length, 'сет', 'сета', 'сетов')} ·{' '}
+                                {formatPrice(gradeItems)}{' '}
+                                {plural(gradeItems, 'предмет', 'предмета', 'предметов')}
+                              </>
+                            )}
+                          </span>
+                        </div>
+                        <div className="mk-vb-cards">
+                          {group.map((card) => (
+                            <BSetCard
+                              key={card.set.id}
+                              card={card}
+                              favorites={store.favorites}
+                              rareMode={filters.kind === 'rare'}
+                              entryOf={(id, side) =>
+                                side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
+                              }
+                              staleFor={(id, side) =>
+                                staleOf(
+                                  id,
+                                  side === 'buy' ? store.buyHistoryOf : store.historyOf,
+                                  now,
+                                )
+                              }
+                              onOpenSet={pickSet}
+                              onOpen={openItem}
+                              onToggle={toggleFavorite}
+                              onSave={savePrice}
+                              notify={notify}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )
+                  })}
+
+                  {display.loose.length > 0 && (
+                    <section className="mk-grade-section">
                       <div className="mk-grade-head">
-                        <h2>{gradeLabel(grade)}</h2>
+                        <h2>Без сета</h2>
                         <span>
-                          {epicCards ? (
-                            <>
-                              {formatPrice(group.length)}{' '}
-                              {plural(group.length, 'предмет', 'предмета', 'предметов')}
-                            </>
-                          ) : (
-                            <>
-                              {formatPrice(group.length)}{' '}
-                              {plural(group.length, 'сет', 'сета', 'сетов')} ·{' '}
-                              {formatPrice(gradeItems)}{' '}
-                              {plural(gradeItems, 'предмет', 'предмета', 'предметов')}
-                            </>
-                          )}
+                          {formatPrice(display.loose.length)}{' '}
+                          {plural(display.loose.length, 'предмет', 'предмета', 'предметов')}
                         </span>
                       </div>
-                      <div className="mk-set-grid">
-                        {group.map((card) => (
-                          <SetCard
-                            key={card.set.id}
-                            card={card}
-                            single={false}
-                            favorites={store.favorites}
-                            rareMode={filters.kind === 'rare'}
-                            entryOf={(id, side) =>
-                              side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
-                            }
-                            staleFor={(id, side) =>
-                              staleOf(
-                                id,
-                                side === 'buy' ? store.buyHistoryOf : store.historyOf,
-                                now,
-                              )
-                            }
-                            onOpenSet={pickSet}
+                      <div className="mk-vb-list">
+                        <BListHead />
+                        {display.loose.map((item) => (
+                          <BItemRow
+                            key={item.id}
+                            item={item}
+                            metaText={meta(item)}
+                            showGrade={item.top === 'equipment'}
+                            entry={store.priceOf(item.id)}
+                            buyEntry={store.buyPriceOf(item.id)}
+                            stale={staleOf(item.id, store.historyOf, now)}
+                            buyStale={staleOf(item.id, store.buyHistoryOf, now)}
+                            active={store.favorites.has(item.id)}
                             onOpen={openItem}
                             onToggle={toggleFavorite}
                             onSave={savePrice}
@@ -5376,56 +5726,222 @@ function MarketBody({ data }: { data: MarketData }) {
                         ))}
                       </div>
                     </section>
+                  )}
+                </>
+              )
+            ) : display.mode === 'weapons' ? (
+              display.groups.length === 0 ? (
+                <EmptyState
+                  favoritesOnly={filters.favoritesOnly}
+                  hasFavorites={favoriteCount > 0}
+                  onReset={resetFilters}
+                />
+              ) : (
+                (() => {
+                  const tileProps: MarketTileProps = {
+                    favorites: store.favorites,
+                    entryOf: (id, side) =>
+                      side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id),
+                    staleFor: (id, side) =>
+                      staleOf(
+                        id,
+                        side === 'buy' ? store.buyHistoryOf : store.historyOf,
+                        now,
+                      ),
+                    onOpen: openItem,
+                    onToggle: toggleFavorite,
+                    onSave: savePrice,
+                    notify,
+                  }
+                  const favoriteGroups = display.visible.filter((group) =>
+                    group.members.some((item) => store.favorites.has(item.id)),
                   )
-                })}
-
-                {display.loose.length > 0 && (
-                  <section className="mk-grade-section">
-                    <div className="mk-grade-head">
-                      <h2>Без сета</h2>
-                      <span>
-                        {formatPrice(display.loose.length)}{' '}
-                        {plural(display.loose.length, 'предмет', 'предмета', 'предметов')}
-                      </span>
+                  const restGroups = display.visible.filter(
+                    (group) =>
+                      !group.members.some((item) => store.favorites.has(item.id)),
+                  )
+                  const renderGroups = (groups: WeaponGroup[]) => (
+                    <div className="mk-vb-cards">
+                      {groups.map((group) => {
+                        const variants = display.variantsOf(group)
+                        // Поиск раскрывает группу, если совпал только вариант.
+                        const autoOpen =
+                          variants.length > 0 &&
+                          filters.query.trim().length > 0 &&
+                          searchRows([group.primary], filters.query).length === 0
+                        const expanded = weaponExpanded[group.key] ?? autoOpen
+                        return (
+                          <BWeaponCard
+                            key={group.key}
+                            group={group}
+                            variants={variants}
+                            expanded={expanded}
+                            {...tileProps}
+                            onToggleExpand={() => toggleWeapon(group.key, expanded)}
+                          />
+                        )
+                      })}
                     </div>
-                    <div
-                      className={`mk-tile-grid${
-                        display.loose.length === 1
-                          ? ' mk-one'
-                          : display.loose.length === 2
-                            ? ' mk-two'
-                            : ''
-                      }`}
-                    >
-                      {display.loose.map((item) => (
-                        <Tile
-                          key={item.id}
-                          item={item}
-                          entry={store.priceOf(item.id)}
-                          buyEntry={store.buyPriceOf(item.id)}
-                          stale={staleOf(item.id, store.historyOf, now)}
-                          buyStale={staleOf(item.id, store.buyHistoryOf, now)}
-                          active={store.favorites.has(item.id)}
-                          onOpen={openItem}
-                          onToggle={toggleFavorite}
-                          onSave={savePrice}
-                          notify={notify}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                )}
-              </>
-            )
-          ) : display.mode === 'weapons' ? (
-            display.groups.length === 0 ? (
+                  )
+                  return (
+                    <>
+                      {favoriteGroups.length > 0 && (
+                        <section className="mk-grade-section mk-favorite-section">
+                          <div className="mk-grade-head">
+                            <h2>★ Избранное</h2>
+                            <span>
+                              {formatPrice(favoriteGroups.length)}{' '}
+                              {plural(
+                                favoriteGroups.length,
+                                'группа',
+                                'группы',
+                                'групп',
+                              )}
+                            </span>
+                          </div>
+                          {renderGroups(favoriteGroups)}
+                        </section>
+                      )}
+                      {GRADE_ORDER.map((grade) => {
+                        const groups = restGroups.filter(
+                          (group) => itemGrade(group.primary) === grade,
+                        )
+                        if (!groups.length) return null
+                        const variantCount = groups.reduce(
+                          (sum, group) => sum + display.variantsOf(group).length,
+                          0,
+                        )
+                        return (
+                          <section className="mk-grade-section" key={grade}>
+                            <div className="mk-grade-head">
+                              <h2>{gradeLabel(grade)}</h2>
+                              <span>
+                                {formatPrice(groups.length)}{' '}
+                                {plural(groups.length, 'группа', 'группы', 'групп')}
+                                {variantCount > 0 && (
+                                  <>
+                                    {' · '}
+                                    {formatPrice(variantCount)}{' '}
+                                    {plural(
+                                      variantCount,
+                                      'вариант',
+                                      'варианта',
+                                      'вариантов',
+                                    )}
+                                  </>
+                                )}
+                              </span>
+                            </div>
+                            {renderGroups(groups)}
+                          </section>
+                        )
+                      })}
+                    </>
+                  )
+                })()
+              )
+            ) : (resourcesMode ? display.rows.length === 0 : display.visible.length === 0) ? (
               <EmptyState
                 favoritesOnly={filters.favoritesOnly}
                 hasFavorites={favoriteCount > 0}
                 onReset={resetFilters}
               />
+            ) : display.mode === 'table' ? (
+              (() => {
+                const favoriteVisible = filters.favoritesOnly
+                  ? display.visible
+                  : display.visible.filter((item) => store.favorites.has(item.id))
+                const restVisible = filters.favoritesOnly
+                  ? []
+                  : display.visible.filter((item) => !store.favorites.has(item.id))
+                const restTotal = display.rows.filter(
+                  (item) => !store.favorites.has(item.id),
+                ).length
+                return (
+                  <div className="mk-vb-list-stack">
+                    {favoriteVisible.length > 0 && (
+                      <div className="mk-vb-list">
+                        <BListHead />
+                        <BListDivider
+                          label={
+                            <>
+                              <span aria-hidden="true">★</span> Избранное
+                            </>
+                          }
+                          count={formatPrice(favoriteVisible.length)}
+                        />
+                        {favoriteVisible.map((item) => (
+                          <BItemRow
+                            key={item.id}
+                            item={item}
+                            metaText={meta(item)}
+                            showGrade
+                            entry={store.priceOf(item.id)}
+                            buyEntry={store.buyPriceOf(item.id)}
+                            stale={staleOf(item.id, store.historyOf, now)}
+                            buyStale={staleOf(item.id, store.buyHistoryOf, now)}
+                            active
+                            onOpen={openItem}
+                            onToggle={toggleFavorite}
+                            onSave={savePrice}
+                            notify={notify}
+                          />
+                        ))}
+                      </div>
+                    )}
+                    {restVisible.length > 0 && (
+                      <div className="mk-vb-list">
+                        <BListHead />
+                        <BListDivider
+                          label="Остальные"
+                          count={`${formatPrice(restVisible.length)} из ${formatPrice(restTotal)}`}
+                          muted
+                        />
+                        {restVisible.map((item) => (
+                          <BItemRow
+                            key={item.id}
+                            item={item}
+                            metaText={meta(item)}
+                            showGrade
+                            entry={store.priceOf(item.id)}
+                            buyEntry={store.buyPriceOf(item.id)}
+                            stale={staleOf(item.id, store.historyOf, now)}
+                            buyStale={staleOf(item.id, store.buyHistoryOf, now)}
+                            active={false}
+                            onOpen={openItem}
+                            onToggle={toggleFavorite}
+                            onSave={savePrice}
+                            notify={notify}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              })()
             ) : (
               (() => {
+                const isResources = categoryInfo.top === 'resources'
+                // Ресурсы не режем пагинацией: в карточке уровня видны все строки.
+                const sourceRows = isResources ? display.rows : display.visible
+                const favoriteVisible = sourceRows.filter((item) =>
+                  store.favorites.has(item.id),
+                )
+                const rest = sourceRows.filter((item) => !store.favorites.has(item.id))
+                const sections = collectTileSections(rest, categoryInfo)
+                // При пагинации секция может быть видна частично: полный состав
+                // нужен для счётчика «Показано N из M» и минимальной цены.
+                const fullSections =
+                  !isResources && display.rows.length > display.visible.length
+                    ? collectTileSections(
+                        display.rows.filter((item) => !store.favorites.has(item.id)),
+                        categoryInfo,
+                      )
+                    : null
+                const fullByKey = fullSections
+                  ? new Map(fullSections.map((section) => [section.key, section]))
+                  : null
+
                 const tileProps: MarketTileProps = {
                   favorites: store.favorites,
                   entryOf: (id, side) =>
@@ -5441,196 +5957,39 @@ function MarketBody({ data }: { data: MarketData }) {
                   onSave: savePrice,
                   notify,
                 }
-                const favoriteGroups = display.visible.filter((group) =>
-                  group.members.some((item) => store.favorites.has(item.id)),
-                )
-                const restGroups = display.visible.filter(
-                  (group) =>
-                    !group.members.some((item) => store.favorites.has(item.id)),
-                )
-                const renderGroups = (groups: WeaponGroup[]) => (
-                  <div className="mk-weapon-grid">
-                    {groups.map((group) => {
-                      const variants = display.variantsOf(group)
-                      // Поиск раскрывает группу, если совпал только вариант.
-                      const autoOpen =
-                        variants.length > 0 &&
-                        filters.query.trim().length > 0 &&
-                        searchRows([group.primary], filters.query).length === 0
-                      const expanded = weaponExpanded[group.key] ?? autoOpen
-                      return (
-                        <WeaponGroupTile
-                          key={group.key}
-                          group={group}
-                          variants={variants}
-                          expanded={expanded}
-                          tileProps={tileProps}
-                          onToggleExpand={() => toggleWeapon(group.key, expanded)}
-                        />
-                      )
-                    })}
-                  </div>
-                )
-                return (
-                  <>
-                    {favoriteGroups.length > 0 && (
-                      <section className="mk-grade-section mk-favorite-section">
-                        <div className="mk-grade-head">
-                          <h2>★ Избранное</h2>
-                          <span>
-                            {formatPrice(favoriteGroups.length)}{' '}
-                            {plural(
-                              favoriteGroups.length,
-                              'группа',
-                              'группы',
-                              'групп',
-                            )}
-                          </span>
-                        </div>
-                        {renderGroups(favoriteGroups)}
-                      </section>
-                    )}
-                    {GRADE_ORDER.map((grade) => {
-                      const groups = restGroups.filter(
-                        (group) => itemGrade(group.primary) === grade,
-                      )
-                      if (!groups.length) return null
-                      const variantCount = groups.reduce(
-                        (sum, group) => sum + display.variantsOf(group).length,
-                        0,
-                      )
-                      return (
-                        <section className="mk-grade-section" key={grade}>
-                          <div className="mk-grade-head">
-                            <h2>{gradeLabel(grade)}</h2>
-                            <span>
-                              {formatPrice(groups.length)}{' '}
-                              {plural(groups.length, 'группа', 'группы', 'групп')}
-                              {variantCount > 0 && (
-                                <>
-                                  {' · '}
-                                  {formatPrice(variantCount)}{' '}
-                                  {plural(
-                                    variantCount,
-                                    'вариант',
-                                    'варианта',
-                                    'вариантов',
-                                  )}
-                                </>
-                              )}
-                            </span>
-                          </div>
-                          {renderGroups(groups)}
-                        </section>
-                      )
-                    })}
-                  </>
-                )
-              })()
-            )
-          ) : display.visible.length === 0 ? (
-            <EmptyState
-              favoritesOnly={filters.favoritesOnly}
-              hasFavorites={favoriteCount > 0}
-              onReset={resetFilters}
-            />
-          ) : display.mode === 'table' ? (
-            <div className="mk-list">
-              <div className="mk-list-head">
-                <span />
-                <span>Предмет</span>
-                <div className="mk-list-prices">
-                  <span>Продажа, Adena</span>
-                  <span>Скупка, Adena</span>
-                </div>
-              </div>
-              {(() => {
-                const favoriteVisible = filters.favoritesOnly
-                  ? display.visible
-                  : display.visible.filter((item) => store.favorites.has(item.id))
-                const restVisible = filters.favoritesOnly
-                  ? []
-                  : display.visible.filter((item) => !store.favorites.has(item.id))
+
                 return (
                   <>
                     {favoriteVisible.length > 0 && (
-                      <div className="mk-list-divider">
-                        <span>★ Избранное</span>
-                        <b>{formatPrice(favoriteVisible.length)}</b>
-                      </div>
-                    )}
-                    {favoriteVisible.map((item) => (
-                      <ItemRow
-                        key={item.id}
-                        item={item}
-                        entry={store.priceOf(item.id)}
-                        buyEntry={store.buyPriceOf(item.id)}
-                        stale={staleOf(item.id, store.historyOf, now)}
-                        buyStale={staleOf(item.id, store.buyHistoryOf, now)}
-                        active
-                        onOpen={openItem}
-                        onToggle={toggleFavorite}
-                        onSave={savePrice}
-                        notify={notify}
-                      />
-                    ))}
-                    {favoriteVisible.length > 0 && restVisible.length > 0 && (
-                      <div className="mk-list-divider mk-muted">
-                        <span>Остальные</span>
-                        <b>{formatPrice(restVisible.length)}</b>
-                      </div>
-                    )}
-                    {restVisible.map((item) => (
-                      <ItemRow
-                        key={item.id}
-                        item={item}
-                        entry={store.priceOf(item.id)}
-                        buyEntry={store.buyPriceOf(item.id)}
-                        stale={staleOf(item.id, store.historyOf, now)}
-                        buyStale={staleOf(item.id, store.buyHistoryOf, now)}
-                        active={false}
-                        onOpen={openItem}
-                        onToggle={toggleFavorite}
-                        onSave={savePrice}
-                        notify={notify}
-                      />
-                    ))}
-                  </>
-                )
-              })()}
-            </div>
-          ) : (
-            (() => {
-              const favoriteVisible = filters.favoritesOnly
-                ? []
-                : display.visible.filter((item) => store.favorites.has(item.id))
-              const rest = filters.favoritesOnly
-                ? display.visible
-                : display.visible.filter((item) => !store.favorites.has(item.id))
-              return (
-                <>
-                  {favoriteVisible.length > 0 && (
-                    <section className="mk-grade-section mk-favorite-section">
-                      <div className="mk-grade-head">
-                        <h2>★ Избранное</h2>
-                        <span>
-                          {formatPrice(favoriteVisible.length)}{' '}
-                          {plural(favoriteVisible.length, 'предмет', 'предмета', 'предметов')}
-                        </span>
-                      </div>
                       <div
-                        className={`mk-tile-grid${
-                          favoriteVisible.length === 1
-                            ? ' mk-one'
-                            : favoriteVisible.length === 2
-                              ? ' mk-two'
-                              : ''
-                        }`}
+                        className="mk-vb-list mk-vb-fav-list"
+                        aria-label="Избранные предметы"
                       >
+                        <BListHead />
+                        <BListDivider
+                          label={
+                            <>
+                              <span aria-hidden="true">★</span> Избранное
+                            </>
+                          }
+                          count={
+                            <>
+                              {formatPrice(favoriteVisible.length)}{' '}
+                              {plural(
+                                favoriteVisible.length,
+                                'предмет',
+                                'предмета',
+                                'предметов',
+                              )}
+                            </>
+                          }
+                        />
                         {favoriteVisible.map((item) => (
-                          <Tile
+                          <BItemRow
                             key={item.id}
                             item={item}
+                            metaText={tileMeta(item)}
+                            showGrade={item.top === 'equipment'}
                             entry={store.priceOf(item.id)}
                             buyEntry={store.buyPriceOf(item.id)}
                             stale={staleOf(item.id, store.historyOf, now)}
@@ -5643,83 +6002,41 @@ function MarketBody({ data }: { data: MarketData }) {
                           />
                         ))}
                       </div>
-                    </section>
-                  )}
-                  {(() => {
-                    // Ресурсы, заточки и алхимию делим по подкатегориям
-                    // (уровень / Grade / Tier), остальное — по грейду.
-                    const subKey = categoryInfo.top
-                      ? categoryInfo.group
-                        ? `${categoryInfo.top}/${categoryInfo.group}`
-                        : (Object.keys(SUB_ORDERS).find((key) =>
-                            key.startsWith(`${categoryInfo.top}/`),
-                          ) ?? '')
-                      : ''
-                    const subOrder =
-                      !categoryInfo.sub && subKey ? SUB_ORDERS[subKey] ?? [] : []
-                    const sections = subOrder.length
-                      ? subOrder
-                          .map((sub) => ({
-                            key: sub,
-                            label: sub,
-                            items: rest.filter((item) => item.sub === sub),
-                          }))
-                          .filter((section) => section.items.length)
-                      : categoryInfo.sub
-                        ? [{ key: 'all', label: '', items: rest }]
-                        : GRADE_ORDER.map((grade) => ({
-                            key: grade,
-                            label: gradeLabel(grade),
-                            items: rest.filter((item) => itemGrade(item) === grade),
-                          })).filter((section) => section.items.length)
-                    return sections.map((section) => (
-                      <section className="mk-grade-section" key={section.key}>
-                        {section.label && (
-                          <div className="mk-grade-head">
-                            <h2>{section.label}</h2>
-                            <span>
-                              {formatPrice(section.items.length)}{' '}
-                              {plural(
-                                section.items.length,
-                                'предмет',
-                                'предмета',
-                                'предметов',
-                              )}
-                            </span>
+                    )}
+                    {isResources
+                      ? sections.length > 0 && (
+                          <div className="mk-vb-res-stack">
+                            {sections.map((section) => (
+                              <BSectionCard
+                                key={section.key}
+                                title={section.label}
+                                subtitle={section.subtitle}
+                                items={section.items}
+                                columns={resCols}
+                                {...tileProps}
+                              />
+                            ))}
+                          </div>
+                        )
+                      : sections.length > 0 && (
+                          <div className="mk-vb-cards">
+                            {sections.map((section) => (
+                              <BSectionCard
+                                key={section.key}
+                                title={section.label}
+                                subtitle={section.subtitle}
+                                items={section.items}
+                                allItems={fullByKey?.get(section.key)?.items}
+                                columns={1}
+                                {...tileProps}
+                              />
+                            ))}
                           </div>
                         )}
-                        <div
-                          className={`mk-tile-grid${
-                            section.items.length === 1
-                              ? ' mk-one'
-                              : section.items.length === 2
-                                ? ' mk-two'
-                                : ''
-                          }`}
-                        >
-                          {section.items.map((item) => (
-                            <Tile
-                              key={item.id}
-                              item={item}
-                              entry={store.priceOf(item.id)}
-                              buyEntry={store.buyPriceOf(item.id)}
-                              stale={staleOf(item.id, store.historyOf, now)}
-                              buyStale={staleOf(item.id, store.buyHistoryOf, now)}
-                              active={store.favorites.has(item.id)}
-                              onOpen={openItem}
-                              onToggle={toggleFavorite}
-                              onSave={savePrice}
-                              notify={notify}
-                            />
-                          ))}
-                        </div>
-                      </section>
-                    ))
-                  })()}
-                </>
-              )
-            })()
-          )}
+                  </>
+                )
+              })()
+            )}
 
           <div className="mk-foot">
             <span>
@@ -5747,25 +6064,28 @@ function MarketBody({ data }: { data: MarketData }) {
                       )}`
                     : 'Ничего не найдено'
                   : display.rows.length
-                    ? `Показано ${formatPrice(display.visible.length)} из ${formatPrice(
-                        display.rows.length,
-                      )}`
+                    ? `Показано ${formatPrice(
+                        resourcesMode && display.mode === 'tiles'
+                          ? display.rows.length
+                          : display.visible.length,
+                      )} из ${formatPrice(display.rows.length)}`
                     : 'Ничего не найдено'}
             </span>
-            {(display.mode === 'weapons'
-              ? display.groups.length > display.visible.length
-              : display.mode !== 'sets' &&
-                display.rows.length > display.visible.length) && (
-              <button
-                className="mk-more"
-                type="button"
-                onClick={() =>
-                  setFilters((prev) => ({ ...prev, limit: prev.limit + PAGE }))
-                }
-              >
-                Показать ещё
-              </button>
-            )}
+            {!resourcesMode &&
+              (display.mode === 'weapons'
+                ? display.groups.length > display.visible.length
+                : display.mode !== 'sets' &&
+                  display.rows.length > display.visible.length) && (
+                <button
+                  className="mk-more"
+                  type="button"
+                  onClick={() =>
+                    setFilters((prev) => ({ ...prev, limit: prev.limit + PAGE }))
+                  }
+                >
+                  Показать ещё
+                </button>
+              )}
           </div>
 
           </div>
