@@ -82,6 +82,10 @@ const FILTERS: { key: DealFilter; label: string }[] = [
   { key: 'flip', label: 'Флип' },
 ]
 
+const CHART_PERIODS = [7, 30, 90] as const
+
+const QTY_OPTIONS = [1, 2, 3, 4, 5, 10, 20, 50] as const
+
 const TYPE_LABEL: Record<DealType, string> = {
   craft: 'Крафт',
   process: 'Переработка',
@@ -121,16 +125,50 @@ function Stat({
   )
 }
 
+function IconChevron() {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m4 2.5 3.5 3.5L4 9.5" />
+    </svg>
+  )
+}
+
+/** Все ключи раскрываемых веток внутри вложенного пути крафта. */
+function craftPathKeys(craft: EffectiveCraft, pathKey: string): string[] {
+  const keys: string[] = []
+  craft.ingredients.forEach((ingredient, index) => {
+    if (ingredient.mode !== 'craft' || !ingredient.craft) return
+    const childKey = `${pathKey}/${index}`
+    keys.push(childKey)
+    keys.push(...craftPathKeys(ingredient.craft, childKey))
+  })
+  return keys
+}
+
 /** Вложенный путь крафта ингредиента: что купить, а что скрафтить. */
 function CraftPath({
   craft,
   factor,
   depth,
+  pathKey,
+  collapsed,
+  onToggle,
 }: {
   craft: EffectiveCraft
   /** Множитель состава: сколько единиц ингредиента нужно и сколько попыток. */
   factor: number
   depth: number
+  pathKey: string
+  collapsed: Set<string>
+  onToggle: (key: string) => void
 }) {
   return (
     <>
@@ -141,25 +179,48 @@ function CraftPath({
           ? (factor * ingredient.amount) / ingredient.craft.amount / ingredient.craft.chance
           : 0
         const mode = ingredient.mode
+        const childKey = `${pathKey}/${index}`
+        const hasKids = mode === 'craft' && Boolean(ingredient.craft)
+        const isOpen = hasKids && !collapsed.has(childKey)
         return (
           <Fragment key={`${ingredient.id ?? ingredient.name}:${depth}:${index}`}>
             <div
-              className="an-craft-row"
-              style={{ paddingLeft: `${10 + depth * 14}px` }}
+              className={`an-craft-row${hasKids ? ' has-kids' : ''}${isOpen ? ' is-open' : ''}`}
+              style={{ paddingLeft: `${4 + depth * 14}px` }}
               title={`${ingredient.name}: ${formatPrice(ingredient.unitPrice)} за шт.${
                 mode === 'craft' && ingredient.marketPrice != null
                   ? ` · на рынке ${formatPrice(ingredient.marketPrice)}`
                   : ''
               }`}
             >
+              {hasKids ? (
+                <button
+                  type="button"
+                  className="an-craft-toggle"
+                  aria-label={isOpen ? 'Свернуть ветку крафта' : 'Развернуть ветку крафта'}
+                  aria-expanded={isOpen}
+                  onClick={() => onToggle(childKey)}
+                >
+                  <IconChevron />
+                </button>
+              ) : (
+                <span className="an-craft-toggle is-blank" aria-hidden="true" />
+              )}
               <MarketIcon item={null} icon={ingredient.icon} name={ingredient.name} />
               <span className="an-craft-name">{ingredient.name}</span>
               <span className={`an-ing-mode is-${mode}`}>{MODE_LABEL[mode]}</span>
               <span className="an-craft-amount">×{formatQty(amount)}</span>
               <span className="an-craft-sum">{formatMoney(sum)}</span>
             </div>
-            {mode === 'craft' && ingredient.craft && (
-              <CraftPath craft={ingredient.craft} factor={nextFactor} depth={depth + 1} />
+            {hasKids && isOpen && ingredient.craft && (
+              <CraftPath
+                craft={ingredient.craft}
+                factor={nextFactor}
+                depth={depth + 1}
+                pathKey={childKey}
+                collapsed={collapsed}
+                onToggle={onToggle}
+              />
             )}
           </Fragment>
         )
@@ -228,9 +289,10 @@ export function MarketDealsView({
     return match?.key ?? null
   })
   const [qty, setQty] = useState(1)
-  const [chartPeriod, setChartPeriod] = useState<30 | 90>(30)
+  const [chartPeriod, setChartPeriod] = useState<(typeof CHART_PERIODS)[number]>(30)
   const [planned, setPlanned] = useState<Set<string>>(readPlan)
   const [variantKey, setVariantKey] = useState<string | null>(null)
+  const [collapsedPaths, setCollapsedPaths] = useState<Set<string>>(new Set())
   const focusRef = useRef<DealFocus | null>(focus)
 
   // Рецепты-предметы, которые умеет открывать мастерская («Крафт»).
@@ -339,7 +401,17 @@ export function MarketDealsView({
     setQty(1)
     setChartPeriod(30)
     setVariantKey(null)
+    setCollapsedPaths(new Set())
   }, [current?.key])
+
+  const togglePath = (key: string) => {
+    setCollapsedPaths((previous) => {
+      const next = new Set(previous)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
 
   const togglePlan = () => {
     if (!current) return
@@ -453,6 +525,19 @@ export function MarketDealsView({
     return rows.sort((a, b) => b.sum - a.sum)
   })()
   const topExpense = expenseRows[0] ?? null
+  const craftRows = expenseRows.flatMap((row) =>
+    row.priceMode === 'craft' && row.craft ? [{ key: row.key, craft: row.craft }] : [],
+  )
+  const hasCraftPaths = craftRows.length > 0
+  const collapseAllPaths = () => {
+    const next = new Set<string>()
+    for (const row of craftRows) {
+      next.add(row.key)
+      for (const key of craftPathKeys(row.craft, row.key)) next.add(key)
+    }
+    setCollapsedPaths(next)
+  }
+  const expandAllPaths = () => setCollapsedPaths(new Set())
 
   const optionFirst = costTotal
   const optionSecond = valueTotal
@@ -637,9 +722,13 @@ export function MarketDealsView({
                     )}
                   </div>
                   <div className="an-qty an-detail-qty">
-                    <span className="an-qty-label">{isFlip ? 'Лотов' : 'Партий'}</span>
-                    <div className="an-qty-btns" role="group" aria-label="Количество партий">
-                      {[1, 2, 3, 5].map((value) => (
+                    <span className="an-qty-label">{isFlip ? 'Лоты' : 'Партии'}</span>
+                    <div
+                      className="an-qty-btns"
+                      role="group"
+                      aria-label={isFlip ? 'Количество лотов' : 'Количество партий'}
+                    >
+                      {QTY_OPTIONS.map((value) => (
                         <button
                           key={value}
                           type="button"
@@ -689,7 +778,10 @@ export function MarketDealsView({
                             role="tab"
                             aria-selected={on}
                             className={`an-recipe-opt${on ? ' on' : ''}`}
-                            onClick={() => setVariantKey(variant.key)}
+                            onClick={() => {
+                              setVariantKey(variant.key)
+                              setCollapsedPaths(new Set())
+                            }}
                           >
                             <span className="an-recipe-opt-top">
                               <b>{variant.recipe.name}</b>
@@ -868,7 +960,7 @@ export function MarketDealsView({
                     )}
                   </section>
 
-                  <section className="an-subpanel">
+                  <section className="an-subpanel an-decision">
                     <h3>Что выгоднее</h3>
                     <div className={`an-vs-option${firstIsBest ? ' best' : ''}`}>
                       <div className="an-vs-top">
@@ -909,181 +1001,213 @@ export function MarketDealsView({
                         ))}
                       </ul>
                     </div>
-                  </section>
-                </div>
 
-                <div className="an-detail-cols">
-                  <section className="an-subpanel an-chart-panel">
-                    <div className="an-chart-tools">
-                      <h3 style={{ margin: 0 }}>Цена за 90 дней</h3>
-                      <span className="spacer" />
-                      <div className="seg seg-sm">
-                        <button
-                          type="button"
-                          className={chartPeriod === 30 ? 'on' : ''}
-                          onClick={() => setChartPeriod(30)}
-                        >
-                          30д
-                        </button>
-                        <button
-                          type="button"
-                          className={chartPeriod === 90 ? 'on' : ''}
-                          onClick={() => setChartPeriod(90)}
-                        >
-                          90д
-                        </button>
+                    {isFlip ? (
+                      <div className="an-decision-block an-why">
+                        <h3>Почему это работает</h3>
+                        <ul>
+                          {whyList(d, qty).map((row) => (
+                            <li key={row} dangerouslySetInnerHTML={{ __html: row }} />
+                          ))}
+                        </ul>
                       </div>
-                    </div>
-                    <div className="an-chart-legend">
-                      <span>
-                        <i style={{ background: 'var(--accent)' }} />
-                        продажа
-                      </span>
-                      {current.buy != null && (
-                        <span>
-                          <i style={{ background: 'var(--an-blue)' }} />
-                          закупка {formatMoney(current.buy)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="an-chart-scroll">
-                      <LineChart
-                        series={[
-                          {
-                            key: 'sale',
-                            color: 'var(--accent)',
-                            values: current.history,
-                          },
-                          ...(current.buy != null
-                            ? [
-                                {
-                                  key: 'buy',
-                                  color: 'var(--an-blue)',
-                                  values: current.history.map(() => current.buy),
-                                  opacity: 0.7,
-                                },
-                              ]
-                            : []),
-                        ]}
-                        labels={analytics.labels}
-                        period={chartPeriod}
-                        height={190}
-                        width={620}
-                        ariaLabel={`Цена ${current.name} за 90 дней`}
-                      />
-                    </div>
-                  </section>
-
-                  {isFlip ? (
-                    <section className="an-subpanel an-why">
-                      <h3>Почему это работает</h3>
-                      <ul>
-                        {whyList(d, qty).map((row) => (
-                          <li key={row} dangerouslySetInnerHTML={{ __html: row }} />
-                        ))}
-                      </ul>
-                    </section>
-                  ) : (
-                    <section className="an-subpanel an-ings">
-                      <h3>
-                        Состав <span className="count">{expenseRows.length}</span>
-                        <span className="spacer" />
-                        <span
-                          className="an-mut"
-                          style={{
-                            textTransform: 'none',
-                            letterSpacing: 0,
-                            fontSize: 8,
-                          }}
-                        >
-                          доля в себестоимости
-                        </span>
-                      </h3>
-                      <div className="an-ings-scroll">
-                        <div className="an-ing-head">
-                          <span>Ингредиент</span>
-                          <span>Кол-во</span>
-                          <span>Цена</span>
-                          <span>Сумма</span>
-                          <span>Доля</span>
-                        </div>
-                        {expenseRows.map((row) => {
-                          const mode =
-                            row.kind === 'material' && row.priceMode
-                              ? row.priceMode
-                              : null
-                          const nested =
-                            row.priceMode === 'craft' && row.craft ? row.craft : null
-                          const attempts = nested
-                            ? row.amount / (nested.amount * nested.chance)
-                            : 0
-                          return (
-                            <Fragment key={row.key}>
-                              <div className="an-ing-row">
-                                <span className="an-ing-name">
-                                  <MarketIcon item={null} icon={row.icon} name={row.name} />
-                                  <span className="an-ing-label">{row.name}</span>
-                                  {mode && (
-                                    <span
-                                      className={`an-ing-mode is-${mode}`}
-                                      title={
-                                        row.priceMode === 'craft'
-                                          ? `Дешевле скрафтить${
-                                              row.marketPrice != null
-                                                ? `: на рынке ${formatPrice(row.marketPrice)}`
-                                                : ''
-                                            }${
-                                              row.craftPrice != null
-                                                ? ` · крафт ${formatPrice(row.craftPrice)}`
-                                                : ''
-                                            }`
-                                          : `Дешевле купить${
-                                              row.craftPrice != null
-                                                ? ` · крафт ${formatPrice(row.craftPrice)}`
-                                                : ''
-                                            }`
-                                      }
-                                    >
-                                      {MODE_LABEL[mode]}
-                                    </span>
-                                  )}
-                                </span>
-                                <span className="qty">×{formatQty(row.amount)}</span>
-                                <span className="sum">{formatPrice(row.price)}</span>
-                                <span className="sum">{formatMoney(row.sum)}</span>
-                                <span className="share">
-                                  <span className="track">
-                                    <i style={{ width: `${Math.max(2, row.share * 100)}%` }} />
+                    ) : (
+                      <div className="an-decision-block an-ings">
+                        <h3>
+                          Состав <span className="count">{expenseRows.length}</span>
+                          {hasCraftPaths && (
+                            <span className="an-ings-tools">
+                              <button type="button" onClick={collapseAllPaths}>
+                                Свернуть
+                              </button>
+                              <button type="button" onClick={expandAllPaths}>
+                                Развернуть
+                              </button>
+                            </span>
+                          )}
+                          <span className="spacer" />
+                          <span
+                            className="an-mut"
+                            style={{
+                              textTransform: 'none',
+                              letterSpacing: 0,
+                              fontSize: 8,
+                            }}
+                          >
+                            доля в себестоимости
+                          </span>
+                        </h3>
+                        <div className="an-ings-scroll">
+                          <div className="an-ing-head">
+                            <span>Ингредиент</span>
+                            <span>Кол-во</span>
+                            <span>Цена</span>
+                            <span>Сумма</span>
+                            <span>Доля</span>
+                          </div>
+                          {expenseRows.map((row) => {
+                            const mode =
+                              row.kind === 'material' && row.priceMode
+                                ? row.priceMode
+                                : null
+                            const nested =
+                              row.priceMode === 'craft' && row.craft ? row.craft : null
+                            const attempts = nested
+                              ? row.amount / (nested.amount * nested.chance)
+                              : 0
+                            const pathOpen = !collapsedPaths.has(row.key)
+                            return (
+                              <Fragment key={row.key}>
+                                <div className="an-ing-row">
+                                  <span className="an-ing-name">
+                                    <MarketIcon item={null} icon={row.icon} name={row.name} />
+                                    <span className="an-ing-label">{row.name}</span>
+                                    {mode && (
+                                      <span
+                                        className={`an-ing-mode is-${mode}`}
+                                        title={
+                                          row.priceMode === 'craft'
+                                            ? `Дешевле скрафтить${
+                                                row.marketPrice != null
+                                                  ? `: на рынке ${formatPrice(row.marketPrice)}`
+                                                  : ''
+                                              }${
+                                                row.craftPrice != null
+                                                  ? ` · крафт ${formatPrice(row.craftPrice)}`
+                                                  : ''
+                                              }`
+                                            : `Дешевле купить${
+                                                row.craftPrice != null
+                                                  ? ` · крафт ${formatPrice(row.craftPrice)}`
+                                                  : ''
+                                              }`
+                                        }
+                                      >
+                                        {MODE_LABEL[mode]}
+                                      </span>
+                                    )}
                                   </span>
-                                  <b>{formatPctPlain(row.share, 0)}</b>
-                                </span>
-                              </div>
-                              {nested && (
-                                <div className="an-craft-path">
-                                  <div className="an-craft-caption">
-                                    <span>Крафт «{row.name}»</span>
-                                    <span className="an-mut">
-                                      {formatQty(row.amount)} шт. ·{' '}
-                                      {formatQty(attempts)} попыток
+                                  <span className="qty">×{formatQty(row.amount)}</span>
+                                  <span className="sum">{formatPrice(row.price)}</span>
+                                  <span className="sum">{formatMoney(row.sum)}</span>
+                                  <span className="share">
+                                    <span className="track">
+                                      <i style={{ width: `${Math.max(2, row.share * 100)}%` }} />
                                     </span>
-                                  </div>
-                                  <CraftPath
-                                    craft={nested}
-                                    factor={attempts}
-                                    depth={0}
-                                  />
+                                    <b>{formatPctPlain(row.share, 0)}</b>
+                                  </span>
                                 </div>
-                              )}
-                            </Fragment>
-                          )
-                        })}
-                        {!expenseRows.length && (
-                          <div className="an-empty">Состав не рассчитан</div>
-                        )}
+                                {nested && (
+                                  <div
+                                    className={`an-craft-path${pathOpen ? ' is-open' : ''}`}
+                                  >
+                                    <button
+                                      type="button"
+                                      className="an-craft-caption"
+                                      aria-expanded={pathOpen}
+                                      aria-label={
+                                        pathOpen
+                                          ? `Свернуть путь крафта «${row.name}»`
+                                          : `Развернуть путь крафта «${row.name}»`
+                                      }
+                                      onClick={() => togglePath(row.key)}
+                                    >
+                                      <span className="an-craft-chevron">
+                                        <IconChevron />
+                                      </span>
+                                      <span>Крафт «{row.name}»</span>
+                                      <span className="an-mut">
+                                        {formatQty(row.amount)} шт. ·{' '}
+                                        {formatQty(attempts)} попыток
+                                      </span>
+                                    </button>
+                                    {pathOpen && (
+                                      <CraftPath
+                                        craft={nested}
+                                        factor={attempts}
+                                        depth={0}
+                                        pathKey={row.key}
+                                        collapsed={collapsedPaths}
+                                        onToggle={togglePath}
+                                      />
+                                    )}
+                                  </div>
+                                )}
+                              </Fragment>
+                            )
+                          })}
+                          {!expenseRows.length && (
+                            <div className="an-empty">Состав не рассчитан</div>
+                          )}
+                        </div>
                       </div>
-                    </section>
-                  )}
+                    )}
+                  </section>
                 </div>
+
+                <section className="an-subpanel an-chart-panel an-chart-panel-wide">
+                  <div className="an-chart-tools">
+                    <h3 style={{ margin: 0 }}>
+                      Цена за {chartPeriod} {plural(chartPeriod, 'день', 'дня', 'дней')}
+                    </h3>
+                    <span className="spacer" />
+                    <div className="seg seg-sm">
+                      {CHART_PERIODS.map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          className={chartPeriod === value ? 'on' : ''}
+                          onClick={() => setChartPeriod(value)}
+                        >
+                          {value}д
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="an-chart-legend">
+                    <span>
+                      <i style={{ background: 'var(--accent)' }} />
+                      продажа
+                    </span>
+                    {current.buy != null && (
+                      <span>
+                        <i style={{ background: 'var(--an-blue)' }} />
+                        закупка {formatMoney(current.buy)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="an-chart-scroll">
+                    <LineChart
+                      series={[
+                        {
+                          key: 'sale',
+                          color: 'var(--accent)',
+                          values: current.history,
+                        },
+                        ...(current.buy != null
+                          ? [
+                              {
+                                key: 'buy',
+                                color: 'var(--an-blue)',
+                                values: current.history.map(() => current.buy),
+                                opacity: 0.7,
+                              },
+                            ]
+                          : []),
+                      ]}
+                      labels={analytics.labels}
+                      period={chartPeriod}
+                      height={210}
+                      width={760}
+                      ariaLabel={`Цена ${current.name} за ${chartPeriod} ${plural(
+                        chartPeriod,
+                        'день',
+                        'дня',
+                        'дней',
+                      )}`}
+                    />
+                  </div>
+                </section>
               </div>
             ) : (
               <div className="an-empty an-empty-detail">

@@ -600,7 +600,11 @@ function categorySeries(stats: ItemStats[], key: CategoryKey): History {
   return seriesFor(stats, (item) => categoryOf(item) === key)
 }
 
-/** Серии графика «Динамика рынка»: сверху вниз в легенде и подписях. */
+/*
+ * Цвета серий подобраны по кругу оттенков и не соседствуют друг с другом:
+ * раньше MC почти совпадал с индексом, «Куски» — с индексом, а «Расходники» —
+ * с «Кусками». При включении нескольких линий они читаются раздельно.
+ */
 const DYNAMIC_SERIES: {
   key: ChartKey
   label: string
@@ -610,55 +614,55 @@ const DYNAMIC_SERIES: {
   {
     key: 'mc',
     label: 'MC',
-    color: 'var(--gold-2)',
+    color: '#ff6bd6',
     accept: (item) => item.id === 4037 || item.top === 'donate',
   },
   {
     key: 'resources',
     label: 'Ресурсы',
-    color: 'var(--ok)',
+    color: '#3fcf7a',
     accept: (item) => categoryOf(item) === 'resources',
   },
   {
     key: 'enchant',
     label: 'Заточки',
-    color: '#58c7d6',
+    color: '#35cfe8',
     accept: (item) => item.top === 'enchant' || item.kind === 'enchant',
   },
   {
     key: 'recipes',
     label: 'Рецепты',
-    color: 'var(--an-purple)',
+    color: '#b07cff',
     accept: (item) => item.kind === 'recipe' || item.kind === 'recipe-other',
   },
   {
     key: 'pieces',
     label: 'Куски',
-    color: 'var(--warn)',
+    color: '#8fe04a',
     accept: (item) => item.kind === 'part',
   },
   {
     key: 'consumables',
     label: 'Расходники',
-    color: 'var(--an-orange)',
+    color: '#ff9944',
     accept: (item) => categoryOf(item) === 'consumables',
   },
   {
     key: 'weapons',
     label: 'Оружие',
-    color: 'var(--an-blue)',
+    color: '#6e8bff',
     accept: (item) => item.top === 'equipment' && item.group === 'Оружие',
   },
   {
     key: 'armor',
     label: 'Броня',
-    color: '#9fb0c9',
+    color: '#cfd5e6',
     accept: (item) => item.top === 'equipment' && item.group === 'Броня',
   },
   {
     key: 'jewelry',
     label: 'Бижутерия',
-    color: '#f08bc4',
+    color: '#ff5c5c',
     accept: (item) => item.top === 'equipment' && item.group === 'Бижутерия',
   },
 ]

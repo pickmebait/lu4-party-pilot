@@ -1149,7 +1149,12 @@
 
 .an-view .an-detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 
-.an-view .an-detail-hero { flex: none; text-align: right; margin-left: auto; }
+.an-view .an-detail-hero {
+  flex: none;
+  width: 196px;
+  margin-left: 0;
+  text-align: right;
+}
 
 .an-view .an-detail-hero > span {
   display: block;
@@ -1158,6 +1163,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--dim);
+  white-space: nowrap;
 }
 
 .an-view .an-detail-hero b {
@@ -1167,15 +1173,19 @@
   line-height: 1.15;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .an-view .an-detail-hero .an-hero-margin {
   margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 9.5px;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .an-view .an-detail-head .gold-btn { flex: none; }
@@ -1283,11 +1293,21 @@
   gap: 8px;
 }
 
-.an-view .an-detail-cols {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  gap: 8px;
+.an-view .an-decision {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
+
+.an-view .an-decision-block {
+  min-height: 0;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.an-view .an-decision-block > h3 { margin-bottom: 6px; }
+.an-view .an-decision-block.an-ings { display: flex; flex-direction: column; }
 
 .an-view .an-subpanel {
   min-width: 0;
@@ -1553,7 +1573,22 @@
   flex: none;
 }
 
+.an-view .an-detail-qty {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 172px;
+}
+
 .an-view .an-qty-label { font-size: 8.5px; color: var(--dim); }
+.an-view .an-detail-qty .an-qty-label {
+  display: block;
+  padding-left: 1px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--muted);
+}
 .an-view .an-qty-btns { display: flex; gap: 3px; }
 
 .an-view .an-qty-btns button {
@@ -1566,6 +1601,22 @@
   color: var(--muted);
   font-size: 8.5px;
   cursor: pointer;
+}
+
+.an-view .an-detail-qty .an-qty-btns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.an-view .an-detail-qty .an-qty-btns button {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .an-view .an-qty-btns button:hover { border-color: var(--line-2); color: var(--text); }
@@ -1601,6 +1652,7 @@
 .an-view .an-chart-legend span { display: inline-flex; align-items: center; gap: 4px; }
 .an-view .an-chart-legend i { width: 6px; height: 6px; border-radius: 50%; }
 .an-view .an-chart-panel .an-chart-scroll { min-height: 128px; }
+.an-view .an-chart-panel-wide { width: 100%; }
 
 .an-view .an-ings { display: flex; flex-direction: column; min-height: 0; }
 .an-view .an-ings-scroll { flex: 1; min-height: 0; overflow: auto; max-height: 320px; }
@@ -1685,12 +1737,39 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 1px 4px 3px 22px;
+  width: 100%;
+  padding: 1px 4px 3px 4px;
+  border: 0;
+  background: none;
   color: var(--dim);
+  font-family: inherit;
   font-size: 8px;
   font-weight: 600;
-  letter-spacing: .05em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+.an-view .an-craft-caption:hover { color: var(--muted); }
+
+.an-view .an-craft-chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  color: inherit;
+}
+
+.an-view .an-craft-chevron svg {
+  width: 9px;
+  height: 9px;
+  transition: transform 0.15s ease;
+}
+
+.an-view .an-craft-path.is-open .an-craft-caption .an-craft-chevron svg {
+  transform: rotate(90deg);
 }
 
 .an-view .an-craft-caption .an-mut {
@@ -1702,15 +1781,69 @@
   white-space: nowrap;
 }
 
+.an-view .an-ings-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 3px;
+}
+
+.an-view .an-ings-tools button {
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.an-view .an-ings-tools button:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
 .an-view .an-craft-row {
   display: grid;
-  grid-template-columns: 17px minmax(0, 1fr) auto auto 68px;
+  grid-template-columns: 12px 17px minmax(0, 1fr) auto auto 68px;
   align-items: center;
   gap: 5px;
   min-height: 24px;
   padding-right: 4px;
   font-size: 9px;
 }
+
+.an-view .an-craft-toggle {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--muted-dim);
+  cursor: pointer;
+}
+
+.an-view .an-craft-toggle:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+}
+
+.an-view .an-craft-toggle svg {
+  width: 9px;
+  height: 9px;
+  transition: transform 0.15s ease;
+}
+
+.an-view .an-craft-row.is-open > .an-craft-toggle svg { transform: rotate(90deg); }
+.an-view .an-craft-toggle.is-blank { visibility: hidden; }
 
 .an-view .an-craft-row .ico { width: 17px; height: 17px; border-radius: 4px; }
 .an-view .an-craft-name {
@@ -1838,8 +1971,7 @@
   .an-view .an-kpis-6,
   .an-view .an-kpis-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .an-view .an-kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .an-view .an-detail-grid,
-  .an-view .an-detail-cols { grid-template-columns: minmax(0, 1fr); }
+  .an-view .an-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .an-view .an-detail-head { flex-wrap: wrap; }
   .an-view .an-detail-head .an-qty { margin-left: auto; }
   .an-view .an-detail-hero {
@@ -1894,7 +2026,9 @@
   .an-view .an-heat-body { overflow-x: auto; }
   .an-view .an-heat-row { min-width: 460px; }
   .an-view .an-ing-head,
-  .an-view .an-ing-row { min-width: 430px; }
+  .an-view .an-ing-row,
+  .an-view .an-craft-caption,
+  .an-view .an-craft-row { min-width: 430px; }
   .an-view .an-ings-scroll { overflow-x: auto; }
 
   .an-view .an-b-list { min-height: 300px; max-height: 360px; }

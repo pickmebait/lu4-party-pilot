@@ -130,16 +130,7 @@ export function MarketAnalyticsView({
   const [period, setPeriod] = useState<(typeof PERIODS)[number]['key']>(30)
   const [mode, setMode] = useState<'chart' | 'table'>('chart')
   const [visible, setVisible] = useState<Set<string>>(
-    () =>
-      new Set([
-        'index',
-        'mc',
-        'resources',
-        'enchant',
-        'recipes',
-        'pieces',
-        'consumables',
-      ]),
+    () => new Set(['index', 'mc', 'resources', 'enchant']),
   )
   const [trendFilter, setTrendFilter] = useState<TrendFilter>('all')
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -175,7 +166,7 @@ export function MarketAnalyticsView({
     {
       key: 'index',
       label: 'Индекс',
-      color: 'var(--accent)',
+      color: '#f4c84a',
       values: analytics.index,
       opacity: 1,
     },
