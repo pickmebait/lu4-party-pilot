@@ -5,16 +5,102 @@
   "masterHash": "8a36a3c79fcc22ddc0e3552f3d1db7d88760e3b6d03f1d9c279af85109c0cfd5",
   "tokens": [],
   "db": {
-    "version": 1,
-    "updatedAt": "2026-12-18T06:48:14.494Z",
-    "updatedBy": "",
-    "chars": [],
+    "version": 16,
+    "updatedAt": "2026-12-18T12:58:57.340Z",
+    "updatedBy": "Мастер",
+    "chars": [
+      {
+        "id": "cmxszvg8q1mnh3f",
+        "name": "fsf",
+        "cls": "Treasure Hunter",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-18T12:58:54.074Z"
+      }
+    ],
     "warehouse": {
       "stacks": [],
       "log": []
     },
     "goals": [],
     "sets": [],
-    "customNames": {}
+    "customNames": {},
+    "schedule": {
+      "prime": {},
+      "primeTheme": {},
+      "offs": [],
+      "checklist": []
+    },
+    "history": [],
+    "raids": {
+      "kills": {},
+      "accounts": {},
+      "favorites": [],
+      "queueHidden": []
+    },
+    "market": {
+      "prices": {},
+      "favorites": []
+    }
   }
 }
