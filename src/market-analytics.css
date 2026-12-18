@@ -1537,28 +1537,15 @@
 .an-view .an-vs-track i { display: block; height: 100%; border-radius: 3px; background: var(--blue); }
 .an-view .an-vs-option.best .an-vs-track i { background: var(--green); }
 
-.an-view .an-vs-delta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 9px;
-  color: var(--muted);
-}
-
-.an-view .an-vs-delta b { margin-left: auto; font-size: 11px; font-weight: 700; white-space: nowrap; }
-
 .an-view .an-qty {
   display: flex;
   align-items: center;
   gap: 5px;
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
+  flex: none;
 }
 
 .an-view .an-qty-label { font-size: 8.5px; color: var(--dim); }
-.an-view .an-qty-btns { display: flex; gap: 3px; margin-left: auto; }
+.an-view .an-qty-btns { display: flex; gap: 3px; }
 
 .an-view .an-qty-btns button {
   min-width: 24px;
@@ -1579,12 +1566,11 @@
   color: var(--gold-2);
 }
 
-.an-view .an-qty-total {
-  min-width: 92px;
-  text-align: right;
-  font-size: 9.5px;
-  font-weight: 600;
-  white-space: nowrap;
+.an-view .an-econ-profit > b { display: inline-flex; align-items: baseline; gap: 4px; }
+.an-view .an-econ-units {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 500;
 }
 
 .an-view .an-chart-tools {
@@ -1608,7 +1594,7 @@
 .an-view .an-chart-panel .an-chart-scroll { min-height: 128px; }
 
 .an-view .an-ings { display: flex; flex-direction: column; min-height: 0; }
-.an-view .an-ings-scroll { flex: 1; min-height: 0; overflow: auto; max-height: 218px; }
+.an-view .an-ings-scroll { flex: 1; min-height: 0; overflow: auto; max-height: 320px; }
 
 .an-view .an-ing-head,
 .an-view .an-ing-row {
@@ -1645,10 +1631,98 @@
 .an-view .an-ing-row:last-child { border-bottom: 0; }
 .an-view .an-ing-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .an-view .an-ing-name .ico { width: 21px; height: 21px; border-radius: 5px; }
-.an-view .an-ing-name > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.an-view .an-ing-name > .an-ing-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .an-view .an-ing-row .qty { text-align: right; color: var(--muted); font-size: 9px; }
 .an-view .an-ing-row .sum { text-align: right; font-weight: 600; white-space: nowrap; }
 .an-view .an-ing-row .share { display: flex; align-items: center; gap: 4px; }
+
+.an-view .an-ing-mode {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font: 600 7px/1.3 var(--mono);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.an-view .an-ing-mode.is-buy {
+  border-color: rgba(157, 183, 216, .38);
+  color: #9db7d8;
+}
+
+.an-view .an-ing-mode.is-craft {
+  border-color: var(--gold-line);
+  background: var(--gold-deep);
+  color: var(--gold-2);
+}
+
+.an-view .an-ing-mode.is-adena {
+  border-color: rgba(230, 161, 90, .4);
+  color: var(--an-orange);
+}
+
+.an-view .an-craft-path {
+  margin: 0 0 3px;
+  padding: 3px 0 4px;
+  border-bottom: 1px solid var(--an-line-soft);
+  background: rgba(255, 255, 255, .014);
+}
+
+.an-view .an-craft-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 4px 3px 22px;
+  color: var(--dim);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.an-view .an-craft-caption .an-mut {
+  margin-left: auto;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.an-view .an-craft-row {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) auto auto 68px;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding-right: 4px;
+  font-size: 9px;
+}
+
+.an-view .an-craft-row .ico { width: 17px; height: 17px; border-radius: 4px; }
+.an-view .an-craft-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.an-view .an-craft-amount {
+  text-align: right;
+  color: var(--muted);
+  font: 500 8.5px/1 var(--mono);
+  white-space: nowrap;
+}
+.an-view .an-craft-sum {
+  text-align: right;
+  color: var(--text);
+  font: 600 9px/1 var(--mono);
+  white-space: nowrap;
+}
 
 .an-view .an-ing-row .share .track {
   flex: 1;
@@ -1702,22 +1776,6 @@
 }
 
 .an-view .an-why li b { color: var(--text); font-weight: 600; }
-
-.an-view .an-detail-note {
-  display: flex;
-  gap: 6px;
-  font-size: 8.5px;
-  line-height: 1.45;
-  color: var(--dim);
-}
-
-.an-view .an-detail-note svg { flex: none; width: 12px; height: 12px; margin-top: 1px; }
-
-.an-view .an-detail-foot {
-  margin-top: auto;
-  padding-top: 2px;
-  font-size: 8px;
-}
 
 .an-view .an-empty-detail {
   display: grid;
@@ -1773,6 +1831,7 @@
   .an-view .an-detail-grid,
   .an-view .an-detail-cols { grid-template-columns: minmax(0, 1fr); }
   .an-view .an-detail-head { flex-wrap: wrap; }
+  .an-view .an-detail-head .an-qty { margin-left: auto; }
   .an-view .an-detail-hero {
     width: 100%;
     margin-left: 0;
@@ -1831,7 +1890,6 @@
   .an-view .an-b-detail { min-height: 0; }
   .an-view .an-detail { padding: 10px; }
   .an-view .an-detail-title h1 { font-size: 17px; }
-  .an-view .an-qty-total { min-width: 78px; font-size: 9px; }
   .an-view .an-recipes-hint { display: none; }
   .an-view .an-recipes { grid-template-columns: minmax(0, 1fr); }
   .an-view .an-econ-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,5 +1,6 @@
 import {
   Fragment,
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -19,7 +20,7 @@ import {
   TOP_ICONS,
   TOP_NAMES,
   assetUrl,
-  createEffectivePriceResolver,
+  createEffectivePriceDetails,
   displayName,
   formatAge,
   formatDate,
@@ -49,6 +50,8 @@ import {
   staleOf,
   tileMeta,
   useMarketStore,
+  type EffectiveCraft,
+  type EffectiveCraftIngredient,
   type FreshKey,
   type MarketData,
   type MarketItem,
@@ -64,6 +67,7 @@ import { plural } from '@/lib/util'
 import { MarketAnalyticsView } from './MarketAnalytics'
 import { MarketCraftView, type CraftFocus } from './MarketCraft'
 import { MarketDealsView } from './MarketDeals'
+import { IconAnvil } from './MarketWidgets'
 import { SegPill } from './SegPill'
 import { SyncMessage } from './SyncMessage'
 
@@ -1171,12 +1175,83 @@ type TileSection = {
   items: MarketItem[]
 }
 
+/** Группы «Расходников», которые показываем секциями, как «Ресурсы». */
+const SECTIONED_CONSUMABLE_GROUPS = new Set([
+  'Банки',
+  'Свитки',
+  'Краски',
+  'Ключи',
+  'Life Stone',
+  'Soul Crystal',
+  'Другое',
+])
+
+/** Порядок грейдов в секциях «Крафта»; всё незнакомое уходит в хвост. */
+const CRAFT_GRADE_ORDER = ['A', 'B', 'C', 'D', 'NG']
+
 /**
- * Группирует строки плиточных разделов в секции: уровни ресурсов,
- * подкатегории (Grade / Tier), выбранную подкатегорию или грейды.
+ * Разделы, которые раскладываются в секционные карточки, как «Ресурсы»:
+ * все строки без пагинации, карточка на уровень/подкатегорию/группу.
+ * Соски, стрелы, заточки и экипировка остаются в прежнем режиме.
  */
-function collectTileSections(rows: MarketItem[], info: CategoryInfo): TileSection[] {
+function isSectionedCategory(info: CategoryInfo): boolean {
+  if (info.favorites || !info.top) return false
+  if (info.top === 'resources' || info.top === 'alchemy' || info.top === 'skills' || info.top === 'craft') {
+    return true
+  }
+  return (
+    info.top === 'consumable' &&
+    info.group != null &&
+    SECTIONED_CONSUMABLE_GROUPS.has(info.group)
+  )
+}
+
+/**
+ * Раскладывает строки по значениям ключа в заданном порядке. Незнакомые
+ * значения (в том числе пустые) не теряются — уходят в хвост отдельной секцией.
+ */
+function groupRowsByOrder(
+  rows: MarketItem[],
+  order: string[],
+  valueOf: (item: MarketItem) => string | null,
+  unknownKey: string,
+  labelOf: (key: string) => string,
+): { key: string; label: string; items: MarketItem[] }[] {
+  const buckets = new Map<string, MarketItem[]>()
+  for (const item of rows) {
+    const key = valueOf(item) ?? unknownKey
+    const bucket = buckets.get(key)
+    if (bucket) bucket.push(item)
+    else buckets.set(key, [item])
+  }
+  const result: { key: string; label: string; items: MarketItem[] }[] = []
+  const emitted = new Set<string>()
+  for (const key of order) {
+    const items = buckets.get(key)
+    if (!items?.length) continue
+    result.push({ key, label: labelOf(key), items })
+    emitted.add(key)
+  }
+  for (const [key, items] of buckets) {
+    if (emitted.has(key) || !items.length) continue
+    result.push({ key, label: labelOf(key), items })
+  }
+  return result
+}
+
+/**
+ * Группирует строки плиточных разделов в секции: уровни ресурсов и крафта,
+ * подкатегории (Tier), группы расходников и умений, выбранную подкатегорию
+ * или грейды экипировки.
+ */
+function collectTileSections(
+  rows: MarketItem[],
+  info: CategoryInfo,
+  byId: Map<number, MarketItem>,
+): TileSection[] {
   const sections: TileSection[] = []
+  if (!rows.length) return sections
+
   if (info.top === 'resources') {
     if (info.sub) {
       sections.push({
@@ -1212,7 +1287,155 @@ function collectTileSections(rows: MarketItem[], info: CategoryInfo): TileSectio
     }
     return sections
   }
-  // Заточки, алхимию и т.п. делим по подкатегориям (Grade / Tier), остальное — по грейду.
+
+  if (info.top === 'consumable') {
+    if (info.group) {
+      sections.push({
+        key: 'all',
+        label: info.label,
+        subtitle: info.sub ? info.group : undefined,
+        items: rows,
+      })
+      return sections
+    }
+    // Верх «Расходников»: одна карточка на группу, в порядке меню.
+    for (const part of groupRowsByOrder(
+      rows,
+      GROUP_ORDER.consumable ?? [],
+      (item) => item.group ?? null,
+      'other',
+      (key) => (key === 'other' ? 'Прочие' : key),
+    )) {
+      sections.push({ key: part.key, label: part.label, items: part.items })
+    }
+    return sections
+  }
+
+  if (info.top === 'alchemy') {
+    if (info.sub) {
+      sections.push({
+        key: 'all',
+        label: info.label,
+        subtitle: info.group ?? undefined,
+        items: rows,
+      })
+      return sections
+    }
+    for (const part of groupRowsByOrder(
+      rows,
+      SUB_ORDERS['alchemy/Алхимия'] ?? [],
+      (item) => item.sub ?? null,
+      'other',
+      (key) => (key === 'other' ? 'Прочие' : key),
+    )) {
+      sections.push({ key: part.key, label: part.label, items: part.items })
+    }
+    return sections
+  }
+
+  if (info.top === 'skills') {
+    if (info.group) {
+      sections.push({
+        key: 'all',
+        label: info.label,
+        subtitle: info.sub ? info.group : undefined,
+        items: rows,
+      })
+      return sections
+    }
+    for (const part of groupRowsByOrder(
+      rows,
+      GROUP_ORDER.skills ?? [],
+      (item) => item.group ?? null,
+      'other',
+      (key) => (key === 'other' ? 'Прочие' : key),
+    )) {
+      sections.push({ key: part.key, label: part.label, items: part.items })
+    }
+    return sections
+  }
+
+  if (info.top === 'craft') {
+    // Грейд крафта — грейд результата (рецепта или куска), как в фильтре.
+    const gradeOf = (item: MarketItem) => craftGradeOf(item, byId)
+    const labelOfGrade = (key: string) =>
+      key === 'other' ? 'Прочие' : gradeLabel(key)
+    if (info.sub) {
+      sections.push({
+        key: 'all',
+        label: info.label,
+        subtitle: info.group ?? undefined,
+        items: rows,
+      })
+      return sections
+    }
+    if (info.group) {
+      for (const part of groupRowsByOrder(
+        rows,
+        CRAFT_GRADE_ORDER,
+        gradeOf,
+        'other',
+        labelOfGrade,
+      )) {
+        sections.push({
+          key: part.key,
+          label: part.label,
+          subtitle: info.group,
+          items: part.items,
+        })
+      }
+      return sections
+    }
+    // Весь «Крафт»: сначала группы (Рецепты, Куски), внутри — грейды.
+    const placedGroups = new Set<string>()
+    for (const group of GROUP_ORDER.craft ?? []) {
+      const groupRows = rows.filter((item) => item.group === group)
+      if (!groupRows.length) continue
+      placedGroups.add(group)
+      for (const part of groupRowsByOrder(
+        groupRows,
+        CRAFT_GRADE_ORDER,
+        gradeOf,
+        'other',
+        labelOfGrade,
+      )) {
+        sections.push({
+          key: `${group}:${part.key}`,
+          label: part.label,
+          subtitle: group,
+          items: part.items,
+        })
+      }
+    }
+    const leftover = rows.filter((item) => !placedGroups.has(item.group ?? ''))
+    if (leftover.length) {
+      for (const part of groupRowsByOrder(
+        leftover,
+        [],
+        (item) => item.group ?? null,
+        'other',
+        (key) => (key === 'other' ? 'Прочие' : key),
+      )) {
+        for (const grade of groupRowsByOrder(
+          part.items,
+          CRAFT_GRADE_ORDER,
+          gradeOf,
+          'other',
+          labelOfGrade,
+        )) {
+          sections.push({
+            key: `other:${part.key}:${grade.key}`,
+            label: grade.label,
+            subtitle: part.label,
+            items: grade.items,
+          })
+        }
+      }
+    }
+    return sections
+  }
+
+  // Заточки и прочие разделы делим по подкатегориям (Grade / Tier) или грейду.
   const subKey = info.top
     ? info.group
       ? `${info.top}/${info.group}`
@@ -1244,7 +1467,7 @@ function collectTileSections(rows: MarketItem[], info: CategoryInfo): TileSectio
  * Карточка подгруппы в стиле B: уровень, грейд или Tier на всю ширину,
  * строки внутри разложены в 3/2/1 колонок.
  */
-function BSectionCard({
+const BSectionCard = memo(function BSectionCard({
   title,
   subtitle,
   items,
@@ -1328,7 +1551,7 @@ function BSectionCard({
       </footer>
     </article>
   )
-}
+})
 
 /** Выравнивает блоки B-карточек в одной строке сетки по высоте. */
 function syncBCardRows(root: HTMLElement): void {
@@ -1996,6 +2219,99 @@ type DossierSection = {
   content: ReactNode
 }
 
+const MODAL_CRAFT_MODE_LABEL: Record<EffectiveCraftIngredient['mode'], string> = {
+  buy: 'купить',
+  craft: 'скрафтить',
+  adena: 'адена',
+}
+
+/** Вложенный состав крафта ингредиента: что в нём купить, а что скрафтить. */
+function ModalCraftRows({
+  craft,
+  factor,
+  depth,
+  targetOf,
+  onOpenItem,
+}: {
+  craft: EffectiveCraft
+  factor: number
+  depth: number
+  targetOf: (ingredient: EffectiveCraftIngredient) => MarketItem | null
+  onOpenItem: (item: MarketItem) => void
+}): ReactNode {
+  return (
+    <>
+      {craft.ingredients.map((ingredient, index) => {
+        const amount = ingredient.amount * factor
+        const sum = ingredient.sum * factor
+        const nextFactor = ingredient.craft
+          ? (factor * ingredient.amount) / ingredient.craft.amount / ingredient.craft.chance
+          : 0
+        const target = targetOf(ingredient)
+        const name = prettyName(ingredient.name)
+        return (
+          <Fragment key={`${ingredient.id ?? ingredient.name}:${depth}:${index}`}>
+            <div
+              className="mk-b-craft-row"
+              style={{ paddingLeft: `${8 + depth * 12}px` }}
+              title={`${name}: ${formatPrice(ingredient.unitPrice)} ₳ за шт.${
+                ingredient.mode === 'craft' && ingredient.marketPrice != null
+                  ? ` · на рынке ${formatPrice(ingredient.marketPrice)} ₳`
+                  : ''
+              }`}
+            >
+              {ingredient.icon ? (
+                <img src={assetUrl(ingredient.icon)} alt="" loading="lazy" />
+              ) : (
+                <span className="mk-b-craft-dot" aria-hidden="true" />
+              )}
+              {target ? (
+                <button
+                  type="button"
+                  className="mk-b-craft-name"
+                  title={`Открыть карточку: ${name}`}
+                  onClick={() => onOpenItem(target)}
+                >
+                  {name}
+                </button>
+              ) : (
+                <span className="mk-b-craft-name">{name}</span>
+              )}
+              <span className={`mk-b-ing-mode is-${ingredient.mode}`}>
+                {MODAL_CRAFT_MODE_LABEL[ingredient.mode]}
+              </span>
+              <span className="mk-b-craft-amount">× {formatPrice(amount)}</span>
+              <span className="mk-b-craft-sum">{formatPrice(sum)}</span>
+            </div>
+            {ingredient.mode === 'craft' && ingredient.craft && (
+              <ModalCraftRows
+                craft={ingredient.craft}
+                factor={nextFactor}
+                depth={depth + 1}
+                targetOf={targetOf}
+                onOpenItem={onOpenItem}
+              />
+            )}
+          </Fragment>
+        )
+      })}
+    </>
+  )
+}
+
+function ModalCraftPath(props: {
+  craft: EffectiveCraft
+  factor: number
+  targetOf: (ingredient: EffectiveCraftIngredient) => MarketItem | null
+  onOpenItem: (item: MarketItem) => void
+}) {
+  return (
+    <div className="mk-b-craft-path">
+      <ModalCraftRows {...props} depth={0} />
+    </div>
+  )
+}
+
 function MarketDetailModal({
   item,
   related,
@@ -2011,6 +2327,7 @@ function MarketDetailModal({
   onToggleFavorite,
   onSavePrice,
   onDeleteEntry,
+  onOpenCraft,
   notify,
 }: {
   item: MarketItem
@@ -2027,6 +2344,7 @@ function MarketDetailModal({
   onToggleFavorite: (item: MarketItem) => void
   onSavePrice: (id: number, raw: string, side: PriceSide) => number | null
   onDeleteEntry: (id: number, entryId: string) => void
+  onOpenCraft: (recipeId: number) => void
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }) {
   const entries = historyOf(item.id)
@@ -2077,9 +2395,18 @@ function MarketDetailModal({
     return itemByName.get(link.name) ?? null
   }
 
+  const craftTargetOf = (ingredient: EffectiveCraftIngredient): MarketItem | null => {
+    if (ingredient.mode === 'adena') return null
+    if (ingredient.id != null) {
+      const byId = itemsById.get(Number(ingredient.id))
+      if (byId) return byId
+    }
+    return itemByName.get(ingredient.name) ?? null
+  }
+
   const effectivePriceOf = useMemo(
     () =>
-      createEffectivePriceResolver(
+      createEffectivePriceDetails(
         itemsById,
         (id) => priceOf(id)?.price ?? null,
         itemByName,
@@ -2426,6 +2753,7 @@ function MarketDetailModal({
         priceMode: adena ? null : effective?.mode ?? null,
         marketPrice: effective?.marketPrice ?? null,
         craftPrice: effective?.craftPrice ?? null,
+        craft: !adena && effective?.mode === 'craft' ? effective.craft : null,
       }
     })
   const hasRecipeIngredient = ingredientRows.some((row) =>
@@ -2471,6 +2799,7 @@ function MarketDetailModal({
         priceMode: null,
         marketPrice: null,
         craftPrice: null,
+        craft: null,
       })
     }
   }
@@ -2497,6 +2826,32 @@ function MarketDetailModal({
     craftCost != null && craftResultValue != null && craftCost > craftResultValue
   const expectedCostOver =
     expectedCost != null && craftResultValue != null && expectedCost > craftResultValue
+
+  // Рецепт, который откроет мастерская по кнопке «В крафт»: для страницы
+  // рецепта — сам рецепт, для предмета — рецепт-предмет, делающий результат
+  // выбранного рецепта, либо встроенный рецепт с синтетическим id -item.id.
+  const craftRecipeId = useMemo(() => {
+    if (item.kind === 'recipe' || item.kind === 'recipe-other') {
+      return selectedRecipe?.result?.id != null ? item.id : null
+    }
+    const resultId = selectedRecipe?.result?.id ?? item.recipe?.result?.id ?? null
+    if (resultId == null) return null
+    let best: { id: number; rate: number } | null = null
+    for (const row of itemsById.values()) {
+      if (row.kind !== 'recipe' && row.kind !== 'recipe-other') continue
+      const recipe = row.recipe
+      if (!recipe?.result || recipe.result.id !== resultId) continue
+      const rate = recipe.successRate ?? 100
+      if (!best || rate > best.rate || (rate === best.rate && row.id < best.id)) {
+        best = { id: row.id, rate }
+      }
+    }
+    if (best) return best.id
+    if (item.recipe?.result?.id === resultId && item.kind !== 'recipe' && item.kind !== 'recipe-other') {
+      return -item.id
+    }
+    return null
+  }, [item.id, item.kind, item.recipe, itemsById, selectedRecipe])
 
   const saRows = (item.saEffects ?? []).map((effect, index) => {
     const soul =
@@ -2894,6 +3249,23 @@ function MarketDetailModal({
                 Укажите цены для пересчёта
               </span>
             )}
+            {craftRecipeId != null && (
+              <button
+                type="button"
+                className="mk-b-chip mk-b-chip-active mk-b-chip-craft"
+                title="Добавить в план крафта мастерской"
+                onClick={() => {
+                  const craftName = prettyName(
+                    selectedRecipe?.result?.name ?? item.name,
+                  )
+                  notify(`«${craftName}» добавлен в план крафта`)
+                  onOpenCraft(craftRecipeId)
+                }}
+              >
+                <IconAnvil />
+                В крафт
+              </button>
+            )}
           </div>
           <div className="mk-b-ingredients">
             {ingredientRows.map((row, index) => {
@@ -2960,22 +3332,38 @@ function MarketDetailModal({
                   </span>
                 </>
               )
-              return row.target ? (
-                <button
-                  className="mk-b-ingredient"
-                  type="button"
-                  key={`${row.link.id ?? row.link.name}-${index}`}
-                  title={`Открыть карточку: ${prettyName(row.link.name)}`}
-                  onClick={() => onOpenItem(row.target as MarketItem)}
-                >
-                  {content}
-                </button>
-              ) : (
+              const nested =
+                row.craft && row.priceMode === 'craft' && row.craft.chance > 0
+                  ? row.craft
+                  : null
+              const nestedFactor = nested
+                ? row.amount / (nested.amount * nested.chance)
+                : 0
+              return (
                 <div
-                  className="mk-b-ingredient"
+                  className={`mk-b-ing-block${nested ? ' has-craft' : ''}`}
                   key={`${row.link.id ?? row.link.name}-${index}`}
                 >
-                  {content}
+                  {row.target ? (
+                    <button
+                      className="mk-b-ingredient"
+                      type="button"
+                      title={`Открыть карточку: ${prettyName(row.link.name)}`}
+                      onClick={() => onOpenItem(row.target as MarketItem)}
+                    >
+                      {content}
+                    </button>
+                  ) : (
+                    <div className="mk-b-ingredient">{content}</div>
+                  )}
+                  {nested && (
+                    <ModalCraftPath
+                      craft={nested}
+                      factor={nestedFactor}
+                      targetOf={craftTargetOf}
+                      onOpenItem={onOpenItem}
+                    />
+                  )}
                 </div>
               )
             })}
@@ -4042,7 +4430,7 @@ function MarketBody({ data }: { data: MarketData }) {
     weaponGroupsAll,
   ])
 
-  const display = (() => {
+  const display = useMemo(() => {
     if (categoryInfo.favorites || filters.category === 'all') {
       const rows = pinFavorites(
         sortRows(filterRows(categoryRows), filters.sort, store.historyOf, now),
@@ -4201,7 +4589,23 @@ function MarketBody({ data }: { data: MarketData }) {
       visible: rows.slice(0, filters.limit),
       label: categoryInfo.sub ? `${categoryInfo.group} · ${categoryInfo.label}` : categoryInfo.label,
     }
-  })()
+  }, [
+    byId,
+    categoryInfo,
+    categoryRows,
+    data.sets,
+    equipmentCraftRows,
+    filterRows,
+    filters,
+    isLoose,
+    itemsOfSet,
+    now,
+    pinFavorites,
+    saWeaponRows,
+    store.favorites,
+    store.historyOf,
+    weaponDisplay,
+  ])
 
   // Высота B-карточек в одной строке сетки выравнивается по блокам:
   // заголовок, бонусы, редкие части, мини-шапка и строки предметов.
@@ -4233,10 +4637,9 @@ function MarketBody({ data }: { data: MarketData }) {
     filters,
     store.favorites,
     store.historyOf,
-    store.buyHistoryOf,
   ])
 
-  const resourcesMode = display.mode === 'tiles' && categoryInfo.top === 'resources'
+  const sectionedMode = display.mode === 'tiles' && isSectionedCategory(categoryInfo)
 
   const filteredCount =
     display.mode === 'sets' || display.mode === 'weapons'
@@ -4288,9 +4691,10 @@ function MarketBody({ data }: { data: MarketData }) {
     }
     return counts as Record<'fresh' | 'stale' | 'archive' | 'none', number>
   }, [freshRows, now, saWeaponRows, store.historyOf, weaponDisplay])
-  const stats: MarketStats = listItems.length
-    ? marketStats(listItems, store.historyOf, now)
-    : EMPTY_STATS
+  const stats: MarketStats = useMemo(
+    () => (listItems.length ? marketStats(listItems, store.historyOf, now) : EMPTY_STATS),
+    [listItems, now, store.historyOf],
+  )
 
   const favoriteCount = store.favorites.size
 
@@ -4354,19 +4758,22 @@ function MarketBody({ data }: { data: MarketData }) {
     }
   }
 
-  const craftGroupCounts: Record<string, number> = {
-    all: 0,
-    weapon: 0,
-    armor: 0,
-    jewelry: 0,
-    other: 0,
-  }
-  if (categoryInfo.top === 'craft' && !categoryInfo.favorites) {
-    for (const item of filterRows(categoryRows, { ignoreCraftGroup: true })) {
-      craftGroupCounts[craftGroupOf(item, byId)] += 1
-      craftGroupCounts.all += 1
+  const craftGroupCounts: Record<string, number> = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: 0,
+      weapon: 0,
+      armor: 0,
+      jewelry: 0,
+      other: 0,
     }
-  }
+    if (categoryInfo.top === 'craft' && !categoryInfo.favorites) {
+      for (const item of filterRows(categoryRows, { ignoreCraftGroup: true })) {
+        counts[craftGroupOf(item, byId)] += 1
+        counts.all += 1
+      }
+    }
+    return counts
+  }, [byId, categoryInfo.favorites, categoryInfo.top, categoryRows, filterRows])
 
   // Без вкладок строка не рендерится: иначе над списком остаётся пустая
   // полоса высотой с переключатели.
@@ -4644,7 +5051,7 @@ function MarketBody({ data }: { data: MarketData }) {
     [],
   )
 
-  const openItem = (item: MarketItem) => setSelectedId(item.id)
+  const openItem = useCallback((item: MarketItem) => setSelectedId(item.id), [])
   const selected = selectedId == null ? null : byId.get(selectedId) || null
   // Сет брони и сет бижутерии — разные вещи, даже если совпадает название.
   // Для рецептов и кусков вид экипировки определяется по результату крафта.
@@ -4806,6 +5213,50 @@ function MarketBody({ data }: { data: MarketData }) {
     setCraftFocus({ recipeId })
     setMarketView('craft')
   }
+
+  // Стабильные пропсы строк: мемоизированные секции не перерисовываются при
+  // открытии карточки или смене выделения.
+  const tileProps = useMemo<MarketTileProps>(
+    () => ({
+      favorites: store.favorites,
+      entryOf: (id, side) =>
+        side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id),
+      staleFor: (id, side) =>
+        staleOf(id, side === 'buy' ? store.buyHistoryOf : store.historyOf, now),
+      onOpen: openItem,
+      onToggle: toggleFavorite,
+      onSave: savePrice,
+      notify,
+    }),
+    [notify, now, openItem, savePrice, store, toggleFavorite],
+  )
+
+  // Секции плиточного вида считаем один раз на набор строк: иначе каждый
+  // ререндер (открытие карточки, тост) заново раскладывал бы сотни позиций.
+  const tileData = useMemo(() => {
+    if (display.mode !== 'tiles') return null
+    const sectioned = isSectionedCategory(categoryInfo)
+    const sourceRows = sectioned ? display.rows : display.visible
+    const favoriteVisible = sourceRows.filter((item) => store.favorites.has(item.id))
+    const rest = sourceRows.filter((item) => !store.favorites.has(item.id))
+    const sections = collectTileSections(rest, categoryInfo, byId)
+    const fullSections =
+      !sectioned && display.rows.length > display.visible.length
+        ? collectTileSections(
+            display.rows.filter((item) => !store.favorites.has(item.id)),
+            categoryInfo,
+            byId,
+          )
+        : null
+    return {
+      sectioned,
+      favoriteVisible,
+      sections,
+      fullByKey: fullSections
+        ? new Map(fullSections.map((section) => [section.key, section]))
+        : null,
+    }
+  }, [byId, categoryInfo, display, store.favorites])
 
   const toastView = (
     <div className="mk-toast" role="status" aria-live="polite">
@@ -5840,7 +6291,7 @@ function MarketBody({ data }: { data: MarketData }) {
                   )
                 })()
               )
-            ) : (resourcesMode ? display.rows.length === 0 : display.visible.length === 0) ? (
+            ) : (sectionedMode ? display.rows.length === 0 : display.visible.length === 0) ? (
               <EmptyState
                 favoritesOnly={filters.favoritesOnly}
                 hasFavorites={favoriteCount > 0}
@@ -5921,43 +6372,9 @@ function MarketBody({ data }: { data: MarketData }) {
               })()
             ) : (
               (() => {
-                const isResources = categoryInfo.top === 'resources'
-                // Ресурсы не режем пагинацией: в карточке уровня видны все строки.
-                const sourceRows = isResources ? display.rows : display.visible
-                const favoriteVisible = sourceRows.filter((item) =>
-                  store.favorites.has(item.id),
-                )
-                const rest = sourceRows.filter((item) => !store.favorites.has(item.id))
-                const sections = collectTileSections(rest, categoryInfo)
-                // При пагинации секция может быть видна частично: полный состав
-                // нужен для счётчика «Показано N из M» и минимальной цены.
-                const fullSections =
-                  !isResources && display.rows.length > display.visible.length
-                    ? collectTileSections(
-                        display.rows.filter((item) => !store.favorites.has(item.id)),
-                        categoryInfo,
-                      )
-                    : null
-                const fullByKey = fullSections
-                  ? new Map(fullSections.map((section) => [section.key, section]))
-                  : null
-
-                const tileProps: MarketTileProps = {
-                  favorites: store.favorites,
-                  entryOf: (id, side) =>
-                    side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id),
-                  staleFor: (id, side) =>
-                    staleOf(
-                      id,
-                      side === 'buy' ? store.buyHistoryOf : store.historyOf,
-                      now,
-                    ),
-                  onOpen: openItem,
-                  onToggle: toggleFavorite,
-                  onSave: savePrice,
-                  notify,
-                }
-
+                const tiles = tileData
+                if (!tiles) return null
+                const { sectioned, favoriteVisible, sections, fullByKey } = tiles
                 return (
                   <>
                     {favoriteVisible.length > 0 && (
@@ -6003,7 +6420,7 @@ function MarketBody({ data }: { data: MarketData }) {
                         ))}
                       </div>
                     )}
-                    {isResources
+                    {sectioned
                       ? sections.length > 0 && (
                           <div className="mk-vb-res-stack">
                             {sections.map((section) => (
@@ -6065,13 +6482,13 @@ function MarketBody({ data }: { data: MarketData }) {
                     : 'Ничего не найдено'
                   : display.rows.length
                     ? `Показано ${formatPrice(
-                        resourcesMode && display.mode === 'tiles'
+                        sectionedMode
                           ? display.rows.length
                           : display.visible.length,
                       )} из ${formatPrice(display.rows.length)}`
                     : 'Ничего не найдено'}
             </span>
-            {!resourcesMode &&
+            {!sectionedMode &&
               (display.mode === 'weapons'
                 ? display.groups.length > display.visible.length
                 : display.mode !== 'sets' &&
@@ -6108,6 +6525,7 @@ function MarketBody({ data }: { data: MarketData }) {
           onToggleFavorite={toggleFavorite}
           onSavePrice={savePrice}
           onDeleteEntry={removeEntry}
+          onOpenCraft={openCraft}
           notify={notify}
         />
       )}

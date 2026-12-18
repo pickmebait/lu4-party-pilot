@@ -6,9 +6,10 @@
  * партий и графиком цены. Все суммы пересчитываются по текущим ценам пати.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
-  formatDateTime,
+  type EffectiveCraft,
+  type EffectivePriceMode,
   type MarketData,
   type PriceMap,
 } from '@/lib/market'
@@ -17,6 +18,7 @@ import {
   dealForItem,
   formatMoney,
   formatNum,
+  formatOne,
   formatPct,
   formatPctPlain,
   formatPrice,
@@ -25,13 +27,13 @@ import {
   type DealFocus,
   type DealType,
 } from '@/lib/market-analytics'
+import { plural } from '@/lib/util'
 import {
   ActionChip,
   Chip,
   GradeTag,
   IconAnvil,
   IconBolt,
-  IconInfo,
   IconSearch,
   LineChart,
   Liquidity,
@@ -55,6 +57,22 @@ interface ExpenseRow {
   sum: number
   share: number
   detail: string
+  priceMode: EffectivePriceMode | null
+  marketPrice: number | null
+  craftPrice: number | null
+  craft: EffectiveCraft | null
+}
+
+/** Количество с дробной частью не округляем до целого: это ожидаемые попытки. */
+function formatQty(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  return Math.abs(value - Math.round(value)) < 0.005 ? formatNum(value) : formatOne(value)
+}
+
+const MODE_LABEL: Record<'buy' | 'craft' | 'adena', string> = {
+  buy: 'купить',
+  craft: 'скрафтить',
+  adena: 'адена',
 }
 
 const FILTERS: { key: DealFilter; label: string }[] = [
@@ -103,11 +121,61 @@ function Stat({
   )
 }
 
-function whyList(item: Deal): string[] {
+/** Вложенный путь крафта ингредиента: что купить, а что скрафтить. */
+function CraftPath({
+  craft,
+  factor,
+  depth,
+}: {
+  craft: EffectiveCraft
+  /** Множитель состава: сколько единиц ингредиента нужно и сколько попыток. */
+  factor: number
+  depth: number
+}) {
+  return (
+    <>
+      {craft.ingredients.map((ingredient, index) => {
+        const amount = ingredient.amount * factor
+        const sum = ingredient.sum * factor
+        const nextFactor = ingredient.craft
+          ? (factor * ingredient.amount) / ingredient.craft.amount / ingredient.craft.chance
+          : 0
+        const mode = ingredient.mode
+        return (
+          <Fragment key={`${ingredient.id ?? ingredient.name}:${depth}:${index}`}>
+            <div
+              className="an-craft-row"
+              style={{ paddingLeft: `${10 + depth * 14}px` }}
+              title={`${ingredient.name}: ${formatPrice(ingredient.unitPrice)} за шт.${
+                mode === 'craft' && ingredient.marketPrice != null
+                  ? ` · на рынке ${formatPrice(ingredient.marketPrice)}`
+                  : ''
+              }`}
+            >
+              <MarketIcon item={null} icon={ingredient.icon} name={ingredient.name} />
+              <span className="an-craft-name">{ingredient.name}</span>
+              <span className={`an-ing-mode is-${mode}`}>{MODE_LABEL[mode]}</span>
+              <span className="an-craft-amount">×{formatQty(amount)}</span>
+              <span className="an-craft-sum">{formatMoney(sum)}</span>
+            </div>
+            {mode === 'craft' && ingredient.craft && (
+              <CraftPath craft={ingredient.craft} factor={nextFactor} depth={depth + 1} />
+            )}
+          </Fragment>
+        )
+      })}
+    </>
+  )
+}
+
+function whyList(item: Deal, multiplier = 1): string[] {
+  const cost = item.cost * multiplier
+  const value = item.value * multiplier
+  const profit = item.profit * multiplier
   if (item.type === 'flip') {
     return [
-      `Спред <b>${formatPctPlain(item.spread)}</b>: купить за ${formatMoney(item.cost)}, продать за ${formatMoney(item.value)}.`,
-      `Прибыль <b class="${item.profit >= 0 ? 'up' : 'down'}">${formatSignedMoney(item.profit)}</b>: ${formatMoney(item.value)} − ${formatMoney(item.cost)}.`,
+      `Спред <b>${formatPctPlain(item.spread)}</b>: купить за ${formatMoney(cost)}, продать за ${formatMoney(value)}.`,
+      `Прибыль <b class="${profit >= 0 ? 'up' : 'down'}">${formatSignedMoney(profit)}</b>: ${formatMoney(value)} − ${formatMoney(cost)}.`,
       `Ликвидность <b>${item.liquidity}/5</b>, обновлений ${formatNum(item.volume)}/нед. Выход из позиции — до недели.`,
       `За 7 дней цена <b class="${(item.trend7 ?? 0) >= 0 ? 'up' : 'down'}">${formatPct(item.trend7)}</b>.`,
     ]
@@ -122,13 +190,13 @@ function whyList(item: Deal): string[] {
   if (item.adena > 0) consider('Адена за крафт', item.adena)
   const main = top as { name: string; share: number } | null
   const rows = [
-    `Себестоимость <b>${formatMoney(item.cost)}</b> ниже рынка на <b>${formatMoney(item.value - item.cost)}</b> — маржа ${formatPctPlain(item.margin)}.`,
+    `Себестоимость <b>${formatMoney(cost)}</b> ниже рынка на <b>${formatMoney(value - cost)}</b> — маржа ${formatPctPlain(item.margin)}.`,
     main
       ? `Главный расход — <b>${main.name}</b>: ${formatPctPlain(main.share)} себестоимости.`
       : '',
     `Ликвидность <b>${item.liquidity}/5</b>, обновлений ${formatNum(item.volume)}/нед; цена за 7 дней ${formatPct(item.trend7)}.`,
     item.chance < 1
-      ? `Шанс успеха <b>${Math.round(item.chance * 100)}%</b>; ожидаемая выручка ${formatMoney(item.value * item.chance)}.`
+      ? `Шанс успеха <b>${Math.round(item.chance * 100)}%</b>; ожидаемая выручка ${formatMoney(value * item.chance)}.`
       : 'Рецепт 100%: риск только в цене продажи и скорости выхода.',
   ]
   return rows.filter(Boolean)
@@ -144,7 +212,7 @@ export function MarketDealsView({
 }: {
   data: MarketData
   prices: PriceMap
-  viewSwitch: React.ReactNode
+  viewSwitch: ReactNode
   focus: DealFocus | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
   onOpenCraft: (recipeId: number) => void
@@ -317,56 +385,77 @@ export function MarketDealsView({
   const d = shown ?? current
 
   const positive = (d?.profit ?? 0) >= 0
+  const costTotal = (d?.cost ?? 0) * qty
+  const valueTotal = (d?.value ?? 0) * qty
+  const profitTotal = (d?.profit ?? 0) * qty
+  const outputUnits = qty * (d?.amount ?? 1)
+  const qtyWord = (value: number) => plural(value, 'партия', 'партии', 'партий')
 
   const expenseRows = (() => {
     if (!d || isFlip) return [] as ExpenseRow[]
     const rows: ExpenseRow[] = []
-    const cost = d.cost
+    const cost = d.cost * qty
     if (d.recipe.price > 0) {
+      const sum = d.recipe.price * qty
       rows.push({
         key: 'recipe',
         kind: 'recipe',
         name: d.recipe.name,
         icon: d.recipe.icon,
-        amount: 1,
+        amount: qty,
         price: d.recipe.price,
-        sum: d.recipe.price,
-        share: cost > 0 ? d.recipe.price / cost : 0,
-        detail: `1 × ${formatPrice(d.recipe.price)}`,
+        sum,
+        share: cost > 0 ? sum / cost : 0,
+        detail: `${formatNum(qty)} × ${formatPrice(d.recipe.price)}`,
+        priceMode: null,
+        marketPrice: null,
+        craftPrice: null,
+        craft: null,
       })
     }
     for (const row of d.materials) {
+      const amount = row.amount * qty
+      const sum = row.sum * qty
       rows.push({
         key: `material:${row.name}:${row.price}`,
         kind: 'material',
         name: row.name,
         icon: row.icon,
-        amount: row.amount,
+        amount,
         price: row.price,
-        sum: row.sum,
-        share: cost > 0 ? row.sum / cost : 0,
-        detail: `${formatNum(row.amount)} × ${formatPrice(row.price)}`,
+        sum,
+        share: cost > 0 ? sum / cost : 0,
+        detail: `${formatNum(amount)} × ${formatPrice(row.price)}`,
+        priceMode: row.priceMode,
+        marketPrice: row.marketPrice,
+        craftPrice: row.craftPrice,
+        craft: row.craft,
       })
     }
     if (d.adena > 0) {
+      const sum = d.adena * qty
       rows.push({
         key: 'adena',
         kind: 'adena',
         name: 'Адена за крафт',
         icon: null,
-        amount: 1,
+        amount: qty,
         price: d.adena,
-        sum: d.adena,
-        share: cost > 0 ? d.adena / cost : 0,
+        sum,
+        share: cost > 0 ? sum / cost : 0,
         detail: 'плата NPC за крафт',
+        priceMode: null,
+        marketPrice: null,
+        craftPrice: null,
+        craft: null,
       })
     }
     return rows.sort((a, b) => b.sum - a.sum)
   })()
   const topExpense = expenseRows[0] ?? null
 
-  const optionFirst = d?.cost ?? 0
-  const optionSecond = d?.value ?? 0
+  const optionFirst = costTotal
+  const optionSecond = valueTotal
   const maxOption = Math.max(optionFirst, optionSecond, 1)
   const firstIsBest = Boolean(
     isFlip || (d && d.cost <= d.value * d.chance),
@@ -526,15 +615,6 @@ export function MarketDealsView({
                       {offListDeal && <Chip tone="dim">вне списка</Chip>}
                     </div>
                   </div>
-                  <div className="an-detail-hero">
-                    <span>{isFlip ? 'Прибыль со сделки' : 'Прибыль с партии'}</span>
-                    <b className={positive ? 'up' : 'down'}>
-                      {formatSignedMoney(d.profit)}
-                    </b>
-                    <span className="an-hero-margin">
-                      маржа {formatPctPlain(d.margin)}
-                    </span>
-                  </div>
                   <div className="an-detail-actions">
                     <button
                       type="button"
@@ -555,6 +635,38 @@ export function MarketDealsView({
                         В крафт
                       </button>
                     )}
+                  </div>
+                  <div className="an-qty an-detail-qty">
+                    <span className="an-qty-label">{isFlip ? 'Лотов' : 'Партий'}</span>
+                    <div className="an-qty-btns" role="group" aria-label="Количество партий">
+                      {[1, 2, 3, 5].map((value) => (
+                        <button
+                          key={value}
+                          type="button"
+                          className={value === qty ? 'on' : ''}
+                          aria-pressed={value === qty}
+                          onClick={() => setQty(value)}
+                        >
+                          {value}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="an-detail-hero">
+                    <span>{isFlip ? 'Прибыль со сделки' : 'Прибыль с партии'}</span>
+                    <b className={positive ? 'up' : 'down'}>
+                      {formatSignedMoney(profitTotal)}
+                    </b>
+                    <span className="an-hero-margin">
+                      маржа {formatPctPlain(d.margin)}
+                      {!isFlip &&
+                        ` · ${formatNum(outputUnits)} ${plural(
+                          outputUnits,
+                          'единица',
+                          'единицы',
+                          'единиц',
+                        )}`}
+                    </span>
                   </div>
                 </div>
 
@@ -588,9 +700,9 @@ export function MarketDealsView({
                               </span>
                             </span>
                             <span className="an-recipe-opt-meta">
-                              <span>себестоимость {formatMoney(variant.cost)}</span>
+                              <span>себестоимость {formatMoney(variant.cost * qty)}</span>
                               <span className={variant.profit >= 0 ? 'up' : 'down'}>
-                                {formatSignedMoney(variant.profit)} · {formatPctPlain(variant.margin)}
+                                {formatSignedMoney(variant.profit * qty)} · {formatPctPlain(variant.margin)}
                               </span>
                               <span className={`an-recipe-risk risk-${variant.riskScore}`}>
                                 риск: {variant.riskLabel}
@@ -606,17 +718,23 @@ export function MarketDealsView({
                 <div className="an-kpis an-kpis-4 an-detail-kpis">
                   <Stat
                     label={isFlip ? 'Купить' : 'Вложить'}
-                    value={formatMoney(d.cost)}
-                    sub={isFlip ? 'цена закупки' : 'себестоимость партии'}
+                    value={formatMoney(costTotal)}
+                    sub={
+                      isFlip
+                        ? 'цена закупки'
+                        : qty > 1
+                          ? `себестоимость · ${qty} ${qtyWord(qty)}`
+                          : 'себестоимость партии'
+                    }
                   />
                   <Stat
                     label={isFlip ? 'Продать' : 'Рынок'}
-                    value={formatMoney(d.value)}
+                    value={formatMoney(valueTotal)}
                     sub={isFlip ? 'цена выставления' : 'если продать сейчас'}
                   />
                   <Stat
                     label="Прибыль"
-                    value={formatSignedMoney(d.profit)}
+                    value={formatSignedMoney(profitTotal)}
                     sub={
                       isFlip
                         ? 'цена продажи минус закупка'
@@ -643,35 +761,36 @@ export function MarketDealsView({
                           <div className="an-econ-row">
                             <i style={{ background: 'var(--an-blue)' }} />
                             <span>Купить сейчас</span>
-                            <b>{formatMoney(d.cost)}</b>
+                            <b>{formatMoney(costTotal)}</b>
                             <small>−{formatPctPlain(1 - d.cost / d.value, 1)}</small>
                           </div>
                           <div className="an-econ-row">
                             <i style={{ background: 'var(--accent)' }} />
                             <span>Выставить</span>
-                            <b>{formatMoney(d.value)}</b>
+                            <b>{formatMoney(valueTotal)}</b>
                             <small>100%</small>
                           </div>
                           <div className="an-econ-row">
                             <i style={{ background: 'var(--ok)' }} />
                             <span>Прибыль</span>
-                            <b className="up">{formatSignedMoney(d.profit)}</b>
+                            <b className="up">{formatSignedMoney(profitTotal)}</b>
                             <small>{formatPctPlain(d.margin)}</small>
                           </div>
                         </div>
                         <div className="an-econ-sum">
                           <span>Безубыток</span>
-                          <b>{formatMoney(d.cost)}</b>
+                          <b>{formatMoney(costTotal)}</b>
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="an-stack an-stack-rows" aria-hidden="true">
+                        <div className="an-stack an-stack-rows">
                           {expenseRows.map((row) => (
                             <i
                               key={row.key}
                               className={`seg seg-${row.kind}`}
                               style={{ width: `${Math.max(0, row.share * 100)}%` }}
+                              title={`${row.name}: ${formatMoney(row.sum)} · ${formatPctPlain(row.share, 1)} себестоимости`}
                             />
                           ))}
                         </div>
@@ -700,24 +819,24 @@ export function MarketDealsView({
                         <div className="an-econ-totals">
                           <div>
                             <span>Себестоимость партии</span>
-                            <b>{formatMoney(d.cost)}</b>
+                            <b>{formatMoney(costTotal)}</b>
                           </div>
                           <div>
                             <span>Выручка при успехе</span>
-                            <b>{formatMoney(d.value)}</b>
+                            <b>{formatMoney(valueTotal)}</b>
                           </div>
                           <div>
                             <span>
                               Ожидаемая выручка
                               {d.chance < 1 && ` · ${Math.round(d.chance * 100)}%`}
                             </span>
-                            <b>{formatMoney(d.value * d.chance)}</b>
+                            <b>{formatMoney(valueTotal * d.chance)}</b>
                           </div>
                           <div>
                             <span>Безубыточная цена</span>
                             <b>
                               {formatMoney(
-                                d.cost / Math.max(0.0001, d.chance * d.amount),
+                                costTotal / Math.max(0.0001, d.chance * d.amount),
                               )}
                             </b>
                           </div>
@@ -736,10 +855,13 @@ export function MarketDealsView({
                               : '—'}
                           </b>
                         </div>
-                        <div className="an-econ-sum">
+                        <div className="an-econ-sum an-econ-profit">
                           <span>Прибыль с партии</span>
                           <b className={positive ? 'up' : 'down'}>
-                            {formatSignedMoney(d.profit)} · {formatPctPlain(d.margin)}
+                            {formatSignedMoney(profitTotal)} · {formatPctPlain(d.margin)}
+                            <small className="an-econ-units">
+                              {' '}· {formatNum(outputUnits)} шт.
+                            </small>
                           </b>
                         </div>
                       </>
@@ -766,7 +888,7 @@ export function MarketDealsView({
                         <i style={{ width: `${(optionFirst / maxOption) * 100}%` }} />
                       </div>
                     </div>
-                    <div className={`an-vs-option${!firstIsBest ? ' best' : ''}`}>
+                    <div className="an-vs-option">
                       <div className="an-vs-top">
                         <span>{vsLabels.second}</span>
                         <span className="an-vs-price">{formatMoney(optionSecond)}</span>
@@ -775,37 +897,6 @@ export function MarketDealsView({
                       <div className="an-vs-track">
                         <i style={{ width: `${(optionSecond / maxOption) * 100}%` }} />
                       </div>
-                    </div>
-                    <div className="an-vs-delta">
-                      <span>
-                        {positive
-                          ? isFlip
-                            ? 'чистыми'
-                            : 'экономия'
-                          : 'переплата'}
-                      </span>
-                      <b className={positive ? 'up' : 'down'}>
-                        {formatSignedMoney(d.profit)} · {formatPctPlain(d.margin)}
-                      </b>
-                    </div>
-                    <div className="an-qty">
-                      <span className="an-qty-label">{isFlip ? 'Лотов' : 'Партий'}</span>
-                      <div className="an-qty-btns">
-                        {[1, 2, 3, 5].map((value) => (
-                          <button
-                            key={value}
-                            type="button"
-                            className={value === qty ? 'on' : ''}
-                            onClick={() => setQty(value)}
-                          >
-                            {value}
-                          </button>
-                        ))}
-                      </div>
-                      <span className="an-qty-total">
-                        {formatSignedMoney(d.profit * qty)}{' '}
-                        <span className="an-mut">· {formatMoney(d.cost * qty)}</span>
-                      </span>
                     </div>
                     <div className={`an-risk-box risk-${d.riskScore}`}>
                       <div className="an-risk-head">
@@ -887,7 +978,7 @@ export function MarketDealsView({
                     <section className="an-subpanel an-why">
                       <h3>Почему это работает</h3>
                       <ul>
-                        {whyList(current).map((row) => (
+                        {whyList(d, qty).map((row) => (
                           <li key={row} dangerouslySetInnerHTML={{ __html: row }} />
                         ))}
                       </ul>
@@ -916,46 +1007,82 @@ export function MarketDealsView({
                           <span>Сумма</span>
                           <span>Доля</span>
                         </div>
-                        {expenseRows.map((row) => (
-                          <div className="an-ing-row" key={row.key}>
-                            <span className="an-ing-name">
-                              <MarketIcon item={null} icon={row.icon} name={row.name} />
-                              <span>{row.name}</span>
-                            </span>
-                            <span className="qty">×{formatNum(row.amount)}</span>
-                            <span className="sum">{formatPrice(row.price)}</span>
-                            <span className="sum">{formatMoney(row.sum)}</span>
-                            <span className="share">
-                              <span className="track">
-                                <i style={{ width: `${Math.max(2, row.share * 100)}%` }} />
-                              </span>
-                              <b>{formatPctPlain(row.share, 0)}</b>
-                            </span>
-                          </div>
-                        ))}
+                        {expenseRows.map((row) => {
+                          const mode =
+                            row.kind === 'material' && row.priceMode
+                              ? row.priceMode
+                              : null
+                          const nested =
+                            row.priceMode === 'craft' && row.craft ? row.craft : null
+                          const attempts = nested
+                            ? row.amount / (nested.amount * nested.chance)
+                            : 0
+                          return (
+                            <Fragment key={row.key}>
+                              <div className="an-ing-row">
+                                <span className="an-ing-name">
+                                  <MarketIcon item={null} icon={row.icon} name={row.name} />
+                                  <span className="an-ing-label">{row.name}</span>
+                                  {mode && (
+                                    <span
+                                      className={`an-ing-mode is-${mode}`}
+                                      title={
+                                        row.priceMode === 'craft'
+                                          ? `Дешевле скрафтить${
+                                              row.marketPrice != null
+                                                ? `: на рынке ${formatPrice(row.marketPrice)}`
+                                                : ''
+                                            }${
+                                              row.craftPrice != null
+                                                ? ` · крафт ${formatPrice(row.craftPrice)}`
+                                                : ''
+                                            }`
+                                          : `Дешевле купить${
+                                              row.craftPrice != null
+                                                ? ` · крафт ${formatPrice(row.craftPrice)}`
+                                                : ''
+                                            }`
+                                      }
+                                    >
+                                      {MODE_LABEL[mode]}
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="qty">×{formatQty(row.amount)}</span>
+                                <span className="sum">{formatPrice(row.price)}</span>
+                                <span className="sum">{formatMoney(row.sum)}</span>
+                                <span className="share">
+                                  <span className="track">
+                                    <i style={{ width: `${Math.max(2, row.share * 100)}%` }} />
+                                  </span>
+                                  <b>{formatPctPlain(row.share, 0)}</b>
+                                </span>
+                              </div>
+                              {nested && (
+                                <div className="an-craft-path">
+                                  <div className="an-craft-caption">
+                                    <span>Крафт «{row.name}»</span>
+                                    <span className="an-mut">
+                                      {formatQty(row.amount)} шт. ·{' '}
+                                      {formatQty(attempts)} попыток
+                                    </span>
+                                  </div>
+                                  <CraftPath
+                                    craft={nested}
+                                    factor={attempts}
+                                    depth={0}
+                                  />
+                                </div>
+                              )}
+                            </Fragment>
+                          )
+                        })}
                         {!expenseRows.length && (
                           <div className="an-empty">Состав не рассчитан</div>
                         )}
                       </div>
                     </section>
                   )}
-                </div>
-
-                {!isFlip && (
-                  <div className="an-detail-note">
-                    <IconInfo />
-                    <span>
-                      Стоимость партии и прибыль пересчитываются по текущим ценам.
-                      Если крафт уходит в минус, выгоднее купить готовый предмет —
-                      это видно по кнопке действия и сигналу маржи.
-                    </span>
-                  </div>
-                )}
-
-                <div className="an-detail-foot">
-                  <span className="an-mut">
-                    Расчёт на {formatDateTime(Date.now())}. Цены берутся из базы пати.
-                  </span>
                 </div>
               </div>
             ) : (

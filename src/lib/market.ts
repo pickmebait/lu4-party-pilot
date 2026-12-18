@@ -6,7 +6,7 @@
  * избранное живут в базе пати (Db.market) и синхронизируются вместе с ней.
  */
 
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import type { MarketPriceSide } from '@/types'
 import {
   mergeMarketState,
@@ -532,28 +532,51 @@ export function formatAge(days: number | null | undefined): string {
  * теми же часами, что и расписание с рейдами, — пояс можно передать явно,
  * чтобы проверка не зависела от часов машины.
  */
-export function formatDate(at: number | null | undefined, timeZone = userTimeZone()): string {
-  if (!at) return '—'
-  return new Date(at)
-    .toLocaleDateString('ru-RU', {
+// Кэш форматтеров: toLocaleDateString каждый раз собирает новый Intl-форматтер,
+// а в списках рынка дата считается для каждой строки при каждом рендере.
+const shortDateFormatters = new Map<string, Intl.DateTimeFormat>()
+const shortDateTimeFormatters = new Map<string, Intl.DateTimeFormat>()
+
+function shortDateFormatter(timeZone: string): Intl.DateTimeFormat {
+  let formatter = shortDateFormatters.get(timeZone)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('ru-RU', {
       day: '2-digit',
       month: 'short',
       year: '2-digit',
       timeZone,
     })
+    shortDateFormatters.set(timeZone, formatter)
+  }
+  return formatter
+}
+
+function shortDateTimeFormatter(timeZone: string): Intl.DateTimeFormat {
+  let formatter = shortDateTimeFormatters.get(timeZone)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('ru-RU', {
+      day: '2-digit',
+      month: '2-digit',
+      year: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone,
+    })
+    shortDateTimeFormatters.set(timeZone, formatter)
+  }
+  return formatter
+}
+
+export function formatDate(at: number | null | undefined, timeZone = userTimeZone()): string {
+  if (!at) return '—'
+  return shortDateFormatter(timeZone)
+    .format(new Date(at))
     .replace(/\s*г\.$/, '')
 }
 
 export function formatDateTime(at: number | null | undefined, timeZone = userTimeZone()): string {
   if (!at) return '—'
-  return new Date(at).toLocaleString('ru-RU', {
-    day: '2-digit',
-    month: '2-digit',
-    year: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone,
-  })
+  return shortDateTimeFormatter(timeZone).format(new Date(at))
 }
 
 // ------------------------------------------------------------------ грейды
@@ -796,27 +819,30 @@ export function sortRows(
   now = Date.now(),
 ): MarketItem[] {
   const list = rows.slice()
-  const byAge = (item: MarketItem) => {
-    const s = staleOf(item.id, historyOf, now)
-    return s.level === 'none' ? -1 : s.days ?? 0
-  }
-  const byPrice = (item: MarketItem) => {
-    const entries = historyOf(item.id)
-    return entries.length ? entries[entries.length - 1].price : -1
-  }
   switch (mode) {
     case 'price-asc':
-      list.sort((a, b) => byPrice(a) - byPrice(b))
+    case 'price-desc': {
+      // Цена считается один раз на предмет, а не в каждом сравнении.
+      const price = new Map<number, number>()
+      for (const item of list) {
+        const entries = historyOf(item.id)
+        price.set(item.id, entries.length ? entries[entries.length - 1].price : -1)
+      }
+      const sign = mode === 'price-asc' ? 1 : -1
+      list.sort((a, b) => sign * ((price.get(a.id) ?? -1) - (price.get(b.id) ?? -1)))
       break
-    case 'price-desc':
-      list.sort((a, b) => byPrice(b) - byPrice(a))
-      break
+    }
     case 'age-desc':
-      list.sort((a, b) => byAge(b) - byAge(a))
+    case 'age-asc': {
+      const days = new Map<number, number>()
+      for (const item of list) {
+        const s = staleOf(item.id, historyOf, now)
+        days.set(item.id, s.level === 'none' ? -1 : (s.days ?? 0))
+      }
+      const sign = mode === 'age-asc' ? 1 : -1
+      list.sort((a, b) => sign * ((days.get(a.id) ?? -1) - (days.get(b.id) ?? -1)))
       break
-    case 'age-asc':
-      list.sort((a, b) => byAge(a) - byAge(b))
-      break
+    }
     case 'grade':
       list.sort(
         (a, b) =>
@@ -935,26 +961,59 @@ export interface EffectivePrice {
   craftPrice: number | null
 }
 
+export interface EffectiveCraftIngredient {
+  id: number | null
+  name: string
+  icon: string | null
+  grade: string | null
+  kind: string | null
+  amount: number
+  unitPrice: number
+  sum: number
+  mode: EffectivePriceMode | 'adena'
+  marketPrice: number | null
+  craftPrice: number | null
+  /** Вложенный путь, если ингредиент дешевле скрафтить. */
+  craft: EffectiveCraft | null
+}
+
+/** Разбивка стоимости крафта на ингредиенты одной попытки. */
+export interface EffectiveCraft {
+  chance: number
+  /** Сколько единиц выходит за одну попытку. */
+  amount: number
+  /** Стоимость ингредиентов одной попытки до учёта шанса. */
+  attemptCost: number
+  /** Себестоимость одной единицы: попытка / шанс / выход. */
+  unitCost: number
+  ingredients: EffectiveCraftIngredient[]
+}
+
+export interface EffectivePriceDetails extends EffectivePrice {
+  /** Выбранный рецепт и его вложенный состав (если предмет крафтится). */
+  craft: EffectiveCraft | null
+}
+
 const isAdenaLink = (link: Pick<MarketRecipeLink, 'id' | 'name'>): boolean =>
   (link.id != null && Number(link.id) === 57) || /^adena$/i.test(link.name)
 
 /**
- * Цена ресурса для расчётов в карточке: своя рыночная цена или стоимость
- * крафта из ингредиентов — что доступно и дешевле. Крафт считается рекурсивно
- * с учётом шанса успеха и количества предметов на выходе рецепта.
+ * То же, что createEffectivePriceResolver, но с полной разбивкой крафта:
+ * для каждого ингредиента видно, что дешевле — купить или скрафтить, и из
+ * чего складывается крафт на каждом уровне вложенности.
  */
-export function createEffectivePriceResolver(
+export function createEffectivePriceDetails(
   itemsById: Map<number, MarketItem>,
   marketPriceOf: (id: number) => number | null,
   itemsByName?: Map<string, MarketItem>,
-): (item: MarketItem) => EffectivePrice | null {
+): (item: MarketItem) => EffectivePriceDetails | null {
   const byName = itemsByName ?? new Map<string, MarketItem>()
   if (!itemsByName) {
     for (const item of itemsById.values()) {
       if (!byName.has(item.name)) byName.set(item.name, item)
     }
   }
-  const cache = new Map<number, EffectivePrice | null>()
+  const cache = new Map<number, EffectivePriceDetails | null>()
 
   function targetOf(link: Pick<MarketRecipeLink, 'id' | 'name'>): MarketItem | null {
     if (link.id != null) {
@@ -964,7 +1023,7 @@ export function createEffectivePriceResolver(
     return byName.get(link.name) ?? null
   }
 
-  function craftPriceOf(item: MarketItem, stack: Set<number>): number | null {
+  function craftOf(item: MarketItem, stack: Set<number>): EffectiveCraft | null {
     if (stack.has(item.id)) return null
     const recipes: MarketRecipe[] = []
     for (const recipe of [item.recipe, ...(item.recipeVariants ?? [])]) {
@@ -982,58 +1041,125 @@ export function createEffectivePriceResolver(
 
     const next = new Set(stack)
     next.add(item.id)
-    let best: number | null = null
+    let best: EffectiveCraft | null = null
 
     for (const recipe of recipes) {
       let total = 0
       let complete = true
+      const ingredients: EffectiveCraftIngredient[] = []
       for (const link of recipe.ingredients) {
         const amount = Math.max(1, Number(link.amount) || 1)
-        let unit: number | null = null
         if (isAdenaLink(link)) {
-          unit = 1
-        } else {
-          const target = targetOf(link)
-          if (target) unit = resolveItem(target, next)?.price ?? null
+          total += amount
+          ingredients.push({
+            id: link.id ?? 57,
+            name: link.name,
+            icon: link.icon ?? null,
+            grade: link.grade ?? null,
+            kind: link.kind ?? null,
+            amount,
+            unitPrice: 1,
+            sum: amount,
+            mode: 'adena',
+            marketPrice: null,
+            craftPrice: null,
+            craft: null,
+          })
+          continue
         }
-        if (unit == null || unit <= 0) {
+        const target = targetOf(link)
+        const info = target ? resolveItem(target, next) : null
+        if (!info || info.price <= 0) {
           complete = false
           break
         }
-        total += unit * amount
+        const sum = info.price * amount
+        total += sum
+        ingredients.push({
+          id: link.id ?? target?.id ?? null,
+          name: link.name,
+          icon: link.icon ?? target?.icon ?? null,
+          grade: link.grade ?? target?.grade ?? null,
+          kind: link.kind ?? target?.kind ?? null,
+          amount,
+          unitPrice: info.price,
+          sum,
+          mode: info.mode,
+          marketPrice: info.marketPrice,
+          craftPrice: info.craftPrice,
+          // Вложенный путь нужен только когда крафт действительно дешевле.
+          craft: info.mode === 'craft' ? info.craft : null,
+        })
       }
       if (!complete || total <= 0) continue
       const chance = Math.min(1, Math.max(0.01, (recipe.successRate ?? 100) / 100))
       const output = Math.max(1, Number(recipe.result?.amount) || 1)
-      const perUnit = total / chance / output
-      if (perUnit > 0 && (best == null || perUnit < best)) best = perUnit
+      const unitCost = total / chance / output
+      if (unitCost > 0 && (!best || unitCost < best.unitCost)) {
+        best = {
+          chance,
+          amount: output,
+          attemptCost: total,
+          unitCost,
+          ingredients,
+        }
+      }
     }
     return best
   }
 
-  function resolveItem(item: MarketItem, stack: Set<number>): EffectivePrice | null {
+  function resolveItem(item: MarketItem, stack: Set<number>): EffectivePriceDetails | null {
     const topLevel = stack.size === 0
     if (topLevel && cache.has(item.id)) return cache.get(item.id) ?? null
     const rawMarket = marketPriceOf(item.id)
     const marketPrice = rawMarket != null && rawMarket > 0 ? rawMarket : null
-    const craftPrice = craftPriceOf(item, stack)
-    let result: EffectivePrice | null = null
+    const craft = craftOf(item, stack)
+    const craftPrice = craft?.unitCost ?? null
+    let result: EffectivePriceDetails | null = null
     if (marketPrice != null && craftPrice != null) {
       // При равенстве (в пределах адены) проще купить готовое.
       result =
         craftPrice < marketPrice - 0.01
-          ? { price: craftPrice, mode: 'craft', marketPrice, craftPrice }
-          : { price: marketPrice, mode: 'buy', marketPrice, craftPrice }
+          ? { price: craftPrice, mode: 'craft', marketPrice, craftPrice, craft }
+          : { price: marketPrice, mode: 'buy', marketPrice, craftPrice, craft }
     } else if (marketPrice != null) {
-      result = { price: marketPrice, mode: 'buy', marketPrice, craftPrice: null }
+      result = { price: marketPrice, mode: 'buy', marketPrice, craftPrice: null, craft }
     } else if (craftPrice != null) {
-      result = { price: craftPrice, mode: 'craft', marketPrice: null, craftPrice }
+      result = { price: craftPrice, mode: 'craft', marketPrice: null, craftPrice, craft }
     }
     if (topLevel) cache.set(item.id, result)
     return result
   }
 
   return (item) => resolveItem(item, new Set())
+}
+
+/**
+ * Цена ресурса для расчётов в карточке: своя рыночная цена или стоимость
+ * крафта из ингредиентов — что доступно и дешевле. Крафт считается рекурсивно
+ * с учётом шанса успеха и количества предметов на выходе рецепта.
+ */
+export function createEffectivePriceResolver(
+  itemsById: Map<number, MarketItem>,
+  marketPriceOf: (id: number) => number | null,
+  itemsByName?: Map<string, MarketItem>,
+): (item: MarketItem) => EffectivePrice | null {
+  const detailsOf = createEffectivePriceDetails(itemsById, marketPriceOf, itemsByName)
+  const cache = new Map<number, EffectivePrice | null>()
+  return (item) => {
+    if (cache.has(item.id)) return cache.get(item.id) ?? null
+    const info = detailsOf(item)
+    const plain: EffectivePrice | null = info
+      ? {
+          price: info.price,
+          mode: info.mode,
+          marketPrice: info.marketPrice,
+          craftPrice: info.craftPrice,
+        }
+      : null
+    cache.set(item.id, plain)
+    return plain
+  }
 }
 
 export interface MarketStore {
@@ -1050,6 +1176,9 @@ export interface MarketStore {
   toggleFavorite: (id: number) => boolean
 }
 
+/** Общий пустой список истории: его никто не мутирует на чтении. */
+const EMPTY_HISTORY: PriceEntry[] = []
+
 /**
  * Цены, история и избранное рынка.
  *
@@ -1061,49 +1190,68 @@ export function useMarketStore(items: MarketItem[]): MarketStore {
   const db = useDb()
   const market = db.market
   const prices = market.prices
+  const favoriteIds = market.favorites
 
   useEffect(() => {
     migrateLegacyMarket(items)
   }, [items])
 
+  const favorites = useMemo(() => new Set(favoriteIds), [favoriteIds])
+
+  // Историю по каждой стороне раскладываем один раз на весь набор цен:
+  // строки списка и сортировка читают её сотнями вызовов за рендер.
+  const histories = useMemo(() => {
+    const sale = new Map<number, PriceEntry[]>()
+    const buy = new Map<number, PriceEntry[]>()
+    for (const [key, entries] of Object.entries(prices)) {
+      const id = Number(key)
+      let saleRows: PriceEntry[] | null = null
+      let buyRows: PriceEntry[] | null = null
+      for (const entry of entries ?? []) {
+        if (priceSideOf(entry) === 'buy') {
+          if (!buyRows) buyRows = []
+          buyRows.push(entry)
+        } else {
+          if (!saleRows) saleRows = []
+          saleRows.push(entry)
+        }
+      }
+      if (saleRows) {
+        saleRows.sort((a, b) => a.at - b.at)
+        sale.set(id, saleRows)
+      }
+      if (buyRows) {
+        buyRows.sort((a, b) => a.at - b.at)
+        buy.set(id, buyRows)
+      }
+    }
+    return { sale, buy }
+  }, [prices])
+
   const historyOf = useCallback(
-    (id: number): PriceEntry[] => {
-      const rows = (prices[id] ?? []).filter((entry) => priceSideOf(entry) === 'sale')
-      return rows.slice().sort((a, b) => a.at - b.at)
-    },
-    [prices],
+    (id: number): PriceEntry[] => histories.sale.get(id) ?? EMPTY_HISTORY,
+    [histories],
   )
 
   const buyHistoryOf = useCallback(
-    (id: number): PriceEntry[] => {
-      const rows = (prices[id] ?? []).filter((entry) => priceSideOf(entry) === 'buy')
-      return rows.slice().sort((a, b) => a.at - b.at)
-    },
-    [prices],
+    (id: number): PriceEntry[] => histories.buy.get(id) ?? EMPTY_HISTORY,
+    [histories],
   )
 
   const priceOf = useCallback(
     (id: number): PriceEntry | null => {
-      let last: PriceEntry | null = null
-      for (const entry of prices[id] ?? []) {
-        if (priceSideOf(entry) !== 'sale') continue
-        if (!last || entry.at >= last.at) last = entry
-      }
-      return last
+      const rows = histories.sale.get(id)
+      return rows && rows.length ? rows[rows.length - 1] : null
     },
-    [prices],
+    [histories],
   )
 
   const buyPriceOf = useCallback(
     (id: number): PriceEntry | null => {
-      let last: PriceEntry | null = null
-      for (const entry of prices[id] ?? []) {
-        if (priceSideOf(entry) !== 'buy') continue
-        if (!last || entry.at >= last.at) last = entry
-      }
-      return last
+      const rows = histories.buy.get(id)
+      return rows && rows.length ? rows[rows.length - 1] : null
     },
-    [prices],
+    [histories],
   )
 
   const setPrice = useCallback(
@@ -1122,15 +1270,28 @@ export function useMarketStore(items: MarketItem[]): MarketStore {
 
   const toggleFavorite = useCallback((id: number): boolean => toggleMarketFavorite(id), [])
 
-  return {
-    prices,
-    favorites: new Set(market.favorites),
-    historyOf,
-    buyHistoryOf,
-    priceOf,
-    buyPriceOf,
-    setPrice,
-    removeEntry,
-    toggleFavorite,
-  }
+  return useMemo(
+    () => ({
+      prices,
+      favorites,
+      historyOf,
+      buyHistoryOf,
+      priceOf,
+      buyPriceOf,
+      setPrice,
+      removeEntry,
+      toggleFavorite,
+    }),
+    [
+      buyHistoryOf,
+      buyPriceOf,
+      favorites,
+      historyOf,
+      priceOf,
+      prices,
+      removeEntry,
+      setPrice,
+      toggleFavorite,
+    ],
+  )
 }

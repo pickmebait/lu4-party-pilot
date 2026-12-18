@@ -4225,6 +4225,24 @@
   color: var(--muted-2);
 }
 
+.mk-b-chip-craft {
+  margin-left: auto;
+  gap: 4px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.mk-b-chip-craft svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.mk-b-chip-craft:hover {
+  border-color: var(--accent-2);
+  background: rgba(212, 175, 55, .18);
+}
+
 .mk-b-recipe-switch {
   display: flex;
   align-items: center;
@@ -4350,6 +4368,87 @@ button.mk-b-ingredient:hover { background: var(--surface); }
 .mk-b-ing-mode.is-buy {
   border-color: rgba(157, 183, 216, .38);
   color: #9db7d8;
+}
+
+.mk-b-ing-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-2);
+}
+
+.mk-b-ing-block.has-craft {
+  padding-bottom: 5px;
+  background: linear-gradient(180deg, var(--bg-2) 0, rgba(212, 175, 55, .035) 100%);
+}
+
+.mk-b-craft-path {
+  margin: 0 6px 0 8px;
+  padding: 2px 0 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .22);
+}
+
+.mk-b-craft-row {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr) auto auto 62px;
+  align-items: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 0 6px;
+  font-size: 9px;
+}
+
+.mk-b-craft-row img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.mk-b-craft-dot {
+  width: 15px;
+  height: 15px;
+  border: 1px dashed var(--line-2);
+  border-radius: 4px;
+}
+
+.mk-b-craft-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.mk-b-craft-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.mk-b-craft-name:hover { color: var(--accent-2); }
+
+.mk-b-craft-amount {
+  color: var(--muted-2);
+  font: 500 8.5px/1 var(--mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mk-b-craft-sum {
+  color: var(--text);
+  font: 600 9px/1 var(--mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mk-b-ing-mode.is-adena {
+  border-color: rgba(230, 161, 90, .4);
+  color: #e6a15a;
 }
 
 .mk-b-ing-mode.is-craft {
@@ -4883,6 +4982,13 @@ button.mk-b-ingredient:hover { background: var(--surface); }
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Длинные секции (Крафт, Умения, Алхимия) не раскладываем целиком, пока
+   карточка не попадёт в видимую область прокрутки. */
+.mk-vb-res-stack > .mk-vb-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
 }
 
 .mk-vb-card {

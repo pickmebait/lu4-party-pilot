@@ -11,7 +11,11 @@
  */
 
 import {
+  createEffectivePriceDetails,
   priceSideOf,
+  type EffectiveCraft,
+  type EffectivePriceDetails,
+  type EffectivePriceMode,
   type MarketData,
   type MarketItem,
   type MarketRecipe,
@@ -88,10 +92,17 @@ export interface DealMaterial {
   icon: string | null
   grade: string
   amount: number
+  /** Цена за 1 шт.: рыночная или стоимость крафта — что дешевле. */
   price: number
   sum: number
   share: number
   kind: string
+  /** Что выгоднее для ингредиента: купить на рынке или скрафтить. */
+  priceMode: EffectivePriceMode
+  marketPrice: number | null
+  craftPrice: number | null
+  /** Разбивка крафта ингредиента, когда дешевле скрафтить. */
+  craft: EffectiveCraft | null
 }
 
 export interface DealRecipe {
@@ -786,12 +797,17 @@ interface CraftCandidate {
   amount: number
 }
 
+/** Ссылка на адену в рецепте: по имени или по id 57. */
+const isAdenaLink = (ingredient: Pick<MarketRecipeLink, 'id' | 'name'>): boolean =>
+  (ingredient.id != null && Number(ingredient.id) === 57) || /^adena$/i.test(ingredient.name)
+
 function craftCandidate(
   item: MarketItem,
   recipe: MarketRecipe,
   statsById: Map<number, ItemStats>,
   byId: Map<number, MarketItem>,
   byName: Map<string, MarketItem>,
+  effectiveOf: (item: MarketItem) => EffectivePriceDetails | null,
 ): CraftCandidate | null {
   const result = recipe.result
   if (!result) return null
@@ -809,14 +825,14 @@ function craftCandidate(
 
   for (const ingredient of recipe.ingredients ?? []) {
     const amount = Math.max(1, Math.round(Number(ingredient.amount) || 1))
-    if (/^adena$/i.test(ingredient.name)) {
+    if (isAdenaLink(ingredient)) {
       cost += amount
       adena += amount
       continue
     }
     const ingItem = findItem(ingredient, byId, byName)
-    const ingStats = ingItem ? statsById.get(ingItem.id) : null
-    const unit = ingStats?.price
+    const ingInfo = ingItem ? effectiveOf(ingItem) : null
+    const unit = ingInfo?.price
     if (unit == null || unit <= 0) return null
     const sum = unit * amount
     cost += sum
@@ -830,6 +846,10 @@ function craftCandidate(
       sum,
       share: 0,
       kind: ingredient.kind ?? ingItem?.kind ?? 'material',
+      priceMode: ingInfo?.mode ?? 'buy',
+      marketPrice: ingInfo?.marketPrice ?? null,
+      craftPrice: ingInfo?.craftPrice ?? null,
+      craft: ingInfo?.mode === 'craft' ? ingInfo.craft : null,
     }
     if (/^Recipe:/i.test(row.name) || row.kind === 'recipe' || row.kind === 'recipe-other') {
       recipeRow = row
@@ -1048,6 +1068,14 @@ export function computeMarketAnalytics(
         .join(','),
     ].join('|')
 
+  // Эффективная цена ингредиента: рыночная или рекурсивная стоимость крафта.
+  // Считаем по тем же ценам, что и статистика, один раз на весь расчёт.
+  const effectiveOf = createEffectivePriceDetails(
+    byId,
+    (id) => statsById.get(id)?.price ?? null,
+    byName,
+  )
+
   // Собираем все допустимые рецепты предмета, а не только лучший: в карточке
   // можно переключить 100% и 60% (или альтернативный набор) и сравнить риски.
   const collectCandidates = (
@@ -1056,7 +1084,14 @@ export function computeMarketAnalytics(
     const grouped = new Map<number, CraftCandidate[]>()
     for (const item of data.items) {
       for (const recipe of recipeList(item)) {
-        const candidate = craftCandidate(item, recipe, statsById, byId, byName)
+        const candidate = craftCandidate(
+          item,
+          recipe,
+          statsById,
+          byId,
+          byName,
+          effectiveOf,
+        )
         if (!candidate || !accept(candidate, item)) continue
         const list = grouped.get(candidate.out.id) ?? []
         const signature = candidateSignature(candidate)
