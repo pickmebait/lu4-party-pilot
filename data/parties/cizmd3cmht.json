@@ -1,0 +1,20 @@
+{
+  "partyId": "cizmd3cmht",
+  "name": "Горобци",
+  "createdAt": "2026-12-18T06:48:14.494Z",
+  "masterHash": "8a36a3c79fcc22ddc0e3552f3d1db7d88760e3b6d03f1d9c279af85109c0cfd5",
+  "tokens": [],
+  "db": {
+    "version": 1,
+    "updatedAt": "2026-12-18T06:48:14.494Z",
+    "updatedBy": "",
+    "chars": [],
+    "warehouse": {
+      "stacks": [],
+      "log": []
+    },
+    "goals": [],
+    "sets": [],
+    "customNames": {}
+  }
+}
