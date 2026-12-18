@@ -212,6 +212,7 @@ export const TOP_NAMES: Record<string, string> = {
   alchemy: 'Алхимия',
   skills: 'Умения',
   craft: 'Крафт',
+  donate: 'Донат',
 }
 
 export const TOP_ICONS: Record<string, string> = {
@@ -222,6 +223,7 @@ export const TOP_ICONS: Record<string, string> = {
   alchemy: '⚗',
   skills: '✧',
   craft: '⚒',
+  donate: '◆',
 }
 
 export const GROUP_ORDER: Record<string, string[]> = {
@@ -242,6 +244,7 @@ export const GROUP_ORDER: Record<string, string[]> = {
   alchemy: ['Алхимия'],
   skills: ['Баф слот', 'Книги', 'Амулеты', 'Чертежи'],
   craft: ['Рецепты', 'Куски'],
+  donate: ['Донат'],
 }
 
 /**
@@ -403,6 +406,7 @@ const KIND_LABEL: Record<string, string> = {
   'recipe-other': 'рецепт',
   part: 'кусок',
   material: 'материал',
+  currency: 'валюта',
   sa: 'SA',
 }
 
@@ -423,6 +427,7 @@ const SOURCE_LABEL: Record<string, string> = {
   material: 'Материал',
   sa: 'Soul Crystal',
   unidentified: 'Unidentified',
+  donate: 'Донат',
 }
 
 const priceFormat = new Intl.NumberFormat('ru-RU')

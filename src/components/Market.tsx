@@ -1311,6 +1311,16 @@ function collectTileSections(
     return sections
   }
 
+  if (info.top === 'donate') {
+    sections.push({
+      key: 'all',
+      label: info.label,
+      subtitle: info.group && info.group !== info.label ? info.group : undefined,
+      items: rows,
+    })
+    return sections
+  }
+
   if (info.top === 'alchemy') {
     if (info.sub) {
       sections.push({
@@ -1761,6 +1771,7 @@ const DOSSIER_KIND_LABEL: Record<string, string> = {
   'soul-crystal': 'Soul Crystal',
   alchemy: 'Алхимия',
   amulet: 'Амулет',
+  currency: 'Валюта',
 }
 
 const DOSSIER_KIND_BADGE: Record<string, string> = {
@@ -1783,6 +1794,7 @@ const DOSSIER_KIND_BADGE: Record<string, string> = {
   'soul-crystal': 'Soul Crystal',
   alchemy: 'Alchemy',
   amulet: 'Amulet',
+  currency: 'MC',
 }
 
 /** Тип экипировки по данным каталога: «Одноручный меч», «Роба», «Серьга». */

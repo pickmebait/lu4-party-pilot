@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-13T11:17:02.710Z",
+  "generatedAt": "2026-12-18T07:22:09.492Z",
   "source": "public/items.json + public/items-loot.json + masterwork.wiki (Lu4 Gamma)",
   "counts": {
-    "total": 3743,
-    "displayed": 3628,
+    "total": 3744,
+    "displayed": 3629,
     "excluded": 115,
     "fallback": 0,
     "equipment": 1797,
@@ -13,6 +13,7 @@
     "alchemy": 184,
     "skills": 210,
     "craft": 1075,
+    "donate": 1,
     "rare": 212,
     "recipes": 678,
     "parts": 397,
@@ -31,7 +32,8 @@
       "loot": 6,
       "rare": 206,
       "sealed-rare": 6,
-      "unidentified": 120
+      "unidentified": 120,
+      "donate": 1
     }
   },
   "groupCounts": {
@@ -47,17 +49,18 @@
     "resources/Кристаллы": 4,
     "consumable/Соски": 12,
     "craft/Рецепты": 678,
+    "resources/Кузница": 6,
     "resources/Ресурсы": 49,
     "craft/Куски": 397,
     "skills/Амулеты": 28,
     "consumable/Краски": 180,
     "consumable/Soul Crystal": 45,
+    "consumable/Другое": 3,
     "skills/Баф слот": 4,
     "consumable/Life Stone": 9,
     "consumable/Ключи": 6,
     "alchemy/Алхимия": 184,
-    "resources/Кузница": 6,
-    "consumable/Другое": 3
+    "donate/Донат": 1
   },
   "sets": [
     {
@@ -110854,6 +110857,31 @@
           "amount": 300
         }
       }
+    },
+    {
+      "id": 4037,
+      "name": "Master Coin",
+      "grade": "NG",
+      "icon": "icons-mw/etc_11th_token.png",
+      "url": "https://masterwork.wiki/lu4-gamma/item/4037-master-coin",
+      "top": "donate",
+      "group": "Донат",
+      "sub": null,
+      "set": null,
+      "type": "Other",
+      "kind": "currency",
+      "isRare": false,
+      "isEpic": false,
+      "target": null,
+      "targetId": null,
+      "weaponClass": null,
+      "slot": null,
+      "setTypes": [],
+      "typeText": "Донат",
+      "amount": null,
+      "source": "donate",
+      "catalog": false,
+      "note": "Официальная валюта сервера: 10 Master Coins = 1 евро."
     },
     {
       "id": 4039,

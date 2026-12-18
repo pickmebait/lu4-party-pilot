@@ -36,6 +36,7 @@ export interface DealFocus {
 export type MarketCategory = 'resources' | 'equipment' | 'recipes' | 'consumables' | 'other'
 export type CategoryKey = Exclude<MarketCategory, 'other'>
 export type ChartKey =
+  | 'mc'
   | 'resources'
   | 'enchant'
   | 'recipes'
@@ -518,6 +519,8 @@ function itemStats(item: MarketItem, entries: PriceEntry[], now: number): ItemSt
 
 export function categoryOf(item: MarketItem | null | undefined): MarketCategory {
   if (!item) return 'other'
+  // Донат (Master Coin) — отдельная валюта, в индекс и четыре категории не входит.
+  if (item.top === 'donate' || item.kind === 'currency') return 'other'
   if (item.kind === 'recipe' || item.kind === 'recipe-other') return 'recipes'
   if (item.top === 'consumable' || item.top === 'alchemy') return 'consumables'
   if (item.top === 'resources' || item.kind === 'material') return 'resources'
@@ -604,6 +607,12 @@ const DYNAMIC_SERIES: {
   color: string
   accept: (item: MarketItem) => boolean
 }[] = [
+  {
+    key: 'mc',
+    label: 'MC',
+    color: 'var(--gold-2)',
+    accept: (item) => item.id === 4037 || item.top === 'donate',
+  },
   {
     key: 'resources',
     label: 'Ресурсы',

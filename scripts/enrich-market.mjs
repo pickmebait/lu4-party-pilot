@@ -1204,6 +1204,48 @@ addPotion(1375, {
   note: 'Скорость атаки +33% на 20 минут (Haste Lv. 8).',
 })
 
+// Master Coin — донатная валюта сервера. В индекс рынка не входит, но
+// показывается отдельной категорией «Донат» и отдельной серией «MC».
+const MASTER_COIN = {
+  id: 4037,
+  name: 'Master Coin',
+  grade: 'NG',
+  icon: 'icons-mw/etc_11th_token.png',
+  url: 'https://masterwork.wiki/lu4-gamma/item/4037-master-coin',
+  top: 'donate',
+  group: 'Донат',
+  sub: null,
+  set: null,
+  type: 'Other',
+  kind: 'currency',
+  isRare: false,
+  isEpic: false,
+  target: null,
+  targetId: null,
+  weaponClass: null,
+  slot: null,
+  setTypes: [],
+  typeText: 'Донат',
+  amount: null,
+  source: 'donate',
+  catalog: false,
+  note: 'Официальная валюта сервера: 10 Master Coins = 1 евро.',
+}
+
+function addMasterCoin() {
+  const existing = marketById.get(MASTER_COIN.id)
+  if (existing) {
+    Object.assign(existing, MASTER_COIN)
+    return existing
+  }
+  const item = { ...MASTER_COIN }
+  market.items.push(item)
+  marketById.set(item.id, item)
+  return item
+}
+
+addMasterCoin()
+
 const soulStats = ensureSoulCrystalVariants()
 const craftTypes = inferCraftSetTypes()
 
@@ -1237,6 +1279,7 @@ market.counts = {
   alchemy: topCounts.alchemy || 0,
   skills: topCounts.skills || 0,
   craft: topCounts.craft || 0,
+  donate: topCounts.donate || 0,
   rare: market.items.filter((item) => item.kind === 'rare').length,
   recipes: market.items.filter(
     (item) => item.kind === 'recipe' || item.kind === 'recipe-other',
@@ -1261,6 +1304,7 @@ console.log('  Крафт:', topCounts.craft || 0)
 console.log('  Экипировка:', topCounts.equipment || 0)
 console.log('  Расходники:', topCounts.consumable || 0)
 console.log('  Умения:', topCounts.skills || 0)
+console.log('  Донат:', topCounts.donate || 0)
 console.log('SA-вариантов добавлено:', soulStats.added, 'обновлено:', soulStats.updated)
 console.log('Тип брони восстановлен у кусков и рецептов:', craftTypes)
 console.log('Запечатанных вещей добавлено:', sealed.added, 'обновлено:', sealed.updated)

@@ -133,6 +133,7 @@ export function MarketAnalyticsView({
     () =>
       new Set([
         'index',
+        'mc',
         'resources',
         'enchant',
         'recipes',
@@ -158,6 +159,8 @@ export function MarketAnalyticsView({
   const activePeriod = observed > 0 ? Math.min(period, observed) : period
 
   const indexNow = analytics.index[analytics.index.length - 1]
+  const masterCoin = data.items.find((item) => item.id === 4037) ?? null
+  const mcStats = analytics.items.get(4037) ?? null
   const resources = analytics.categories.find((row) => row.key === 'resources')
   const consumables = analytics.categories.find((row) => row.key === 'consumables')
   const gainer = analytics.trends.gainers[0] ?? null
@@ -233,7 +236,7 @@ export function MarketAnalyticsView({
       </div>
 
       <div className="an-page an-page-c">
-        <div className="an-kpis an-kpis-5">
+        <div className="an-kpis an-kpis-6">
           <Kpi
             label="Индекс рынка"
             value={indexNow == null ? '—' : formatOne(indexNow)}
@@ -258,6 +261,38 @@ export function MarketAnalyticsView({
                 width={72}
                 height={28}
               />
+            }
+          />
+          <Kpi
+            label="MC"
+            value={formatPrice(mcStats?.price)}
+            sub={
+              mcStats ? (
+                <>
+                  <b className={toneClass(mcStats.change30)}>
+                    {formatPct(mcStats.change30)}
+                  </b>
+                  <span>
+                    за {observed > 0 ? `${monthDays} ${daysWord(monthDays)}` : '30 дней'}
+                  </span>
+                </>
+              ) : (
+                <span className="an-kpi-name">Master Coin · нет истории</span>
+              )
+            }
+            cls="gold"
+            icon={<MarketIcon item={masterCoin} name="MC" size="xs" />}
+            spark={
+              mcStats ? (
+                <Sparkline
+                  values={mcStats.history
+                    .slice(-30)
+                    .filter((value): value is number => value != null)}
+                  color="var(--gold-2)"
+                  width={72}
+                  height={28}
+                />
+              ) : null
             }
           />
           <Kpi
