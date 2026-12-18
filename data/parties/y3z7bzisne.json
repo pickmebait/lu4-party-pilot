@@ -101,8 +101,8 @@
     }
   ],
   "db": {
-    "version": 15,
-    "updatedAt": "2026-12-17T10:40:25.489Z",
+    "version": 16,
+    "updatedAt": "2026-12-18T09:24:39.062Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -199,6 +199,29 @@
             ]
           }
         ],
+        "talents": [
+          {
+            "name": "",
+            "talents": {
+              "24910": 3,
+              "24912": 3,
+              "24915": 3,
+              "24916": 3
+            }
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           4615,
           4555,
@@ -277,6 +300,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               4613,
               4553,
@@ -353,6 +394,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               4619,
               4624,
@@ -437,6 +496,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               4613,
               4553,
@@ -464,7 +541,7 @@
           "from": "2026-10-29",
           "days": 100
         },
-        "updatedAt": "2026-12-17T09:57:22.584Z"
+        "updatedAt": "2026-12-18T09:24:32.717Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
@@ -538,6 +615,24 @@
             }
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -596,6 +691,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -703,6 +816,24 @@
             ]
           }
         ],
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -800,6 +931,24 @@
                     "mod": 3
                   }
                 ]
+              }
+            ],
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
               }
             ],
             "tattoos": [
@@ -936,6 +1085,24 @@
             ]
           }
         ],
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -1044,6 +1211,24 @@
                     "spans": true
                   }
                 ]
+              }
+            ],
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
               }
             ],
             "tattoos": [
@@ -1170,6 +1355,24 @@
                 ]
               }
             ],
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -1214,6 +1417,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -1308,6 +1529,24 @@
             }
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -1380,6 +1619,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -1488,6 +1745,24 @@
             ]
           }
         ],
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -1558,6 +1833,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -1602,6 +1895,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -1705,6 +2016,24 @@
             ]
           }
         ],
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           4623,
           4621,
@@ -1753,6 +2082,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -1822,6 +2169,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -1901,6 +2266,24 @@
             }
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -1954,6 +2337,24 @@
             null
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2004,6 +2405,24 @@
             null
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2053,6 +2472,24 @@
             null
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2102,6 +2539,24 @@
             null
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2151,6 +2606,24 @@
             null
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2290,6 +2763,24 @@
             ]
           }
         ],
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2393,6 +2884,24 @@
                 ]
               }
             ],
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -2437,6 +2946,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -2521,6 +3048,24 @@
             }
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2591,6 +3136,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -2664,6 +3227,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -2718,6 +3299,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -2803,6 +3402,24 @@
             }
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -2866,6 +3483,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -2910,6 +3545,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -2986,6 +3639,24 @@
             }
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -3031,6 +3702,24 @@
                 null
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
@@ -3106,6 +3795,24 @@
             }
           ]
         },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
         "tattoos": [
           null,
           null,
@@ -3178,6 +3885,24 @@
                 }
               ]
             },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
             "tattoos": [
               null,
               null,
