@@ -1,0 +1,2220 @@
+[
+  {
+    "id": 24910,
+    "name": "Basic Might",
+    "kind": "basic",
+    "icon": "talents/basic_might.png",
+    "levels": [
+      "P. Atk. +1%.\n\nWithout Might or a similar buff:\n\nadditionally P. Atk. +5% (total +6%).",
+      "P. Atk. +2%.\n\nWithout Might or a similar buff:\n\nadditionally P. Atk. +5% (total +7%).",
+      "P. Atk. +3%.\n\nWithout Might or a similar buff:\n\nadditionally P. Atk. +5% (total +8%)."
+    ]
+  },
+  {
+    "id": 24912,
+    "name": "Basic Haste",
+    "kind": "basic",
+    "icon": "talents/basic_haste.png",
+    "levels": [
+      "Atk. Spd. +0.7%.\n\nWithout Haste or a similar buff:\n\nadditionally Atk. Spd. +10% (total +10.7%).",
+      "Atk. Spd. +1.3%.\n\nWithout Haste or a similar buff:\n\nadditionally Atk. Spd. +10% (total +11.3%).",
+      "Atk. Spd. +2%.\n\nWithout Haste or a similar buff:\n\nadditionally Atk. Spd. +10% (total +12%)."
+    ]
+  },
+  {
+    "id": 24915,
+    "name": "Basic Focus",
+    "kind": "basic",
+    "icon": "talents/basic_focus.png",
+    "levels": [
+      "P. Crit. Rate +10.\n\nWithout Focus or a similar buff:\n\nadditionally P. Crit. Rate +8%.",
+      "P. Crit. Rate +20.\n\nWithout Focus or a similar buff:\n\nadditionally P. Crit. Rate +8%.",
+      "P. Crit. Rate +30.\n\nWithout Focus or a similar buff:\n\nadditionally P. Crit. Rate +8%."
+    ]
+  },
+  {
+    "id": 24916,
+    "name": "Basic Death Whisper",
+    "kind": "basic",
+    "icon": "talents/basic_death_whisper.png",
+    "levels": [
+      "P. Crit. Damage +1.3%.\n\nWithout Death Whisper or a similar buff:\n\nadditionally P. Crit. Damage +12% (total +13.3%).",
+      "P. Crit. Damage +2.6%.\n\nWithout Death Whisper or a similar buff:\n\nadditionally P. Crit. Damage +12% (total +14.6%).",
+      "P. Crit. Damage +4%.\n\nWithout Death Whisper or a similar buff:\n\nadditionally P. Crit. Damage +12% (total +16%)."
+    ]
+  },
+  {
+    "id": 24914,
+    "name": "Basic Guidance",
+    "kind": "basic",
+    "icon": "talents/basic_guidance.png",
+    "levels": [
+      "Accuracy +2.\n\nWithout Guidance or a similar buff:\n\nadditionally Accuracy +2 (total +4).",
+      "Accuracy +3.5.\n\nWithout Guidance or a similar buff:\n\nadditionally Accuracy +2 (total +5.5).",
+      "Accuracy +5.\n\nWithout Guidance or a similar buff:\n\nadditionally Accuracy +2 (total +7)."
+    ]
+  },
+  {
+    "id": 24911,
+    "name": "Basic Empower",
+    "kind": "basic",
+    "icon": "talents/basic_empower.png",
+    "levels": [
+      "M. Atk. +2%.\n\nWithout Empower or a similar buff:\n\nadditionally M. Atk. +20% (total +22%).",
+      "M. Atk. +4%.\n\nWithout Empower or a similar buff:\n\nadditionally M. Atk. +20% (total +24%).",
+      "M. Atk. +6%.\n\nWithout Empower or a similar buff:\n\nadditionally M. Atk. +20% (total +26%)."
+    ]
+  },
+  {
+    "id": 24913,
+    "name": "Basic Acumen",
+    "kind": "basic",
+    "icon": "talents/basic_acumen.png",
+    "levels": [
+      "Cast. Spd. +0.7%.\n\nWithout Acumen or a similar buff:\n\nadditionally Cast. Spd. +12% (total +12.7%).",
+      "Cast. Spd. +1.3%.\n\nWithout Acumen or a similar buff:\n\nadditionally Cast. Spd. +12% (total +13.3%).",
+      "Cast. Spd. +2%.\n\nWithout Acumen or a similar buff:\n\nadditionally Cast. Spd. +12% (total +14%)."
+    ]
+  },
+  {
+    "id": 24923,
+    "name": "Basic Debuff",
+    "kind": "basic",
+    "icon": "talents/basic_debuff.png",
+    "levels": [
+      "Chance to inflict debuffs +2%.",
+      "Chance to inflict debuffs +4%.",
+      "Chance to inflict debuffs +6%."
+    ]
+  },
+  {
+    "id": 24917,
+    "name": "Basic Skill Focus",
+    "kind": "basic",
+    "icon": "talents/basic_skill_focus.png",
+    "levels": [
+      "P. Skills Crit. Rate +3%.\n\nDoes not apply to Blow skills.",
+      "P. Skills Crit. Rate +6%.\n\nDoes not apply to Blow skills.",
+      "P. Skills Crit. Rate +9%.\n\nDoes not apply to Blow skills."
+    ]
+  },
+  {
+    "id": 24919,
+    "name": "Basic Skill Power",
+    "kind": "basic",
+    "icon": "talents/basic_skill_power.png",
+    "levels": [
+      "Power of P. Skills +0.8%.",
+      "Power of P. Skills +1.6%.",
+      "Power of P. Skills +2.4%."
+    ]
+  },
+  {
+    "id": 24918,
+    "name": "Basic Spell Focus",
+    "kind": "basic",
+    "icon": "talents/basic_spell_focus.png",
+    "levels": [
+      "M. Crit. Rate +3%.",
+      "M. Crit. Rate +6%.",
+      "M. Crit. Rate +9%."
+    ]
+  },
+  {
+    "id": 24921,
+    "name": "Basic Spell Power",
+    "kind": "basic",
+    "icon": "talents/basic_spell_power.png",
+    "levels": [
+      "Offensive Spells Power +0.8%.",
+      "Offensive Spells Power +1.6%.",
+      "Offensive Spells Power +2.4%."
+    ]
+  },
+  {
+    "id": 24922,
+    "name": "Basic Hunter",
+    "kind": "basic",
+    "icon": "talents/basic_hunter.png",
+    "levels": [
+      "Normal Attack, P. Skill, and M. Skill Damage in PvE +1%.",
+      "Normal Attack, P. Skill, and M. Skill Damage in PvE +2%.",
+      "Normal Attack, P. Skill, and M. Skill Damage in PvE +3%."
+    ]
+  },
+  {
+    "id": 24920,
+    "name": "Basic Shot Power",
+    "kind": "basic",
+    "icon": "talents/basic_shot_power.png",
+    "levels": [
+      "Bonus Damage from Soulshots and Spiritshots +1%.",
+      "Bonus Damage from Soulshots and Spiritshots +2%.",
+      "Bonus Damage from Soulshots and Spiritshots +3%."
+    ]
+  },
+  {
+    "id": 24924,
+    "name": "Basic Shield",
+    "kind": "basic",
+    "icon": "talents/basic_shield.png",
+    "levels": [
+      "P. Def. +1.3%.\n\nWithout Shield or a similar buff:\n\nadditionally P. Def. +5% (total +6.3%).",
+      "P. Def. +2.6%.\n\nWithout Shield or a similar buff:\n\nadditionally P. Def. +5% (total +7.6%).",
+      "P. Def. +4%.\n\nWithout Shield or a similar buff:\n\nadditionally P. Def. +5% (total +9%)."
+    ]
+  },
+  {
+    "id": 24925,
+    "name": "Basic Magic Barrier",
+    "kind": "basic",
+    "icon": "talents/basic_magic_barrier.png",
+    "levels": [
+      "M. Def. +2%.\n\nWithout Magic Barrier or a similar buff:\n\nadditionally M. Def. +8% (total +10%).",
+      "M. Def. +4%.\n\nWithout Magic Barrier or a similar buff:\n\nadditionally M. Def. +8% (total +12%).",
+      "M. Def. +6%.\n\nWithout Magic Barrier or a similar buff:\n\nadditionally M. Def. +8% (total +14%)."
+    ]
+  },
+  {
+    "id": 24930,
+    "name": "Basic Critical Defense",
+    "kind": "basic",
+    "icon": "talents/basic_critical_defense.png",
+    "levels": [
+      "Received P. Crit. Damage -1%\n\nReceived P. Skills Crit. Damage -1%\n\nReceived M. Crit. Damage -1%.",
+      "Received P. Crit. Damage -2%\n\nReceived P. Skills Crit. Damage -2%\n\nReceived M. Crit. Damage -2%.",
+      "Received P. Crit. Damage -3%\n\nReceived P. Skills Crit. Damage -3%\n\nReceived M. Crit. Damage -3%."
+    ]
+  },
+  {
+    "id": 24929,
+    "name": "Basic Fighting Spirit",
+    "kind": "basic",
+    "icon": "talents/basic_fighting_spirit.png",
+    "levels": [
+      "Max CP +4%.\n\nWithout Fist of Paagrio:\n\nadditionally Max CP +8% (total +12%).",
+      "Max CP +8%.\n\nWithout Fist of Paagrio:\n\nadditionally Max CP +8% (total +16%).",
+      "Max CP +12%.\n\nWithout Fist of Paagrio:\n\nadditionally Max CP +8% (total +20%)."
+    ]
+  },
+  {
+    "id": 24928,
+    "name": "Basic Bless the Body",
+    "kind": "basic",
+    "icon": "talents/basic_bless_the_body.png",
+    "levels": [
+      "Max HP +2%.\n\nWithout Bless the Body or a similar buff:\n\nadditionally Max HP +8% (total +10%).",
+      "Max HP +4%.\n\nWithout Bless the Body or a similar buff:\n\nadditionally Max HP +8% (total +12%).",
+      "Max HP +6%.\n\nWithout Bless the Body or a similar buff:\n\nadditionally Max HP +8% (total +14%)."
+    ]
+  },
+  {
+    "id": 24944,
+    "name": "Basic Health Recovery",
+    "kind": "basic",
+    "icon": "talents/basic_health_recovery.png",
+    "levels": [
+      "HP Regeneration +5%.",
+      "HP Regeneration +10%.",
+      "HP Regeneration +15%."
+    ]
+  },
+  {
+    "id": 24945,
+    "name": "Basic Prayer",
+    "kind": "basic",
+    "icon": "talents/basic_prayer.png",
+    "levels": [
+      "Received Healing +3%.",
+      "Received Healing +6%.",
+      "Received Healing +9%."
+    ]
+  },
+  {
+    "id": 24926,
+    "name": "Basic Bless Shield",
+    "kind": "basic",
+    "icon": "talents/basic_bless_shield.png",
+    "levels": [
+      "Shield Defence Power +4%.\n\nWithout 'Improved Shield Defence' or a similar Buff:\n\nadditionally Shield Defence Power +5% (total +9%).",
+      "Shield Defence Power +8%.\n\nWithout 'Improved Shield Defence' or a similar Buff:\n\nadditionally Shield Defence Power +5% (total +13%).",
+      "Shield Defence Power +12%.\n\nWithout 'Improved Shield Defence' or a similar Buff:\n\nadditionally Shield Defence Power +5% (total +17%)."
+    ]
+  },
+  {
+    "id": 24927,
+    "name": "Basic Agility",
+    "kind": "basic",
+    "icon": "talents/basic_agility.png",
+    "levels": [
+      "Evasion +2.\n\nWithout Agility or a similar buff:\n\nadditionally Evasion +1 (total +3).",
+      "Evasion +3.\n\nWithout Agility or a similar buff:\n\nadditionally Evasion +1 (total +4).",
+      "Evasion +4.\n\nWithout Agility or a similar buff:\n\nadditionally Evasion +1 (total +5)."
+    ]
+  },
+  {
+    "id": 24935,
+    "name": "Basic Buff Protection",
+    "kind": "basic",
+    "icon": "talents/basic_buff_protection.png",
+    "levels": [
+      "Resistance to Buff cancellation +4%.\n\nWithout 'Arcane Protection' or a similar Buff:\n\nadditionally Resistance to Buff cancellation +8% (total +12%).",
+      "Resistance to Buff cancellation +8%.\n\nWithout 'Arcane Protection' or a similar Buff:\n\nadditionally Resistance to Buff cancellation +8% (total +16%).",
+      "Resistance to Buff cancellation +12%.\n\nWithout 'Arcane Protection' or a similar Buff:\n\nadditionally Resistance to Buff cancellation +8% (total +20%)."
+    ]
+  },
+  {
+    "id": 24931,
+    "name": "Basic Elemental Protection",
+    "kind": "basic",
+    "icon": "talents/basic_elemental_protection.png",
+    "levels": [
+      "Resistance to Fire, Water, Earth and Wind +2%.",
+      "Resistance to Fire, Water, Earth and Wind +3.5%.",
+      "Resistance to Fire, Water, Earth and Wind +5%."
+    ]
+  },
+  {
+    "id": 24947,
+    "name": "Basic Spirit Fortitude",
+    "kind": "basic",
+    "icon": "talents/basic_spirit_fortitude.png",
+    "levels": [
+      "Resistance to debuffs +2%.",
+      "Resistance to debuffs +3.5%.",
+      "Resistance to debuffs +5%."
+    ]
+  },
+  {
+    "id": 24932,
+    "name": "Basic Mind Fortitude",
+    "kind": "basic",
+    "icon": "talents/basic_mind_fortitude.png",
+    "levels": [
+      "Resistance to Mental attacks and Sleep +2%.\n\nWithout Mental Shield or a similar buff:\n\nadditionally Resistance to Mental attacks and Sleep +15% (total +17%).",
+      "Resistance to Mental attacks and Sleep +4%.\n\nWithout Mental Shield or a similar buff:\n\nadditionally Resistance to Mental attacks and Sleep +15% (total +19%).",
+      "Resistance to Mental attacks and Sleep +6%.\n\nWithout Mental Shield or a similar buff:\n\nadditionally Resistance to Mental attacks and Sleep +15% (total +21%)."
+    ]
+  },
+  {
+    "id": 24933,
+    "name": "Basic Will Fortitude",
+    "kind": "basic",
+    "icon": "talents/basic_will_fortitude.png",
+    "levels": [
+      "Resistance to Hold, Slow, Paralysis and Petrification +2%.\n\nWithout Mental Shield or a similar buff:\n\nadditionally Resistance to Hold +12% (total +14%).",
+      "Resistance to Hold, Slow, Paralysis and Petrification +4%.\n\nWithout Mental Shield or a similar buff:\n\nadditionally Resistance to Hold +12% (total +16%).",
+      "Resistance to Hold, Slow, Paralysis and Petrification +6%.\n\nWithout Mental Shield or a similar buff:\n\nadditionally Resistance to Hold +12% (total +18%)."
+    ]
+  },
+  {
+    "id": 24934,
+    "name": "Basic Body Fortitude",
+    "kind": "basic",
+    "icon": "talents/basic_body_fortitude.png",
+    "levels": [
+      "Resistance to Stun, Bleed and Poison +2%.\n\nWithout Resist Shock or a similar buff:\n\nadditionally Resistance to Stun +9% (total +11%).",
+      "Resistance to Stun, Bleed and Poison +4%.\n\nWithout Resist Shock or a similar buff:\n\nadditionally Resistance to Stun +9% (total +13%).",
+      "Resistance to Stun, Bleed and Poison +6%.\n\nWithout Resist Shock or a similar buff:\n\nadditionally Resistance to Stun +9% (total +15%)."
+    ]
+  },
+  {
+    "id": 24936,
+    "name": "Basic Wind Walk",
+    "kind": "basic",
+    "icon": "talents/basic_wind_walk.png",
+    "levels": [
+      "Speed +1.\n\nWithout Wind Walk or a similar buff:\n\nadditionally Speed +12 (total +13).",
+      "Speed +2.\n\nWithout Wind Walk or a similar buff:\n\nadditionally Speed +12 (total +14).",
+      "Speed +3.\n\nWithout Wind Walk or a similar buff:\n\nadditionally Speed +12 (total +15)."
+    ]
+  },
+  {
+    "id": 24937,
+    "name": "Basic Targeting Practice",
+    "kind": "basic",
+    "icon": "talents/basic_targeting_practice.png",
+    "levels": [
+      "Cast Range of Skills and Spells +2%.",
+      "Cast Range of Skills and Spells +4%.",
+      "Cast Range of Skills and Spells +6%."
+    ]
+  },
+  {
+    "id": 24946,
+    "name": "Basic Concentration",
+    "kind": "basic",
+    "icon": "talents/basic_concentration.png",
+    "levels": [
+      "Chance to have your magic casting interrupted -6%.\n\nWithout Concentration or a similar buff:\n\nAdditional reduction: 15% (total -21%).",
+      "Chance to have your magic casting interrupted -12%.\n\nWithout Concentration or a similar buff:\n\nAdditional reduction: 15% (total -27%).",
+      "Chance to have your magic casting interrupted -18%.\n\nWithout Concentration or a similar buff:\n\nAdditional reduction: 15% (total -33%)."
+    ]
+  },
+  {
+    "id": 24938,
+    "name": "Basic Bless the Soul",
+    "kind": "basic",
+    "icon": "talents/basic_bless_the_soul.png",
+    "levels": [
+      "Max MP +3%.\n\nWithout Bless the Soul or a similar buff:\n\nadditionally Max MP +8% (total +11%).",
+      "Max MP +5%.\n\nWithout Bless the Soul or a similar buff:\n\nadditionally Max MP +8% (total +13%).",
+      "Max MP +8%.\n\nWithout Bless the Soul or a similar buff:\n\nadditionally Max MP +8% (total +16%)."
+    ]
+  },
+  {
+    "id": 24939,
+    "name": "Basic Mana Recovery",
+    "kind": "basic",
+    "icon": "talents/basic_mana_recovery.png",
+    "levels": [
+      "MP Regeneration +4%.",
+      "MP Regeneration +8%.",
+      "MP Regeneration +12%."
+    ]
+  },
+  {
+    "id": 24940,
+    "name": "Basic Mana Gain",
+    "kind": "basic",
+    "icon": "talents/basic_mana_gain.png",
+    "levels": [
+      "Received Recharge Power +5.\n\nWithout Mana Gain:\n\nadditionally Received Recharge Power +20 (total +25).",
+      "Received Recharge Power +10.\n\nWithout Mana Gain:\n\nadditionally Received Recharge Power +20 (total +30).",
+      "Received Recharge Power +15.\n\nWithout Mana Gain:\n\nadditionally Received Recharge Power +20 (total +35)."
+    ]
+  },
+  {
+    "id": 24941,
+    "name": "Basic Physical Clarity",
+    "kind": "basic",
+    "icon": "talents/basic_physical_clarity.png",
+    "levels": [
+      "P. Skills MP Consumption -3%.\n\nWithout Clarity or a similar buff:\n\nadditionally P. Skills MP Consumption -7% (total -10%).",
+      "P. Skills MP Consumption -6%.\n\nWithout Clarity or a similar buff:\n\nadditionally P. Skills MP Consumption -7% (total -13%).",
+      "P. Skills MP Consumption -9%.\n\nWithout Clarity or a similar buff:\n\nadditionally P. Skills MP Consumption -7% (total -16%)."
+    ]
+  },
+  {
+    "id": 24942,
+    "name": "Basic Magical Clarity",
+    "kind": "basic",
+    "icon": "talents/basic_magical_clarity.png",
+    "levels": [
+      "M. Skills MP Consumption -2%.\n\nWithout Clarity or a similar buff:\n\nadditionally M. Skills MP Consumption -4% (total -6%).",
+      "M. Skills MP Consumption -4%.\n\nWithout Clarity or a similar buff:\n\nadditionally M. Skills MP Consumption -4% (total -8%).",
+      "M. Skills MP Consumption -6%.\n\nWithout Clarity or a similar buff:\n\nadditionally M. Skills MP Consumption -4% (total -10%)."
+    ]
+  },
+  {
+    "id": 24943,
+    "name": "Basic Rhythm Clarity",
+    "kind": "basic",
+    "icon": "talents/basic_rhythm_clarity.png",
+    "levels": [
+      "Rhythms MP Consumption -4%.\n\nWithout Clarity or a similar buff:\n\nadditionally Rhythms MP Consumption -8% (total -12%).",
+      "Rhythms MP Consumption -8%.\n\nWithout Clarity or a similar buff:\n\nadditionally Rhythms MP Consumption -8% (total -16%).",
+      "Rhythms MP Consumption -12%.\n\nWithout Clarity or a similar buff:\n\nadditionally Rhythms MP Consumption -8% (total -20%)."
+    ]
+  },
+  {
+    "id": 24948,
+    "name": "Master Strength",
+    "kind": "master",
+    "icon": "talents/master_strength.png",
+    "levels": [
+      "STR +1."
+    ]
+  },
+  {
+    "id": 24950,
+    "name": "Master Dexterity",
+    "kind": "master",
+    "icon": "talents/master_dexterity.png",
+    "levels": [
+      "DEX +1."
+    ]
+  },
+  {
+    "id": 24949,
+    "name": "Master Intelligence",
+    "kind": "master",
+    "icon": "talents/master_intelligence.png",
+    "levels": [
+      "INT +1."
+    ]
+  },
+  {
+    "id": 24951,
+    "name": "Master Wit",
+    "kind": "master",
+    "icon": "talents/master_wit.png",
+    "levels": [
+      "WIT +1."
+    ]
+  },
+  {
+    "id": 24953,
+    "name": "Master Critical Attack",
+    "kind": "master",
+    "icon": "talents/master_critical_attack.png",
+    "levels": [
+      "P. Crit. Damage +5%\n\nP. Skills Crit. Damage +5%\n\nM. Crit. Damage +5%."
+    ]
+  },
+  {
+    "id": 24952,
+    "name": "Master Precision",
+    "kind": "master",
+    "icon": "talents/master_precision.png",
+    "levels": [
+      "Accuracy +5\n\nReduces the target's chance to evade your P. and M. Skills by 20%."
+    ]
+  },
+  {
+    "id": 24954,
+    "name": "Master Counter Offense",
+    "kind": "master",
+    "icon": "talents/master_counter_offense.png",
+    "levels": [
+      "When you take at least 50 damage, you have a 2% chance to gain:\n\nP. Atk. +8%\n\nM. Atk. +16%\n\nReduces the target's chance to evade your P. and M. Skills by 20%.\n\nDuration: 15 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 24956,
+    "name": "Master Counter Haste",
+    "kind": "master",
+    "icon": "talents/master_counter_haste.png",
+    "levels": [
+      "When you deal at least 50 damage with a normal attack, you have a 3% chance (5% on a critical hit) to gain:\n\nAtk. Spd. +15%.\n\nDuration: 10 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 24960,
+    "name": "Master Fortification",
+    "kind": "master",
+    "icon": "talents/master_fortification.png",
+    "levels": [
+      "P. Def. +6%\n\nShield Defence Power +20%."
+    ]
+  },
+  {
+    "id": 24961,
+    "name": "Master Magic Protection",
+    "kind": "master",
+    "icon": "talents/master_magic_protection.png",
+    "levels": [
+      "M. Def. +8%\n\nM. Damage Resist Chance +20%."
+    ]
+  },
+  {
+    "id": 24962,
+    "name": "Master Critical Resist",
+    "kind": "master",
+    "icon": "talents/master_critical_resist.png",
+    "levels": [
+      "Received P. Crit. Damage -5%\n\nReceived P. Skills Crit. Damage -5%\n\nReceived M. Crit. Damage -5%."
+    ]
+  },
+  {
+    "id": 24963,
+    "name": "Master Vitality",
+    "kind": "master",
+    "icon": "talents/master_vitality.png",
+    "levels": [
+      "Max HP +8%\n\nReceived Healing +8%\n\nHP Regeneration +15%."
+    ]
+  },
+  {
+    "id": 24964,
+    "name": "Master Evasion",
+    "kind": "master",
+    "icon": "talents/master_evasion.png",
+    "levels": [
+      "Evasion +4\n\nChance to evade P. and M. Skills +4%."
+    ]
+  },
+  {
+    "id": 24965,
+    "name": "Master Composure",
+    "kind": "master",
+    "icon": "talents/master_composure.png",
+    "levels": [
+      "Chance to have your magic casting interrupted -25%\n\nResistance to Target Cancel +25%."
+    ]
+  },
+  {
+    "id": 24966,
+    "name": "Master Counter Defense",
+    "kind": "master",
+    "icon": "talents/master_counter_defense.png",
+    "levels": [
+      "When you take at least 50 damage, you have a 2% chance to gain:\n\nP. Def. +15%\n\nM. Def. +15%.\n\nDuration: 15 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 24968,
+    "name": "Master Counter Barrier",
+    "kind": "master",
+    "icon": "talents/master_counter_barrier.png",
+    "levels": [
+      "When you take at least 50 damage, you have a 2% chance to gain a Barrier that absorbs damage up to 60% of your Max HP.\n\nDuration: 5 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 24958,
+    "name": "Master Counter Affliction",
+    "kind": "master",
+    "icon": "talents/master_counter_affliction.png",
+    "levels": [
+      "When you take at least 50 damage, you have a 2% chance to gain:\n\nChance to inflict Debuffs +12%.\n\nDuration: 15 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 24970,
+    "name": "Master Mental Arts",
+    "kind": "master",
+    "icon": "talents/master_mental_arts.png",
+    "levels": [
+      "Mental Attack Chance +8%\n\nResistance to Mental attacks +8%.\n\nSleep Chance +8%\n\nResistance to Sleep +8%."
+    ]
+  },
+  {
+    "id": 24971,
+    "name": "Master Binding Arts",
+    "kind": "master",
+    "icon": "talents/master_binding_arts.png",
+    "levels": [
+      "Hold Chance +8%\n\nResistance to Hold +8%.\n\nSlow Chance +8%\n\nResistance to Slow +8%.\n\nParalysis Chance +8%\n\nResistance to Paralysis +8%.\n\nPetrification Chance +8%\n\nResistance to Petrification +8%."
+    ]
+  },
+  {
+    "id": 24972,
+    "name": "Master Physical Arts",
+    "kind": "master",
+    "icon": "talents/master_physical_arts.png",
+    "levels": [
+      "Stun Chance +8%\n\nResistance to Stun +8%.\n\nBleed Chance +8%\n\nResistance to Bleed +8%.\n\nPoison Chance +8%\n\nResistance to Poison +8%."
+    ]
+  },
+  {
+    "id": 24975,
+    "name": "Master Area Control",
+    "kind": "master",
+    "icon": "talents/master_area_control.png",
+    "levels": [
+      "All AoE Skills Radius +10%\n\nReceived AoE Damage -10%."
+    ]
+  },
+  {
+    "id": 24973,
+    "name": "Master Mana",
+    "kind": "master",
+    "icon": "talents/master_mana.png",
+    "levels": [
+      "Max MP +10%\n\nResistance to Mana Burn +8%\n\nMP Regeneration +12%."
+    ]
+  },
+  {
+    "id": 24974,
+    "name": "Master Conservation",
+    "kind": "master",
+    "icon": "talents/master_conservation.png",
+    "levels": [
+      "P. Skills MP Consumption -9%\n\nM. Skills MP Consumption -6%\n\nRhythms MP Consumption -12%."
+    ]
+  },
+  {
+    "id": 24976,
+    "name": "Master Counter Recovery",
+    "kind": "master",
+    "icon": "talents/master_counter_recovery.png",
+    "levels": [
+      "When you take at least 50 damage, you have a 3% chance to instantly restore 12% of your Max HP and 5% of your Max MP.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 24978,
+    "name": "Warrior Close Combat",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_close_combat.png",
+    "levels": [
+      "With your archetype's melee weapons:\n\nNormal Attack Damage in PvP and PvE +1%.",
+      "With your archetype's melee weapons:\n\nNormal Attack Damage in PvP and PvE +2%.",
+      "With your archetype's melee weapons:\n\nNormal Attack Damage in PvP and PvE +3%."
+    ]
+  },
+  {
+    "id": 24979,
+    "name": "Warrior Combat Technique",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_combat_technique.png",
+    "levels": [
+      "With your archetype's melee weapons:\n\nP. Skill Damage in PvP and PvE +1%.",
+      "With your archetype's melee weapons:\n\nP. Skill Damage in PvP and PvE +2%.",
+      "With your archetype's melee weapons:\n\nP. Skill Damage in PvP and PvE +3%."
+    ]
+  },
+  {
+    "id": 24980,
+    "name": "Warrior Concussive Practice",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_concussive_practice.png",
+    "levels": [
+      "With your archetype's melee weapons:\n\nStun Chance +3%.",
+      "With your archetype's melee weapons:\n\nStun Chance +6%.",
+      "With your archetype's melee weapons:\n\nStun Chance +9%."
+    ]
+  },
+  {
+    "id": 24982,
+    "name": "Warrior Heavy Armor Discipline",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_heavy_armor_discipline.png",
+    "levels": [
+      "With Heavy Armor equipped:\n\nDamage Received from Normal Attacks in PvP and PvE -2%.",
+      "With Heavy Armor equipped:\n\nDamage Received from Normal Attacks in PvP and PvE -4%.",
+      "With Heavy Armor equipped:\n\nDamage Received from Normal Attacks in PvP and PvE -6%."
+    ]
+  },
+  {
+    "id": 24983,
+    "name": "Warrior Light Armor Discipline",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_light_armor_discipline.png",
+    "levels": [
+      "With Light Armor equipped:\n\nDamage Received from P. Skills in PvP and PvE -2%.",
+      "With Light Armor equipped:\n\nDamage Received from P. Skills in PvP and PvE -4%.",
+      "With Light Armor equipped:\n\nDamage Received from P. Skills in PvP and PvE -6%."
+    ]
+  },
+  {
+    "id": 24981,
+    "name": "Warrior Combat Tempo",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_combat_tempo.png",
+    "levels": [
+      "P. Skills Hit Time -2%.",
+      "P. Skills Hit Time -4%.",
+      "P. Skills Hit Time -6%."
+    ]
+  },
+  {
+    "id": 24984,
+    "name": "Warrior Battle Readiness",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_battle_readiness.png",
+    "levels": [
+      "With your archetype's melee weapons:\n\nP. Skills Reuse Time -1.7%.",
+      "With your archetype's melee weapons:\n\nP. Skills Reuse Time -3.4%.",
+      "With your archetype's melee weapons:\n\nP. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 24985,
+    "name": "Warrior Extended Rush",
+    "kind": "arch",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_extended_rush.png",
+    "levels": [
+      "Rush, Charge, or Blazing Boost Range +60.",
+      "Rush, Charge, or Blazing Boost Range +120.",
+      "Rush, Charge, or Blazing Boost Range +180."
+    ]
+  },
+  {
+    "id": 24994,
+    "name": "Archer Close-Range Training",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_close_range_training.png",
+    "levels": [
+      "With a Bow:\n\nTarget Distance: 0..600\n\nNormal Attack and P. Skills Damage in PvP and PvE +1%.",
+      "With a Bow:\n\nTarget Distance: 0..600\n\nNormal Attack and P. Skills Damage in PvP and PvE +2%.",
+      "With a Bow:\n\nTarget Distance: 0..600\n\nNormal Attack and P. Skills Damage in PvP and PvE +3%."
+    ]
+  },
+  {
+    "id": 25034,
+    "name": "Archer Long-Range Training",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_long_range_training.png",
+    "levels": [
+      "With a Bow:\n\nTarget Distance: 600+\n\nNormal Attack and P. Skills Damage in PvP and PvE +1%.",
+      "With a Bow:\n\nTarget Distance: 600+\n\nNormal Attack and P. Skills Damage in PvP and PvE +2%.",
+      "With a Bow:\n\nTarget Distance: 600+\n\nNormal Attack and P. Skills Damage in PvP and PvE +3%."
+    ]
+  },
+  {
+    "id": 24996,
+    "name": "Archer Suppressive Training",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_suppressive_training.png",
+    "levels": [
+      "With a Bow:\n\nStun Chance +3%\n\nSlow Chance +3%.",
+      "With a Bow:\n\nStun Chance +6%\n\nSlow Chance +6%.",
+      "With a Bow:\n\nStun Chance +9%\n\nSlow Chance +9%."
+    ]
+  },
+  {
+    "id": 24999,
+    "name": "Archer Sightline",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_sightline.png",
+    "levels": [
+      "With a Bow:\n\nNormal Attack Range +20.",
+      "With a Bow:\n\nNormal Attack Range +40.",
+      "With a Bow:\n\nNormal Attack Range +60."
+    ]
+  },
+  {
+    "id": 24997,
+    "name": "Archer Kiting Guard",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_kiting_guard.png",
+    "levels": [
+      "Light Armor equipped:\n\nWhile running:\n\nReceived P. Crit. Damage -2%\n\nReceived P. Skills Crit. Damage -2%\n\nReceived M. Crit. Damage -2%.",
+      "Light Armor equipped:\n\nWhile running:\n\nReceived P. Crit. Damage -4%\n\nReceived P. Skills Crit. Damage -4%\n\nReceived M. Crit. Damage -4%.",
+      "Light Armor equipped:\n\nWhile running:\n\nReceived P. Crit. Damage -6%\n\nReceived P. Skills Crit. Damage -6%\n\nReceived M. Crit. Damage -6%."
+    ]
+  },
+  {
+    "id": 24998,
+    "name": "Archer Kiting Discipline",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_kiting_discipline.png",
+    "levels": [
+      "Light Armor equipped:\n\nWhile running:\n\nResistance to Hold and Slow +5%.",
+      "Light Armor equipped:\n\nWhile running:\n\nResistance to Hold and Slow +10%.",
+      "Light Armor equipped:\n\nWhile running:\n\nResistance to Hold and Slow +15%."
+    ]
+  },
+  {
+    "id": 24995,
+    "name": "Archer Quick Release",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_quick_release.png",
+    "levels": [
+      "With a Bow:\n\nP. Skills Hit Time -2%.",
+      "With a Bow:\n\nP. Skills Hit Time -4%.",
+      "With a Bow:\n\nP. Skills Hit Time -6%."
+    ]
+  },
+  {
+    "id": 25001,
+    "name": "Archer Field Readiness",
+    "kind": "arch",
+    "archetype": "Archer",
+    "icon": "talents/archer_field_readiness.png",
+    "levels": [
+      "With a Bow:\n\nP. Skills Reuse Time -1.7%.",
+      "With a Bow:\n\nP. Skills Reuse Time -3.4%.",
+      "With a Bow:\n\nP. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 25010,
+    "name": "Rogue Frontal Technique",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_frontal_technique.png",
+    "levels": [
+      "When attacking from the front:\n\nP. Crit. Damage from Normal Attacks +2%\n\nBlow Damage +1%.\n\nWhen attacking from the side:\n\nP. Crit. Damage from Normal Attacks +1%\n\nBlow Damage +0.5%.",
+      "When attacking from the front:\n\nP. Crit. Damage from Normal Attacks +4%\n\nBlow Damage +2%.\n\nWhen attacking from the side:\n\nP. Crit. Damage from Normal Attacks +2%\n\nBlow Damage +1%.",
+      "When attacking from the front:\n\nP. Crit. Damage from Normal Attacks +6%\n\nBlow Damage +3%.\n\nWhen attacking from the side:\n\nP. Crit. Damage from Normal Attacks +3%\n\nBlow Damage +1.5%."
+    ]
+  },
+  {
+    "id": 25011,
+    "name": "Rogue Surgical Aim",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_surgical_aim.png",
+    "levels": [
+      "Chance to land Blow skills +3%.",
+      "Chance to land Blow skills +6%.",
+      "Chance to land Blow skills +9%."
+    ]
+  },
+  {
+    "id": 25012,
+    "name": "Rogue Rear Technique",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_rear_technique.png",
+    "levels": [
+      "When attacking from behind:\n\nP. Crit. Damage from Normal Attacks +2%\n\nBlow Damage +1%.\n\nWhen attacking from the side:\n\nP. Crit. Damage from Normal Attacks +1%\n\nBlow Damage +0.5%.",
+      "When attacking from behind:\n\nP. Crit. Damage from Normal Attacks +4%\n\nBlow Damage +2%.\n\nWhen attacking from the side:\n\nP. Crit. Damage from Normal Attacks +2%\n\nBlow Damage +1%.",
+      "When attacking from behind:\n\nP. Crit. Damage from Normal Attacks +6%\n\nBlow Damage +3%.\n\nWhen attacking from the side:\n\nP. Crit. Damage from Normal Attacks +3%\n\nBlow Damage +1.5%."
+    ]
+  },
+  {
+    "id": 25014,
+    "name": "Rogue Steady Stride",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_steady_stride.png",
+    "levels": [
+      "Light Armor equipped:\n\nWhile running:\n\nDuration of Debuffs applied to you -5%.",
+      "Light Armor equipped:\n\nWhile running:\n\nDuration of Debuffs applied to you -10%.",
+      "Light Armor equipped:\n\nWhile running:\n\nDuration of Debuffs applied to you -15%."
+    ]
+  },
+  {
+    "id": 25015,
+    "name": "Rogue Fleet Footwork",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_fleet_footwork.png",
+    "levels": [
+      "Light Armor equipped:\n\nWhile running:\n\nChance to evade P. Skills +1%\n\nChance to evade M. Skills +1%.",
+      "Light Armor equipped:\n\nWhile running:\n\nChance to evade P. Skills +2%\n\nChance to evade M. Skills +2%.",
+      "Light Armor equipped:\n\nWhile running:\n\nChance to evade P. Skills +3%\n\nChance to evade M. Skills +3%."
+    ]
+  },
+  {
+    "id": 25013,
+    "name": "Rogue Tricks of the Trade",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_tricks_of_the_trade.png",
+    "levels": [
+      "Reduces the target's chance to evade your P. Skills by 5%.\n\nResistance to Daggers and Dual Daggers +2%.",
+      "Reduces the target's chance to evade your P. Skills by 10%.\n\nResistance to Daggers and Dual Daggers +4%.",
+      "Reduces the target's chance to evade your P. Skills by 15%.\n\nResistance to Daggers and Dual Daggers +6%."
+    ]
+  },
+  {
+    "id": 25016,
+    "name": "Rogue Stay on Target",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_stay_on_target.png",
+    "levels": [
+      "While running:\n\nResistance to Target Cancel +6%.",
+      "While running:\n\nResistance to Target Cancel +12%.",
+      "While running:\n\nResistance to Target Cancel +18%."
+    ]
+  },
+  {
+    "id": 25017,
+    "name": "Rogue Combat Readiness",
+    "kind": "arch",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_combat_readiness.png",
+    "levels": [
+      "With your archetype's melee weapons:\n\nP. Skills Reuse Time -1.7%.",
+      "With your archetype's melee weapons:\n\nP. Skills Reuse Time -3.4%.",
+      "With your archetype's melee weapons:\n\nP. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 25329,
+    "name": "Wizard Focused Sorcery",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_focused_sorcery.png",
+    "levels": [
+      "Single-Target Offensive Spells Power +1%.",
+      "Single-Target Offensive Spells Power +2%.",
+      "Single-Target Offensive Spells Power +3%."
+    ]
+  },
+  {
+    "id": 25330,
+    "name": "Wizard Mass Sorcery",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_mass_sorcery.png",
+    "levels": [
+      "AoE Offensive Spells Power +1%.",
+      "AoE Offensive Spells Power +2%.",
+      "AoE Offensive Spells Power +3%."
+    ]
+  },
+  {
+    "id": 25334,
+    "name": "Wizard Hex Reach",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_hex_reach.png",
+    "levels": [
+      "Cast Range of 'Surrender to Fire/Water/Wind/Earth', 'Curse Gloom', and all 'Vortex' spells +30.",
+      "Cast Range of 'Surrender to Fire/Water/Wind/Earth', 'Curse Gloom', and all 'Vortex' spells +60.",
+      "Cast Range of 'Surrender to Fire/Water/Wind/Earth', 'Curse Gloom', and all 'Vortex' spells +90."
+    ]
+  },
+  {
+    "id": 25331,
+    "name": "Wizard Robe Reinforcement",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_robe_reinforcement.png",
+    "levels": [
+      "With a Robe equipped:\n\nResistance to Fire, Water, Earth, Wind, and Dark +2%.",
+      "With a Robe equipped:\n\nResistance to Fire, Water, Earth, Wind, and Dark +4%.",
+      "With a Robe equipped:\n\nResistance to Fire, Water, Earth, Wind, and Dark +6%."
+    ]
+  },
+  {
+    "id": 25332,
+    "name": "Wizard Shield Discipline",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_shield_discipline.png",
+    "levels": [
+      "With a Shield equipped:\n\nReceived P. Crit. Damage -1.7%\n\nReceived P. Skills Crit. Damage -1.7%.",
+      "With a Shield equipped:\n\nReceived P. Crit. Damage -3.4%\n\nReceived P. Skills Crit. Damage -3.4%.",
+      "With a Shield equipped:\n\nReceived P. Crit. Damage -5%\n\nReceived P. Skills Crit. Damage -5%."
+    ]
+  },
+  {
+    "id": 25333,
+    "name": "Wizard Mental Resolve",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_mental_resolve.png",
+    "levels": [
+      "Resistance to Mental attacks and Target Cancel +5%.",
+      "Resistance to Mental attacks and Target Cancel +10%.",
+      "Resistance to Mental attacks and Target Cancel +15%."
+    ]
+  },
+  {
+    "id": 25335,
+    "name": "Wizard Survival Instinct",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_survival_instinct.png",
+    "levels": [
+      "When HP < 50%:\n\nResistance to Stun/Hold/Slow +5%.",
+      "When HP < 50%:\n\nResistance to Stun/Hold/Slow +10%.",
+      "When HP < 50%:\n\nResistance to Stun/Hold/Slow +15%."
+    ]
+  },
+  {
+    "id": 25336,
+    "name": "Wizard Measured Sorcery",
+    "kind": "arch",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_measured_sorcery.png",
+    "levels": [
+      "M. Skills Reuse Time -1.7%.",
+      "M. Skills Reuse Time -3.4%.",
+      "M. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 25180,
+    "name": "Enchanter Battle Inscription",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_battle_inscription.png",
+    "levels": [
+      "Power of P. Skills +2%\n\nNormal Attack and P. Skill Damage in PvE +2%.\n\nWith a one-handed Sword or a one-handed Blunt Weapon equipped:\n\nAdditional Atk. Spd. +1.3%.",
+      "Power of P. Skills +4%\n\nNormal Attack and P. Skill Damage in PvE +4%.\n\nWith a one-handed Sword or a one-handed Blunt Weapon equipped:\n\nAdditional Atk. Spd. +2.6%.",
+      "Power of P. Skills +6%\n\nNormal Attack and P. Skill Damage in PvE +6%.\n\nWith a one-handed Sword or a one-handed Blunt Weapon equipped:\n\nAdditional Atk. Spd. +4%."
+    ]
+  },
+  {
+    "id": 25181,
+    "name": "Enchanter Mystic Inscription",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_mystic_inscription.png",
+    "levels": [
+      "Offensive Spells Power +2%\n\nNormal Attack and M. Skill Damage in PvE +2%.\n\nWith a one-handed Sword or a one-handed Blunt Weapon equipped:\n\nAdditional Atk. Spd. +1.3%.",
+      "Offensive Spells Power +4%\n\nNormal Attack and M. Skill Damage in PvE +4%.\n\nWith a one-handed Sword or a one-handed Blunt Weapon equipped:\n\nAdditional Atk. Spd. +2.6%.",
+      "Offensive Spells Power +6%\n\nNormal Attack and M. Skill Damage in PvE +6%.\n\nWith a one-handed Sword or a one-handed Blunt Weapon equipped:\n\nAdditional Atk. Spd. +4%."
+    ]
+  },
+  {
+    "id": 25182,
+    "name": "Enchanter Hex Inscription",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_hex_inscription.png",
+    "levels": [
+      "Hold Chance +4%\n\nSleep Chance +4%.",
+      "Hold Chance +8%\n\nSleep Chance +8%.",
+      "Hold Chance +12%\n\nSleep Chance +12%."
+    ]
+  },
+  {
+    "id": 25183,
+    "name": "Enchanter Battle Vestments",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_battle_vestments.png",
+    "levels": [
+      "With Heavy Armor equipped:\n\nDamage Received from P. Skills in PvP and PvE -1.7%\n\nReceived P. Crit. Damage -1.7%\n\nReceived P. Skills Crit. Damage -1.7%.",
+      "With Heavy Armor equipped:\n\nDamage Received from P. Skills in PvP and PvE -3.4%\n\nReceived P. Crit. Damage -3.4%\n\nReceived P. Skills Crit. Damage -3.4%.",
+      "With Heavy Armor equipped:\n\nDamage Received from P. Skills in PvP and PvE -5%\n\nReceived P. Crit. Damage -5%\n\nReceived P. Skills Crit. Damage -5%."
+    ]
+  },
+  {
+    "id": 25184,
+    "name": "Enchanter Warding Vestments",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_warding_vestments.png",
+    "levels": [
+      "With a Robe equipped:\n\nResistance to Fire, Water, Earth, Wind, Holy, and Dark +1.7%\n\nReceived M. Crit. Damage -1.7%.",
+      "With a Robe equipped:\n\nResistance to Fire, Water, Earth, Wind, Holy, and Dark +3.4%\n\nReceived M. Crit. Damage -3.4%.",
+      "With a Robe equipped:\n\nResistance to Fire, Water, Earth, Wind, Holy, and Dark +5%\n\nReceived M. Crit. Damage -5%."
+    ]
+  },
+  {
+    "id": 25185,
+    "name": "Enchanter Sealed Will",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_sealed_will.png",
+    "levels": [
+      "Resistance to Mental attacks and Sleep +5%.",
+      "Resistance to Mental attacks and Sleep +10%.",
+      "Resistance to Mental attacks and Sleep +15%."
+    ]
+  },
+  {
+    "id": 25186,
+    "name": "Enchanter Ritual Fluency",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_ritual_fluency.png",
+    "levels": [
+      "P. and M. Skills Reuse Time -1.7%.",
+      "P. and M. Skills Reuse Time -3.4%.",
+      "P. and M. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 25187,
+    "name": "Enchanter Measured Casting",
+    "kind": "arch",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_measured_casting.png",
+    "levels": [
+      "M. Skills MP Consumption -2%\n\nP. Skills MP Consumption -3%.",
+      "M. Skills MP Consumption -4%\n\nP. Skills MP Consumption -6%.",
+      "M. Skills MP Consumption -6%\n\nP. Skills MP Consumption -9%."
+    ]
+  },
+  {
+    "id": 25306,
+    "name": "Healer Judicious Light",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_judicious_light.png",
+    "levels": [
+      "Light of Revelation, Wave of Atonement, and Circlet of Atonement:\n\nOffensive Spells Power +2%.",
+      "Light of Revelation, Wave of Atonement, and Circlet of Atonement:\n\nOffensive Spells Power +4%.",
+      "Light of Revelation, Wave of Atonement, and Circlet of Atonement:\n\nOffensive Spells Power +6%."
+    ]
+  },
+  {
+    "id": 25307,
+    "name": "Healer Crippling Prayer",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_crippling_prayer.png",
+    "levels": [
+      "Cast Range of Magical Backfire, Wind Shackle, Trance, Stigma of Shilien, and Dryad Root +30.",
+      "Cast Range of Magical Backfire, Wind Shackle, Trance, Stigma of Shilien, and Dryad Root +60.",
+      "Cast Range of Magical Backfire, Wind Shackle, Trance, Stigma of Shilien, and Dryad Root +90."
+    ]
+  },
+  {
+    "id": 25308,
+    "name": "Healer Restorative Study",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_restorative_study.png",
+    "levels": [
+      "Outgoing Heal Power +20.",
+      "Outgoing Heal Power +40.",
+      "Outgoing Heal Power +60."
+    ]
+  },
+  {
+    "id": 25309,
+    "name": "Healer Cloth Guard",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_cloth_guard.png",
+    "levels": [
+      "With a Robe equipped:\n\nDamage Received from P. Skills in PvP and PvE -2%.",
+      "With a Robe equipped:\n\nDamage Received from P. Skills in PvP and PvE -4%.",
+      "With a Robe equipped:\n\nDamage Received from P. Skills in PvP and PvE -6%."
+    ]
+  },
+  {
+    "id": 25310,
+    "name": "Healer Spell Shelter",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_spell_shelter.png",
+    "levels": [
+      "With a Robe equipped:\n\nDamage Received from M. Skills in PvP and PvE -2%.",
+      "With a Robe equipped:\n\nDamage Received from M. Skills in PvP and PvE -4%.",
+      "With a Robe equipped:\n\nDamage Received from M. Skills in PvP and PvE -6%."
+    ]
+  },
+  {
+    "id": 25311,
+    "name": "Healer Unbroken Prayer",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_unbroken_prayer.png",
+    "levels": [
+      "Resistance to Mental attacks and Stun +3%.",
+      "Resistance to Mental attacks and Stun +6%.",
+      "Resistance to Mental attacks and Stun +9%."
+    ]
+  },
+  {
+    "id": 25312,
+    "name": "Healer Healing Reach",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_healing_reach.png",
+    "levels": [
+      "Cast Range of Heal, Battle Heal, Greater Heal, Greater Battle Heal, Major Heal, Vitalize, and Restore Life +4%.",
+      "Cast Range of Heal, Battle Heal, Greater Heal, Greater Battle Heal, Major Heal, Vitalize, and Restore Life +8%.",
+      "Cast Range of Heal, Battle Heal, Greater Heal, Greater Battle Heal, Major Heal, Vitalize, and Restore Life +12%."
+    ]
+  },
+  {
+    "id": 25313,
+    "name": "Healer Clinical Pacing",
+    "kind": "arch",
+    "archetype": "Healer",
+    "icon": "talents/healer_clinical_pacing.png",
+    "levels": [
+      "M. Skills Reuse Time -1.7%.",
+      "M. Skills Reuse Time -3.4%.",
+      "M. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 25129,
+    "name": "Knight Vanguard Strikes",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_vanguard_strikes.png",
+    "levels": [
+      "With your archetype's melee weapons and a Shield equipped:\n\nNormal Attack Damage in PvP +0.8%\n\nNormal Attack Damage in PvE +1.7%.",
+      "With your archetype's melee weapons and a Shield equipped:\n\nNormal Attack Damage in PvP +1.6%\n\nNormal Attack Damage in PvE +3.4%.",
+      "With your archetype's melee weapons and a Shield equipped:\n\nNormal Attack Damage in PvP +2.5%\n\nNormal Attack Damage in PvE +5%."
+    ]
+  },
+  {
+    "id": 25130,
+    "name": "Knight Battle Arts",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_battle_arts.png",
+    "levels": [
+      "With your archetype's melee weapons and a Shield equipped:\n\nP. and M. Skill Damage in PvP +0.8%\n\nP. and M. Skill Damage in PvE +1.7%.",
+      "With your archetype's melee weapons and a Shield equipped:\n\nP. and M. Skill Damage in PvP +1.6%\n\nP. and M. Skill Damage in PvE +3.4%.",
+      "With your archetype's melee weapons and a Shield equipped:\n\nP. and M. Skill Damage in PvP +2.5%\n\nP. and M. Skill Damage in PvE +5%."
+    ]
+  },
+  {
+    "id": 25135,
+    "name": "Knight Binding Tactics",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_binding_tactics.png",
+    "levels": [
+      "Hold Chance +3%\n\nSlow Chance +3%.",
+      "Hold Chance +6%\n\nSlow Chance +6%.",
+      "Hold Chance +9%\n\nSlow Chance +9%."
+    ]
+  },
+  {
+    "id": 25136,
+    "name": "Knight Coercive Training",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_coercive_training.png",
+    "levels": [
+      "Stun Chance +2%\n\nParalysis Chance +2%.",
+      "Stun Chance +4%\n\nParalysis Chance +4%.",
+      "Stun Chance +6%\n\nParalysis Chance +6%."
+    ]
+  },
+  {
+    "id": 25132,
+    "name": "Knight Close Guard",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_close_guard.png",
+    "levels": [
+      "With Heavy Armor and a Shield equipped:\n\nAttacker Distance: 0..200\n\nDamage Received from Normal Attacks and Skills in PvP and PvE -1.7%.",
+      "With Heavy Armor and a Shield equipped:\n\nAttacker Distance: 0..200\n\nDamage Received from Normal Attacks and Skills in PvP and PvE -3.4%.",
+      "With Heavy Armor and a Shield equipped:\n\nAttacker Distance: 0..200\n\nDamage Received from Normal Attacks and Skills in PvP and PvE -5%."
+    ]
+  },
+  {
+    "id": 25133,
+    "name": "Knight Reliable Block",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_reliable_block.png",
+    "levels": [
+      "Shield Defence Rate +2%\n\nShield Defence Power +3%.",
+      "Shield Defence Rate +4%\n\nShield Defence Power +6%.",
+      "Shield Defence Rate +6%\n\nShield Defence Power +9%."
+    ]
+  },
+  {
+    "id": 25134,
+    "name": "Knight Weapon Ward",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_weapon_ward.png",
+    "levels": [
+      "Resistance to Bows, Daggers, Dual Daggers, Swords, Dual Swords, and Polearms +2%.",
+      "Resistance to Bows, Daggers, Dual Daggers, Swords, Dual Swords, and Polearms +4%.",
+      "Resistance to Bows, Daggers, Dual Daggers, Swords, Dual Swords, and Polearms +6%."
+    ]
+  },
+  {
+    "id": 25131,
+    "name": "Knight Battle Drill",
+    "kind": "arch",
+    "archetype": "Knight",
+    "icon": "talents/knight_battle_drill.png",
+    "levels": [
+      "P. and M. Skills Reuse Time -1.7%.",
+      "P. and M. Skills Reuse Time -3.4%.",
+      "P. and M. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 25157,
+    "name": "Bard Twin Verse",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_twin_verse.png",
+    "levels": [
+      "With Dual Swords or Dual Blunts equipped:\n\nNormal Attack Damage in PvE +2%\n\nNormal Attack Damage in PvP +1%\n\nDeadly Strike Power +4%.",
+      "With Dual Swords or Dual Blunts equipped:\n\nNormal Attack Damage in PvE +4%\n\nNormal Attack Damage in PvP +2%\n\nDeadly Strike Power +8%.",
+      "With Dual Swords or Dual Blunts equipped:\n\nNormal Attack Damage in PvE +6%\n\nNormal Attack Damage in PvP +3%\n\nDeadly Strike Power +12%."
+    ]
+  },
+  {
+    "id": 25158,
+    "name": "Bard Bowstring Cadence",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_bowstring_cadence.png",
+    "levels": [
+      "With a Bow equipped:\n\nNormal Attack Range +20\n\nRhythm Hit Time -5%.",
+      "With a Bow equipped:\n\nNormal Attack Range +40\n\nRhythm Hit Time -10%.",
+      "With a Bow equipped:\n\nNormal Attack Range +60\n\nRhythm Hit Time -15%."
+    ]
+  },
+  {
+    "id": 25162,
+    "name": "Bard Dissonant Training",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_dissonant_training.png",
+    "levels": [
+      "Chance to inflict debuffs +2%\n\nCast Range of Targeted Debuffs +5% (for example: Aggression, Hex or Entangle).",
+      "Chance to inflict debuffs +4%\n\nCast Range of Targeted Debuffs +10% (for example: Aggression, Hex or Entangle).",
+      "Chance to inflict debuffs +6%\n\nCast Range of Targeted Debuffs +15% (for example: Aggression, Hex or Entangle)."
+    ]
+  },
+  {
+    "id": 25160,
+    "name": "Bard Marcher's Guard",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_marchers_guard.png",
+    "levels": [
+      "With Heavy Armor equipped:\n\nResistance to melee weapons +2%\n\nResistance to Stun +4%.",
+      "With Heavy Armor equipped:\n\nResistance to melee weapons +4%\n\nResistance to Stun +8%.",
+      "With Heavy Armor equipped:\n\nResistance to melee weapons +6%\n\nResistance to Stun +12%."
+    ]
+  },
+  {
+    "id": 25161,
+    "name": "Bard Light Footwork",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_light_footwork.png",
+    "levels": [
+      "With Light Armor equipped:\n\nSpeed +2\n\nDuration of Debuffs applied to you -5%.",
+      "With Light Armor equipped:\n\nSpeed +4\n\nDuration of Debuffs applied to you -10%.",
+      "With Light Armor equipped:\n\nSpeed +6\n\nDuration of Debuffs applied to you -15%."
+    ]
+  },
+  {
+    "id": 25163,
+    "name": "Bard Shielded Measure",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_shielded_measure.png",
+    "levels": [
+      "With a Shield and either a Sword or a Blunt Weapon equipped:\n\nP. Skills and Rhythm Hit Time -3%\n\nShield Defence Power +5%\n\nReceived Healing +2%.",
+      "With a Shield and either a Sword or a Blunt Weapon equipped:\n\nP. Skills and Rhythm Hit Time -6%\n\nShield Defence Power +10%\n\nReceived Healing +4%.",
+      "With a Shield and either a Sword or a Blunt Weapon equipped:\n\nP. Skills and Rhythm Hit Time -9%\n\nShield Defence Power +15%\n\nReceived Healing +6%."
+    ]
+  },
+  {
+    "id": 25159,
+    "name": "Bard Pursuit",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_pursuit.png",
+    "levels": [
+      "With a Dagger or Dual Daggers equipped:\n\nAssault Range +60\n\nHold Chance +4%.",
+      "With a Dagger or Dual Daggers equipped:\n\nAssault Range +120\n\nHold Chance +8%.",
+      "With a Dagger or Dual Daggers equipped:\n\nAssault Range +180\n\nHold Chance +12%."
+    ]
+  },
+  {
+    "id": 25164,
+    "name": "Bard Swift Reprise",
+    "kind": "arch",
+    "archetype": "Bard",
+    "icon": "talents/bard_swift_reprise.png",
+    "levels": [
+      "P. Skills, M. Skills, and Rhythm Reuse Time -1.7%.",
+      "P. Skills, M. Skills, and Rhythm Reuse Time -3.4%.",
+      "P. Skills, M. Skills, and Rhythm Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 25357,
+    "name": "Summoner Martial Pact",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_martial_pact.png",
+    "levels": [
+      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Atk. +2%\n\nAtk. Spd. +1%.\n\nAdditionally transfers to your servitor:\n\n5% of your P. Atk.\n\n2% of your Atk. Spd.",
+      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Atk. +4%\n\nAtk. Spd. +2%.\n\nAdditionally transfers to your servitor:\n\n10% of your P. Atk.\n\n4% of your Atk. Spd.",
+      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Atk. +6%\n\nAtk. Spd. +3%.\n\nAdditionally transfers to your servitor:\n\n15% of your P. Atk.\n\n6% of your Atk. Spd."
+    ]
+  },
+  {
+    "id": 25358,
+    "name": "Summoner Mystic Pact",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_mystic_pact.png",
+    "levels": [
+      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nM. Atk. +2%\n\nCast. Spd. +1%.\n\nAdditionally transfers to your servitor:\n\n3% of your M. Atk.\n\n2% of your Cast. Spd.",
+      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nM. Atk. +4%\n\nCast. Spd. +2%.\n\nAdditionally transfers to your servitor:\n\n6% of your M. Atk.\n\n4% of your Cast. Spd.",
+      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nM. Atk. +6%\n\nCast. Spd. +3%.\n\nAdditionally transfers to your servitor:\n\n9% of your M. Atk.\n\n6% of your Cast. Spd."
+    ]
+  },
+  {
+    "id": 25359,
+    "name": "Summoner Coordinated Assault",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_coordinated_assault.png",
+    "levels": [
+      "For you:\n\n'Dimension Spiral' Power +2%.\n\nFor your servitor:\n\nPower of P. Skills +3%\n\nOffensive Spells Power +3%.",
+      "For you:\n\n'Dimension Spiral' Power +4%.\n\nFor your servitor:\n\nPower of P. Skills +6%\n\nOffensive Spells Power +6%.",
+      "For you:\n\n'Dimension Spiral' Power +6%.\n\nFor your servitor:\n\nPower of P. Skills +9%\n\nOffensive Spells Power +9%."
+    ]
+  },
+  {
+    "id": 25360,
+    "name": "Summoner Shared Resolve",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_shared_resolve.png",
+    "levels": [
+      "For you:\n\nResistance to Stun, Hold, and Slow +3%.\n\nFor your servitor:\n\nResistance to Stun, Hold, and Slow +4%.",
+      "For you:\n\nResistance to Stun, Hold, and Slow +6%.\n\nFor your servitor:\n\nResistance to Stun, Hold, and Slow +8%.",
+      "For you:\n\nResistance to Stun, Hold, and Slow +9%.\n\nFor your servitor:\n\nResistance to Stun, Hold, and Slow +12%."
+    ]
+  },
+  {
+    "id": 25361,
+    "name": "Summoner Leather Pact",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_leather_pact.png",
+    "levels": [
+      "With Light Armor equipped:\n\nFor you:\n\nDamage Received from P. Skills in PvP and PvE -1.7%.\n\nAdditionally transfers to your servitor:\n\n5% of your P. Def.",
+      "With Light Armor equipped:\n\nFor you:\n\nDamage Received from P. Skills in PvP and PvE -3.4%.\n\nAdditionally transfers to your servitor:\n\n10% of your P. Def.",
+      "With Light Armor equipped:\n\nFor you:\n\nDamage Received from P. Skills in PvP and PvE -5%.\n\nAdditionally transfers to your servitor:\n\n15% of your P. Def."
+    ]
+  },
+  {
+    "id": 25362,
+    "name": "Summoner Arcane Pact",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_arcane_pact.png",
+    "levels": [
+      "With a Robe equipped:\n\nFor you:\n\nDamage Received from M. Skills in PvP and PvE -1.7%.\n\nAdditionally transfers to your servitor:\n\n3% of your M. Def.",
+      "With a Robe equipped:\n\nFor you:\n\nDamage Received from M. Skills in PvP and PvE -3.4%.\n\nAdditionally transfers to your servitor:\n\n6% of your M. Def.",
+      "With a Robe equipped:\n\nFor you:\n\nDamage Received from M. Skills in PvP and PvE -5%.\n\nAdditionally transfers to your servitor:\n\n9% of your M. Def."
+    ]
+  },
+  {
+    "id": 25363,
+    "name": "Summoner Distant Bond",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_distant_bond.png",
+    "levels": [
+      "Cast Range of 'Servitor Heal', 'Servitor Cure', and 'Servitor Blessing' +60.\n\nCast Range of 'Servitor Recharge', 'Servitor Barrier', and 'Servitor Empowerment' +80.",
+      "Cast Range of 'Servitor Heal', 'Servitor Cure', and 'Servitor Blessing' +120.\n\nCast Range of 'Servitor Recharge', 'Servitor Barrier', and 'Servitor Empowerment' +160.",
+      "Cast Range of 'Servitor Heal', 'Servitor Cure', and 'Servitor Blessing' +180.\n\nCast Range of 'Servitor Recharge', 'Servitor Barrier', and 'Servitor Empowerment' +240."
+    ]
+  },
+  {
+    "id": 25364,
+    "name": "Summoner Shared Readiness",
+    "kind": "arch",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_shared_readiness.png",
+    "levels": [
+      "For you:\n\nM. Skills Reuse Time -1.7%.\n\nFor your servitor:\n\nP. and M. Skills Reuse Time -1.7%.",
+      "For you:\n\nM. Skills Reuse Time -3.4%.\n\nFor your servitor:\n\nP. and M. Skills Reuse Time -3.4%.",
+      "For you:\n\nM. Skills Reuse Time -5%.\n\nFor your servitor:\n\nP. and M. Skills Reuse Time -5%."
+    ]
+  },
+  {
+    "id": 24987,
+    "name": "Warrior Master Shoulder Charge",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_shoulder_charge.png",
+    "levels": [
+      "When you use Rush, Charge, or Blazing Boost, you attempt to Stun the target.\n\nStun duration: 3 sec.\n\nFixed Reuse time: 15 sec."
+    ]
+  },
+  {
+    "id": 24988,
+    "name": "Warrior Master Follow-Through",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_follow_through.png",
+    "levels": [
+      "On a critical hit from a normal attack with your archetype's melee weapons, you have a 50% chance to gain:\n\nPower of P. Skills +8%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 24989,
+    "name": "Warrior Master Guard Break",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_guard_break.png",
+    "levels": [
+      "When you hit with a normal attack, you have a 30% chance to apply to the target:\n\nDamage Received from P. Skills +8%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 24990,
+    "name": "Warrior Master Indomitable",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_indomitable.png",
+    "levels": [
+      "With your archetype's melee weapons:\n\nReceived P. Crit. Damage -6%\n\nReceived P. Skills Crit. Damage -6%."
+    ]
+  },
+  {
+    "id": 24992,
+    "name": "Warrior Master Rush Barrier",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_rush_barrier.png",
+    "levels": [
+      "When you use Rush, Charge, or Blazing Boost, you gain a barrier that absorbs damage up to 10% of your Max HP.\n\nDuration: 3 sec.\n\nFixed Reuse time: 15 sec."
+    ]
+  },
+  {
+    "id": 24986,
+    "name": "Warrior Master Blood Surge",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_blood_surge.png",
+    "levels": [
+      "With your archetype's melee weapons:\n\nWhen HP < 30%:\n\nRecovers 5% of any damage dealt as HP\n\nSpeed +3."
+    ]
+  },
+  {
+    "id": 24991,
+    "name": "Warrior Master Tenacity",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_tenacity.png",
+    "levels": [
+      "Duration of single-target Self-Buffs +10%\n\nDuration of Debuffs applied to you -10%."
+    ]
+  },
+  {
+    "id": 24993,
+    "name": "Warrior Master Clean Break",
+    "kind": "archmaster",
+    "archetype": "Warrior",
+    "icon": "talents/warrior_master_clean_break.png",
+    "levels": [
+      "Removes Hold and Slow from you.\n\nFixed Reuse time: 45 sec."
+    ]
+  },
+  {
+    "id": 25004,
+    "name": "Archer Master Wide Volley",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_wide_volley.png",
+    "levels": [
+      "With a Bow:\n\nBurst Shot and Multiple Shot Power +10%\n\nBurst Shot and Multiple Shot Radius +10%."
+    ]
+  },
+  {
+    "id": 25007,
+    "name": "Archer Master Focused Mark",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_focused_mark.png",
+    "levels": [
+      "With a Bow:\n\nMark of Hunter also applies Focused Mark to the target:\n\nChance to evade P. Skills -20%\n\nReceived P. Crit. Damage from Normal Bow Attacks +8%\n\nReceived P. Skills Crit. Damage from Bows +8%.\n\nDuration: 6 sec."
+    ]
+  },
+  {
+    "id": 25000,
+    "name": "Archer Master Trajectory",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_trajectory.png",
+    "levels": [
+      "With a Bow and Light Armor equipped:\n\nCast Range of Targeted Skills +80."
+    ]
+  },
+  {
+    "id": 25006,
+    "name": "Archer Master Rift Guard",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_rift_guard.png",
+    "levels": [
+      "Light Armor equipped:\n\nWhen you use Swift Rift, you gain:\n\nDamage Received from M. Skills -15%\n\nResistance to Bow +15%.\n\nDuration: 10 sec."
+    ]
+  },
+  {
+    "id": 25038,
+    "name": "Archer Master Long-Range Guard",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_long_range_guard.png",
+    "levels": [
+      "Light Armor equipped:\n\nAttacker Distance: 600+\n\nDamage Received from Normal Attacks and Skills in PvP and PvE -6%."
+    ]
+  },
+  {
+    "id": 25005,
+    "name": "Archer Master Escape Instinct",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_escape_instinct.png",
+    "levels": [
+      "Light Armor equipped:\n\nWhen you take at least 50 damage at melee range, you have a 5% chance to remove Slow and gain:\n\nSpeed +40.\n\nDuration: 5 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 25009,
+    "name": "Archer Master Crippling Arrows",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_crippling_arrows.png",
+    "levels": [
+      "With a Bow:\n\nOn a critical hit from a normal attack, you have a 50% chance to attempt to apply Critical Slow:\n\nSpeed -30%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25003,
+    "name": "Archer Master Mana Draw",
+    "kind": "archmaster",
+    "archetype": "Archer",
+    "icon": "talents/archer_master_mana_draw.png",
+    "levels": [
+      "With a Bow:\n\nWhen a normal attack deals at least 50 damage, you have a 15% chance (30% on a critical hit) to instantly restore 8% of your Max MP.\n\nFixed Reuse time: 15 sec."
+    ]
+  },
+  {
+    "id": 25018,
+    "name": "Rogue Master Opening Gambit",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_opening_gambit.png",
+    "levels": [
+      "When you use 'Hide', you gain:\n\nPower of P. Skills +10%.\n\nDuration: 15 sec."
+    ]
+  },
+  {
+    "id": 25020,
+    "name": "Rogue Master Dungeon Stalker",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_dungeon_stalker.png",
+    "levels": [
+      "P. Skill Damage in PvE +8%."
+    ]
+  },
+  {
+    "id": 25021,
+    "name": "Rogue Master Slip the Net",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_slip_the_net.png",
+    "levels": [
+      "Removes Slow from you.\n\nResistance to Slow +50%.\n\nDuration: 15 sec.\n\nFixed Reuse time: 45 sec."
+    ]
+  },
+  {
+    "id": 25024,
+    "name": "Rogue Master Collector's Guard",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_collectors_guard.png",
+    "levels": [
+      "With a Blunt Weapon or Dual Blunts equipped:\n\nWhen you use 'Crushing Strike', you gain:\n\nP. Def. +10%\n\nM. Def. +10%\n\nResistance to Stun +10%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25025,
+    "name": "Rogue Master Evasive Resolve",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_evasive_resolve.png",
+    "levels": [
+      "When you evade an attack, you have a chance to gain:\n\nSpeed +8\n\nResistance to Debuffs +10%.\n\nTrigger chance:\n\nNormal Attacks: 10%\n\nP. and M. Skills: 30%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25019,
+    "name": "Rogue Master Re-entry",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_re_entry.png",
+    "levels": [
+      "Resets the reuse time of each of the following skills if it has 30 sec or less remaining:\n\nShadow Step, Hide, and Hide Mate.\n\nFixed Reuse time: 5 min."
+    ]
+  },
+  {
+    "id": 25022,
+    "name": "Rogue Master Tactical Entry",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_tactical_entry.png",
+    "levels": [
+      "When you use Shadow Step, the target receives:\n\nSpeed -50% for 3 sec.\n\nWhen you use Blazing Boost, you gain:\n\nP. Skills Hit Time -15% for 3 sec.\n\nFixed Reuse time: 15 sec per effect."
+    ]
+  },
+  {
+    "id": 25023,
+    "name": "Rogue Master Combat Economy",
+    "kind": "archmaster",
+    "archetype": "Rogue",
+    "icon": "talents/rogue_master_combat_economy.png",
+    "levels": [
+      "With Light Armor equipped:\n\nP. Skills MP Consumption -12%."
+    ]
+  },
+  {
+    "id": 25338,
+    "name": "Wizard Master Vortex Resonance",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_vortex_resonance.png",
+    "levels": [
+      "After using a 'Vortex' spell, the corresponding spell gains:\n\nPower +8%\n\nCast Range +50.\n\n'Fire Vortex' - 'Prominence'\n\n'Ice Vortex' - 'Hydro Blast'\n\n'Wind Vortex' - 'Hurricane'\n\n'Dark Vortex' - 'Death Spike'\n\n'Earth Vortex' - 'Nature's Fury'\n\nDuration: 8 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 25339,
+    "name": "Wizard Master Cataclysm",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_cataclysm.png",
+    "levels": [
+      "Cast Range of 'Meteor', 'Hailstorm', 'Star Fall', 'Eclipse', and 'Stone Rain' +200.\n\nCast Range of 'Rain of Fire', 'Aqua Splash', 'Tempest', 'Mass Slow', and 'Earth Eruption' +150."
+    ]
+  },
+  {
+    "id": 25337,
+    "name": "Wizard Master Hex Discipline",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_hex_discipline.png",
+    "levels": [
+      "Duration of Debuffs you apply +20%\n\nChance to inflict Mental Debuffs +10%."
+    ]
+  },
+  {
+    "id": 25340,
+    "name": "Wizard Master Runic Bastion",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_runic_bastion.png",
+    "levels": [
+      "While standing still:\n\nResistance to melee weapons +8%."
+    ]
+  },
+  {
+    "id": 25342,
+    "name": "Wizard Master Arcane Momentum",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_arcane_momentum.png",
+    "levels": [
+      "After using 'Surrender to Fire/Water/Wind/Earth' or 'Curse Gloom', you gain a Barrier that absorbs damage up to 15% of your Max HP for 4 sec.\n\nIf the Barrier lasts for its full duration:\n\nSpeed +12 for 4 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 25343,
+    "name": "Wizard Master Arcane Replenishment",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_arcane_replenishment.png",
+    "levels": [
+      "Using 'Fire Flare', 'Solar Flare', 'Shadow Flare', or 'Boulder Barrage' triggers 'Arcane Replenishment'.\n\nWhile active:\n\nRecovers MP equal to 1.2% of damage dealt with single-target M. Skills in PvP and PvE.\n\nDuration: 5 sec.\n\nFixed Reuse time: 15 sec."
+    ]
+  },
+  {
+    "id": 25341,
+    "name": "Wizard Master Break the Seal",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_break_the_seal.png",
+    "levels": [
+      "Removes Silence, 'Curse of Doom', and 'Rhythm of Silence' from you.\n\nFixed Reuse time: 2 min."
+    ]
+  },
+  {
+    "id": 25344,
+    "name": "Wizard Master Blink",
+    "kind": "archmaster",
+    "archetype": "Wizard",
+    "icon": "talents/wizard_master_blink.png",
+    "levels": [
+      "Teleports you 400 units forward.\n\nNearby enemies within 200 units have a 40% chance to lose their target.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 25192,
+    "name": "Enchanter Master Malefic Reach",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_malefic_reach.png",
+    "levels": [
+      "Chance to inflict debuffs +8%\n\nCast Range of certain targeted debuffs +50\n\n(for example: Dryad Root, Freezing Flame or Curse of Paagrio)."
+    ]
+  },
+  {
+    "id": 25193,
+    "name": "Enchanter Master Lasting Curse",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_lasting_curse.png",
+    "levels": [
+      "Duration of Debuffs you apply +10%\n\nAoE Debuffs Radius +10%."
+    ]
+  },
+  {
+    "id": 25191,
+    "name": "Enchanter Master Arcane Shelter",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_arcane_shelter.png",
+    "levels": [
+      "Applies to user and party members:\n\nReceived AoE Damage -25%.\n\nDuration: 15 sec.\n\nFixed Reuse time: 5 min.\n\nCan't be used for 30 sec after joining a party.\n\nCan't be used for 5 min after switching to a subclass with this skill.\n\nEffect only works while in a party with the caster."
+    ]
+  },
+  {
+    "id": 25194,
+    "name": "Enchanter Master Swift Aegis",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_swift_aegis.png",
+    "levels": [
+      "When you use Ritual of Preserve, Guardian's Rebuke or Testament Ward, you gain a barrier that absorbs damage up to 30% of your Max HP.\n\nWhile the barrier is active, Speed +12.\n\nDuration: 6 sec."
+    ]
+  },
+  {
+    "id": 25195,
+    "name": "Enchanter Master Unbroken Incantation",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_unbroken_incantation.png",
+    "levels": [
+      "When you take at least 50 damage, you have a 10% chance to gain:\n\nResistance to Mana Burn +50%\n\nChance to have your magic casting interrupted -30%\n\nResistance to buff cancellation +30%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25188,
+    "name": "Enchanter Master Shielded Tempo",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_shielded_tempo.png",
+    "levels": [
+      "With a Shield equipped:\n\nP. and M. Skills Hit Time -8%."
+    ]
+  },
+  {
+    "id": 25189,
+    "name": "Enchanter Master Benediction Reach",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_benediction_reach.png",
+    "levels": [
+      "AoE Buffs Radius +200."
+    ]
+  },
+  {
+    "id": 25190,
+    "name": "Enchanter Master Lasting Blessing",
+    "kind": "archmaster",
+    "archetype": "Enchanter",
+    "icon": "talents/enchanter_master_lasting_blessing.png",
+    "levels": [
+      "Duration of Buffs you apply +10%."
+    ]
+  },
+  {
+    "id": 25319,
+    "name": "Healer Master Mana Reclamation",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_mana_reclamation.png",
+    "levels": [
+      "Applies only to the 'Mana Burn' skill:\n\nPower +12%\n\n50% chance to instantly restore 36 MP on use."
+    ]
+  },
+  {
+    "id": 25321,
+    "name": "Healer Master Divine Censure",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_divine_censure.png",
+    "levels": [
+      "Applies to enemy:\n\nIncoming Heal Power -25%\n\nPercentage-based HP Restoration -25%\n\nOutgoing Heal Power -25%, including heals based on Max HP.\n\nDuration: 6 sec.\n\nFixed Reuse time: 30 sec."
+    ]
+  },
+  {
+    "id": 25317,
+    "name": "Healer Master Inner Purity",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_inner_purity.png",
+    "levels": [
+      "Duration of Debuffs applied to you -20%."
+    ]
+  },
+  {
+    "id": 25318,
+    "name": "Healer Master Unwavering Faith",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_unwavering_faith.png",
+    "levels": [
+      "When HP < 60%:\n\nP. Def. +8%\n\nM. Def. +8%\n\nResistance to Target Cancel +50%."
+    ]
+  },
+  {
+    "id": 25316,
+    "name": "Healer Master Protective Touch",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_protective_touch.png",
+    "levels": [
+      "Cast Range of Cleanse and Recharge +200.\n\nAfter Cleanse, the target gains:\n\nResistance to debuffs +30%.\n\nAfter Recharge, the target gains:\n\nResistance to Mana Burn +30%.\n\nDuration: 3 sec.\n\nFixed Reuse time: 15 sec per effect."
+    ]
+  },
+  {
+    "id": 25315,
+    "name": "Healer Master Counter Mending",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_counter_mending.png",
+    "levels": [
+      "When you take at least 50 damage, you have a 10% chance to gain:\n\nOutgoing Heal Power +25%, including heals based on Max HP.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25314,
+    "name": "Healer Master Reviving Grace",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_reviving_grace.png",
+    "levels": [
+      "Cast Range of 'Resurrection' +200.\n\nAfter using 'Resurrection', gain:\n\nM. Skills MP Consumption -50%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25320,
+    "name": "Healer Master Sacred Stillness",
+    "kind": "archmaster",
+    "archetype": "Healer",
+    "icon": "talents/healer_master_sacred_stillness.png",
+    "levels": [
+      "After using Invocation:\n\nImmunity to damage and debuffs for 6 sec.\n\nWhile Turn to Stone is active:\n\nMP Regeneration +150%."
+    ]
+  },
+  {
+    "id": 25137,
+    "name": "Knight Master Shield Reprisal",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_shield_reprisal.png",
+    "levels": [
+      "When you block an attack with a Shield, you have a 30% chance to gain:\n\nShield Strike and Shield Whirlwind Power +50%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25138,
+    "name": "Knight Master Decisive Verdict",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_decisive_verdict.png",
+    "levels": [
+      "When you use Tribunal or Judgment, you gain:\n\nP. Skills Crit. Rate +35%\n\nP. Skills Crit. Damage +25%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25139,
+    "name": "Knight Master Retaliation",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_retaliation.png",
+    "levels": [
+      "With a Shield equipped:\n\nReflects 8% of any damage received back to the attacker."
+    ]
+  },
+  {
+    "id": 25143,
+    "name": "Knight Master Stand Firm",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_stand_firm.png",
+    "levels": [
+      "When you use Aggression, you gain:\n\nDamage Received from Normal Attacks -8% for 3 sec.\n\nWhen you use Aura of Hate, you gain:\n\nDamage Received from P. and M. Skills -8% for 6 sec."
+    ]
+  },
+  {
+    "id": 25144,
+    "name": "Knight Master Royal Aegis",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_royal_aegis.png",
+    "levels": [
+      "When you use Royal Sacrifice on another party member or use Shield of Faith, you gain a barrier that absorbs damage up to 80% of your Max HP.\n\nDuration: 5 sec."
+    ]
+  },
+  {
+    "id": 25142,
+    "name": "Knight Master Renewed Resolve",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_renewed_resolve.png",
+    "levels": [
+      "When you use Ultimate Defence, Vengeance, Shield of Faith, or Anti Magic Armor, you instantly restore 30% of your Max HP and remove 1 debuff from yourself."
+    ]
+  },
+  {
+    "id": 25140,
+    "name": "Knight Master Shield Advance",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_shield_advance.png",
+    "levels": [
+      "When you use Shield Strike, you gain:\n\nSpeed +18.\n\nDuration: 3 sec.\n\nFixed Reuse time: 15 sec."
+    ]
+  },
+  {
+    "id": 25141,
+    "name": "Knight Master Enduring Oath",
+    "kind": "archmaster",
+    "archetype": "Knight",
+    "icon": "talents/knight_master_enduring_oath.png",
+    "levels": [
+      "Duration of buffs you apply +10%."
+    ]
+  },
+  {
+    "id": 25165,
+    "name": "Bard Master Battle Crescendo",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_battle_crescendo.png",
+    "levels": [
+      "With Dual Swords or Dual Blunts equipped:\n\nAfter using Deadly Strike, gain:\n\nDeadly Strike, Sword Symphony, Psycho Symphony, Demonic Blade Dance, and Poison Blade Dance Power +15%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25168,
+    "name": "Bard Master Dissonant Entry",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_dissonant_entry.png",
+    "levels": [
+      "After Assault, the target is more vulnerable to debuffs from any source:\n\nChance to receive debuffs +30%\n\nDuration of incoming debuffs +50%.\n\nDuration: 5 sec.\n\nFixed Reuse time: 15 sec."
+    ]
+  },
+  {
+    "id": 25170,
+    "name": "Bard Master Battle Canticle",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_battle_canticle.png",
+    "levels": [
+      "Can only be used on another party member.\n\nApplies to user and target:\n\nPower of P. Skills +15%\n\nOffensive Spells Power +15%\n\nAoE Attack Skills Radius +50.\n\nDuration: 10 sec.\n\nFixed Reuse time: 60 sec.\n\nCan't be used for 30 sec after joining a party.\n\nEffect only works while in a party with the caster."
+    ]
+  },
+  {
+    "id": 25167,
+    "name": "Bard Master Shield Counterpoint",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_shield_counterpoint.png",
+    "levels": [
+      "When you block an attack with a Shield, you have a 30% chance to gain:\n\nResistance to Debuffs +20%\n\nDuration of Debuffs applied to you -50%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25171,
+    "name": "Bard Master Sheltering Chorus",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_sheltering_chorus.png",
+    "levels": [
+      "Applies to user and party members:\n\nReceived P. Crit. Damage -25%\n\nReceived P. Skills Crit. Damage -25%\n\nReceived M. Crit. Damage -25%.\n\nAdditionally increases MP Consumption when used while Rhythms are in effect.\n\nDuration: 15 sec.\n\nFixed Reuse time: 5 min.\n\nCan't be used for 30 sec after joining a party.\n\nCan't be used for 5 min after switching to a subclass with this skill.\n\nEffect only works while in a party with the caster."
+    ]
+  },
+  {
+    "id": 25172,
+    "name": "Bard Master Warding Harmony",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_warding_harmony.png",
+    "levels": [
+      "After using Rhythm of Defence, gain:\n\nReceived AoE Damage -25%.\n\nAfter using Rhythm of Body, gain:\n\nAbsorbs damage up to 10% of your Max HP.\n\nAfter using Rhythm of Clarity, gain:\n\nResistance to Mana Burn +50%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec per effect."
+    ]
+  },
+  {
+    "id": 25166,
+    "name": "Bard Master Blood Chorus",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_blood_chorus.png",
+    "levels": [
+      "Recovers 5% of any damage dealt as HP."
+    ]
+  },
+  {
+    "id": 25169,
+    "name": "Bard Master Resonant Reach",
+    "kind": "archmaster",
+    "archetype": "Bard",
+    "icon": "talents/bard_master_resonant_reach.png",
+    "levels": [
+      "Rhythms Radius +200.\n\nAoE Debuffs Radius +50."
+    ]
+  },
+  {
+    "id": 25365,
+    "name": "Summoner Master Spiral Assault",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_spiral_assault.png",
+    "levels": [
+      "After using 'Dimension Spiral', your servitor gains:\n\nSpeed +16\n\nAtk. Spd. +8%\n\nCast. Spd. +8%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+    ]
+  },
+  {
+    "id": 25366,
+    "name": "Summoner Master Hunting Instinct",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_hunting_instinct.png",
+    "levels": [
+      "For your servitor:\n\nNormal Attack Damage in PvP +8%\n\nP. and M. Skill Damage in PvP +8%."
+    ]
+  },
+  {
+    "id": 25367,
+    "name": "Summoner Master Predatory Bond",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_predatory_bond.png",
+    "levels": [
+      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Crit. Damage +8%.\n\nFor your servitor:\n\nP. Crit. Damage +12%.\n\nAdditionally transfers to your servitor:\n\n10% of your P. Crit. Rate."
+    ]
+  },
+  {
+    "id": 25368,
+    "name": "Summoner Master Shared Vitality",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_shared_vitality.png",
+    "levels": [
+      "For you:\n\nMax HP +8%.\n\nAdditionally transfers to your servitor:\n\n15% of your Max HP."
+    ]
+  },
+  {
+    "id": 25369,
+    "name": "Summoner Master Shared Burden",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_shared_burden.png",
+    "levels": [
+      "Transfers 5% of incoming damage to your servitor."
+    ]
+  },
+  {
+    "id": 25370,
+    "name": "Summoner Master Tactical Exchange",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_tactical_exchange.png",
+    "levels": [
+      "After using 'Replace':\n\nFor you:\n\nGain a Barrier that absorbs damage up to 30% of your Max HP.\n\nFor your servitor:\n\nResistance to Debuffs +30%.\n\nDuration: 6 sec."
+    ]
+  },
+  {
+    "id": 25371,
+    "name": "Summoner Master Shared Stride",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_shared_stride.png",
+    "levels": [
+      "Transfers 10% of your Speed to your servitor."
+    ]
+  },
+  {
+    "id": 25372,
+    "name": "Summoner Master Renewing Bond",
+    "kind": "archmaster",
+    "archetype": "Summoner",
+    "icon": "talents/summoner_master_renewing_bond.png",
+    "levels": [
+      "After using 'Servitor Heal', you instantly recover 10% of your Max HP.\n\nAfter using 'Servitor Recharge', you instantly recover 5% of your Max MP.\n\nEach effect has a separate fixed reuse time of 30 sec."
+    ]
+  }
+]

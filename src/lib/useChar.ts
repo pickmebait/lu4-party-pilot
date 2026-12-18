@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import type { ArmorSet, Char, Sub, WeaponSet } from '@/types'
+import type { ArmorSet, Char, Sub, TalentPreset, WeaponSet } from '@/types'
 import { useAccess } from '@/lib/access'
 import { слотыВетки } from '@/lib/derived'
-import type { Branch } from '@/lib/store'
+import { emptyTalentPresets, type Branch } from '@/lib/store'
+import { characterTalentPoints, type TalentPoints } from '@/lib/talents'
 
 /**
  * Всё, что выводится из персонажа, — одинаково для обоих видов раздела.
@@ -27,6 +28,10 @@ export interface СостояниеПерсонажа {
   допБроня: ArmorSet[]
   /** Краски в трёх слотах выбранной ветки; null — пустой слот. */
   татуировки: (number | null)[]
+  /** Четыре пресета талантов выбранной ветки. */
+  таланты: TalentPreset[]
+  /** Общий запас очков талантов персонажа: основа и все сабы. */
+  очкиТалантов: TalentPoints
   cls: string
   level: number
   /** Вправе ли этот пользователь править персонажа. */
@@ -60,6 +65,8 @@ export function useПерсонаж(char: Char): СостояниеПерсон�
     допНаборы,
     допБроня,
     татуировки: (саб ? саб.tattoos : char.tattoos) ?? [null, null, null],
+    таланты: (саб ? саб.talents : char.talents) ?? emptyTalentPresets(),
+    очкиТалантов: characterTalentPoints(char),
     cls: саб ? саб.cls : char.cls,
     level: саб ? саб.level : char.level,
     правый,

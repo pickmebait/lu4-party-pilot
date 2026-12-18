@@ -22,6 +22,8 @@ import { СписокПерсонажей } from '@/components/CharList.tsx'
 import { QuickAddForm } from '@/components/QuickAddForm.tsx'
 import { SlotPicker } from '@/components/SlotPicker.tsx'
 import { SubBar } from '@/components/SubBar.tsx'
+import { TalentBlock } from '@/components/TalentBlock.tsx'
+import { TALENTS } from '@/lib/talents.ts'
 import { emptyDb, replaceDb } from '@/lib/store.ts'
 
 const пусто = (n) => Array.from({ length: n }, () => null)
@@ -224,6 +226,48 @@ const форма = renderToStaticMarkup(<QuickAddForm onDone={() => {}} onCancel
 есть('кнопка добавления подписана', форма, '>Добавить</button>')
 есть('от формы можно отказаться', форма, '>Отмена</button>')
 
+/* --------------------------------------------------------------- таланты */
+
+const базовыйТалант = TALENTS.find((t) => t.kind === 'basic')
+const пресетыТалантов = [
+  { name: 'Рейд', talents: { [базовыйТалант.id]: 2 } },
+  { name: '', talents: {} },
+  { name: '', talents: {} },
+  { name: 'Соло', talents: {} },
+]
+const очкиТалантов = { basic: 4, master: 1, arch: 2, archmaster: 1 }
+const блокТалантов = renderToStaticMarkup(
+  <TalentBlock
+    ветка={{ charId: 'c1', subId: null }}
+    таланты={пресетыТалантов}
+    очкиТалантов={очкиТалантов}
+    cls="Gladiator"
+    правый
+  />,
+)
+есть('блок талантов подписан', блокТалантов, '<h4>Таланты</h4>')
+есть('в блоке name своего пресета', блокТалантов, 'Рейд')
+есть('во второй ячейке подпись по умолчанию', блокТалантов, 'Пресет 2')
+есть('в третьей ячейке подпись по умолчанию', блокТалантов, 'Пресет 3')
+есть('в четвёртой ячейке своё имя', блокТалантов, 'Соло')
+есть('в заполненной ячейке видны потраченные очки', блокТалантов, '2 очк.')
+есть('в пустой ячейке написано «пусто»', блокТалантов, '>пусто</small>')
+есть('заполненная ячейка помечена', блокТалантов, 'talent-cell filled')
+есть('пустая ячейка помечена', блокТалантов, 'talent-cell void')
+
+const чужойБлокТалантов = renderToStaticMarkup(
+  <TalentBlock
+    ветка={{ charId: 'c1', subId: null }}
+    таланты={пресетыТалантов}
+    очкиТалантов={очкиТалантов}
+    cls="Gladiator"
+    правый={false}
+  />,
+)
+есть('чужой блок талантов показывает пресеты', чужойБлокТалантов, 'Рейд')
+есть('чужой блок талантов не кликабелен', чужойБлокТалантов, 'talent-cell filled ro')
+нет('чужой блок талантов не открывает настройку', чужойБлокТалантов, 'открыть настройку')
+
 /* --------------------------------------------------------- выбор предмета */
 
 const пикер = renderToStaticMarkup(
@@ -259,6 +303,7 @@ try {
     target: 'node22',
     outfile: выход,
     jsx: 'automatic',
+    define: { 'import.meta.env.BASE_URL': '"/"' },
     logLevel: 'silent',
     packages: 'external',
     alias: { '@': new URL('../src', import.meta.url).pathname.replace(/^[/\\]([A-Za-z]:)/, '$1') },

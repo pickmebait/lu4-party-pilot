@@ -10,6 +10,8 @@ import {
   SLOTS,
   SLOT_KEYS,
   SLOT_MAX,
+  TALENT_NAME_MAX,
+  TALENT_PRESETS,
   TATTOO_SLOTS,
   WEAPON_SLOTS,
   type Affiliation,
@@ -36,6 +38,7 @@ import {
   type SlotEntry,
   type SlotKey,
   type Sub,
+  type TalentPreset,
   type WarehouseStack,
   type WeaponSet,
   type ВещьВИстории,
@@ -75,8 +78,17 @@ import { uid } from './util'
 import { привестиНик } from './nick'
 import { migrateTwoHanded, twoHandedIds } from './migrations'
 import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
+import {
+  TALENT_BY_ID,
+  characterTalentPoints,
+  presetSpentPoints,
+  talentLevelIn,
+  talentsForClass,
+} from './talents'
 
 /**
+ * Версия 16: у персонажа и саба появились таланты — четыре пресета.
+ *
  * Версия 14: у отметки рейда может быть несколько дропов — по одному из
  * каждой группы. Старое поле drop переносится в drops при чтении.
  *
@@ -105,7 +117,7 @@ import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 15
+export const DB_VERSION = 16
 
 /**
  * Сколько записей об изменении хранится.
@@ -151,6 +163,7 @@ export function emptyChar(): Char {
     level: 0,
     affil: DEFAULT_AFFILIATION,
     slots: emptySlots(),
+    talents: emptyTalentPresets(),
     tattoos: [null, null, null],
     subUnlocked: false,
     subs: [],
@@ -160,7 +173,14 @@ export function emptyChar(): Char {
 
 /** Пустой саб-класс — чтобы не расходилось правило создания в двух местах. */
 export function emptySub(): Sub {
-  return { id: uid('s'), cls: '', level: 0, slots: emptySlots(), tattoos: [null, null, null] }
+  return {
+    id: uid('s'),
+    cls: '',
+    level: 0,
+    slots: emptySlots(),
+    talents: emptyTalentPresets(),
+    tattoos: [null, null, null],
+  }
 }
 
 export function emptyDb(): Db {
@@ -743,6 +763,7 @@ function normalizeChar(c: Partial<Char>): Char {
     slots: normalizeSlots(c.slots),
     extraWeaponSets: normalizeExtraWeaponSets(c.extraWeaponSets),
     extraArmorSets: normalizeExtraArmorSets(c.extraArmorSets),
+    talents: normalizeTalentPresets(c.talents),
     tattoos: normalizeTattoos(c.tattoos),
     contacts: contactsOf(c.contacts),
     // Сабы есть только у тех, кто прошёл квест. Отметка ставится, когда
@@ -793,8 +814,47 @@ function normalizeSub(s: Partial<Sub>): Sub {
     slots: normalizeSlots(s.slots),
     extraWeaponSets: normalizeExtraWeaponSets(s.extraWeaponSets),
     extraArmorSets: normalizeExtraArmorSets(s.extraArmorSets),
+    talents: normalizeTalentPresets(s.talents),
     tattoos: normalizeTattoos(s.tattoos),
   }
+}
+
+/** Четыре пустых пресета талантов — общая форма для новых и старых веток. */
+export function emptyTalentPresets(): TalentPreset[] {
+  return Array.from({ length: TALENT_PRESETS }, () => ({ name: '', talents: {} }))
+}
+
+/**
+ * Пресеты талантов приводятся к четырём ячейкам.
+ *
+ * Название обрезается до 16 символов, неизвестные id и нулевые уровни
+ * отбрасываются, уровень таланта не превышает число его уровней в
+ * справочнике. Место пресета в массиве сохраняется: ячейка в блоке — это и
+ * есть номер пресета.
+ */
+function normalizeTalentPresets(raw: unknown): TalentPreset[] {
+  const list = Array.isArray(raw) ? raw : []
+  return Array.from({ length: TALENT_PRESETS }, (_, index) => {
+    const item = list[index]
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      return { name: '', talents: {} }
+    }
+    const src = item as { name?: unknown; talents?: unknown }
+    const name =
+      typeof src.name === 'string' ? Array.from(src.name).slice(0, TALENT_NAME_MAX).join('') : ''
+    const talents: Record<string, number> = {}
+    if (src.talents && typeof src.talents === 'object' && !Array.isArray(src.talents)) {
+      for (const [key, value] of Object.entries(src.talents as Record<string, unknown>)) {
+        const id = Number(key)
+        const def = TALENT_BY_ID.get(id)
+        if (!def) continue
+        const level = Math.trunc(Number(value))
+        if (!Number.isFinite(level) || level <= 0) continue
+        talents[String(id)] = Math.min(def.levels.length, level)
+      }
+    }
+    return { name, talents }
+  })
 }
 
 /**
@@ -1234,6 +1294,28 @@ function withTattoos(char: Char, subId: string | null, tattoos: (number | null)[
   }
 }
 
+/** Пресеты талантов ветки: у основы и каждого саба свои четыре. */
+export function talentsOf(char: Char, subId: string | null): TalentPreset[] {
+  const raw = subId ? char.subs.find((s) => s.id === subId)?.talents : char.talents
+  return normalizeTalentPresets(raw)
+}
+
+/** Копия персонажа с заменёнными пресетами талантов выбранной ветки. */
+function withTalents(char: Char, subId: string | null, talents: TalentPreset[]): Char {
+  const next = normalizeTalentPresets(talents)
+  if (!subId) return { ...char, talents: next }
+  return {
+    ...char,
+    subs: char.subs.map((sub) => (sub.id === subId ? { ...sub, talents: next } : sub)),
+  }
+}
+
+/** Профессия выбранной ветки: у саба своя, у основы — профессия персонажа. */
+function classOfBranch(char: Char, subId: string | null): string {
+  if (!subId) return char.cls
+  return char.subs.find((sub) => sub.id === subId)?.cls ?? ''
+}
+
 /**
  * Копия персонажа с новыми слотами, наборами оружия и наборами брони.
  *
@@ -1639,6 +1721,7 @@ export function makeSubMain(charId: string, subId: string): boolean {
     slots: char.slots,
     extraWeaponSets: char.extraWeaponSets,
     extraArmorSets: char.extraArmorSets,
+    talents: char.talents,
     tattoos: char.tattoos,
   }
 
@@ -1653,6 +1736,7 @@ export function makeSubMain(charId: string, subId: string): boolean {
             slots: sub.slots,
             extraWeaponSets: sub.extraWeaponSets,
             extraArmorSets: sub.extraArmorSets,
+            talents: sub.talents,
             tattoos: sub.tattoos,
             subs: c.subs.map((s) => (s.id === subId ? бывшаяОснова : s)),
             updatedAt: new Date().toISOString(),
@@ -1900,6 +1984,76 @@ export function setTattoo(target: Branch, index: number, itemId: number | null):
 
 export function removeTattoo(target: Branch, index: number): void {
   setTattoo(target, index, null)
+}
+
+/**
+ * Название пресета талантов. Пустое имя допустимо: в ячейке тогда стоит
+ * «Пресет N».
+ */
+export function setTalentPresetName(target: Branch, index: number, name: string): void {
+  const char = findChar(target.charId)
+  if (!char || !hasSub(char, target.subId)) return
+  if (!Number.isInteger(index) || index < 0 || index >= TALENT_PRESETS) return
+  const presets = talentsOf(char, target.subId)
+  const clean = Array.from(String(name ?? '')).slice(0, TALENT_NAME_MAX).join('')
+  if (presets[index].name === clean) return
+  presets[index] = { ...presets[index], name: clean }
+  commitChar(target.charId, withTalents(char, target.subId, presets))
+}
+
+/**
+ * Уровень таланта в пресете ветки. Ноль снимает талант.
+ *
+ * Проверки здесь, а не только в окне: база могла обновиться с сервера, пока
+ * окно открыто, и тогда поднятие уровня сверх запаса или чужой архетип не
+ * должны записаться. Очки копятся на персонаже, поэтому бюджет — общий запас
+ * основы и всех сабов, а тратится независимо в каждом пресете.
+ */
+export function setTalentLevel(
+  target: Branch,
+  index: number,
+  talentId: number,
+  level: number,
+): void {
+  const char = findChar(target.charId)
+  if (!char || !hasSub(char, target.subId)) return
+  if (!Number.isInteger(index) || index < 0 || index >= TALENT_PRESETS) return
+  const def = TALENT_BY_ID.get(Number(talentId))
+  if (!def) return
+
+  const cls = classOfBranch(char, target.subId)
+  if (!talentsForClass(cls).some((talent) => talent.id === def.id)) return
+
+  const next = Math.trunc(Number(level))
+  if (!Number.isFinite(next) || next < 0 || next > def.levels.length) return
+
+  const presets = talentsOf(char, target.subId)
+  const preset = presets[index]
+  const old = talentLevelIn(preset, def.id)
+  if (old === next) return
+
+  if (next > old) {
+    const budget = characterTalentPoints(char)
+    const spent = presetSpentPoints(preset, cls)
+    if (spent[def.kind] - old + next > budget[def.kind]) return
+  }
+
+  const talents = { ...preset.talents }
+  if (next === 0) delete talents[String(def.id)]
+  else talents[String(def.id)] = next
+  presets[index] = { ...preset, talents }
+  commitChar(target.charId, withTalents(char, target.subId, presets))
+}
+
+/** Снимает все таланты пресета, оставляя его название. */
+export function clearTalentPreset(target: Branch, index: number): void {
+  const char = findChar(target.charId)
+  if (!char || !hasSub(char, target.subId)) return
+  if (!Number.isInteger(index) || index < 0 || index >= TALENT_PRESETS) return
+  const presets = talentsOf(char, target.subId)
+  if (Object.keys(presets[index].talents).length === 0) return
+  presets[index] = { ...presets[index], talents: {} }
+  commitChar(target.charId, withTalents(char, target.subId, presets))
 }
 
 /**

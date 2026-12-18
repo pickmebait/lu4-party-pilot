@@ -2986,7 +2986,7 @@ main {
   --mx-id: 270px;
   --mx-role: 66px;
   --mx-class: 136px;
-  --mx-gear: minmax(573px, 678px);
+  --mx-gear: minmax(728px, 833px);
   --mx-count: 50px;
   --mx-links: 92px;
   --mx-pa: 76px;
@@ -3040,7 +3040,7 @@ main {
     var(--mx-count) var(--mx-links) var(--mx-pa);
   gap: 10px;
   justify-content: space-between;
-  min-width: 1323px;
+  min-width: 1478px;
 }
 
 /* --------------------------------------------------------- шапка таблицы */
@@ -3388,6 +3388,47 @@ main {
 /* Три краски — отдельная группа после бижутерии, в том же размере ячеек. */
 .mx-group.tattoo .mx-slots {
   grid-template-columns: repeat(3, var(--mx-cell));
+}
+
+/* Четыре пресета талантов — следом за татуировками. */
+.mx-group.talent .mx-slots {
+  grid-template-columns: repeat(4, var(--mx-cell));
+}
+
+/*
+ * Ячейка таланта в матрице — тот же слот размером в 34 пикселя, но вместо
+ * иконки в ней число потраченных очков пресета. Полное имя пресета остаётся
+ * в подсказке: 16 символов в клетку не влезут.
+ */
+.talent-mx {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.talent-mx.void {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.talent-mx.filled {
+  color: var(--accent-2);
+}
+
+.talent-mx.ro,
+.talent-mx.ro:hover {
+  cursor: default;
+  background: var(--bg-2);
+  border-color: var(--line);
+}
+
+.talent-mx.ro:hover {
+  border-color: var(--line);
+}
+
+.talent-mx.ro.void:hover {
+  border-color: var(--line);
+  color: var(--muted-dim);
 }
 
 .tattoo-mx-icon {
@@ -4803,6 +4844,446 @@ a.mx-link:hover {
 .tattoo-cell.filled:focus-within .cell-remove {
   opacity: 1;
   visibility: visible;
+}
+
+/* --------------------------------------------------------------- таланты */
+
+/*
+ * Таланты стоят под татуировками той же строкой: подпись слева, четыре
+ * ячейки пресетов справа. Ячейка — пресет, а не талант, поэтому вместо
+ * иконки в ней название до 16 символов и число потраченных очков.
+ */
+.talent-head {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 0;
+}
+
+.talent-slots {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+
+.talent-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 26px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.talent-cell:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-lit);
+}
+
+.talent-cell.void {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+}
+
+.talent-cell.void:hover {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+
+.talent-cell.filled {
+  border-left: 3px solid var(--line-2);
+  padding-left: 5px;
+}
+
+.talent-cell.ro,
+.talent-cell.ro:hover {
+  cursor: default;
+}
+
+.talent-cell.ro.filled:hover {
+  border-color: var(--line);
+  border-left-color: var(--line-2);
+  background: var(--surface);
+}
+
+.talent-cell.ro.void:hover {
+  border-color: var(--line);
+  color: var(--muted);
+  background: transparent;
+}
+
+.talent-cell-name {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 9px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.talent-cell.void .talent-cell-name {
+  color: var(--muted);
+}
+
+.talent-cell small {
+  color: var(--muted-dim);
+  font-size: 8px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* Окно талантов: шапка с пресетами закреплена, прокручивается список. */
+.modal.talent-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(860px, 100%);
+  height: min(90vh, 920px);
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.talent-modal-top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.talent-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.talent-modal-title {
+  min-width: 0;
+}
+
+.talent-modal-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.talent-context {
+  margin: 2px 0 0;
+  font-size: 11px;
+}
+
+.talent-close {
+  width: 28px;
+  height: 28px;
+  margin: -4px -5px 0 0;
+}
+
+.talent-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+
+.talent-presets button {
+  min-width: 0;
+  padding: 5px 7px;
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.talent-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.talent-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.talent-name-box {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.talent-name-row .input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 30px 6px 8px;
+  font-size: 12px;
+}
+
+.talent-name-clear {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.talent-name-clear:hover {
+  background: var(--bg-3);
+  color: var(--text);
+}
+
+.talent-name-count {
+  flex: none;
+  color: var(--muted-dim);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.talent-points {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.talent-point {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 5px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg-2);
+}
+
+.talent-point span {
+  flex: 1 1 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.talent-point b {
+  color: var(--accent-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.talent-point small {
+  color: var(--muted-dim);
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.talent-point.full b {
+  color: var(--muted);
+}
+
+.talent-groups {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 10px 16px;
+  overflow: auto;
+}
+
+.talent-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.talent-group-head h4 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.talent-group-head span {
+  color: var(--muted-dim);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.talent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.talent-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-2);
+}
+
+.talent-row.on {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent-deep) 55%, var(--bg-2));
+}
+
+.talent-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.talent-info {
+  min-width: 0;
+}
+
+.talent-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+}
+
+.talent-title b {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.talent-level-tag {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--accent-line);
+  border-radius: 4px;
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  font-size: 9px;
+  line-height: 14px;
+}
+
+.talent-desc {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.talent-desc.preview {
+  color: var(--muted);
+}
+
+.talent-desc-lvl {
+  margin-right: 4px;
+  color: var(--muted-dim);
+  font-size: 9px;
+}
+
+.talent-levels {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.talent-levels button {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--bg-3);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.talent-levels button:hover:not(:disabled) {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.talent-levels button.on {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+.talent-levels button.zero {
+  color: var(--muted-dim);
+}
+
+.talent-levels button.on.zero {
+  border-color: var(--line-2);
+  background: var(--bg-3);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.talent-levels button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.talent-note {
+  margin: 0;
+  font-size: 11px;
+}
+
+.talent-actions {
+  flex: none;
+  align-items: center;
+  margin-top: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
 }
 
 /* Окно выбора краски: две колонки, прокрутка списка из 180 предметов. */

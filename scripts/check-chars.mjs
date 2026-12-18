@@ -21,21 +21,41 @@ import {
   addChar,
   addSub,
   addWeaponSet,
+  clearTalentPreset,
   emptyChar,
   emptyDb,
+  emptyTalentPresets,
   equipItem,
   getDb,
   makeSubMain,
   migrateGear,
   removeArmorSet,
+  removeTattoo,
   removeWeaponSet,
   replaceDb,
+  setTalentLevel,
+  setTalentPresetName,
   setSubUnlocked,
   setTattoo,
-  removeTattoo,
   tattoosOf,
+  talentsOf,
   updateSub,
 } from '@/lib/store.ts'
+import {
+  ARCHETYPES,
+  TALENTS,
+  TALENT_KINDS,
+  archetypeOfClass,
+  branchTalentPoints,
+  characterTalentPoints,
+  freePoints,
+  presetSpentPoints,
+  talentLevelIn,
+  talentsByKind,
+  talentsForClass,
+} from '@/lib/talents.ts'
+import { CLASSES } from '@/lib/classes.ts'
+import { TALENT_NAME_MAX, TALENT_PRESETS } from '@/types.ts'
 import { migrateTwoHanded, twoHandedIds } from '@/lib/migrations.ts'
 import { levelForInput, levelToSave, LEVEL_MIN, LEVEL_MAX } from '@/lib/classes.ts'
 import { привестиНик, написаноБезПробелов, НИК_МАКС } from '@/lib/nick.ts'
@@ -54,6 +74,124 @@ const правда = (подпись, условие) => {
 }
 
 const вещь = (itemId, mod) => ({ itemId, mod })
+
+/* ---------------------------------------------------- таланты: справочник */
+
+const поВидам = (kind) => TALENTS.filter((t) => t.kind === kind)
+равно('в справочнике 206 талантов', TALENTS.length, 206)
+равно('базовых талантов 38', поВидам('basic').length, 38)
+равно('мастерских талантов 24', поВидам('master').length, 24)
+равно(
+  'талантов архетипа по 8 на каждый из 9 архетипов',
+  ARCHETYPES.map(
+    (a) => TALENTS.filter((t) => t.kind === 'arch' && t.archetype === a).length,
+  ),
+  Array(ARCHETYPES.length).fill(8),
+)
+равно(
+  'мастерских талантов архетипа тоже по 8',
+  ARCHETYPES.map(
+    (a) => TALENTS.filter((t) => t.kind === 'archmaster' && t.archetype === a).length,
+  ),
+  Array(ARCHETYPES.length).fill(8),
+)
+равно('id талантов уникальны', new Set(TALENTS.map((t) => t.id)).size, TALENTS.length)
+равно('названия талантов уникальны', new Set(TALENTS.map((t) => t.name)).size, TALENTS.length)
+правда(
+  'у талантов нужное число уровней',
+  TALENTS.every(
+    (t) =>
+      t.levels.length === (t.kind === 'basic' || t.kind === 'arch' ? 3 : 1) &&
+      t.levels.every((text) => typeof text === 'string' && text.trim().length > 0),
+  ),
+)
+правда(
+  'у каждого таланта своя иконка в talents/',
+  TALENTS.every(
+    (t) => typeof t.icon === 'string' && t.icon.startsWith('talents/') && t.icon.endsWith('.png'),
+  ),
+)
+
+равно(
+  'все профессии справочника привязаны к архетипу',
+  CLASSES.filter((c) => !archetypeOfClass(c)),
+  [],
+)
+равно('Plains Walker — тот же Разбойник', archetypeOfClass('Plains Walker'), 'Rogue')
+равно('Terramancer — Маг', archetypeOfClass('Terramancer'), 'Wizard')
+равно('незнакомая профессия без архетипа', archetypeOfClass('Незнакомая'), null)
+
+const видыГладиатора = talentsByKind('Gladiator')
+равно(
+  'Gladiator получает 38 базовых, 24 мастерских и 8+8 своих архетипов',
+  Object.fromEntries(TALENT_KINDS.map((kind) => [kind, видыГладиатора[kind].length])),
+  { basic: 38, master: 24, arch: 8, archmaster: 8 },
+)
+правда(
+  'таланты архетипа Gladiator относятся к Warrior',
+  видыГладиатора.arch.every((t) => t.archetype === 'Warrior') &&
+    видыГладиатора.archmaster.every((t) => t.archetype === 'Warrior'),
+)
+const видыБезАрхетипа = talentsByKind('Незнакомая')
+равно(
+  'без архетипа доступны только универсальные таланты',
+  Object.fromEntries(TALENT_KINDS.map((kind) => [kind, видыБезАрхетипа[kind].length])),
+  { basic: 38, master: 24, arch: 0, archmaster: 0 },
+)
+правда(
+  'чужие архетипы не попадают в список профессии',
+  talentsForClass('Bishop').every(
+    (t) => t.kind === 'basic' || t.kind === 'master' || t.archetype === 'Healer',
+  ),
+)
+
+равно('до 39 уровня очков нет', branchTalentPoints(39), {
+  basic: 0,
+  master: 0,
+  arch: 0,
+  archmaster: 0,
+})
+равно(
+  'базовые очки начисляются на 40, 45, 50 и 60',
+  [39, 40, 44, 45, 49, 50, 59, 60, 75].map((l) => branchTalentPoints(l).basic),
+  [0, 1, 1, 2, 2, 3, 3, 4, 4],
+)
+равно(
+  'мастерское очко начисляется на 70',
+  [69, 70, 75].map((l) => branchTalentPoints(l).master),
+  [0, 1, 1],
+)
+равно(
+  'очки архетипа начисляются на 55 и 65',
+  [54, 55, 64, 65, 75].map((l) => branchTalentPoints(l).arch),
+  [0, 1, 1, 2, 2],
+)
+равно(
+  'мастерское архетипа начисляется на 75',
+  [74, 75].map((l) => branchTalentPoints(l).archmaster),
+  [0, 1],
+)
+равно('ветка 75 уровня даёт 8 очков', branchTalentPoints(75), {
+  basic: 4,
+  master: 1,
+  arch: 2,
+  archmaster: 1,
+})
+равно(
+  'четыре слота по 75 дают максимум 32 очка',
+  characterTalentPoints({ level: 75, subs: [{ level: 75 }, { level: 75 }, { level: 75 }] }),
+  { basic: 16, master: 4, arch: 8, archmaster: 4 },
+)
+
+const базаA = TALENTS.find((t) => t.kind === 'basic')
+const базаB = TALENTS.find((t) => t.kind === 'basic' && t.id !== базаA.id)
+const базаC = TALENTS.find(
+  (t) => t.kind === 'basic' && t.id !== базаA.id && t.id !== базаB.id,
+)
+const архВоин = TALENTS.find((t) => t.kind === 'arch' && t.archetype === 'Warrior')
+const архЦелитель = TALENTS.find((t) => t.kind === 'arch' && t.archetype === 'Healer')
+const мастA = TALENTS.find((t) => t.kind === 'master')
+const архМаст = TALENTS.filter((t) => t.kind === 'archmaster' && t.archetype === 'Warrior')
 
 /* --------------------------------------------------------------- слоты */
 
@@ -305,6 +443,10 @@ addWeaponSet(основаВетка)
 addWeaponSet(сабВетка)
 equipItem({ ...основаВетка, weaponSet: 1 }, 'rhand', 0, { id: 401 })
 equipItem({ ...сабВетка, weaponSet: 1 }, 'rhand', 0, { id: 402 })
+setTalentPresetName(основаВетка, 0, 'Основа')
+setTalentLevel(основаВетка, 0, базаA.id, 1)
+setTalentPresetName(сабВетка, 0, 'Саб')
+setTalentLevel(сабВетка, 0, базаA.id, 2)
 
 const обменянный = () => getDb().chars.find((c) => c.id === обмен)
 const бывшийСаб = () => обменянный().subs.find((s) => s.id === сабОбмена)
@@ -324,6 +466,16 @@ const историяДо = (getDb().history ?? []).length
   'остальные сабы не тронуты',
   обменянный().subs.find((s) => s.id === второйСаб).cls,
   'Bishop',
+)
+равно(
+  'пресеты талантов переехали вместе с профессией',
+  talentsOf(обменянный(), null)[0],
+  { name: 'Саб', talents: { [String(базаA.id)]: 2 } },
+)
+равно(
+  'бывшая основа сохранила свои пресеты в сабе',
+  talentsOf(обменянный(), сабОбмена)[0],
+  { name: 'Основа', talents: { [String(базаA.id)]: 1 } },
 )
 равно('несуществующий саб не меняет основу', makeSubMain(обмен, 'нет-такого'), false)
 равно('обмен не пишет историю переодевания', (getDb().history ?? []).length, историяДо)
@@ -553,6 +705,198 @@ const сМусором = базаСКастетом(вРуке(кастет()))
 сМусором.chars[0].tattoos = [4601, 'мусор', 4606, 4607]
 replaceDb(сМусором)
 равно('мусор и лишние ячейки отброшены', getDb().chars[0].tattoos, [4601, null, 4606])
+
+/* ------------------------------------------------- таланты: хранилище */
+
+const идТал = addChar({ name: 'Талант', cls: 'Gladiator', level: 75 })
+setSubUnlocked(идТал, true)
+const сабТал = addSub(идТал)
+updateSub(идТал, сабТал, { cls: 'Paladin', level: 75 })
+const веткаТал = { charId: идТал, subId: null }
+const веткаТалСаб = { charId: идТал, subId: сабТал }
+const талСейчас = () => getDb().chars.find((c) => c.id === идТал)
+const талОсн = () => talentsOf(талСейчас(), null)
+const талСб = () => talentsOf(талСейчас(), сабТал)
+
+равно('новая ветка получила 4 пустых пресета', талОсн(), emptyTalentPresets())
+равно('у саба свои 4 пустых пресета', талСб(), emptyTalentPresets())
+
+const длинноеИмя = 'Очень длинное название пресета'
+setTalentPresetName(веткаТал, 0, длинноеИмя)
+равно(
+  'название пресета обрезано до 16 символов',
+  талОсн()[0].name,
+  Array.from(длинноеИмя).slice(0, TALENT_NAME_MAX).join(''),
+)
+setTalentPresetName(веткаТал, 4, 'Мимо')
+равно('пятый пресет не создаётся', талОсн().length, TALENT_PRESETS)
+
+setTalentLevel(веткаТал, 0, архЦелитель.id, 1)
+равно('талант чужого архетипа не записывается', талОсн()[0].talents[String(архЦелитель.id)], undefined)
+setTalentLevel(веткаТал, 0, базаA.id, 99)
+равно('уровень сверх максимума не пишется', талОсн()[0].talents[String(базаA.id)], undefined)
+
+setTalentLevel(веткаТал, 0, базаA.id, 3)
+setTalentLevel(веткаТал, 0, базаB.id, 3)
+равно(
+  'три уровня двух базовых талантов записаны',
+  [talentLevelIn(талОсн()[0], базаA.id), talentLevelIn(талОсн()[0], базаB.id)],
+  [3, 3],
+)
+равно('базовые очки пресета посчитаны', presetSpentPoints(талОсн()[0], 'Gladiator').basic, 6)
+равно(
+  'свободных базовых осталось два',
+  freePoints(characterTalentPoints(талСейчас()), presetSpentPoints(талОсн()[0], 'Gladiator')).basic,
+  2,
+)
+setTalentLevel(веткаТал, 0, базаC.id, 3)
+равно(
+  'третий талант на 3 уровень не помещается в запас',
+  талОсн()[0].talents[String(базаC.id)],
+  undefined,
+)
+setTalentLevel(веткаТал, 0, базаC.id, 2)
+равно(
+  'на оставшиеся два очка третий берётся на второй уровень',
+  талОсн()[0].talents[String(базаC.id)],
+  2,
+)
+равно('потрачено ровно восемь базовых очков', presetSpentPoints(талОсн()[0], 'Gladiator').basic, 8)
+
+setTalentLevel(веткаТал, 0, архВоин.id, 3)
+равно('талант архетипа взят на 3 уровень', talentLevelIn(талОсн()[0], архВоин.id), 3)
+const архВоин2 = TALENTS.find(
+  (t) => t.kind === 'arch' && t.archetype === 'Warrior' && t.id !== архВоин.id,
+)
+setTalentLevel(веткаТал, 0, архВоин2.id, 2)
+равно(
+  'на пятое очко архетипа не хватает запаса',
+  талОсн()[0].talents[String(архВоин2.id)],
+  undefined,
+)
+setTalentLevel(веткаТал, 0, архВоин2.id, 1)
+равно(
+  'на оставшееся очко второй талант архетипа взят',
+  талОсн()[0].talents[String(архВоин2.id)],
+  1,
+)
+
+setTalentLevel(веткаТал, 0, архМаст[0].id, 1)
+setTalentLevel(веткаТал, 0, архМаст[1].id, 1)
+setTalentLevel(веткаТал, 0, архМаст[2].id, 1)
+равно(
+  'третий мастерский архетипа не влезает в два очка',
+  талОсн()[0].talents[String(архМаст[2].id)],
+  undefined,
+)
+
+const мастB = TALENTS.find((t) => t.kind === 'master' && t.id !== мастA.id)
+const мастC = TALENTS.find(
+  (t) => t.kind === 'master' && t.id !== мастA.id && t.id !== мастB.id,
+)
+setTalentLevel(веткаТал, 0, мастA.id, 1)
+setTalentLevel(веткаТал, 0, мастB.id, 1)
+setTalentLevel(веткаТал, 0, мастC.id, 1)
+равно(
+  'два мастерских таланта взяты, третий не влезает',
+  [
+    талОсн()[0].talents[String(мастA.id)],
+    талОсн()[0].talents[String(мастB.id)],
+    талОсн()[0].talents[String(мастC.id)],
+  ],
+  [1, 1, undefined],
+)
+
+setTalentPresetName(веткаТал, 1, 'Второй')
+setTalentLevel(веткаТал, 1, базаA.id, 3)
+равно('второй пресет тратит свой запас независимо', presetSpentPoints(талОсн()[1], 'Gladiator').basic, 3)
+равно('первый пресет не изменился', presetSpentPoints(талОсн()[0], 'Gladiator').basic, 8)
+setTalentPresetName(веткаТал, 1, '')
+равно('название пресета можно очистить', талОсн()[1].name, '')
+равно(
+  'очистка названия не трогает выбранные таланты',
+  талОсн()[1].talents[String(базаA.id)],
+  3,
+)
+setTalentPresetName(веткаТал, 1, 'Второй')
+
+setTalentLevel(веткаТалСаб, 0, базаA.id, 3)
+равно('саб тратит тот же запас независимо от основы', presetSpentPoints(талСб()[0], 'Paladin').basic, 3)
+равно('основа от саба не поменялась', presetSpentPoints(талОсн()[0], 'Gladiator').basic, 8)
+const архРыцарь = TALENTS.find((t) => t.kind === 'arch' && t.archetype === 'Knight')
+setTalentLevel(веткаТалСаб, 0, архРыцарь.id, 2)
+равно('саб изучает таланты своего архетипа', talentLevelIn(талСб()[0], архРыцарь.id), 2)
+
+setTalentLevel(веткаТал, 0, базаA.id, 1)
+равно(
+  'понижение уровня пересчитывает запас',
+  [talentLevelIn(талОсн()[0], базаA.id), presetSpentPoints(талОсн()[0], 'Gladiator').basic],
+  [1, 6],
+)
+setTalentLevel(веткаТал, 0, базаA.id, 0)
+равно('нулевой уровень убирает талант', талОсн()[0].talents[String(базаA.id)], undefined)
+равно('после снятия базовых стало 5', presetSpentPoints(талОсн()[0], 'Gladiator').basic, 5)
+
+const имяДо = талОсн()[0].name
+clearTalentPreset(веткаТал, 0)
+равно('очистка снимает все таланты пресета', талОсн()[0].talents, {})
+равно('очистка сохраняет название пресета', талОсн()[0].name, имяДо)
+равно('соседний пресет не очищен', талОсн()[1].talents[String(базаA.id)], 3)
+равно('пресет саба не очищен', талСб()[0].talents[String(базаA.id)], 3)
+равно(
+  'талант архетипа чужой профессии не занимает очки',
+  presetSpentPoints({ name: '', talents: { [String(архВоин.id)]: 2 } }, 'Bishop').arch,
+  0,
+)
+
+const стараяСТалантами = базаСКастетом(вРуке(кастет()))
+delete стараяСТалантами.chars[0].talents
+стараяСТалантами.chars[0].subUnlocked = true
+стараяСТалантами.chars[0].subs = [{ id: 's-old', cls: 'Paladin', level: 75, slots: {} }]
+replaceDb(стараяСТалантами)
+равно(
+  'старая база получила 4 пустых пресета основы',
+  getDb().chars[0].talents,
+  emptyTalentPresets(),
+)
+равно(
+  'старая база получила 4 пустых пресета саба',
+  getDb().chars[0].subs[0].talents,
+  emptyTalentPresets(),
+)
+
+const сырыеТаланты = базаСКастетом(вРуке(кастет()))
+сырыеТаланты.chars[0].talents = [
+  {
+    name: '12345678901234567890',
+    talents: {
+      [базаA.id]: 99,
+      [базаB.id]: 'мусор',
+      987654321: 2,
+      [архВоин.id]: 2,
+    },
+  },
+  null,
+  { name: 42, talents: [1, 2, 3] },
+  { name: 'Четвёртый', talents: { [базаC.id]: -1, [мастA.id]: 1.9 } },
+  { name: 'Лишний', talents: {} },
+]
+replaceDb(сырыеТаланты)
+const норма = getDb().chars[0].talents
+равно('в базе всегда ровно 4 пресета', норма.length, 4)
+равно('длинное имя обрезано при загрузке', норма[0].name, '1234567890123456')
+равно(
+  'уровень ограничен, мусор и неизвестные id отброшены',
+  норма[0].talents,
+  { [String(базаA.id)]: 3, [String(архВоин.id)]: 2 },
+)
+равно('пустой пресет стал формой по умолчанию', норма[1], { name: '', talents: {} })
+равно('нестроковое имя и массив талантов отброшены', норма[2], { name: '', talents: {} })
+равно(
+  'дробный уровень усечён, отрицательный отброшен',
+  норма[3],
+  { name: 'Четвёртый', talents: { [String(мастA.id)]: 1 } },
+)
 
 /* -------------------------------------------------------------- уровень */
 

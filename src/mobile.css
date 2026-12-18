@@ -706,6 +706,66 @@
     grid-template-columns: 1fr;
   }
 
+  .talent-head {
+    gap: 6px;
+  }
+
+  .talent-cell {
+    min-height: 30px;
+    padding: 3px 4px;
+  }
+
+  .talent-cell.filled {
+    padding-left: 5px;
+  }
+
+  .talent-cell-name {
+    font-size: 9px;
+  }
+
+  .modal.talent-modal {
+    width: 100%;
+    height: min(92vh, 920px);
+    max-height: 92vh;
+  }
+
+  .talent-modal-top {
+    padding: 12px 12px 9px;
+  }
+
+  .talent-points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .talent-groups {
+    padding: 8px 12px;
+  }
+
+  .talent-row {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 6px 8px;
+    padding: 7px 8px;
+  }
+
+  .talent-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .talent-levels {
+    grid-column: 1 / -1;
+  }
+
+  .talent-levels button {
+    min-width: 32px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  .talent-actions {
+    padding: 9px 12px;
+  }
+
   .set-del {
     width: 26px;
     height: 26px;
@@ -773,7 +833,7 @@
     --mx-id: min(42vw, 158px);
     --mx-role: 56px;
     --mx-class: 110px;
-    --mx-gear: minmax(490px, 1fr);
+    --mx-gear: minmax(622px, 1fr);
     --mx-count: 42px;
     --mx-links: 74px;
     --mx-pa: 58px;
@@ -785,7 +845,7 @@
   .mx-head,
   .char-row {
     gap: 6px;
-    min-width: 1024px;
+    min-width: 1156px;
   }
 
   .mx-id,

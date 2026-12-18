@@ -11,10 +11,12 @@ import {
   type Char,
   type SlotEntry,
   type SlotKey,
+  type TalentPreset,
   type WeaponSet,
 } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
 import type { GearScoreResult } from '@/lib/gear-score'
+import type { TalentPoints } from '@/lib/talents'
 import { armorSetsOf, weaponSetsOf } from '@/lib/slots'
 import {
   addArmorSet,
@@ -27,6 +29,7 @@ import {
 } from '@/lib/store'
 import { ItemIcon } from './ItemIcon'
 import { IconClose } from './Icons'
+import { TalentBlock } from './TalentBlock'
 import { TattooBlock } from './TattooBlock'
 
 export function GearStack({
@@ -35,6 +38,9 @@ export function GearStack({
   допНаборы = [],
   допБроня = [],
   татуировки = [null, null, null],
+  таланты = [],
+  очкиТалантов = { basic: 0, master: 0, arch: 0, archmaster: 0 },
+  cls = '',
   catalog,
   правый,
   score,
@@ -48,6 +54,12 @@ export function GearStack({
   допБроня?: readonly ArmorSet[]
   /** Краски в трёх слотах выбранной ветки. */
   татуировки?: readonly (number | null)[]
+  /** Четыре пресета талантов выбранной ветки. */
+  таланты?: readonly TalentPreset[]
+  /** Общий запас очков талантов персонажа. */
+  очкиТалантов?: TalentPoints
+  /** Профессия ветки — от неё зависят доступные таланты архетипа. */
+  cls?: string
   catalog: CatalogApi
   /** Можно ли править эту ветку. У чужого персонажа — только смотреть. */
   правый: boolean
@@ -114,6 +126,13 @@ export function GearStack({
   return (
     <div className="gear-stack">
       <TattooBlock ветка={основа} татуировки={[...татуировки]} правый={правый} />
+      <TalentBlock
+        ветка={основа}
+        таланты={[...таланты]}
+        очкиТалантов={очкиТалантов}
+        cls={cls}
+        правый={правый}
+      />
 
       {SLOT_GROUPS.map((group) => {
         if (group.key === 'weapon') {

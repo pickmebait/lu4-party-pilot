@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import {
   MAX_MOD,
+  TALENT_PRESETS,
   TATTOO_SLOTS,
   affiliationLabel,
   gradeCode,
@@ -13,6 +14,7 @@ import { removeTattoo, setTattoo, type Branch } from '@/lib/store'
 import { armorSetSlots, armorSetsOf, weaponSetSlots, weaponSetsOf } from '@/lib/slots'
 import { gearScoreTitle } from '@/lib/gear-score'
 import { РОЛЬ_ПОДПИСЬ, roleOfClass, type Роль } from '@/lib/roles'
+import { presetSpentPoints, spentTotal } from '@/lib/talents'
 import { TATTOO_BY_ID } from '@/lib/tattoos'
 import {
   discordLabel,
@@ -28,6 +30,7 @@ import { useGearScores } from '@/lib/useGearScores'
 import { CharDialogs } from './CharDialogs'
 import { IconDiscord, IconPhone, IconTelegram, IconUser } from './Icons'
 import { PaChip } from './PaChip'
+import { TalentModal } from './TalentBlock'
 import { TattooPicker } from './TattooBlock'
 
 /**
@@ -162,6 +165,20 @@ export function CharRowHead() {
               ))}
             </div>
           </div>
+          <div className="mx-group talent">
+            <div className="mx-group-label">Таланты</div>
+            <div className="mx-slots">
+              {Array.from({ length: TALENT_PRESETS }, (_, index) => (
+                <span
+                  key={index}
+                  className="mx-slot-label"
+                  title={`Пресет талантов ${index + 1}`}
+                >
+                  {index + 1}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
       <div className="mx-h">Слоты</div>
@@ -281,6 +298,8 @@ export function CharRow({
     допНаборы,
     допБроня,
     татуировки,
+    таланты,
+    очкиТалантов,
     cls,
     level,
     правый,
@@ -305,6 +324,7 @@ export function CharRow({
   const [выбранныйНабор, setВыбранныйНабор] = useState(0)
   const [выбраннаяБроня, setВыбраннаяБроня] = useState(0)
   const [татуСлот, setТатуСлот] = useState<number | null>(null)
+  const [пресетТалантов, setПресетТалантов] = useState<number | null>(null)
   const номерОружия = выбранныйНабор % наборы.length
   const номерБрони = выбраннаяБроня % броня.length
   const наборОружия = наборы[номерОружия]
@@ -467,6 +487,44 @@ export function CharRow({
             ))}
           </div>
         </div>
+        <div className="mx-group talent" title="Таланты">
+          <div className="mx-slots">
+            {Array.from({ length: TALENT_PRESETS }, (_, index) => {
+              const preset = таланты[index] ?? { name: '', talents: {} }
+              const name = preset.name.trim()
+              const total = spentTotal(presetSpentPoints(preset, cls))
+              const filled = Boolean(name) || total > 0
+              const title = [
+                `Пресет ${index + 1}${name ? `: ${name}` : ''}`,
+                total > 0 ? `${total} очк.` : 'пусто',
+                правый ? 'открыть настройку' : 'только просмотр',
+              ].join(' · ')
+              if (!правый) {
+                return (
+                  <span
+                    key={index}
+                    className={`slot-icon talent-mx ro ${filled ? 'filled' : 'void mx-empty'}`}
+                    title={title}
+                  >
+                    {filled ? total : '—'}
+                  </span>
+                )
+              }
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  className={`slot-icon talent-mx ${filled ? 'filled' : 'void'}`}
+                  title={title}
+                  aria-label={`Таланты, пресет ${index + 1}${name ? `: ${name}` : ''}`}
+                  onClick={() => setПресетТалантов(index)}
+                >
+                  {filled ? total : '+'}
+                </button>
+              )
+            })}
+          </div>
+        </div>
       </div>
 
       <div
@@ -529,6 +587,17 @@ export function CharRow({
             setТатуСлот(null)
           }}
           onClose={() => setТатуСлот(null)}
+        />
+      )}
+
+      {пресетТалантов !== null && правый && (
+        <TalentModal
+          ветка={ветка}
+          cls={cls}
+          пресеты={таланты}
+          очкиТалантов={очкиТалантов}
+          начальный={пресетТалантов}
+          onClose={() => setПресетТалантов(null)}
         />
       )}
 

@@ -34,6 +34,7 @@ export const CLASSES = [
   'Spellsinger',
   'Swordsinger',
   'Temple Knight',
+  'Terramancer',
   'Treasure Hunter',
   'Tyrant',
   'Warcryer',
