@@ -6,77 +6,47 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:59:02.102Z",
+    "updatedAt": "2026-12-19T09:59:08.307Z",
     "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmxu8rocl1w7tec",
         "name": "narKOTIK",
-        "cls": "Necromancer",
-        "level": 75,
+        "cls": "",
+        "level": 0,
         "affil": "roster",
         "slots": {
           "rhand": [
-            {
-              "itemId": 213
-            }
+            null
           ],
           "lhand": [
-            {
-              "itemId": 213,
-              "spans": true
-            }
+            null
           ],
           "head": [
-            {
-              "itemId": 2418
-            }
+            null
           ],
           "chest": [
-            {
-              "itemId": 2408
-            }
+            null
           ],
           "legs": [
-            {
-              "itemId": 2408,
-              "spans": true
-            }
+            null
           ],
           "gloves": [
-            {
-              "itemId": 5773
-            }
+            null
           ],
           "feet": [
-            {
-              "itemId": 5785
-            }
+            null
           ],
           "neck": [
-            {
-              "itemId": 924,
-              "mod": 4
-            }
+            null
           ],
           "ear": [
-            {
-              "itemId": 856,
-              "mod": 4
-            },
-            {
-              "itemId": 856,
-              "mod": 4
-            }
+            null,
+            null
           ],
           "ring": [
-            {
-              "itemId": 902
-            },
-            {
-              "itemId": 886,
-              "mod": 5
-            }
+            null,
+            null
           ]
         },
         "talents": [
@@ -106,6 +76,98 @@
         "subs": [
           {
             "id": "smxu8vxql37ec8h",
+            "cls": "Necromancer",
+            "level": 75,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 213
+                }
+              ],
+              "lhand": [
+                {
+                  "itemId": 213,
+                  "spans": true
+                }
+              ],
+              "head": [
+                {
+                  "itemId": 2418
+                }
+              ],
+              "chest": [
+                {
+                  "itemId": 2408
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 2408,
+                  "spans": true
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 5773
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 5785
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 924,
+                  "mod": 4
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 856,
+                  "mod": 4
+                },
+                {
+                  "itemId": 856,
+                  "mod": 4
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 902
+                },
+                {
+                  "itemId": 886,
+                  "mod": 5
+                }
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "smxu8w4ho4h916u",
             "cls": "",
             "level": 0,
             "slots": {
@@ -168,7 +230,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T09:58:59.469Z"
+        "updatedAt": "2026-12-19T09:59:08.220Z"
       }
     ],
     "warehouse": {
