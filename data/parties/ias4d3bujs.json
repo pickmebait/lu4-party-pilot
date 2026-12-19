@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T10:01:40.984Z",
+    "updatedAt": "2026-12-19T10:02:11.083Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -110,7 +110,11 @@
             "level": 0,
             "slots": {
               "rhand": [
-                null
+                {
+                  "itemId": 235,
+                  "sa": "Critical Damage",
+                  "rare": true
+                }
               ],
               "lhand": [
                 null
@@ -168,7 +172,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T10:01:39.202Z"
+        "updatedAt": "2026-12-19T10:02:09.311Z"
       }
     ],
     "warehouse": {
@@ -826,6 +830,25 @@
           {
             "itemId": 886,
             "mod": 5
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:02:09.311Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": "smxu8w4ho4h916u",
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 235,
+            "mod": 0,
+            "sa": "Critical Damage",
+            "rare": true
           }
         ]
       }
