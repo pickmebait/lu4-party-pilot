@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T10:07:31.162Z",
+    "updatedAt": "2026-12-19T10:07:38.247Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -219,10 +219,15 @@
                 }
               ],
               "chest": [
-                null
+                {
+                  "itemId": 2392
+                }
               ],
               "legs": [
-                null
+                {
+                  "itemId": 2392,
+                  "spans": true
+                }
               ],
               "gloves": [
                 null
@@ -268,7 +273,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T10:07:29.284Z"
+        "updatedAt": "2026-12-19T10:07:36.475Z"
       }
     ],
     "warehouse": {
@@ -1707,6 +1712,40 @@
         "стало": [
           {
             "itemId": 2417,
+            "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:07:36.475Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "chest",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 2392,
+            "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:07:36.475Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "legs",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 2392,
             "mod": 0
           }
         ]
