@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:57:19.620Z",
+    "updatedAt": "2026-12-19T09:57:27.312Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -49,7 +49,9 @@
             }
           ],
           "feet": [
-            null
+            {
+              "itemId": 5785
+            }
           ],
           "neck": [
             null
@@ -89,7 +91,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-19T09:57:18.023Z"
+        "updatedAt": "2026-12-19T09:57:25.582Z"
       }
     ],
     "warehouse": {
@@ -204,6 +206,23 @@
         "стало": [
           {
             "itemId": 5773,
+            "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:57:25.582Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "feet",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 5785,
             "mod": 0
           }
         ]
