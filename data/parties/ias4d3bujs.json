@@ -1,0 +1,20 @@
+{
+  "partyId": "ias4d3bujs",
+  "name": "PionerskiyLager",
+  "createdAt": "2026-12-19T09:54:05.120Z",
+  "masterHash": "92732806f2583373e0da58767b1645eb14bed3893af98f414f8bb58ef800248a",
+  "tokens": [],
+  "db": {
+    "version": 1,
+    "updatedAt": "2026-12-19T09:54:05.120Z",
+    "updatedBy": "",
+    "chars": [],
+    "warehouse": {
+      "stacks": [],
+      "log": []
+    },
+    "goals": [],
+    "sets": [],
+    "customNames": {}
+  }
+}
