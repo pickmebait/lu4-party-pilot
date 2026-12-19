@@ -6,25 +6,26 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T10:20:11.786Z",
+    "updatedAt": "2026-12-19T10:20:18.603Z",
     "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmxu8rocl1w7tec",
         "name": "narKOTIK",
-        "cls": "",
-        "level": 0,
+        "cls": "Necromancer",
+        "level": 75,
         "affil": "roster",
         "slots": {
           "rhand": [
             {
-              "itemId": 235,
-              "sa": "Critical Damage",
-              "rare": true
+              "itemId": 213
             }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 213,
+              "spans": true
+            }
           ],
           "head": [
             {
@@ -33,23 +34,23 @@
           ],
           "chest": [
             {
-              "itemId": 2394
+              "itemId": 2408
             }
           ],
           "legs": [
             {
-              "itemId": 2394,
+              "itemId": 2408,
               "spans": true
             }
           ],
           "gloves": [
             {
-              "itemId": 5772
+              "itemId": 5773
             }
           ],
           "feet": [
             {
-              "itemId": 5784
+              "itemId": 5785
             }
           ],
           "neck": [
@@ -108,19 +109,18 @@
         "subs": [
           {
             "id": "smxu8w4ho4h916u",
-            "cls": "Necromancer",
-            "level": 75,
+            "cls": "",
+            "level": 0,
             "slots": {
               "rhand": [
                 {
-                  "itemId": 213
+                  "itemId": 235,
+                  "sa": "Critical Damage",
+                  "rare": true
                 }
               ],
               "lhand": [
-                {
-                  "itemId": 213,
-                  "spans": true
-                }
+                null
               ],
               "head": [
                 {
@@ -129,23 +129,23 @@
               ],
               "chest": [
                 {
-                  "itemId": 2408
+                  "itemId": 2394
                 }
               ],
               "legs": [
                 {
-                  "itemId": 2408,
+                  "itemId": 2394,
                   "spans": true
                 }
               ],
               "gloves": [
                 {
-                  "itemId": 5773
+                  "itemId": 5772
                 }
               ],
               "feet": [
                 {
-                  "itemId": 5785
+                  "itemId": 5784
                 }
               ],
               "neck": [
@@ -388,7 +388,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T10:20:09.684Z"
+        "updatedAt": "2026-12-19T10:20:16.667Z"
       }
     ],
     "warehouse": {
