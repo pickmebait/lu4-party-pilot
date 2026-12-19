@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:58:06.777Z",
+    "updatedAt": "2026-12-19T09:58:16.551Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -70,7 +70,9 @@
             }
           ],
           "ring": [
-            null,
+            {
+              "itemId": 902
+            },
             null
           ]
         },
@@ -100,7 +102,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-19T09:58:05.062Z"
+        "updatedAt": "2026-12-19T09:58:14.613Z"
       }
     ],
     "warehouse": {
@@ -575,6 +577,25 @@
             "itemId": 856,
             "mod": 4
           }
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:58:14.613Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 902,
+            "mod": 0
+          },
+          null
         ]
       }
     ],
