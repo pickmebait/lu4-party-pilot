@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:57:59.034Z",
+    "updatedAt": "2026-12-19T09:58:02.138Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -62,7 +62,7 @@
           "ear": [
             {
               "itemId": 856,
-              "mod": 1
+              "mod": 4
             },
             null
           ],
@@ -97,7 +97,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-19T09:57:58.929Z"
+        "updatedAt": "2026-12-19T09:58:00.216Z"
       }
     ],
     "warehouse": {
@@ -367,6 +367,72 @@
           {
             "itemId": 856,
             "mod": 1
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:57:59.138Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 856,
+            "mod": 1
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 856,
+            "mod": 2
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:57:59.351Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 856,
+            "mod": 2
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 856,
+            "mod": 3
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:58:00.216Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 856,
+            "mod": 3
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 856,
+            "mod": 4
           },
           null
         ]
