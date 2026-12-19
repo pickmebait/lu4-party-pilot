@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T07:41:15.160Z",
+    "updatedAt": "2026-12-19T08:57:43.159Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -2424,7 +2424,11 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-06T17:12:27.285Z"
+        "pa": {
+          "from": "2026-12-19",
+          "days": 30
+        },
+        "updatedAt": "2026-12-19T08:57:40.132Z"
       },
       {
         "id": "cmwizzyop3my3pe",
