@@ -222,6 +222,8 @@ export function CharCard({
         правый={правый}
         score={score}
         onPick={onPick}
+        charName={char.name}
+        charLevel={level}
       />
 
       {/*

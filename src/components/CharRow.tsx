@@ -597,6 +597,8 @@ export function CharRow({
           пресеты={таланты}
           очкиТалантов={очкиТалантов}
           начальный={пресетТалантов}
+          charName={char.name}
+          charLevel={level}
           onClose={() => setПресетТалантов(null)}
         />
       )}

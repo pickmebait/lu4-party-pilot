@@ -723,47 +723,207 @@
     font-size: 9px;
   }
 
+  /*
+   * Окно талантов A на телефоне: почти на весь экран, колонки идут
+   * сверху вниз внутри прокручиваемого тела окна. Сетка ограничена по
+   * высоте, чтобы до сводки и инспектора можно было долистать, а не
+   * проходить сотню тайлов.
+   */
+  .talent-backdrop {
+    padding: 8px;
+  }
+
   .modal.talent-modal {
     width: 100%;
-    height: min(92vh, 920px);
-    max-height: 92vh;
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 12px;
   }
 
-  .talent-modal-top {
-    padding: 12px 12px 9px;
+  .pl-top {
+    gap: 8px;
+    padding: 10px 10px 10px 12px;
   }
 
-  .talent-points {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pl-title h2 {
+    font-size: 17px;
   }
 
-  .talent-groups {
-    padding: 8px 12px;
+  .pl-title p {
+    font-size: 10px;
   }
 
-  .talent-row {
-    grid-template-columns: 26px minmax(0, 1fr);
-    gap: 6px 8px;
-    padding: 7px 8px;
+  .pl-char {
+    gap: 5px;
+    max-width: 44vw;
+    padding: 3px 8px 3px 4px;
   }
 
-  .talent-icon {
+  .pl-char-ava {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .pl-char b {
+    max-width: 90px;
+    font-size: 10px;
+  }
+
+  .pl-char i {
+    max-width: 90px;
+    font-size: 8.5px;
+  }
+
+  .pl-rail {
+    gap: 10px;
+    padding: 10px 10px 11px;
+  }
+
+  .pl-preset {
+    min-height: 32px;
+    padding: 6px 8px;
+  }
+
+  .pl-preset .p-name {
+    font-size: 11px;
+  }
+
+  .pl-preset .p-pts {
+    font-size: 9px;
+  }
+
+  .pl-input {
+    height: 36px;
+    font-size: 13px;
+  }
+
+  .pl-clear {
     width: 26px;
     height: 26px;
   }
 
-  .talent-levels {
-    grid-column: 1 / -1;
+  .pl-copy {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 10px;
   }
 
-  .talent-levels button {
-    min-width: 32px;
-    height: 28px;
-    font-size: 12px;
+  .pl-chosen-list {
+    max-height: 136px;
   }
 
-  .talent-actions {
-    padding: 9px 12px;
+  .pl-chosen-row {
+    min-height: 27px;
+    padding: 3px 6px;
+  }
+
+  .pl-chosen-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .pl-chosen-name {
+    font-size: 10.5px;
+  }
+
+  .pl-actions .pl-btn {
+    height: 36px;
+    font-size: 12.5px;
+  }
+
+  .pl-tabs {
+    gap: 0;
+    padding: 8px 8px 0;
+  }
+
+  .pl-tab {
+    padding: 5px 5px 7px;
+  }
+
+  .pl-tab b {
+    font-size: 9.5px;
+  }
+
+  .pl-tab span {
+    font-size: 8.5px;
+  }
+
+  .pl-main-head {
+    padding: 8px 10px 6px;
+  }
+
+  .pl-grid-wrap {
+    max-height: min(46dvh, 380px);
+    padding: 1px 10px 10px;
+  }
+
+  .pl-grid {
+    grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+    gap: 6px;
+  }
+
+  .pl-tile {
+    padding: 8px 4px 7px;
+  }
+
+  .pl-tile-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pl-tile-name {
+    font-size: 9px;
+  }
+
+  .pl-insp-summary {
+    padding: 10px 10px 11px;
+  }
+
+  .pl-summary {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .pl-insp-scroll {
+    gap: 10px;
+    padding: 10px 10px 14px;
+  }
+
+  .pl-insp-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .pl-insp-hero h3 {
+    font-size: 15px;
+  }
+
+  .pl-insp-hero p {
+    font-size: 10.5px;
+  }
+
+  .pl-level-btns button {
+    height: 38px;
+    border-radius: 7px;
+    font-size: 13px;
+  }
+
+  .pl-free-hint {
+    font-size: 10px;
+  }
+
+  .pl-effect p {
+    font-size: 11.5px;
+  }
+
+  .pl-lvl-line {
+    grid-template-columns: 34px minmax(0, 1fr);
+    font-size: 10px;
+  }
+
+  .pl-lvl-line .lv {
+    font-size: 9.5px;
   }
 
   .set-del {

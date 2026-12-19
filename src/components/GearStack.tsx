@@ -45,6 +45,8 @@ export function GearStack({
   правый,
   score,
   onPick,
+  charName,
+  charLevel,
 }: {
   ветка: Branch
   слоты: Char['slots']
@@ -66,6 +68,9 @@ export function GearStack({
   /** GS ветки: подсказывает, какой набор дал лучший результат. */
   score?: GearScoreResult | null
   onPick: (target: Branch, slot: SlotKey, index: number) => void
+  /** Подпись персонажа в шапке окна талантов. */
+  charName?: string
+  charLevel?: number
 }) {
   const наборы = weaponSetsOf(слоты, допНаборы)
   const броня = armorSetsOf(слоты, допБроня)
@@ -132,6 +137,8 @@ export function GearStack({
         очкиТалантов={очкиТалантов}
         cls={cls}
         правый={правый}
+        charName={charName}
+        charLevel={charLevel}
       />
 
       {SLOT_GROUPS.map((group) => {
