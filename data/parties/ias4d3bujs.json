@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T10:07:21.648Z",
+    "updatedAt": "2026-12-19T10:07:31.162Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -209,12 +209,14 @@
               "lhand": [
                 {
                   "itemId": 34934,
-                  "rare": true,
-                  "spans": true
+                  "spans": true,
+                  "rare": true
                 }
               ],
               "head": [
-                null
+                {
+                  "itemId": 2417
+                }
               ],
               "chest": [
                 null
@@ -266,7 +268,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T10:07:19.752Z"
+        "updatedAt": "2026-12-19T10:07:29.284Z"
       }
     ],
     "warehouse": {
@@ -1689,6 +1691,23 @@
             "itemId": 34934,
             "mod": 0,
             "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:07:29.284Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "head",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 2417,
+            "mod": 0
           }
         ]
       }
