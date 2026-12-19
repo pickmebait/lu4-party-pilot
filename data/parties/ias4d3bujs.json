@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:57:40.188Z",
+    "updatedAt": "2026-12-19T09:57:59.034Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -60,7 +60,10 @@
             }
           ],
           "ear": [
-            null,
+            {
+              "itemId": 856,
+              "mod": 1
+            },
             null
           ],
           "ring": [
@@ -94,7 +97,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-19T09:57:38.415Z"
+        "updatedAt": "2026-12-19T09:57:58.929Z"
       }
     ],
     "warehouse": {
@@ -325,6 +328,47 @@
             "itemId": 924,
             "mod": 4
           }
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:57:57.366Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          null,
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 856,
+            "mod": 0
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:57:58.929Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 856,
+            "mod": 0
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 856,
+            "mod": 1
+          },
+          null
         ]
       }
     ],
