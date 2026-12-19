@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T10:12:58.396Z",
+    "updatedAt": "2026-12-19T10:13:42.676Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -206,12 +206,14 @@
               "rhand": [
                 {
                   "itemId": 34934,
+                  "mod": 4,
                   "rare": true
                 }
               ],
               "lhand": [
                 {
                   "itemId": 34934,
+                  "mod": 4,
                   "spans": true,
                   "rare": true
                 }
@@ -294,7 +296,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T10:12:56.175Z"
+        "updatedAt": "2026-12-19T10:13:40.916Z"
       }
     ],
     "warehouse": {
@@ -2361,6 +2363,182 @@
           {
             "itemId": 886,
             "mod": 5
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:39.194Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 0,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 1,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:39.194Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 0,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 1,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:39.815Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 1,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 2,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:39.815Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 1,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 2,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:40.160Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 2,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 3,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:40.160Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 2,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 3,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:40.916Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 3,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 4,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T10:13:40.916Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": "smxu967q81qkycl",
+        "было": [
+          {
+            "itemId": 34934,
+            "mod": 3,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 34934,
+            "mod": 4,
+            "rare": true
           }
         ]
       }
