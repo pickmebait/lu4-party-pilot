@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T10:17:43.150Z",
+    "updatedAt": "2026-12-19T10:18:33.780Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -388,7 +388,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T10:17:41.253Z"
+        "updatedAt": "2026-12-19T10:18:31.777Z"
       }
     ],
     "warehouse": {
