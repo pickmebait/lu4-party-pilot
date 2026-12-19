@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:56:40.602Z",
+    "updatedAt": "2026-12-19T09:57:02.425Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -28,7 +28,9 @@
             }
           ],
           "head": [
-            null
+            {
+              "itemId": 2418
+            }
           ],
           "chest": [
             null
@@ -80,7 +82,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-19T09:56:38.636Z"
+        "updatedAt": "2026-12-19T09:57:00.716Z"
       }
     ],
     "warehouse": {
@@ -127,6 +129,23 @@
         "стало": [
           {
             "itemId": 213,
+            "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:57:00.716Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "head",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 2418,
             "mod": 0
           }
         ]
