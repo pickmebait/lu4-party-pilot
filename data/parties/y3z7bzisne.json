@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-18T20:40:53.275Z",
-    "updatedBy": "band1tos",
+    "updatedAt": "2026-12-19T07:33:49.762Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -214,7 +214,9 @@
           },
           {
             "name": "",
-            "talents": {}
+            "talents": {
+              "25012": 3
+            }
           }
         ],
         "tattoos": [
@@ -536,7 +538,7 @@
           "from": "2026-10-29",
           "days": 100
         },
-        "updatedAt": "2026-12-18T09:24:41.506Z"
+        "updatedAt": "2026-12-19T07:33:45.956Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
