@@ -535,7 +535,6 @@ export function TalentModal({
                   {список.map((item, index) => {
                     const label = presetLabel(item, index)
                     const total = spentTotal(presetSpentPoints(item, cls))
-                    const пустой = total === 0 && !item.name.trim()
                     const title = `Пресет ${index + 1}${
                       item.name.trim() ? `: ${item.name.trim()}` : ''
                     } · ${total > 0 ? `${total} очк.` : 'пусто'}`
@@ -543,9 +542,7 @@ export function TalentModal({
                       <button
                         key={index}
                         type="button"
-                        className={`pl-preset${index === активный ? ' on' : ''}${
-                          пустой ? ' empty' : ''
-                        }`}
+                        className={`pl-preset${index === активный ? ' on' : ''}`}
                         title={title}
                         aria-pressed={index === активный}
                         onClick={() => setАктивный(index)}

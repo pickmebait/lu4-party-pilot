@@ -12,7 +12,8 @@ import { RaidsView } from './components/Raids'
 import { MarketView } from './components/Market'
 import { SummaryView } from './components/Summary'
 import { AppTitle } from './components/AppTitle'
-import { LogoMark } from './components/LogoMark'
+import { NewYearLogo } from './components/NewYearLogo'
+import { Screensaver } from './components/Screensaver'
 import { TelegramLink } from './components/TelegramLink'
 import { startCatalogLoad, useCatalog } from './lib/catalog'
 import { computeSummary, usedItemIds, type Summary } from './lib/derived'
@@ -346,7 +347,7 @@ export default function App() {
       <header className="top">
         <div className="brand">
           <span className="logo">
-            <LogoMark />
+            <NewYearLogo />
           </span>
           <div className="brand-text">
             <div className="brand-title">
@@ -468,6 +469,9 @@ export default function App() {
         {tab === 'warehouse' && <WarehouseView catalog={catalog} />}
         {tab === 'wishes' && <GoalsView catalog={catalog} />}
       </main>
+
+      {/* Заставка после 10–15 с простоя: случайная сцена поверх всего окна. */}
+      <Screensaver />
     </div>
   )
 }

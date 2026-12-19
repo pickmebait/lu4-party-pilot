@@ -1,0 +1,1370 @@
+/* ==========================================================================
+   Новогоднее оформление: знаки A/B и скринсейверы «Полярная ночь» / «Снежный шар».
+
+   База знака «Компас» (.logo-mark, .lm-*) и токены палитр живут в styles.css;
+   старый знак остался в LogoMark.tsx для будущего переиспользования. Здесь —
+   только новые цвета и анимации знаков на тех же токенах и обе сцены.
+   ========================================================================== */
+
+/* ------------------------------------------- Новогодние знаки: цвета и искры */
+
+.ny-mark {
+  --ny-red: #f0655a;
+  --ny-red-deep: #9f322c;
+  --ny-frost: #cfe8ff;
+  --ny-white: #fff6df;
+  --ny-ball-hi: color-mix(in srgb, var(--accent) 24%, var(--bg-3));
+  --ny-ball-mid: color-mix(in srgb, var(--accent-deep) 78%, var(--bg));
+  --ny-ball-lo: color-mix(in srgb, var(--bg) 86%, #000);
+}
+
+[data-palette='light'] .ny-mark {
+  --ny-red: #d64c41;
+  --ny-red-deep: #9d2d26;
+  --ny-frost: #5a8fc4;
+  --ny-white: #ffffff;
+  --ny-ball-lo: #dbe6f5;
+}
+
+/* ------------------------------------------- A · «Полярная звезда» */
+
+.ny-mark-a .ny-glow-stop-1 {
+  stop-color: var(--accent-2);
+  stop-opacity: 0.55;
+}
+
+.ny-mark-a .ny-glow-stop-2 {
+  stop-color: var(--accent-2);
+  stop-opacity: 0;
+}
+
+.ny-mark-a .ny-crown-glow {
+  animation: nyGlow 3.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ny-mark-a .ny-crown-star {
+  fill: var(--accent-2);
+  filter: drop-shadow(0 0 2.4px color-mix(in srgb, var(--accent-2) 78%, transparent));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nyStarPulse 3.8s ease-in-out infinite;
+}
+
+.ny-mark-a .ny-crown-core {
+  fill: var(--ny-white);
+  opacity: 0.92;
+}
+
+.ny-mark-a .ny-spark {
+  fill: var(--ny-frost);
+  filter: drop-shadow(0 0 1.6px color-mix(in srgb, var(--ny-frost) 72%, transparent));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nyTwinkle 3.6s ease-in-out infinite;
+}
+
+.ny-mark-a .ny-spark.s2 {
+  animation-delay: -1.1s;
+}
+
+.ny-mark-a .ny-spark.s3 {
+  animation-delay: -2.2s;
+}
+
+.ny-mark-a .ny-spark.s4 {
+  animation-delay: -0.6s;
+}
+
+.ny-mark-a .ny-node-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  opacity: 0.48;
+}
+
+.ny-mark-a .ny-bead {
+  fill: var(--ny-red);
+  filter: drop-shadow(0 0 1.2px color-mix(in srgb, var(--ny-red) 65%, transparent));
+}
+
+.ny-mark-a .ny-bead-shine {
+  fill: var(--ny-white);
+  opacity: 0.78;
+}
+
+.ny-mark-a .ny-glint-dot {
+  fill: var(--ny-white);
+  opacity: 0.7;
+  animation: nyTwinkle 2.8s ease-in-out infinite;
+}
+
+.ny-mark-a .ny-glint-dot.g2 {
+  animation-delay: -1.2s;
+}
+
+.ny-mark-a .ny-glint-dot.g3 {
+  animation-delay: -0.4s;
+}
+
+@keyframes nyStarPulse {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes nyGlow {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes nyTwinkle {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.76) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08) rotate(18deg);
+  }
+}
+
+/* ------------------------------------------- B · «Ёлочный шар» */
+
+.ny-mark-b .ny-stop-1 {
+  stop-color: var(--ny-ball-hi);
+}
+
+.ny-mark-b .ny-stop-2 {
+  stop-color: var(--ny-ball-mid);
+}
+
+.ny-mark-b .ny-stop-3 {
+  stop-color: var(--ny-ball-lo);
+}
+
+.ny-mark-b .ny-sway {
+  transform-box: view-box;
+  transform-origin: 50% 6.6%;
+  animation: nySway 5.4s ease-in-out infinite alternate;
+}
+
+.ny-mark-b .ny-loop {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+.ny-mark-b .ny-neck {
+  fill: currentColor;
+  opacity: 0.85;
+}
+
+.ny-mark-b .ny-ball-line {
+  stroke-width: 3;
+}
+
+.ny-mark-b .ny-inner-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  opacity: 0.5;
+}
+
+.ny-mark-b .ny-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ny-mark-b .ny-fill-north {
+  fill: var(--accent-2);
+}
+
+.ny-mark-b .ny-center-dot {
+  fill: var(--ny-red);
+  stroke: var(--ny-white);
+  stroke-width: 1.5;
+}
+
+.ny-mark-b .ny-frost-dots circle {
+  fill: var(--ny-frost);
+  opacity: 0.72;
+}
+
+.ny-mark-b .ny-glint {
+  fill: none;
+  stroke: var(--ny-white);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.5;
+  animation: nyGlint 6s ease-in-out infinite;
+}
+
+.ny-mark-b .ny-glint-dot-b {
+  fill: var(--ny-white);
+  opacity: 0.42;
+}
+
+.ny-mark-b .ny-cap {
+  fill: var(--accent-2);
+  stroke: color-mix(in srgb, var(--accent) 60%, #000);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.ny-mark-b .ny-cap-shine {
+  fill: none;
+  stroke: rgba(255, 252, 235, 0.7);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.ny-mark-b .ny-bow {
+  fill: var(--ny-red);
+  stroke: var(--ny-red-deep);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.ny-mark-b .ny-bow-knot {
+  fill: var(--accent-2);
+  stroke: var(--ny-red-deep);
+  stroke-width: 0.9;
+}
+
+@keyframes nySway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes nyGlint {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+/* ==========================================================================
+   Скринсейверы: оболочка
+   ========================================================================== */
+
+/*
+ * Пока идёт заставка, приложение под ней размыто и притушено. Это видно
+ * только в момент плавного появления и исчезновения сцены — сама сцена
+ * непрозрачная и закрывает интерфейс целиком, включая открытые окна.
+ */
+#root {
+  transition: filter 0.7s ease;
+}
+
+html.ny-saver-on #root {
+  filter: blur(9px) brightness(0.55) saturate(0.85);
+}
+
+.saver-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  color: #eef2fa;
+  font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s linear 0.7s;
+}
+
+.saver-overlay.is-shown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ------------------------------------------------------------- Подсказка */
+
+.saver-hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(14px, 2.6vh, 26px);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 15px 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  background: rgba(8, 11, 18, 0.48);
+  color: rgba(226, 235, 250, 0.76);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.saver-overlay.is-shown .saver-hint {
+  animation: hintIn 0.9s 0.5s both;
+}
+
+.saver-hint svg {
+  flex: none;
+  width: 12px;
+  height: 16px;
+  opacity: 0.82;
+}
+
+.saver-overlay[data-scene='b'] .saver-hint {
+  border-color: rgba(255, 222, 178, 0.18);
+  background: rgba(22, 11, 10, 0.5);
+  color: rgba(255, 236, 214, 0.78);
+}
+
+@keyframes hintIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ==========================================================================
+   A · «Полярная ночь»
+   ========================================================================== */
+
+.scene-a {
+  background:
+    radial-gradient(120% 78% at 50% 108%, rgba(32, 78, 128, 0.55), transparent 62%),
+    radial-gradient(85% 55% at 50% 30%, rgba(54, 88, 144, 0.26), transparent 72%),
+    linear-gradient(180deg, #030712 0%, #061022 32%, #0a1a34 64%, #0e2545 100%);
+}
+
+.sa-aurora {
+  position: absolute;
+  inset: -14% -12% 26%;
+  z-index: 0;
+  background:
+    radial-gradient(48% 38% at 22% 34%, rgba(86, 226, 205, 0.17), transparent 70%),
+    radial-gradient(44% 36% at 68% 22%, rgba(96, 158, 255, 0.17), transparent 72%),
+    radial-gradient(42% 32% at 48% 46%, rgba(162, 124, 240, 0.11), transparent 72%);
+  filter: blur(22px);
+  opacity: 0.9;
+  transform-origin: 50% 40%;
+  animation: saAurora 22s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.sa-sky,
+.sa-snow {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sa-sky {
+  z-index: 1;
+}
+
+.sa-snow {
+  z-index: 6;
+}
+
+.sa-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(120% 95% at 50% 42%, transparent 52%, rgba(2, 5, 12, 0.55) 100%),
+    linear-gradient(180deg, rgba(2, 5, 12, 0.25) 0%, transparent 22%);
+  pointer-events: none;
+}
+
+.sa-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: clamp(14px, 4vh, 36px) 16px clamp(150px, 25vh, 240px);
+  text-align: center;
+}
+
+.sa-compass {
+  width: min(35vh, 62vw, 360px);
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  margin-bottom: clamp(4px, 1.4vh, 14px);
+  filter: drop-shadow(0 0 26px rgba(242, 208, 112, 0.22));
+  animation: saFloat 7s ease-in-out infinite;
+}
+
+.sa-compass svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sa-compass .sac-dash {
+  fill: none;
+  stroke: rgba(190, 220, 255, 0.28);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 7.2;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: saSpin 140s linear infinite;
+}
+
+.sa-compass .sac-ticks {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: saSpin 90s linear infinite;
+}
+
+.sa-compass .sac-tick {
+  fill: none;
+  stroke: rgba(244, 222, 164, 0.55);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.sa-compass .sac-ring {
+  fill: none;
+  stroke: rgba(244, 222, 164, 0.42);
+  stroke-width: 1.1;
+}
+
+.sa-compass .sac-lines {
+  filter: drop-shadow(0 0 4px rgba(255, 226, 150, 0.35));
+}
+
+.sa-compass .sac-line {
+  fill: rgba(244, 214, 130, 0.045);
+  stroke: rgba(248, 226, 168, 0.82);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sa-compass .sac-fill {
+  fill: rgba(255, 220, 132, 0.3);
+  filter: drop-shadow(0 0 7px rgba(255, 214, 120, 0.45));
+}
+
+.sa-compass .sac-node {
+  fill: none;
+  stroke: rgba(244, 222, 164, 0.55);
+  stroke-width: 1.1;
+}
+
+.sa-compass .sac-bead {
+  fill: #f0655a;
+  filter: drop-shadow(0 0 6px rgba(240, 101, 90, 0.75));
+}
+
+.sa-compass .sac-bead-glint {
+  fill: #fff3df;
+  opacity: 0.85;
+}
+
+.sa-compass .sac-crown-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: saCrownGlow 4s ease-in-out infinite;
+}
+
+.sa-compass .sac-crown-star {
+  fill: #ffe6a2;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 120, 0.65));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: saStar 4s ease-in-out infinite;
+}
+
+.sa-compass .sac-crown-core {
+  fill: #fff8e8;
+  opacity: 0.95;
+}
+
+.sa-compass .sac-spark {
+  fill: #cfe8ff;
+  filter: drop-shadow(0 0 4px rgba(190, 226, 255, 0.6));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: saSpark 4.4s ease-in-out infinite;
+}
+
+.sa-compass .sac-spark.k2 {
+  animation-delay: -1.3s;
+}
+
+.sa-compass .sac-spark.k3 {
+  animation-delay: -2.6s;
+}
+
+.sa-compass .sac-spark.k4 {
+  animation-delay: -0.7s;
+}
+
+.sa-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  color: #d9c078;
+  font-size: clamp(9px, 0.95vw, 11px);
+  font-weight: 650;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.sa-kicker::before,
+.sa-kicker::after {
+  width: clamp(22px, 3vw, 40px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 192, 120, 0.65));
+  content: '';
+}
+
+.sa-kicker::after {
+  transform: scaleX(-1);
+}
+
+.sa-title {
+  margin: clamp(7px, 1.2vh, 11px) 0 0;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: clamp(28px, 4.5vw, 60px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  color: #ffe9b0;
+  background: linear-gradient(180deg, #fffbf1 8%, #ffe9b4 56%, #f0c25a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 20px rgba(255, 208, 110, 0.26));
+}
+
+.sa-sub {
+  margin: clamp(7px, 1.2vh, 10px) 0 clamp(11px, 1.9vh, 16px);
+  color: #a8bdd9;
+  font-size: clamp(12px, 1.25vw, 14px);
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+.sa-count {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(5px, 0.9vw, 11px);
+}
+
+.sa-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: clamp(58px, 6.4vw, 84px);
+  padding: clamp(8px, 1.1vh, 12px) clamp(7px, 0.9vw, 13px) clamp(6px, 0.9vh, 9px);
+  border: 1px solid rgba(207, 232, 255, 0.15);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(26, 48, 84, 0.56), rgba(9, 20, 40, 0.64));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 30px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.sa-unit b {
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: clamp(19px, 2.3vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: #ffe9ad;
+  text-shadow: 0 0 18px rgba(255, 214, 120, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-unit span {
+  color: #8ea6c6;
+  font-size: clamp(8px, 0.8vw, 9.5px);
+  font-weight: 650;
+  letter-spacing: 0.13em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sa-sep {
+  padding-top: clamp(10px, 1.5vh, 15px);
+  color: rgba(255, 226, 150, 0.42);
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: clamp(15px, 1.8vw, 22px);
+  line-height: 1;
+}
+
+/* Горизонт: ели, домик, огоньки */
+
+.sa-horizon {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.sa-horizon svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sa-light {
+  animation: saLight 3.4s ease-in-out infinite;
+  animation-delay: var(--tw, 0s);
+}
+
+.sa-window {
+  animation: saWindow 4.6s ease-in-out infinite;
+}
+
+@keyframes saAurora {
+  from {
+    opacity: 0.72;
+    transform: translate3d(-2%, -1%, 0) scale(1, 1) rotate(-1.4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(2%, 1.4%, 0) scale(1.07, 1.12) rotate(1.4deg);
+  }
+}
+
+@keyframes saFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes saSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes saStar {
+  0%,
+  100% {
+    opacity: 0.88;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes saCrownGlow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes saSpark {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.72) rotate(0deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08) rotate(20deg);
+  }
+}
+
+@keyframes saLight {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes saWindow {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   B · «Снежный шар»
+   ========================================================================== */
+
+.scene-b {
+  --d: min(39vh, 70vw, 390px);
+  background:
+    radial-gradient(1100px 660px at 50% 40%, rgba(126, 58, 34, 0.55), transparent 70%),
+    radial-gradient(780px 480px at 8% 6%, rgba(240, 178, 86, 0.16), transparent 70%),
+    radial-gradient(780px 480px at 92% 10%, rgba(214, 78, 62, 0.15), transparent 72%),
+    linear-gradient(180deg, #1b0e0f 0%, #291412 46%, #140a0a 100%);
+}
+
+.sb-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(70% 42% at 50% 106%, rgba(92, 44, 24, 0.5), transparent 70%),
+    radial-gradient(50% 34% at 50% 52%, rgba(255, 186, 98, 0.1), transparent 72%);
+  pointer-events: none;
+}
+
+.sb-bokeh {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sb-bokeh i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  opacity: var(--op, 0.35);
+  animation: sbFloat var(--dur, 9s) ease-in-out var(--del, 0s) infinite alternate;
+}
+
+.sb-garland {
+  position: absolute;
+  top: -1.4%;
+  z-index: 2;
+  width: clamp(190px, 31vw, 430px);
+  height: auto;
+  opacity: 0.94;
+  pointer-events: none;
+}
+
+.sb-garland-l {
+  left: 0;
+}
+
+.sb-garland-r {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.sb-bulb {
+  animation: sbBulb 2.8s ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+.sb-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(120% 96% at 50% 44%, transparent 54%, rgba(10, 4, 4, 0.55) 100%),
+    linear-gradient(180deg, rgba(10, 4, 4, 0.18) 0%, transparent 24%);
+  pointer-events: none;
+}
+
+.sb-content {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: clamp(14px, 3.6vh, 36px) 18px clamp(44px, 7.5vh, 68px);
+  text-align: center;
+}
+
+.sb-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sb-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  color: #e8b77a;
+  font-size: clamp(9px, 0.95vw, 11px);
+  font-weight: 650;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.sb-kicker::before,
+.sb-kicker::after {
+  width: clamp(22px, 3vw, 40px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 183, 122, 0.6));
+  content: '';
+}
+
+.sb-kicker::after {
+  transform: scaleX(-1);
+}
+
+.sb-title {
+  margin: clamp(7px, 1.1vh, 10px) 0 0;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: clamp(27px, 4.3vw, 56px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  color: #ffe1a6;
+  background: linear-gradient(180deg, #fff9eb 8%, #ffe1a3 54%, #f4a851 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 20px rgba(255, 168, 80, 0.26));
+}
+
+.sb-sub {
+  margin: clamp(6px, 1vh, 9px) 0 0;
+  color: #d6b291;
+  font-size: clamp(12px, 1.25vw, 14px);
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+}
+
+/* Сцена с шаром */
+
+.sb-stage {
+  position: relative;
+  z-index: 4;
+  flex: none;
+  margin: clamp(8px, 1.8vh, 20px) 0 clamp(8px, 1.6vh, 18px);
+}
+
+.sb-table-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: calc(var(--d) * 0.9);
+  height: calc(var(--d) * 0.085);
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0) 72%);
+  filter: blur(3px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.sb-swing {
+  position: relative;
+  z-index: 2;
+  width: var(--d);
+  transform-origin: 50% calc(100% - 4px);
+  animation: sbSway 7.6s ease-in-out infinite alternate;
+}
+
+.sb-jolt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  will-change: transform;
+}
+
+.sb-jolt.is-shaking {
+  animation: sbJolt 1.08s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.sb-ornament {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 54%;
+  height: auto;
+  margin: 0 auto calc(var(--d) * -0.062);
+  filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.42));
+  pointer-events: none;
+}
+
+.sb-globe {
+  position: relative;
+  z-index: 2;
+  width: var(--d);
+  height: var(--d);
+  border: 1px solid rgba(214, 234, 255, 0.28);
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0c1830;
+  box-shadow:
+    inset 0 0 34px rgba(6, 12, 24, 0.55),
+    inset -16px -20px 44px rgba(4, 8, 18, 0.5),
+    inset 10px 12px 30px rgba(160, 204, 255, 0.12),
+    0 22px 44px rgba(0, 0, 0, 0.5),
+    0 0 84px rgba(255, 186, 96, 0.17);
+}
+
+.sb-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(48% 38% at 50% 22%, rgba(96, 150, 226, 0.32), transparent 72%),
+    radial-gradient(80% 62% at 50% 22%, #3d5688 0%, #203a63 34%, #112445 62%, #0a1730 100%);
+}
+
+.sb-diorama {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sb-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sb-glass-hi {
+  position: absolute;
+  top: 8.5%;
+  left: 11%;
+  z-index: 4;
+  width: 40%;
+  height: 25%;
+  border-radius: 50%;
+  background: radial-gradient(60% 65% at 45% 45%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 72%);
+  filter: blur(2px);
+  opacity: 0.78;
+  transform: rotate(-30deg);
+  pointer-events: none;
+  animation: sbShine 6.4s ease-in-out infinite;
+}
+
+.sb-glass-hi2 {
+  position: absolute;
+  right: 16%;
+  bottom: 15%;
+  z-index: 4;
+  width: 14%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 225, 170, 0.55), transparent 72%);
+  filter: blur(1.5px);
+  opacity: 0.62;
+  transform: rotate(28deg);
+  pointer-events: none;
+}
+
+.sb-glass-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(226, 240, 255, 0.14),
+    inset 0 -18px 34px rgba(4, 8, 18, 0.34),
+    inset 8px 10px 22px rgba(170, 210, 255, 0.1);
+  pointer-events: none;
+}
+
+.sb-diorama .sbc-ring {
+  fill: none;
+  stroke: rgba(246, 220, 152, 0.58);
+  stroke-width: 3.2;
+}
+
+.sb-diorama .sbc-line {
+  fill: none;
+  stroke: #f0d28c;
+  stroke-width: 3.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(255, 214, 120, 0.45));
+}
+
+.sb-diorama .sbc-fill {
+  fill: #ffe29a;
+}
+
+.sb-diorama .sbc-node {
+  fill: none;
+  stroke: rgba(246, 220, 152, 0.7);
+  stroke-width: 1.6;
+}
+
+.sb-diorama .sbc-bead {
+  fill: #f0655a;
+  filter: drop-shadow(0 0 5px rgba(240, 101, 90, 0.8));
+}
+
+.sb-diorama .sbc-glint {
+  fill: #fff3df;
+  opacity: 0.85;
+}
+
+.sb-diorama .sbc-star {
+  fill: #ffe8a8;
+  filter: drop-shadow(0 0 7px rgba(255, 214, 120, 0.75));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: saStar 4.2s ease-in-out infinite;
+}
+
+.sb-diorama .sbc-star-core {
+  fill: #fffaf0;
+}
+
+.sb-diorama .sb-spark {
+  fill: #f4f8ff;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: saSpark 4.6s ease-in-out infinite;
+}
+
+.sb-diorama .sb-spark.s2 {
+  animation-delay: -1.4s;
+}
+
+.sb-diorama .sb-spark.s3 {
+  animation-delay: -2.3s;
+}
+
+.sb-diorama .sb-spark.s4 {
+  animation-delay: -3.1s;
+}
+
+.sb-diorama .sb-cabin-win {
+  animation: saWindow 3.6s ease-in-out infinite;
+}
+
+.sb-base {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64%;
+  height: calc(var(--d) * 0.15);
+  margin-top: calc(var(--d) * -0.05);
+  padding-top: calc(var(--d) * 0.016);
+  background: linear-gradient(180deg, #f8e1a4 0%, #deb45e 22%, #b4832f 56%, #7f561b 84%, #5a3a10 100%);
+  clip-path: polygon(8% 0, 92% 0, 100% 70%, 87% 100%, 13% 100%, 0 70%);
+}
+
+.sb-base::before {
+  position: absolute;
+  top: 24%;
+  right: 11%;
+  left: 11%;
+  height: 1px;
+  background: rgba(255, 246, 212, 0.42);
+  content: '';
+}
+
+.sb-base::after {
+  position: absolute;
+  right: 16%;
+  bottom: 16%;
+  left: 16%;
+  height: 1px;
+  background: rgba(74, 46, 8, 0.4);
+  content: '';
+}
+
+.sb-base-plate {
+  display: block;
+  color: rgba(72, 44, 8, 0.92);
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: clamp(6.5px, calc(var(--d) * 0.027), 11px);
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 238, 186, 0.55);
+  white-space: nowrap;
+}
+
+/* Обратный отсчёт B */
+
+.sb-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 10px;
+  color: #e7c7a4;
+}
+
+.sb-cd {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.sb-cd b {
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: clamp(16px, 2vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: #ffdf9e;
+  text-shadow: 0 0 16px rgba(255, 190, 90, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-cd i {
+  color: #d3ad8a;
+  font-size: clamp(10.5px, 1.05vw, 12px);
+  font-style: normal;
+  line-height: 1;
+}
+
+.sb-dot {
+  color: rgba(255, 205, 140, 0.45);
+  font-size: 13px;
+  line-height: 1;
+}
+
+@keyframes sbFloat {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, calc(var(--amp, 9px) * -1), 0) scale(var(--sc, 1.07));
+  }
+}
+
+@keyframes sbBulb {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes sbSway {
+  from {
+    transform: rotate(-1.35deg);
+  }
+  to {
+    transform: rotate(1.35deg);
+  }
+}
+
+@keyframes sbJolt {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  12% {
+    transform: translate3d(calc(var(--d) * -0.026), calc(var(--d) * 0.005), 0) rotate(-3.4deg);
+  }
+  26% {
+    transform: translate3d(calc(var(--d) * 0.022), calc(var(--d) * -0.006), 0) rotate(3deg);
+  }
+  40% {
+    transform: translate3d(calc(var(--d) * -0.017), calc(var(--d) * 0.004), 0) rotate(-2.2deg);
+  }
+  54% {
+    transform: translate3d(calc(var(--d) * 0.013), calc(var(--d) * -0.003), 0) rotate(1.8deg);
+  }
+  68% {
+    transform: translate3d(calc(var(--d) * -0.008), calc(var(--d) * 0.002), 0) rotate(-1.05deg);
+  }
+  82% {
+    transform: translate3d(calc(var(--d) * 0.005), 0, 0) rotate(0.55deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes sbShine {
+  0%,
+  100% {
+    opacity: 0.66;
+    transform: rotate(-30deg) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.86;
+    transform: rotate(-30deg) translate3d(3%, 5%, 0);
+  }
+}
+
+/* ==========================================================================
+   Компактные экраны
+   ========================================================================== */
+
+@media (max-width: 620px) {
+  .sa-content {
+    padding-bottom: clamp(120px, 23vh, 190px);
+  }
+
+  .sa-compass {
+    width: min(31vh, 62vw, 300px);
+  }
+
+  .sb-garland {
+    width: clamp(150px, 40vw, 230px);
+    top: -0.6%;
+  }
+
+  .scene-b {
+    --d: min(37vh, 70vw, 390px);
+  }
+
+  .sb-dot {
+    display: none;
+  }
+
+  .sb-count {
+    gap: 4px 14px;
+  }
+}
+
+@media (max-height: 660px) {
+  .sa-content {
+    padding-top: 10px;
+    padding-bottom: clamp(110px, 21vh, 170px);
+  }
+
+  .sa-compass {
+    width: min(28vh, 54vw, 240px);
+    margin-bottom: 2px;
+  }
+
+  .sa-sub {
+    margin-bottom: 8px;
+  }
+
+  .sb-content {
+    padding-top: 10px;
+    padding-bottom: 40px;
+  }
+
+  .scene-b {
+    --d: min(35vh, 62vw, 300px);
+  }
+
+  .sb-stage {
+    margin: 6px 0 8px;
+  }
+
+  .sb-sub {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Меньше движения: статичные знаки, сцены и без плавных переходов
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-mark,
+  .ny-mark * {
+    animation: none !important;
+  }
+
+  .saver-overlay,
+  .saver-overlay.is-shown,
+  #root {
+    transition: none;
+  }
+
+  .scene *,
+  .scene *::before,
+  .scene *::after {
+    animation: none !important;
+  }
+
+  .saver-overlay.is-shown .saver-hint {
+    animation: none;
+  }
+}

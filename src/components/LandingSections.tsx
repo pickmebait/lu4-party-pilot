@@ -2,7 +2,7 @@ import { APP_NAME } from '@/lib/brand'
 import type { AuthMode } from '@/lib/partyAuth'
 import { Login } from './Login'
 import { PaletteBar } from './PaletteBar'
-import { LogoMark } from './LogoMark'
+import { NewYearLogo } from './NewYearLogo'
 
 const РАЗДЕЛЫ = [
   { href: '#features', label: 'Возможности' },
@@ -17,7 +17,7 @@ export function LandingHeader({ onEnter }: { onEnter: () => void }) {
       <div className="wrap">
         <a className="brand" href="#top" aria-label={`${APP_NAME} — наверх`}>
           <span className="logo">
-            <LogoMark />
+            <NewYearLogo />
           </span>
           <span>
             {APP_NAME}
