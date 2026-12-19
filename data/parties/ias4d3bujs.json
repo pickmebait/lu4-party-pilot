@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:57:11.942Z",
+    "updatedAt": "2026-12-19T09:57:19.620Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -44,7 +44,9 @@
             }
           ],
           "gloves": [
-            null
+            {
+              "itemId": 5773
+            }
           ],
           "feet": [
             null
@@ -87,7 +89,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-19T09:57:09.980Z"
+        "updatedAt": "2026-12-19T09:57:18.023Z"
       }
     ],
     "warehouse": {
@@ -185,6 +187,23 @@
         "стало": [
           {
             "itemId": 2408,
+            "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:57:18.023Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "gloves",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 5773,
             "mod": 0
           }
         ]
