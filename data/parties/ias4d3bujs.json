@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:55:52.840Z",
+    "updatedAt": "2026-12-19T09:56:40.602Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -17,10 +17,15 @@
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 213
+            }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 213,
+              "spans": true
+            }
           ],
           "head": [
             null
@@ -75,7 +80,7 @@
         "subUnlocked": false,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-19T09:55:50.194Z"
+        "updatedAt": "2026-12-19T09:56:38.636Z"
       }
     ],
     "warehouse": {
@@ -91,7 +96,42 @@
       "offs": [],
       "checklist": []
     },
-    "history": [],
+    "history": [
+      {
+        "ts": "2026-12-19T09:56:38.636Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 213,
+            "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-19T09:56:38.636Z",
+        "кто": "Мастер",
+        "charId": "cmxu8rocl1w7tec",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 213,
+            "mod": 0
+          }
+        ]
+      }
+    ],
     "raids": {
       "kills": {},
       "accounts": {},
