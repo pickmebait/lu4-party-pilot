@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T10:15:55.352Z",
+    "updatedAt": "2026-12-19T10:15:59.251Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -330,6 +330,16 @@
                 null
               ]
             },
+            "extraWeaponSets": [
+              {
+                "rhand": [
+                  null
+                ],
+                "lhand": [
+                  null
+                ]
+              }
+            ],
             "talents": [
               {
                 "name": "",
@@ -356,7 +366,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T10:15:53.720Z"
+        "updatedAt": "2026-12-19T10:15:57.106Z"
       }
     ],
     "warehouse": {
