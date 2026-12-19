@@ -6,47 +6,77 @@
   "tokens": [],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-19T09:59:08.307Z",
+    "updatedAt": "2026-12-19T10:01:28.992Z",
     "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmxu8rocl1w7tec",
         "name": "narKOTIK",
-        "cls": "",
-        "level": 0,
+        "cls": "Necromancer",
+        "level": 75,
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 213
+            }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 213,
+              "spans": true
+            }
           ],
           "head": [
-            null
+            {
+              "itemId": 2418
+            }
           ],
           "chest": [
-            null
+            {
+              "itemId": 2408
+            }
           ],
           "legs": [
-            null
+            {
+              "itemId": 2408,
+              "spans": true
+            }
           ],
           "gloves": [
-            null
+            {
+              "itemId": 5773
+            }
           ],
           "feet": [
-            null
+            {
+              "itemId": 5785
+            }
           ],
           "neck": [
-            null
+            {
+              "itemId": 924,
+              "mod": 4
+            }
           ],
           "ear": [
-            null,
-            null
+            {
+              "itemId": 856,
+              "mod": 4
+            },
+            {
+              "itemId": 856,
+              "mod": 4
+            }
           ],
           "ring": [
-            null,
-            null
+            {
+              "itemId": 902
+            },
+            {
+              "itemId": 886,
+              "mod": 5
+            }
           ]
         },
         "talents": [
@@ -76,70 +106,40 @@
         "subs": [
           {
             "id": "smxu8vxql37ec8h",
-            "cls": "Necromancer",
-            "level": 75,
+            "cls": "",
+            "level": 0,
             "slots": {
               "rhand": [
-                {
-                  "itemId": 213
-                }
+                null
               ],
               "lhand": [
-                {
-                  "itemId": 213,
-                  "spans": true
-                }
+                null
               ],
               "head": [
-                {
-                  "itemId": 2418
-                }
+                null
               ],
               "chest": [
-                {
-                  "itemId": 2408
-                }
+                null
               ],
               "legs": [
-                {
-                  "itemId": 2408,
-                  "spans": true
-                }
+                null
               ],
               "gloves": [
-                {
-                  "itemId": 5773
-                }
+                null
               ],
               "feet": [
-                {
-                  "itemId": 5785
-                }
+                null
               ],
               "neck": [
-                {
-                  "itemId": 924,
-                  "mod": 4
-                }
+                null
               ],
               "ear": [
-                {
-                  "itemId": 856,
-                  "mod": 4
-                },
-                {
-                  "itemId": 856,
-                  "mod": 4
-                }
+                null,
+                null
               ],
               "ring": [
-                {
-                  "itemId": 902
-                },
-                {
-                  "itemId": 886,
-                  "mod": 5
-                }
+                null,
+                null
               ]
             },
             "talents": [
@@ -230,7 +230,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-19T09:59:08.220Z"
+        "updatedAt": "2026-12-19T10:01:27.073Z"
       }
     ],
     "warehouse": {
