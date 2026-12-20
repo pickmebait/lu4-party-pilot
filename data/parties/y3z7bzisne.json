@@ -102,6 +102,8 @@
   ],
   "db": {
     "version": 16,
+    "updatedAt": "2026-12-20T19:05:59.344Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -15614,6 +15616,14 @@
             "side": "sale"
           }
         ],
+        "5480": [
+          {
+            "id": "mpmxw7v8ha2m5357",
+            "price": 300000,
+            "at": 1797793559470,
+            "side": "sale"
+          }
+        ],
         "5549": [
           {
             "id": "mpmxqo6rknpxx3qs",
@@ -15812,8 +15822,6 @@
         ]
       },
       "favorites": []
-    },
-    "updatedAt": "2026-12-20T19:05:51.958Z",
-    "updatedBy": "Мастер"
+    }
   }
 }
