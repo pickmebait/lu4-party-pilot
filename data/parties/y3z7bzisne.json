@@ -25,7 +25,7 @@
       "charId": "cmvjpcbwzbar5dm",
       "charName": "band1tos",
       "createdAt": "2026-10-22T15:34:51.134Z",
-      "lastUsedAt": "2026-12-20T18:42:14.350Z"
+      "lastUsedAt": "2026-12-20T18:43:10.636Z"
     },
     {
       "id": "7kbrbef2xw",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-20T18:42:14.350Z",
+    "updatedAt": "2026-12-20T18:43:10.636Z",
     "updatedBy": "band1tos",
     "chars": [
       {
@@ -1553,14 +1553,13 @@
           "2026-12-09": true,
           "2026-12-16": true,
           "2026-12-19": true,
-          "2026-12-17": true,
-          "2026-12-23": true
+          "2026-12-17": true
         },
         "pa": {
           "from": "2026-11-13",
           "days": 100
         },
-        "updatedAt": "2026-12-20T18:42:12.694Z"
+        "updatedAt": "2026-12-20T18:43:08.850Z"
       },
       {
         "id": "cmvjpcx8wdx14b9",
