@@ -102,8 +102,6 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-20T18:43:10.636Z",
-    "updatedBy": "band1tos",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -15600,6 +15598,14 @@
             "side": "sale"
           }
         ],
+        "5336": [
+          {
+            "id": "mpmxw7v22l1ejpzj",
+            "price": 2800000,
+            "at": 1797793551165,
+            "side": "sale"
+          }
+        ],
         "5392": [
           {
             "id": "mpmxta436c1rlh8f",
@@ -15806,6 +15812,8 @@
         ]
       },
       "favorites": []
-    }
+    },
+    "updatedAt": "2026-12-20T19:05:51.958Z",
+    "updatedBy": "Мастер"
   }
 }
