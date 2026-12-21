@@ -73,7 +73,7 @@
       "charId": "cmwq67vwh5tkd9a",
       "charName": "MrQxq",
       "createdAt": "2026-11-21T08:59:39.170Z",
-      "lastUsedAt": "2026-11-21T09:43:56.516Z"
+      "lastUsedAt": "2026-12-21T13:05:23.413Z"
     },
     {
       "id": "t6hdwty46a",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-21T07:00:42.628Z",
-    "updatedBy": "Murzyaka",
+    "updatedAt": "2026-12-21T13:05:23.413Z",
+    "updatedBy": "MrQxq",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -3737,10 +3737,12 @@
           ],
           "ring": [
             {
-              "itemId": 895
+              "itemId": 895,
+              "mod": 3
             },
             {
-              "itemId": 895
+              "itemId": 895,
+              "mod": 3
             }
           ]
         },
@@ -3832,7 +3834,8 @@
             ]
           }
         ],
-        "away": {}
+        "away": {},
+        "updatedAt": "2026-12-21T13:05:19.055Z"
       },
       {
         "id": "cmwq69mfp768etk",
