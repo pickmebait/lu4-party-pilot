@@ -29,7 +29,7 @@ export function WarehouseView({ catalog }: { catalog: CatalogApi }) {
       .map((s) => ({
         ...s,
         name: catalog.nameOf(s.itemId),
-        grade: catalog.byId(s.itemId)?.gradeName,
+        grade: catalog.byId(s.itemId)?.grade,
       }))
       .filter((s) => matches(s.name, q) || String(s.itemId) === q.trim())
     return list.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
@@ -209,6 +209,7 @@ export function WarehouseView({ catalog }: { catalog: CatalogApi }) {
         <ItemPicker
           catalog={catalog}
           title="Что кладём в казну?"
+          variants={false}
           onPick={(itemId) => addToWarehouse(itemId, 1)}
           onClose={() => setPicking(false)}
         />

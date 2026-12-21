@@ -30,6 +30,7 @@ import type {
 import { ARMOR_SLOTS, SLOT_KEYS, SLOT_MAX, WEAPON_SLOTS, type SlotKey } from '@/types'
 import { addDays, isoKey, parseKey, primeThemeOf } from './schedule'
 import { paLeft } from './pa'
+import { autolootLeft } from './autoloot'
 import { PARTY_TIME_ZONE, instantOfWallTime, wallTimeAt } from './timezone'
 import { branchesOf, computeSets } from './derived'
 import { закрытаВ, цельВыполнена } from './goals'
@@ -1036,6 +1037,57 @@ export function премиумСводка(db: Db, сегодня: string): Пр
     charId: c.id,
     имя: c.name || 'Без имени',
     осталось: paLeft(c.pa, сегодня),
+  }))
+
+  let заполнен = 0
+  let активен = 0
+  let истекает = 0
+  let истёк = 0
+  for (const п of поПерсонажам) {
+    if (п.осталось === null) continue
+    заполнен++
+    if (п.осталось > 7) активен++
+    else if (п.осталось > 0) истекает++
+    else истёк++
+  }
+
+  return { поПерсонажам, заполнен, активен, истекает, истёк }
+}
+
+/* ------------------------------------------------------------- автолут */
+
+export interface АвтолутПерсонаж {
+  charId: string
+  имя: string
+  /**
+   * Дней осталось; null — автолут не заполнен, Infinity — вечный агатион.
+   */
+  осталось: number | null
+}
+
+export interface АвтолутСводка {
+  поПерсонажам: АвтолутПерсонаж[]
+  /** Сколько персонажей вообще заполнили автолут. */
+  заполнен: number
+  /** Осталось больше недели (включая вечный автолут). */
+  активен: number
+  /** Осталось от одного до семи дней. */
+  истекает: number
+  /** Ноль и меньше: автолут кончился. */
+  истёк: number
+}
+
+/**
+ * Автолут пати на сегодня.
+ *
+ * Границы те же, что у ПА: «истекает» — неделя и меньше, чтобы успеть
+ * продлить браслет до того, как он молча перестанет подбирать добычу.
+ */
+export function автолутСводка(db: Db, сегодня: string): АвтолутСводка {
+  const поПерсонажам: АвтолутПерсонаж[] = db.chars.map((c) => ({
+    charId: c.id,
+    имя: c.name || 'Без имени',
+    осталось: autolootLeft(c.autoloot, сегодня),
   }))
 
   let заполнен = 0

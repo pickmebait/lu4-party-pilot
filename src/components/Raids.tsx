@@ -72,6 +72,7 @@ import {
   type RaidSaStep,
 } from '@/lib/raidSa'
 import { browserTimeZone, userTimeZone, wallTimeAt, zoneLabel } from '@/lib/timezone'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { plural } from '@/lib/util'
 import { Kpi } from './summary/bits'
 import { ConfirmModal } from './ConfirmModal'
@@ -401,17 +402,6 @@ function DropStrip({
   )
 }
 
-function useEscape(onClose: () => void, enabled = true) {
-  useEffect(() => {
-    if (!enabled) return
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  }, [enabled, onClose])
-}
-
 /** Медиазапрос без внешних библиотек: нужен только один порог раскладки. */
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(
@@ -522,7 +512,6 @@ function ChronicleModal({
   onMarkOurs,
   onDelete,
   onClose,
-  suspended = false,
 }: {
   all: readonly RaidKillRecord[]
   ours: readonly RaidKillRecord[]
@@ -533,10 +522,11 @@ function ChronicleModal({
   onMarkOurs: (record: RaidKillRecord) => void
   onDelete: (record: RaidKillRecord) => void
   onClose: () => void
-  /** Поверх окна открыт редактор дропа или подтверждение: Escape не закрывает хронику. */
-  suspended?: boolean
 }) {
-  useEscape(onClose, !suspended)
+  // Редактор дропа и подтверждение открываются поверх хроники и появляются в
+  // стеке позже: Escape закроет сначала их и только потом саму хронику.
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
   const [tab, setTab] = useState<ChronicleTab>(initialTab)
   const [page, setPage] = useState(0)
@@ -647,13 +637,12 @@ function ChronicleModal({
   }, [pages])
 
   return (
-    <div className="modal-backdrop picker-backdrop" onClick={onClose}>
+    <div className="modal-backdrop picker-backdrop" {...backdrop}>
       <div
         className="modal picker-modal raids-chron-modal"
         role="dialog"
         aria-modal="true"
         aria-label="Вся хроника"
-        onClick={(event) => event.stopPropagation()}
       >
         <header className="picker-head">
           <div className="picker-head-text">
@@ -1110,7 +1099,8 @@ function RaidsPager({
 function KillModal({ boss, onClose }: { boss: RaidBoss; onClose: () => void }) {
   const [value, setValue] = useState(() => raidInputValue(Date.now()))
   const [error, setError] = useState('')
-  useEscape(onClose)
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
   const save = () => {
     const ts = raidInputInstant(value)
@@ -1127,13 +1117,12 @@ function KillModal({ boss, onClose }: { boss: RaidBoss; onClose: () => void }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" {...backdrop}>
       <div
         className="modal small"
         role="dialog"
         aria-modal="true"
         aria-label="Отметка убийства"
-        onClick={(event) => event.stopPropagation()}
       >
         <h3>Отметка убийства</h3>
         <p className="hint">
@@ -1187,6 +1176,10 @@ function OursModal({
   /** Снятие отметки подтверждается отдельным окном, как удаление саба. */
   onClear: () => void
 }) {
+  const [error, setError] = useState('')
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
+
   /*
    * Группы справочника плюс предметы из старой отметки, которых уже нет в
    * списке: иначе при редактировании сохранённый дроп молча исчез бы.
@@ -1234,8 +1227,6 @@ function OursModal({
     }
     return out
   })
-  const [error, setError] = useState('')
-  useEscape(onClose)
 
   const chosen = groups.flatMap((group) => {
     const pick = picks[group.index]
@@ -1278,13 +1269,12 @@ function OursModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" {...backdrop}>
       <div
         className="modal small raids-drop-modal"
         role="dialog"
         aria-modal="true"
         aria-label="Убит нами"
-        onClick={(event) => event.stopPropagation()}
       >
         <h3>Убит нами — {boss.name}</h3>
         <p className="hint">
@@ -1414,7 +1404,8 @@ function AccountModal({
   const [password, setPassword] = useState(account?.password ?? '')
   const [nick, setNick] = useState(account?.nick ?? '')
   const [color, setColor] = useState(account?.color ?? DEFAULT_NICK_COLOR)
-  useEscape(onClose)
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
   const clean = () => {
     setRaidAccount(boss.id, {
@@ -1427,13 +1418,12 @@ function AccountModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className="modal-backdrop" {...backdrop}>
       <div
         className="modal small"
         role="dialog"
         aria-modal="true"
         aria-label="Аккаунт босса"
-        onClick={(event) => event.stopPropagation()}
       >
         <h3>Аккаунт — {boss.name}</h3>
         <p className="hint">
@@ -2081,7 +2071,7 @@ export function RaidsView() {
     statusFilter.length
 
   /* Esc закрывает панель фильтров; на телефоне она ведёт себя как шторка. */
-  useEscape(() => setFiltersOpen(false))
+  useEscapeClose(() => setFiltersOpen(false), filtersOpen)
 
   const choose = (id: number) => {
     setSelectedId(id)
@@ -3578,7 +3568,6 @@ export function RaidsView() {
            * хроники: после «Сохранить», «Отмена» или удаления человек
            * возвращается к тому же списку с фильтрами и страницей.
            */
-          suspended={Boolean(oursKill || killToDelete || oursToClear)}
           onMarkOurs={(record) => {
             setOursKill({ boss: record.boss, kill: record.kill })
           }}

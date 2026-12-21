@@ -630,7 +630,7 @@
     "kind": "master",
     "icon": "talents/master_counter_recovery.png",
     "levels": [
-      "When you take at least 50 damage, you have a 3% chance to instantly restore 12% of your Max HP and 5% of your Max MP.\n\nFixed Reuse time: 30 sec."
+      "When you take at least 50 damage, you have a 5% chance to instantly restore 12% of your Max HP and 5% of your Max MP.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1408,9 +1408,9 @@
     "archetype": "Summoner",
     "icon": "talents/summoner_martial_pact.png",
     "levels": [
-      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Atk. +2%\n\nAtk. Spd. +1%.\n\nAdditionally transfers to your servitor:\n\n5% of your P. Atk.\n\n2% of your Atk. Spd.",
-      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Atk. +4%\n\nAtk. Spd. +2%.\n\nAdditionally transfers to your servitor:\n\n10% of your P. Atk.\n\n4% of your Atk. Spd.",
-      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Atk. +6%\n\nAtk. Spd. +3%.\n\nAdditionally transfers to your servitor:\n\n15% of your P. Atk.\n\n6% of your Atk. Spd."
+      "With Swords or Blunts (one-handed, two-handed, or dual):\n\nFor you:\n\nP. Atk. +2%\n\nAtk. Spd. +1%.\n\nAdditionally transfers to your servitor:\n\n5% of your P. Atk.\n\n2% of your Atk. Spd.",
+      "With Swords or Blunts (one-handed, two-handed, or dual):\n\nFor you:\n\nP. Atk. +4%\n\nAtk. Spd. +2%.\n\nAdditionally transfers to your servitor:\n\n10% of your P. Atk.\n\n4% of your Atk. Spd.",
+      "With Swords or Blunts (one-handed, two-handed, or dual):\n\nFor you:\n\nP. Atk. +6%\n\nAtk. Spd. +3%.\n\nAdditionally transfers to your servitor:\n\n15% of your P. Atk.\n\n6% of your Atk. Spd."
     ]
   },
   {
@@ -1420,9 +1420,9 @@
     "archetype": "Summoner",
     "icon": "talents/summoner_mystic_pact.png",
     "levels": [
-      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nM. Atk. +2%\n\nCast. Spd. +1%.\n\nAdditionally transfers to your servitor:\n\n3% of your M. Atk.\n\n2% of your Cast. Spd.",
-      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nM. Atk. +4%\n\nCast. Spd. +2%.\n\nAdditionally transfers to your servitor:\n\n6% of your M. Atk.\n\n4% of your Cast. Spd.",
-      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nM. Atk. +6%\n\nCast. Spd. +3%.\n\nAdditionally transfers to your servitor:\n\n9% of your M. Atk.\n\n6% of your Cast. Spd."
+      "With Swords or Blunts (one-handed, two-handed, or dual):\n\nFor you:\n\nM. Atk. +2%\n\nCast. Spd. +1%.\n\nAdditionally transfers to your servitor:\n\n3% of your M. Atk.\n\n2% of your Cast. Spd.",
+      "With Swords or Blunts (one-handed, two-handed, or dual):\n\nFor you:\n\nM. Atk. +4%\n\nCast. Spd. +2%.\n\nAdditionally transfers to your servitor:\n\n6% of your M. Atk.\n\n4% of your Cast. Spd.",
+      "With Swords or Blunts (one-handed, two-handed, or dual):\n\nFor you:\n\nM. Atk. +6%\n\nCast. Spd. +3%.\n\nAdditionally transfers to your servitor:\n\n9% of your M. Atk.\n\n6% of your Cast. Spd."
     ]
   },
   {
@@ -1514,7 +1514,7 @@
     "archetype": "Warrior",
     "icon": "talents/warrior_master_follow_through.png",
     "levels": [
-      "On a critical hit from a normal attack with your archetype's melee weapons, you have a 50% chance to gain:\n\nPower of P. Skills +8%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "On a critical hit from a normal attack with your archetype's melee weapons, you have a 50% chance to gain:\n\nPower of P. Skills +8%.\n\nDuration: 8 sec.\n\nFixed Reuse time: 20 sec."
     ]
   },
   {
@@ -1524,7 +1524,7 @@
     "archetype": "Warrior",
     "icon": "talents/warrior_master_guard_break.png",
     "levels": [
-      "When you hit with a normal attack, you have a 30% chance to apply to the target:\n\nDamage Received from P. Skills +8%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "When you hit with a normal attack, you have a 30% chance to apply to the target:\n\nDamage Received from P. Skills +8%.\n\nDuration: 8 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1554,7 +1554,7 @@
     "archetype": "Warrior",
     "icon": "talents/warrior_master_blood_surge.png",
     "levels": [
-      "With your archetype's melee weapons:\n\nWhen HP < 30%:\n\nRecovers 5% of any damage dealt as HP\n\nSpeed +3."
+      "With your archetype's melee weapons:\n\nWhen HP < 30%:\n\nRestores HP equal to 5% of the HP you actually take from the target\n\nSpeed +3."
     ]
   },
   {
@@ -1634,7 +1634,7 @@
     "archetype": "Archer",
     "icon": "talents/archer_master_escape_instinct.png",
     "levels": [
-      "Light Armor equipped:\n\nWhen you take at least 50 damage at melee range, you have a 5% chance to remove Slow and gain:\n\nSpeed +40.\n\nDuration: 5 sec.\n\nFixed Reuse time: 30 sec."
+      "Light Armor equipped:\n\nWhen you take at least 50 damage at melee range, you have a 5% chance to remove Slow and gain:\n\nSpeed +40.\n\nDuration: 6 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1644,7 +1644,7 @@
     "archetype": "Archer",
     "icon": "talents/archer_master_crippling_arrows.png",
     "levels": [
-      "With a Bow:\n\nOn a critical hit from a normal attack, you have a 50% chance to attempt to apply Critical Slow:\n\nSpeed -30%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "With a Bow:\n\nOn a critical hit from a normal attack, you have a 50% chance to attempt to apply Critical Slow:\n\nSpeed -30%.\n\nDuration: 8 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1664,7 +1664,7 @@
     "archetype": "Rogue",
     "icon": "talents/rogue_master_opening_gambit.png",
     "levels": [
-      "When you use 'Hide', you gain:\n\nPower of P. Skills +10%.\n\nDuration: 15 sec."
+      "When you use 'Hide', you gain:\n\nPower of P. Skills +8%.\n\nDuration: 20 sec."
     ]
   },
   {
@@ -1694,7 +1694,7 @@
     "archetype": "Rogue",
     "icon": "talents/rogue_master_collectors_guard.png",
     "levels": [
-      "With a Blunt Weapon or Dual Blunts equipped:\n\nWhen you use 'Crushing Strike', you gain:\n\nP. Def. +10%\n\nM. Def. +10%\n\nResistance to Stun +10%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "With a Blunt Weapon or Dual Blunts equipped:\n\nWhen you use 'Crushing Strike', you gain:\n\nP. Def. +10%\n\nM. Def. +10%\n\nResistance to Stun +10%.\n\nDuration: 8 sec.\n\nFixed Reuse time: 20 sec."
     ]
   },
   {
@@ -1704,7 +1704,7 @@
     "archetype": "Rogue",
     "icon": "talents/rogue_master_evasive_resolve.png",
     "levels": [
-      "When you evade an attack, you have a chance to gain:\n\nSpeed +8\n\nResistance to Debuffs +10%.\n\nTrigger chance:\n\nNormal Attacks: 10%\n\nP. and M. Skills: 30%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "When you evade an attack, you have a chance to gain:\n\nSpeed +8\n\nResistance to Debuffs +10%.\n\nTrigger chance:\n\nNormal Attacks: 10%\n\nP. and M. Skills: 30%.\n\nDuration: 8 sec.\n\nFixed Reuse time: 20 sec."
     ]
   },
   {
@@ -1714,7 +1714,7 @@
     "archetype": "Rogue",
     "icon": "talents/rogue_master_re_entry.png",
     "levels": [
-      "Resets the reuse time of each of the following skills if it has 30 sec or less remaining:\n\nShadow Step, Hide, and Hide Mate.\n\nFixed Reuse time: 5 min."
+      "Reduces the remaining reuse time of 'Shadow Step', 'Hide', and 'Hide Mate' by 30 sec.\n\nFixed Reuse time: 5 min."
     ]
   },
   {
@@ -1724,7 +1724,7 @@
     "archetype": "Rogue",
     "icon": "talents/rogue_master_tactical_entry.png",
     "levels": [
-      "When you use Shadow Step, the target receives:\n\nSpeed -50% for 3 sec.\n\nWhen you use Blazing Boost, you gain:\n\nP. Skills Hit Time -15% for 3 sec.\n\nFixed Reuse time: 15 sec per effect."
+      "When you use 'Shadow Step', the target receives:\n\nSpeed -50% for 3 sec.\n\nWhen you use 'Blazing Boost', you gain:\n\nP. Skills Hit Time -15% for 5 sec.\n\nFixed Reuse time: 15 sec."
     ]
   },
   {
@@ -1784,7 +1784,7 @@
     "archetype": "Wizard",
     "icon": "talents/wizard_master_arcane_momentum.png",
     "levels": [
-      "After using 'Surrender to Fire/Water/Wind/Earth' or 'Curse Gloom', you gain a Barrier that absorbs damage up to 15% of your Max HP for 4 sec.\n\nIf the Barrier lasts for its full duration:\n\nSpeed +12 for 4 sec.\n\nFixed Reuse time: 30 sec."
+      "After using 'Surrender to Fire/Water/Wind/Earth' or 'Curse Gloom', you gain a Barrier that absorbs damage up to 15% of your Max HP for 4 sec.\n\nIf the Barrier lasts for its full duration:\n\nSpeed +12 for 6 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1794,7 +1794,7 @@
     "archetype": "Wizard",
     "icon": "talents/wizard_master_arcane_replenishment.png",
     "levels": [
-      "Using 'Fire Flare', 'Solar Flare', 'Shadow Flare', or 'Boulder Barrage' triggers 'Arcane Replenishment'.\n\nWhile active:\n\nRecovers MP equal to 1.2% of damage dealt with single-target M. Skills in PvP and PvE.\n\nDuration: 5 sec.\n\nFixed Reuse time: 15 sec."
+      "Using 'Fire Flare', 'Solar Flare', 'Shadow Flare', or 'Boulder Barrage' triggers 'Arcane Replenishment'.\n\nWhile active:\n\nSingle-target M. Skills in PvP and PvE restore MP equal to 2% of the HP the target loses, up to 100 MP per cast.\n\nDuration: 8 sec.\n\nFixed Reuse time: 20 sec."
     ]
   },
   {
@@ -1844,7 +1844,7 @@
     "archetype": "Enchanter",
     "icon": "talents/enchanter_master_arcane_shelter.png",
     "levels": [
-      "Applies to user and party members:\n\nReceived AoE Damage -25%.\n\nDuration: 15 sec.\n\nFixed Reuse time: 5 min.\n\nCan't be used for 30 sec after joining a party.\n\nCan't be used for 5 min after switching to a subclass with this skill.\n\nEffect only works while in a party with the caster."
+      "Applies to user and party members:\n\nReceived AoE Damage -25%.\n\nDuration: 15 sec.\n\nFixed Reuse time: 5 min.\n\nCannot receive 'Enchanter Master Arcane Shelter' again for 2 min after application.\n\nCan't be used for 30 sec after joining a party.\n\nCan't be used for 5 min after switching to a subclass with this skill.\n\nEffect only works while in a party with the caster."
     ]
   },
   {
@@ -1864,7 +1864,7 @@
     "archetype": "Enchanter",
     "icon": "talents/enchanter_master_unbroken_incantation.png",
     "levels": [
-      "When you take at least 50 damage, you have a 10% chance to gain:\n\nResistance to Mana Burn +50%\n\nChance to have your magic casting interrupted -30%\n\nResistance to buff cancellation +30%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "When you take at least 50 damage, you have a 10% chance to gain:\n\nResistance to Mana Burn +50%\n\nChance to have your magic casting interrupted -30%\n\nResistance to buff cancellation +30%.\n\nDuration: 10 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1944,7 +1944,7 @@
     "archetype": "Healer",
     "icon": "talents/healer_master_protective_touch.png",
     "levels": [
-      "Cast Range of Cleanse and Recharge +200.\n\nAfter Cleanse, the target gains:\n\nResistance to debuffs +30%.\n\nAfter Recharge, the target gains:\n\nResistance to Mana Burn +30%.\n\nDuration: 3 sec.\n\nFixed Reuse time: 15 sec per effect."
+      "Cast Range of Cleanse and Recharge +200.\n\nAfter Cleanse, the target gains:\n\nResistance to debuffs +30%.\n\nAfter Recharge, the target gains:\n\nResistance to Mana Burn +30%.\n\nDuration: 5 sec.\n\nFixed Reuse time: 20 sec per effect."
     ]
   },
   {
@@ -1954,7 +1954,7 @@
     "archetype": "Healer",
     "icon": "talents/healer_master_counter_mending.png",
     "levels": [
-      "When you take at least 50 damage, you have a 10% chance to gain:\n\nOutgoing Heal Power +25%, including heals based on Max HP.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "When you take at least 50 damage, you have a 10% chance to gain:\n\nOutgoing Heal Power +25%, including heals based on Max HP.\n\nDuration: 10 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1964,7 +1964,7 @@
     "archetype": "Healer",
     "icon": "talents/healer_master_reviving_grace.png",
     "levels": [
-      "Cast Range of 'Resurrection' +200.\n\nAfter using 'Resurrection', gain:\n\nM. Skills MP Consumption -50%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "Cast Range of 'Resurrection' +200.\n\nAfter using 'Resurrection', gain:\n\nM. Skills MP Consumption -50%.\n\nDuration: 8 sec.\n\nThis effect has no reuse time."
     ]
   },
   {
@@ -1974,7 +1974,7 @@
     "archetype": "Healer",
     "icon": "talents/healer_master_sacred_stillness.png",
     "levels": [
-      "After using Invocation:\n\nImmunity to damage and debuffs for 6 sec.\n\nWhile Turn to Stone is active:\n\nMP Regeneration +150%."
+      "After using Invocation:\n\nImmunity to damage and debuffs for up to 6 sec. You cannot move. The effect ends when you start an attack or use a skill.\n\nWhile Turn to Stone is active:\n\nMP Regeneration +150%."
     ]
   },
   {
@@ -1984,7 +1984,7 @@
     "archetype": "Knight",
     "icon": "talents/knight_master_shield_reprisal.png",
     "levels": [
-      "When you block an attack with a Shield, you have a 30% chance to gain:\n\nShield Strike and Shield Whirlwind Power +50%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "When you block an attack with a Shield, you have a 30% chance to gain:\n\nShield Strike and Shield Whirlwind Power +50%.\n\nDuration: 10 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -1994,7 +1994,7 @@
     "archetype": "Knight",
     "icon": "talents/knight_master_decisive_verdict.png",
     "levels": [
-      "When you use Tribunal or Judgment, you gain:\n\nP. Skills Crit. Rate +35%\n\nP. Skills Crit. Damage +25%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "When you use Tribunal or Judgment, you gain:\n\nP. Skills Crit. Rate +35%\n\nP. Skills Crit. Damage +25%.\n\nDuration: 10 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -2014,7 +2014,7 @@
     "archetype": "Knight",
     "icon": "talents/knight_master_stand_firm.png",
     "levels": [
-      "When you use Aggression, you gain:\n\nDamage Received from Normal Attacks -8% for 3 sec.\n\nWhen you use Aura of Hate, you gain:\n\nDamage Received from P. and M. Skills -8% for 6 sec."
+      "When you use Aggression, you gain:\n\nDamage Received from Normal Attacks -8% for 3 sec.\n\nWhen you use Aura of Hate, you gain:\n\nDamage Received from P. and M. Skills -8% for 8 sec."
     ]
   },
   {
@@ -2044,7 +2044,7 @@
     "archetype": "Knight",
     "icon": "talents/knight_master_shield_advance.png",
     "levels": [
-      "When you use Shield Strike, you gain:\n\nSpeed +18.\n\nDuration: 3 sec.\n\nFixed Reuse time: 15 sec."
+      "When you use Shield Strike, you gain:\n\nSpeed +18.\n\nDuration: 5 sec.\n\nFixed Reuse time: 20 sec."
     ]
   },
   {
@@ -2064,7 +2064,7 @@
     "archetype": "Bard",
     "icon": "talents/bard_master_battle_crescendo.png",
     "levels": [
-      "With Dual Swords or Dual Blunts equipped:\n\nAfter using Deadly Strike, gain:\n\nDeadly Strike, Sword Symphony, Psycho Symphony, Demonic Blade Dance, and Poison Blade Dance Power +15%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "With Dual Swords or Dual Blunts equipped:\n\nAfter using Deadly Strike, gain:\n\nDeadly Strike, Sword Symphony, Psycho Symphony, Demonic Blade Dance, and Poison Blade Dance Power +15%.\n\nDuration: 10 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -2104,7 +2104,7 @@
     "archetype": "Bard",
     "icon": "talents/bard_master_sheltering_chorus.png",
     "levels": [
-      "Applies to user and party members:\n\nReceived P. Crit. Damage -25%\n\nReceived P. Skills Crit. Damage -25%\n\nReceived M. Crit. Damage -25%.\n\nAdditionally increases MP Consumption when used while Rhythms are in effect.\n\nDuration: 15 sec.\n\nFixed Reuse time: 5 min.\n\nCan't be used for 30 sec after joining a party.\n\nCan't be used for 5 min after switching to a subclass with this skill.\n\nEffect only works while in a party with the caster."
+      "Applies to user and party members:\n\nReceived P. Crit. Damage -25%\n\nReceived P. Skills Crit. Damage -25%\n\nReceived M. Crit. Damage -25%.\n\nAdditionally increases MP Consumption when used while Rhythms are in effect.\n\nDuration: 15 sec.\n\nFixed Reuse time: 5 min.\n\nCannot receive 'Bard Master Sheltering Chorus' again for 2 min after application.\n\nCan't be used for 30 sec after joining a party.\n\nCan't be used for 5 min after switching to a subclass with this skill.\n\nEffect only works while in a party with the caster."
     ]
   },
   {
@@ -2124,7 +2124,7 @@
     "archetype": "Bard",
     "icon": "talents/bard_master_blood_chorus.png",
     "levels": [
-      "Recovers 5% of any damage dealt as HP."
+      "Restores HP equal to 5% of the HP you actually take from the target."
     ]
   },
   {
@@ -2144,7 +2144,7 @@
     "archetype": "Summoner",
     "icon": "talents/summoner_master_spiral_assault.png",
     "levels": [
-      "After using 'Dimension Spiral', your servitor gains:\n\nSpeed +16\n\nAtk. Spd. +8%\n\nCast. Spd. +8%.\n\nDuration: 6 sec.\n\nFixed Reuse time: 20 sec."
+      "After using 'Dimension Spiral', your servitor gains:\n\nSpeed +16\n\nAtk. Spd. +8%\n\nCast. Spd. +8%.\n\nDuration: 10 sec.\n\nFixed Reuse time: 30 sec."
     ]
   },
   {
@@ -2164,7 +2164,7 @@
     "archetype": "Summoner",
     "icon": "talents/summoner_master_predatory_bond.png",
     "levels": [
-      "With a Sword, Blunt Weapon, Dual Swords, or Dual Blunts equipped:\n\nFor you:\n\nP. Crit. Damage +8%.\n\nFor your servitor:\n\nP. Crit. Damage +12%.\n\nAdditionally transfers to your servitor:\n\n10% of your P. Crit. Rate."
+      "With Swords or Blunts (one-handed, two-handed, or dual):\n\nFor you:\n\nP. Crit. Damage +8%.\n\nFor your servitor:\n\nP. Crit. Damage +12%.\n\nAdditionally transfers to your servitor:\n\n10% of your P. Crit. Rate."
     ]
   },
   {
@@ -2194,7 +2194,7 @@
     "archetype": "Summoner",
     "icon": "talents/summoner_master_tactical_exchange.png",
     "levels": [
-      "After using 'Replace':\n\nFor you:\n\nGain a Barrier that absorbs damage up to 30% of your Max HP.\n\nFor your servitor:\n\nResistance to Debuffs +30%.\n\nDuration: 6 sec."
+      "After using 'Replace':\n\nFor you:\n\nGain a Barrier that absorbs damage up to 30% of your Max HP for 6 sec.\n\nFor your servitor:\n\nResistance to Debuffs +50% for 10 sec."
     ]
   },
   {
@@ -2214,7 +2214,7 @@
     "archetype": "Summoner",
     "icon": "talents/summoner_master_renewing_bond.png",
     "levels": [
-      "After using 'Servitor Heal', you instantly recover 10% of your Max HP.\n\nAfter using 'Servitor Recharge', you instantly recover 5% of your Max MP.\n\nEach effect has a separate fixed reuse time of 30 sec."
+      "After using 'Servitor Heal', you instantly recover 16% of your Max HP.\n\nAfter using 'Servitor Recharge', you instantly recover 8% of your Max MP.\n\nEach effect has a separate fixed reuse time of 30 sec."
     ]
   }
 ]

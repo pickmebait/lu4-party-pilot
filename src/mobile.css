@@ -997,6 +997,7 @@
     --mx-count: 42px;
     --mx-links: 74px;
     --mx-pa: 58px;
+    --mx-al: 68px;
     --mx-cell: 30px;
     --mx-cell-gap: 2px;
     --mx-group-gap: 6px;
@@ -1005,7 +1006,7 @@
   .mx-head,
   .char-row {
     gap: 6px;
-    min-width: 1156px;
+    min-width: 1230px;
   }
 
   .mx-id,

@@ -699,14 +699,6 @@
   padding: 0 2px 2px 0;
 }
 
-.mk-scroll::-webkit-scrollbar { width: 10px; }
-.mk-scroll::-webkit-scrollbar-track { background: transparent; }
-.mk-scroll::-webkit-scrollbar-thumb {
-  border: 3px solid #111722;
-  border-radius: 10px;
-  background: #33405a;
-}
-
 .mk-sidebar {
   position: relative;
   top: auto;
@@ -757,16 +749,6 @@
   min-height: 0;
   overflow: auto;
   padding: 5px 6px 8px;
-  scrollbar-width: thin;
-  scrollbar-color: #33405a transparent;
-}
-
-.mk-panel-body::-webkit-scrollbar { width: 10px; }
-.mk-panel-body::-webkit-scrollbar-track { background: transparent; }
-.mk-panel-body::-webkit-scrollbar-thumb {
-  border: 3px solid #111722;
-  border-radius: 10px;
-  background: #33405a;
 }
 
 .mk-side-item {
@@ -790,9 +772,7 @@
 .mk-side-item span {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .mk-side-item b {
@@ -887,9 +867,7 @@
 .mk-side-top-head .mk-side-top-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .mk-side-top-head b {
@@ -909,9 +887,7 @@
 
 .mk-side-row .mk-side-row-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .mk-side-row .mk-side-row-count {
@@ -1283,6 +1259,11 @@
   color: #c5b6ff;
 }
 
+.mk-variant-mark.mk-plus4-mark {
+  border-color: rgba(214, 175, 55, .45);
+  color: #e6c15a;
+}
+
 .mk-mini-grade {
   display: inline-block;
   margin-left: 4px;
@@ -1614,9 +1595,8 @@
   margin-top: 1px;
   color: #6f7a90;
   font-size: 8.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-si-price { flex: none; }
@@ -1719,9 +1699,8 @@
   margin-top: 1px;
   color: #6f7a90;
   font-size: 8.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-tile-price { flex: none; }
@@ -1822,6 +1801,11 @@
 .mk-weapon-badge.mk-badge-unid {
   border-color: rgba(141, 108, 255, .4);
   color: #c5b6ff;
+}
+
+.mk-weapon-badge.mk-badge-plus4 {
+  border-color: rgba(214, 175, 55, .4);
+  color: #e6c15a;
 }
 
 .mk-weapon-chevron {
@@ -2662,9 +2646,7 @@
 
 .mk-recipe-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .mk-recipe-item b {
@@ -2853,9 +2835,8 @@
   display: block;
   color: var(--muted-2);
   font-size: 8.5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-set-mini-price { text-align: right; }
@@ -3114,14 +3095,14 @@
 
 .mk-b-crumb {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 3px 6px;
   min-width: 0;
   color: var(--muted-2);
-  font: 600 9.5px/1 var(--mono);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: 600 9.5px/1.3 var(--mono);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-b-crumb i {
@@ -3410,9 +3391,9 @@
 }
 
 .mk-b-price-foot > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-b-price-note {
@@ -4142,12 +4123,12 @@
 
 .mk-b-set-piece-name b {
   display: block;
-  overflow: hidden;
   color: #bcc6d6;
   font-size: 8.5px;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-b-set-piece-name small {
@@ -4329,9 +4310,9 @@ button.mk-b-ingredient:hover { background: var(--surface); }
 .mk-b-ing-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-b-ing-amount {
@@ -4344,11 +4325,9 @@ button.mk-b-ingredient:hover { background: var(--surface); }
 .mk-b-ing-price {
   flex: none;
   width: 96px;
-  overflow: hidden;
   color: var(--muted-2);
   font: 600 8.5px/1.2 var(--mono);
   text-align: right;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -4415,11 +4394,11 @@ button.mk-b-ingredient:hover { background: var(--surface); }
 
 .mk-b-craft-name {
   min-width: 0;
-  overflow: hidden;
   color: var(--muted);
+  line-height: 1.25;
   text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 button.mk-b-craft-name {
@@ -4657,9 +4636,9 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
   color: var(--text);
   font-size: 10.5px;
   font-weight: 650;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-b-usedin-row small,
@@ -4710,12 +4689,14 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
 
 .mk-b-hist-date {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 2px 5px;
   min-width: 0;
   color: var(--muted);
   font-size: 9.5px;
-  white-space: nowrap;
+  line-height: 1.3;
+  white-space: normal;
 }
 
 .mk-b-hist-date em {
@@ -5099,6 +5080,11 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
   color: #8fc0ef;
 }
 
+.mk-vb-tb.mk-vb-tb-plus4 {
+  border-color: rgba(214, 175, 55, .4);
+  color: #e6c15a;
+}
+
 .mk-vb-bonus,
 .mk-vb-rare {
   padding: 0 13px 9px;
@@ -5222,10 +5208,11 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
   grid-template-columns: var(--vb-fav) var(--vb-ico) minmax(0, 1fr) var(--vb-price) var(--vb-price);
   align-items: center;
   column-gap: var(--vb-gap);
-  height: var(--vb-row-h);
   min-height: var(--vb-row-h);
+  /* Строка растёт по высоте: длинное название не обрезаем. */
+  height: auto;
   /* Двойной бортик слева компенсируем отступом, чтобы колонки совпадали с шапкой. */
-  padding: 0 var(--vb-pad-x) 0 calc(var(--vb-pad-x) - 2px);
+  padding: 5px var(--vb-pad-x) 5px calc(var(--vb-pad-x) - 2px);
   border-bottom: 1px solid rgba(42, 50, 68, .42);
   border-left: 2px solid transparent;
   background: transparent;
@@ -5285,22 +5272,21 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
 
 .mk-vb-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  gap: 2px 4px;
   min-width: 0;
   color: var(--text);
   font-size: var(--vb-name-size);
   font-weight: 600;
   line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
+  white-space: normal;
 }
 
 .mk-vb-name-text {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-vb-name .mk-rare-mark,
@@ -5316,9 +5302,8 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
   color: var(--muted-2);
   font-size: var(--vb-meta-size);
   line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mk-vb-cell {
@@ -5479,7 +5464,7 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
   }
 
   .mk-vb-card .mk-vb-row {
-    height: 56px;
+    height: auto;
     min-height: 56px;
   }
 }
@@ -5489,9 +5474,9 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
     grid-template-columns: 18px 26px minmax(0, 1fr) 98px;
     grid-template-rows: 1fr 1fr;
     column-gap: 5px;
-    height: 58px;
+    height: auto;
     min-height: 58px;
-    padding: 0 8px 0 6px;
+    padding: 5px 8px 5px 6px;
   }
 
   .mk-vb-row > .mk-fav-btn {
@@ -5570,8 +5555,8 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
 
   .mk-vb-lhead > span:nth-child(5)::after {
     content: 'Продажа / Скупка';
-    font-size: 6.5px;
-    letter-spacing: .01em;
+    font-size: 7px;
+    letter-spacing: .04em;
   }
 
   .mk-vb-cfoot {

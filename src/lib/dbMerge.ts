@@ -17,7 +17,7 @@
  * двух сторон по-разному, считаются конфликтом.
  */
 import type { Db, MarketPriceEntry, MarketState, TalentPreset } from '@/types'
-import { SLOT_KEYS, TALENT_PRESETS } from '@/types'
+import { MAX_ARMOR_SETS, MAX_WEAPON_SETS, SLOT_KEYS, TALENT_PRESETS } from '@/types'
 import { TALENT_KINDS, characterTalentPoints, presetSpentPoints } from './talents'
 
 /** Ячейки экипировки: место в массиве — номер ячейки, а не элемент множества. */
@@ -283,6 +283,97 @@ function пустойПресет(): TalentPreset {
   return { name: '', talents: {} }
 }
 
+/** Пустой дополнительный набор экипировки — заготовка для старой основы. */
+function пустойДопНабор(ключ: string): Record<string, (null)[]> {
+  const слоты =
+    ключ === 'extraWeaponSets'
+      ? ['rhand', 'lhand']
+      : ['head', 'chest', 'legs', 'gloves', 'feet']
+  return Object.fromEntries(слоты.map((слот) => [слот, [null]]))
+}
+
+/**
+ * Сливает дополнительные наборы оружия или брони по местам.
+ *
+ * Второй и третий наборы — это две ячейки, как пресеты талантов: место в
+ * массиве значит номер набора, а не порядок элементов множества. Внутри
+ * набор — обычный объект слотов, и правки в разных наборах или в разных
+ * слотах одного набора не спорят. Старая основа могла не знать поля вовсе:
+ * отсутствие считаем пустым списком, а добавленный одной стороной набор не
+ * мешает правке уже существующего. Две разные вещи в одном и том же слоте
+ * по-прежнему конфликт. Удаление набора спорит только с правкой того же
+ * набора; если набор удалён с одной стороны, а другую не трогали — удаление
+ * остаётся в силе.
+ */
+function слитьДопНаборы(
+  база: unknown,
+  моя: unknown,
+  сервер: unknown,
+  путь: string,
+  конфликты: string[],
+): unknown[] | undefined {
+  const ключ = путь.split('.').pop() ?? ''
+  const предел = ключ === 'extraWeaponSets' ? MAX_WEAPON_SETS - 1 : MAX_ARMOR_SETS - 1
+  const б = Array.isArray(база) ? база : []
+  const м = Array.isArray(моя) ? моя : []
+  const с = Array.isArray(сервер) ? сервер : []
+  if (б.length > предел || м.length > предел || с.length > предел) {
+    конфликты.push(путь)
+    return undefined
+  }
+  /*
+   * Если обе стороны укоротили список, оставшиеся наборы сдвинулись, и по
+   * местам уже не понять, какой набор кто удалил. Лучше спросить.
+   */
+  if (м.length < б.length && с.length < б.length && !равно(моя, сервер)) {
+    конфликты.push(путь)
+    return undefined
+  }
+
+  const длина = Math.max(б.length, м.length, с.length)
+  const итог: unknown[] = []
+  for (let index = 0; index < длина; index += 1) {
+    const путьМеста = `${путь}[${index}]`
+    const вБазе = index < б.length
+    const вМоей = index < м.length
+    const вСервере = index < с.length
+
+    if (!вБазе) {
+      if (вМоей && вСервере) {
+        const значение = слитьЗначение(
+          пустойДопНабор(ключ),
+          м[index],
+          с[index],
+          путьМеста,
+          конфликты,
+        )
+        if (значение !== УДАЛИТЬ) итог.push(значение)
+      } else if (вМоей) {
+        итог.push(м[index])
+      } else if (вСервере) {
+        итог.push(с[index])
+      }
+      continue
+    }
+
+    if (!вМоей && !вСервере) continue
+    if (!вМоей) {
+      if (равно(с[index], б[index])) continue
+      конфликты.push(путьМеста)
+      continue
+    }
+    if (!вСервере) {
+      if (равно(м[index], б[index])) continue
+      конфликты.push(путьМеста)
+      continue
+    }
+
+    const значение = слитьЗначение(б[index], м[index], с[index], путьМеста, конфликты)
+    if (значение !== УДАЛИТЬ) итог.push(значение)
+  }
+  return итог.length ? итог : undefined
+}
+
 /**
  * Сливает четыре пресета талантов одной ветки по местам.
  *
@@ -449,6 +540,21 @@ function слитьОбъекты(
         моя[ключ] as MarketState,
         сервер[ключ] as MarketState,
       )
+      continue
+    }
+
+    if (
+      (ключ === 'extraWeaponSets' || ключ === 'extraArmorSets') &&
+      /(^|\.)chars\./.test(путь)
+    ) {
+      const значение = слитьДопНаборы(
+        база[ключ],
+        моя[ключ],
+        сервер[ключ],
+        путьКлюча,
+        конфликты,
+      )
+      if (значение !== undefined) итог[ключ] = значение
       continue
     }
 

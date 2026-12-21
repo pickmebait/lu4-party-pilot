@@ -13,13 +13,15 @@
  * верх и низ сразу.
  * Бижутерия: ожерелье, две серьги, два кольца.
  */
+import type { MarketItem } from './lib/market'
+
 export interface SlotDef {
   key: string
   label: string
+  /** Код слота в market.json, по которому пикер отбирает предметы. */
+  slot: string
   /** Сколько ячеек в этом слоте: у серёг и колец — по две. */
   max: number
-  /** Что можно положить в слот, если знать предмет. */
-  accepts: (item: CatalogItem) => boolean
   /** Короткая подсказка для окна выбора. */
   hint: string
   /** Какие фильтры показывать в пикере для этого слота. */
@@ -134,80 +136,80 @@ export const SLOTS: Record<string, SlotDef> = {
   rhand: {
     key: 'rhand',
     label: 'В правой руке',
+    slot: 'r_hand',
     max: 1,
-    accepts: (i) => i.slot === 'r_hand',
     hint: 'Оружие: мечи, топоры, кинжалы, луки, копья, кастеты, посохи',
     filters: { type: 'weapon', grade: true },
   },
   lhand: {
     key: 'lhand',
     label: 'В левой руке',
+    slot: 'l_hand',
     max: 1,
-    accepts: (i) => i.slot === 'l_hand',
     hint: 'Щит. Занят, если оружие двуручное или парное',
     filters: { grade: true },
   },
   head: {
     key: 'head',
     label: 'Шлем',
+    slot: 'head',
     max: 1,
-    accepts: (i) => i.slot === 'head',
     hint: 'Шлемы, капюшоны, диадемы и аксессуары',
     filters: { type: 'armor', grade: true, itemType: true },
   },
   chest: {
     key: 'chest',
     label: 'Верх',
+    slot: 'chest',
     max: 1,
-    accepts: (i) => i.slot === 'chest',
     hint: 'Нагрудники и халаты. Цельная броня занимает ещё и низ',
     filters: { type: 'armor', grade: true, itemType: true },
   },
   legs: {
     key: 'legs',
     label: 'Низ',
+    slot: 'legs',
     max: 1,
-    accepts: (i) => i.slot === 'legs',
     hint: 'Поножи и штаны',
     filters: { type: 'armor', grade: true, itemType: true },
   },
   gloves: {
     key: 'gloves',
     label: 'Перчатки',
+    slot: 'gloves',
     max: 1,
-    accepts: (i) => i.slot === 'gloves',
     hint: 'Перчатки и рукавицы',
     filters: { type: 'armor', grade: true, itemType: true },
   },
   feet: {
     key: 'feet',
     label: 'Ботинки',
+    slot: 'feet',
     max: 1,
-    accepts: (i) => i.slot === 'feet',
     hint: 'Сапоги и башмаки',
     filters: { type: 'armor', grade: true, itemType: true },
   },
   neck: {
     key: 'neck',
     label: 'Ожерелье',
+    slot: 'neck',
     max: 1,
-    accepts: (i) => i.slot === 'neck',
     hint: 'Ожерелья и амулеты',
     filters: { type: 'jewelry', grade: true },
   },
   ear: {
     key: 'ear',
     label: 'Серьги',
+    slot: 'l_ear',
     max: 2,
-    accepts: (i) => i.slot === 'l_ear',
     hint: 'Серьги, по две штуки',
     filters: { type: 'jewelry', grade: true },
   },
   ring: {
     key: 'ring',
     label: 'Кольца',
+    slot: 'l_ring',
     max: 2,
-    accepts: (i) => i.slot === 'l_ring',
     hint: 'Кольца, по две штуки',
     filters: { type: 'jewelry', grade: true },
   },
@@ -246,6 +248,8 @@ export interface ItemEffectChoice {
   sa?: string
   /** Есть ли у вещи редкий эффект. */
   rare?: boolean
+  /** Заточка варианта-строки (+4 у парного оружия); вне строки не задаётся. */
+  mod?: number
 }
 
 /** Одна вещь, надетое на персонажа. */
@@ -461,6 +465,14 @@ export interface Char {
    */
   pa?: Pa
   /**
+   * Автолут: когда получен браслет (или агатион) и на сколько.
+   *
+   * Устроен так же, как ПА: хранится покупкой, а не датой окончания, чтобы
+   * продление сдвигало срок само. Ноль дней — вечный агатион: он не истекает.
+   * Отсутствует, если не заполнен.
+   */
+  autoloot?: Autoloot
+  /**
    * Когда персонажа последний раз правили (ISO).
    *
    * Необязательно: у записей, созданных до появления поля, его нет. Тогда
@@ -487,6 +499,23 @@ export interface Pa {
 
 /** На сколько дней в игре продаётся ПА. Других вариантов нет. */
 export const PA_DAYS = [1, 3, 7, 14, 30, 100] as const
+
+/**
+ * Автолут: дата получения и срок.
+ *
+ * Как и у ПА, срок считается от даты покупки. `days: 0` — вечный браслет:
+ * такие агатионы автолута не истекают, и придумывать им дату окончания
+ * не нужно.
+ */
+export interface Autoloot {
+  /** Дата покупки (или распаковки), YYYY-MM-DD. */
+  from: string
+  /** На сколько дней; 0 — навсегда. */
+  days: number
+}
+
+/** Сроки автолута, которые встречаются в игре: коробки на 3, 7, 30 и 100 дней. */
+export const AUTOLOOT_DAYS = [3, 7, 30, 100] as const
 
 /* --------------------------------------------------------------- расписание */
 
@@ -807,196 +836,54 @@ export interface Db {
   history?: Изменение[]
 }
 
-/** Запись справочника предметов. */
-export interface CatalogItem {
-  /** Порядковый номер в справочнике. Ноль означает «пусто». */
-  id: number
-  name: string
-  /** Техническое имя из клиента: "draco_blade". */
-  tex?: string
-  /** Исходное название, если в нём были две формы через звёздочку. */
-  fullName?: string
-
-  /* ------------------------------------------------------ что это за предмет */
-
-  /** finished — готовая вещь, recipe, part, resource, misc, other. */
-  kind?: string
-  /** Рыночная секция: armor-A, weapon-C, jewelry-B, resources-1… */
-  section?: string
-  /** Слот экипировки: r_hand, l_hand, head, chest, legs, gloves, feet, neck, l_ear, l_ring. */
-  slot?: string
-  /** Armor | Weapon | Jewelry | Shield | Sword 1H… */
-  type?: string
-  /** Идентификатор вещи у эмулятора: "ear_adamantite", "ft_avadon". */
-  equipmentId?: string
-  /** Грейд 0-16: NG 0, D 7, C 9, B 12, A 14, S 16. */
-  grade?: number
-  /** Грейд словами, как в источнике: "NG", "B", "A". */
-  gradeName?: string
-  /** Иконка относительно корня сайта: "icons-mw/foo.png". */
-  icon?: string
-  /** Исходная страница предмета на masterwork.wiki. */
-  url?: string
-  /** Исходная картинка на masterwork.wiki. */
-  imageUrl?: string
-
-  /* ---------------------------------------------------------------- комплекты */
-
-  set?: string
-  /** Название комплекта без варианта брони. */
-  setName?: string
-  /** Вариант комплекта: тяжёлый, лёгкий или магический. */
-  setType?: 'heavy' | 'light' | 'magic'
-  /** Устойчивый идентификатор комплекта: имя плюс вариант. */
-  setId?: string
-  /** Бонус комплекта одной строкой. */
-  bonus?: string
-  /** Бонусы комплекта по частям: тяжёлая, лёгкая, мантия. */
-  setBonuses?: string[]
-  /** Бонусы редкого варианта вещи. */
-  rareBonuses?: string[]
-  /** Бонусы после полной обработки. */
-  masterworkBonuses?: string[]
-  /** Все комплекты предмета, когда их больше одного. */
-  sets?: {
-    setId?: string
-    setName: string
-    setType?: 'heavy' | 'light' | 'magic'
-    setBonuses?: string[]
-    rareBonuses?: string[]
-  }[]
-
-  /* ----------------------------------------------------------- оружие и броня */
-
-  /** Класс оружия по данным источника: «Двуручные Мечи», «Копья»… */
-  weaponClass?: string
-  /**
-   * Тип оружия для фильтра: семь групп, в которые сведены семнадцать
-   * классов источника. Пусто, если определить не удалось.
-   */
-  weaponType?: string
-  /**
-   * Тип брони для фильтра: `heavy`, `light` или `magic`.
-   * Взято со статьи вики «Все доспехи и комплекты» и из названия вещи
-   * («Dark Crystal Boots Heavy Armor»). У шлемов, перчаток и сапог тип
-   * есть не везде — такие вещи видны при любом выборе.
-   */
+/**
+ * Эффект строки-варианта рынка.
+ *
+ * У шлемов с тремя редкими вариантами (H./L./M.) в одной строке может быть
+ * сразу несколько эффектов — тип брони подсказывает, какой из них нужен.
+ */
+export interface MarketVariantEffect {
+  name?: string
+  description?: string
   armorType?: 'heavy' | 'light' | 'magic'
-  /** Тип предмета брони: верх, низ, полный, шлем, перчатки, ботинки, щит, аксессуар. */
-  armorItemType?: string
-  /** Тип бижутерии для фильтра: кольца, серьги, ожерелья, эпическая. */
-  jewelryType?: string
-  /** Эпическая бижутерия по статье «Все виды бижутерии». */
-  epic?: boolean
-  /** Занимает обе руки: двуручное или дуальное. */
-  twoHanded?: boolean
-  /** Дуальное оружие: надевается парой в обе руки. */
-  dual?: boolean
-  /** Цельная броня: занимает верх и низ сразу. */
-  fullbody?: boolean
-  /** Физ. атака оружия. */
-  atkPhys?: number
-  /** Маг. атака оружия. */
-  atkMag?: number
-  /** Физ. защита брони. */
-  physDef?: number
-  /** Маг. защита брони. */
-  mDef?: number
-  /** Прирост маны. */
-  mpIncrease?: number
-  /** Название части: у брони может отличаться от названия вещи. */
-  pieceName?: string
-  /** SA-эффекты: название и описание, по одному на каждый из трёх вариантов. */
-  saEffects?: { name?: string; description?: string }[]
-  /** Общий бонус, который действует при любом из SA-вариантов. */
-  saCommon?: { name?: string; description?: string }
-  /** Особый эффект редкой вещи: название и описание. */
-  rareEffect?: { name?: string; description?: string }
-  /** Все редкие эффекты: у шлемов их бывает три, по варианту брони. */
-  rareEffects?: { name?: string; description?: string }[]
-  /** Бонусы, которые открываются при определённой заточке. */
-  enchantBonuses?: { mod: number; description: string }[]
-  /** Эпический бонус бижутерии. */
-  epicBonus?: { name?: string; description?: string }
-
-  /* --------------------------------------------------------------------- крафт */
-
-  recipe?: {
-    chance?: string
-    outputQty?: number
-    ingredients?: { name: string; qty: number; catalogId?: string }[]
-  }
-  materialRecipe?: { outputQty?: number; ingredients?: { name: string; qty: number }[] }
-
-  /* ------------------------------------------------------------ торговые данные */
-
-  /** Требуемый уровень по данным рынка. */
-  marketLevel?: number
-  derivedPrice?: boolean
-
-  /* ------------------------------------------------------------------- прочее */
-
-  /** Варианты вещи: тяжёлая, лёгкая, мантия — со своими значками и бонусами. */
-  variants?: {
-    name: string
-    icon?: string
-    variant?: string
-    set?: string
-    setBonuses?: string[]
-  }[]
-  /** Другие названия того же предмета. */
-  aliases?: string[]
-}
-
-export interface CatalogSet {
-  id: string
-  name: string
-  type?: 'heavy' | 'light' | 'magic'
-  grade?: string
-  tier?: string
-  /** id обязательных предметов комплекта. Щит сюда не входит. */
-  pieces: number[]
-  bonuses?: string[]
-  /** Дополнительные бонусы, которые работают, когда части сета редкие. */
-  rareBonuses?: { label: string; bonuses: string[] }[]
-  /**
-   * Необязательный щит комплекта. Он не нужен для полного сета: двуручные
-   * классы получают обычные бонусы и без него. Бонусы щита лежат отдельно.
-   */
-  shieldPiece?: number
-  /** Бонусы, которые работают только при надетом щите комплекта. */
-  shieldBonuses?: string[]
-  /**
-   * Бонусы заточки комплекта по таблицам 556. Суммы уже посчитаны по всем
-   * обязательным частям: на +6 значения фиксируются, а HP продолжает расти
-   * до +10. У мини-комплектов и NG этого поля нет.
-   */
-  setEnchant?: { mod: number; bonuses: string[] }[]
-  /** Суммарные защита и MP комплекта, если источник их приводит. */
-  totals?: string[]
-}
-
-export interface Catalog {
-  generatedAt: string
-  /** Название источника — чтобы понимать, чей это датабаз. */
-  source?: string
-  items: CatalogItem[]
-  /** Комплекты брони: части, варианты и бонусы. */
-  sets?: CatalogSet[]
-  /** Статьи, из которых собран справочник. */
-  posts?: { kind: string; url: string; title?: string; scrapedAt?: string; count?: number }[]
 }
 
 /**
- * Подпись комплекта для ячеек и списка.
+ * Строка-вариант рынка в пикере персонажей.
  *
- * У тяжёлой, лёгкой и магической версии одного комплекта совпадает имя,
- * поэтому вариант показываем рядом. У шлема, который входит сразу в три
- * варианта, вместо типа стоит число вариантов.
+ * Базовая вещь каталога (itemId) остаётся единицей хранения в слотах и целях,
+ * а SA-эффект, редкий вариант и заточка +4 хранятся рядом с ней полями
+ * sa/rare/mod. Рынок перечисляет эти варианты отдельными записями, поэтому у
+ * строки свой marketId, имя и иконка из рынка, а base — запись рынка для фильтров.
  */
-export function setLabel(item: CatalogItem): string {
-  if (!item.set) return ''
-  if (item.sets && item.sets.length > 1) return `${item.set} · ${item.sets.length} варианта`
-  const type = item.setType ? ARMOR_TYPE_LABELS[item.setType] : ''
-  return type ? `${item.set} · ${type}` : item.set
+export interface MarketVariant {
+  /** id строки в market.json (у объединённой строки — первый из marketIds). */
+  marketId: number
+  /** Все id рынка, свёрнутые в одну строку (например, три редких шлема). */
+  marketIds?: number[]
+  /** Базовая вещь каталога: она хранится в ячейке или цели как itemId. */
+  itemId: number
+  /** Название варианта из рынка. */
+  name: string
+  /** Иконка варианта из рынка. */
+  icon?: string
+  url?: string
+  kind: 'base' | 'sa' | 'rare' | 'plus4'
+  /** Имя SA-эффекта из saEffects базовой вещи — то, что хранится в слоте. */
+  sa?: string
+  /** Редкий вариант: в ячейке хранится только флаг rare. */
+  rare?: boolean
+  /** Заточка строки-варианта (+4 у парного оружия). */
+  mod?: number
+  /** SA-эффект рынка для показа (имя может отличаться от имени в saEffects). */
+  saEffect?: { name?: string; description?: string }
+  /** Редкие эффекты рынка для показа. */
+  rareEffects?: MarketVariantEffect[]
+  /**
+   * Справочные редкие эффекты базовой вещи, у которой нет rare-варианта в
+   * рынке: их видно в строке, но выбрать их отдельным редким вариантом нельзя.
+   */
+  infoEffects?: MarketVariantEffect[]
+  /** Запись рынка, по которой работают фильтры слота и грейда. */
+  base: MarketItem
 }

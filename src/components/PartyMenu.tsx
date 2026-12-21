@@ -11,6 +11,7 @@ import {
   type TokenInfo,
 } from '@/lib/api'
 import { getSession, signIn, signOut, updateSession, useDb } from '@/lib/store'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { browserTimeZone, userTimeZone, zoneLabel } from '@/lib/timezone'
 import { formatAgo } from '@/lib/util'
 import { ConfirmModal, ПАУЗА_ПАТИ_СЕКУНД } from './ConfirmModal'
@@ -489,13 +490,15 @@ function CharPicker({
   onClose: () => void
 }) {
   const [q, setQ] = useState('')
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
   const список = chars
     .filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal small" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop" {...backdrop}>
+      <div className="modal small">
         <h3>Кому выпустить токен</h3>
         <input
           className="input"

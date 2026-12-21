@@ -5,13 +5,13 @@ import {
   SLOTS,
   WEAPON_SLOTS,
   type ArmorSet,
-  type CatalogItem,
   type Char,
   type ItemEffectChoice,
   type SlotEntry,
   type SlotKey,
   type WeaponSet,
 } from '@/types'
+import type { MarketItem } from './market'
 
 /**
  * Правила надевания.
@@ -122,7 +122,7 @@ export function armorSetSlots(набор: ArmorSet): Char['slots'] {
 }
 
 /** Слот, который предмет занимает вместе с указанным. */
-export function partnerSlot(slot: SlotKey, item: CatalogItem | null | undefined): SlotKey | null {
+export function partnerSlot(slot: SlotKey, item: MarketItem | null | undefined): SlotKey | null {
   if (slot === 'rhand' && (item?.twoHanded || item?.dual)) return 'lhand'
   if (slot === 'chest' && item?.fullbody) return 'legs'
   return null
@@ -141,7 +141,7 @@ const SPAN_PAIRS: [SlotKey, SlotKey][] = [
  * Что нужно освободить перед надеванием.
  * Возвращает слоты, которые придётся занять другим предметом.
  */
-export function conflictsFor(holder: GearHolder, slot: SlotKey, item: CatalogItem): SlotKey[] {
+export function conflictsFor(holder: GearHolder, slot: SlotKey, item: MarketItem): SlotKey[] {
   const out: SlotKey[] = []
 
   // Новый предмет занимает два слота — второй должен освободиться.
@@ -186,7 +186,7 @@ export function equip(
   holder: GearHolder,
   slot: SlotKey,
   index: number,
-  item: CatalogItem,
+  item: MarketItem,
   choice?: ItemEffectChoice,
 ): string[] {
   const displaced: string[] = []
@@ -199,6 +199,7 @@ export function equip(
   const entry: SlotEntry = { itemId: item.id }
   if (choice?.sa) entry.sa = choice.sa
   if (choice?.rare) entry.rare = true
+  if (choice?.mod !== undefined) entry.mod = choice.mod
   const own = [...(holder.slots[slot] ?? blank(SLOTS[slot].max))]
   const previous = own[index]
   if (previous && !previous.spans) displaced.push(SLOTS[slot].label)

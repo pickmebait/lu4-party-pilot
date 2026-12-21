@@ -2,6 +2,7 @@
 import { AFFILIATIONS } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
 import { useAccess } from '@/lib/access'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { addChar, emptyChar, useDb } from '@/lib/store'
 import { sortedChars } from '@/lib/derived'
 import { СписокПерсонажей, type Вид, type Фильтр } from './CharList'
@@ -33,6 +34,8 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
   const [quickAdd, setQuickAdd] = useState(false)
   const [фильтр, setФильтр] = useState<Фильтр>(НАЧАЛЬНЫЙ_ФИЛЬТР)
   const [вид, setВид] = useState<Вид>(НАЧАЛЬНЫЙ_ВИД)
+  useEscapeClose(() => setQuickAdd(false), quickAdd)
+  const quickAddBackdrop = useBackdropDismiss(() => setQuickAdd(false))
 
   const выбратьФильтр = (новый: Фильтр) => {
     setФильтр(новый)
@@ -106,8 +109,8 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
       </div>
 
       {quickAdd && (
-        <div className="modal-backdrop" onClick={() => setQuickAdd(false)}>
-          <div className="modal small" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-backdrop" {...quickAddBackdrop}>
+          <div className="modal small">
             <h3>Новый персонаж</h3>
             <QuickAddForm
               onDone={(name, cls, level, affil) => {

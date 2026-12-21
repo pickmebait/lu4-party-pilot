@@ -16,7 +16,7 @@ import {
   WEAPON_SLOTS,
   type Affiliation,
   type ArmorSet,
-  type CatalogItem,
+  type Autoloot,
   type Char,
   type ChecklistItem,
   type Contacts,
@@ -43,6 +43,7 @@ import {
   type WeaponSet,
   type ВещьВИстории,
 } from '@/types'
+import type { MarketItem } from './market'
 import {
   адресатДоступен,
   idЦели,
@@ -775,6 +776,7 @@ function normalizeChar(c: Partial<Char>): Char {
     subs: (subUnlocked ? сабы : []).slice(0, MAX_SUBS).map(normalizeSub),
     away: normalizeAway(c.away),
     pa: paOf(c.pa),
+    autoloot: autolootOf(c.autoloot),
     // Дату правки не придумываем при чтении: иначе каждый запуск делал бы
     // персонажа «только что обновлённым». Старые записи остаются без неё,
     // и напоминание берёт давность из истории.
@@ -803,6 +805,25 @@ function paOf(сырое: unknown): Pa | undefined {
   const days = Math.trunc(Number(src.days))
   if (!isDateKey(from)) return undefined
   if (!Number.isFinite(days) || days < 1 || days > 365) return undefined
+  return { from, days }
+}
+
+/**
+ * Автолут приводится к той же паре «дата + срок», что и ПА.
+ *
+ * Ноль дней — вечный агатион, а не поломка записи: вечные браслеты в игре
+ * есть, и человек должен иметь возможность отметить их, не выдумывая срок.
+ * Пустой срок без числа отбрасывается: Number(null) дал бы ноль и тихо
+ * превратил бы половину записи в «навсегда».
+ */
+function autolootOf(сырое: unknown): Autoloot | undefined {
+  if (!сырое || typeof сырое !== 'object') return undefined
+  const src = сырое as Record<string, unknown>
+  const from = typeof src.from === 'string' ? src.from.trim() : ''
+  if (!isDateKey(from)) return undefined
+  if (src.days === null || src.days === undefined || src.days === '') return undefined
+  const days = Math.trunc(Number(src.days))
+  if (!Number.isFinite(days) || days < 0 || days > 365) return undefined
   return { from, days }
 }
 
@@ -1177,7 +1198,7 @@ export function getDb(): Db {
  * Сохраняем только когда есть что менять: иначе каждая загрузка страницы
  * двигала бы updatedAt, и база уезжала бы на сервер без единой правки.
  */
-export function migrateGear(items: readonly CatalogItem[]): boolean {
+export function migrateGear(items: readonly MarketItem[]): boolean {
   const итог = migrateTwoHanded(db, twoHandedIds(items))
   if (!итог.changed) return false
   commit(итог.db)
@@ -1916,7 +1937,7 @@ export function equipItem(
   target: Branch,
   slot: SlotKey,
   index: number,
-  item: CatalogItem,
+  item: MarketItem,
   choice?: ItemEffectChoice,
 ): string[] {
   const char = findChar(target.charId)

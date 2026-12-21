@@ -6,7 +6,6 @@ import {
   SLOT_GROUPS,
   SLOTS,
   WEAPON_SLOTS,
-  setLabel,
   type ArmorSet,
   type Char,
   type SlotEntry,
@@ -15,6 +14,7 @@ import {
   type WeaponSet,
 } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
+import { setLabel } from '@/lib/market'
 import type { GearScoreResult } from '@/lib/gear-score'
 import type { TalentPoints } from '@/lib/talents'
 import { armorSetsOf, weaponSetsOf } from '@/lib/slots'
@@ -28,6 +28,7 @@ import {
   type Branch,
 } from '@/lib/store'
 import { ItemIcon } from './ItemIcon'
+import { findVariant } from './ItemPicker'
 import { IconClose } from './Icons'
 import { TalentBlock } from './TalentBlock'
 import { TattooBlock } from './TattooBlock'
@@ -393,7 +394,8 @@ function SlotCells({
 
         const item = catalog.byId(entry.itemId)
         const name = catalog.nameOf(entry.itemId)
-        const grade = item?.gradeName
+        const вариант = findVariant(catalog, entry.itemId, entry)
+        const grade = item?.grade
         const gradeCss = gradeCode(grade)
         const mod = entry.mod ?? 0
         const редкие = item?.rareEffects?.length
@@ -449,7 +451,7 @@ function SlotCells({
               текстура — единственное, что их различает.
             */}
             <div className="cell-icon">
-              <ItemIcon item={item} name={name} />
+              <ItemIcon item={item} icon={вариант?.icon} name={name} />
             </div>
             {/* Грейд перед названием: в списке вещей он уже стоит так же. */}
             {!ghost && grade && (

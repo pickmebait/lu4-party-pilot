@@ -4,8 +4,9 @@
 //   data/masterwork/monsters/parsed.json  drop/spoil sources and chances
 //
 // Existing equipment records from public/items.json are merged into the same
-// record by id. public/items.json itself is never modified: the character
-// section keeps using exactly the same catalog and the same logic.
+// record by id for compatibility with the old loot database format.
+// public/items.json itself is never modified; the character section builds its
+// catalog from public/market.json at runtime.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

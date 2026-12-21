@@ -22,6 +22,21 @@ import { GoalForm } from '@/components/GoalForm.tsx'
 import { прогрессЦели, normalizeGoals } from '@/lib/goals.ts'
 import { emptyDb, replaceDb, signIn, signOut } from '@/lib/store.ts'
 
+const варианты = [{
+  marketId: 9200,
+  marketIds: [9200],
+  itemId: 200,
+  name: 'Меч Тьмы Haste',
+  icon: 'icons-mw/test-sword.png',
+  url: 'https://example.invalid/item/9200',
+  kind: 'sa',
+  sa: 'Haste',
+  rare: true,
+  saEffect: { name: 'Haste', description: 'ускоряет атаку' },
+  rareEffects: [{ name: 'Rare', description: 'редкий вариант' }],
+  base: { id: 200, name: 'Меч Тьмы' },
+}]
+
 const каталог = {
   loading: false,
   catalog: { generatedAt: '', items: [] },
@@ -44,6 +59,7 @@ const каталог = {
   search: () => [],
   countMatching: () => 0,
   all: () => [],
+  variants: () => варианты,
   knownIds: new Set(),
 }
 
@@ -97,6 +113,7 @@ const карточка = renderToStaticMarkup(
 есть('заточка требования видна', карточка, '+14')
 есть('SA требования виден', карточка, 'title="SA: Haste">Haste</span>')
 есть('редкий вариант требования виден', карточка, 'title="Нужен редкий эффект">R</span>')
+есть('иконка SA-варианта из рынка в карточке', карточка, 'src="/icons-mw/test-sword.png"')
 есть('ищущий назван', карточка, 'ищет: PickMe')
 есть('комментарий виден', карточка, 'с аукциона')
 есть('кнопка правки на месте', карточка, '>Изменить</button>')
@@ -198,12 +215,13 @@ const создание = renderToStaticMarkup(
 есть('второй предмет в форме', создание, 'Меч Тьмы')
 есть('заточка перенесена в поле', создание, 'value="14"')
 есть('форма объясняет эффекты', создание, 'SA и редкий эффект')
-есть('выбранный SA подписан в форме', создание, 'class="cell-effect">Haste</span>')
+есть('выбранный SA подписан в форме', создание, 'title="SA: Haste">Haste</span>')
 есть('редкий вариант подписан в форме', создание, 'class="cell-effect rare"')
-есть('эффекты можно поменять в форме', создание, 'SA-эффект — можно выбрать один')
-есть('варианты SA перечислены', создание, 'Critical Damage')
-есть('редкий эффект можно включить', создание, 'Редкий эффект')
-сколько('блок эффектов только у вещи с эффектами', создание, 'class="goal-item-effects"', 1)
+есть('эффекты выбираются готовыми вариантами в справочнике', создание, 'готовыми вариантами в справочнике')
+есть('иконка варианта из рынка в форме', создание, 'src="/icons-mw/test-sword.png"')
+нет('в форме нет раскрывающихся эффектов', создание, 'goal-item-effects')
+нет('в форме нет radio выбора SA', создание, 'type="radio"')
+нет('в форме нет checkbox выбора редкого', создание, 'type="checkbox"')
 есть('список можно выбрать заново', создание, '>Выбрать заново</button>')
 есть('кнопка создания подписана', создание, '>Завести цель</button>')
 нет('у создания нет подписи правки', создание, '>Сохранить</button>')
@@ -289,6 +307,7 @@ try {
     jsx: 'automatic',
     logLevel: 'silent',
     packages: 'external',
+    define: { 'import.meta.env.BASE_URL': '"/"' },
     alias: { '@': new URL('../src', import.meta.url).pathname.replace(/^[/\\]([A-Za-z]:)/, '$1') },
   })
   const модуль = await import(pathToFileURL(выход).href)

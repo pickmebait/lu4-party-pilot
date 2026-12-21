@@ -4,9 +4,8 @@ import { Portal } from './Portal'
 import { ScreensaverSceneA } from './ScreensaverSceneA'
 import { ScreensaverSceneB } from './ScreensaverSceneB'
 
-/** Порог бездействия: случайный в пределах 10–15 секунд на каждый цикл. */
-const IDLE_MIN = 10_000
-const IDLE_MAX = 15_000
+/** Порог бездействия: 120 секунд, после которых поднимается заставка. */
+const IDLE_MS = 120_000
 
 /** Ввод, который возвращает интерфейс и заново запускает отсчёт простоя. */
 const ACTIVITY = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'touchmove', 'scroll'] as const
@@ -32,10 +31,12 @@ function useCountdown(active: boolean): NewYearCountdown {
 /**
  * Скринсейверы «Полярная ночь» (A) и «Снежный шар» (B).
  *
- * После 10–15 секунд бездействия поверх всего интерфейса — включая открытые
+ * После 120 секунд бездействия поверх всего интерфейса — включая открытые
  * окна — поднимается случайная сцена. Любое действие (мышь, клавиши, колесо,
- * касание, скролл) убирает её и заново запускает отсчёт простоя. Скрытая
- * вкладка ставит таймер на паузу, поэтому заставка не «срабатывает» в фоне.
+ * касание, скролл) убирает её и заново запускает отсчёт простоя. Таймер не
+ * останавливается в неактивной вкладке: браузер может задерживать фоновые
+ * setTimeout, поэтому вместе с таймером храним дедлайн и при возврате на
+ * вкладку сразу показываем заставку, если простой уже истёк.
  *
  * Первое действие после показа не проходит под заставку: клик и клавиша
  * только будят интерфейс, чтобы случайно не нажать кнопку под оверлеем.
@@ -56,6 +57,7 @@ export function Screensaver() {
     let active = false
     let lastReset = -Infinity
     let swallowUntil = 0
+    let deadline = 0
 
     const clearTimer = () => {
       if (!idleTimer) return
@@ -63,16 +65,29 @@ export function Screensaver() {
       idleTimer = 0
     }
 
-    const schedule = () => {
+    const activate = () => {
       clearTimer()
       if (active) return
-      const delay = IDLE_MIN + Math.random() * (IDLE_MAX - IDLE_MIN)
+      active = true
+      setScene(pickScreensaverScene())
+      setShown(true)
+    }
+
+    const arm = (delay: number) => {
+      clearTimer()
+      if (active) return
       idleTimer = window.setTimeout(() => {
         idleTimer = 0
-        active = true
-        setScene(pickScreensaverScene())
-        setShown(true)
-      }, delay)
+        if (active) return
+        // Фоновые вкладки браузер может задерживать, но не спешит с таймером:
+        // срабатывание означает, что срок простоя истёк.
+        activate()
+      }, Math.max(0, delay))
+    }
+
+    const schedule = () => {
+      deadline = performance.now() + IDLE_MS
+      arm(IDLE_MS)
     }
 
     const wake = () => {
@@ -104,12 +119,13 @@ export function Screensaver() {
     }
 
     const onVisibility = () => {
-      if (document.hidden) {
-        clearTimer()
-      } else if (!active) {
-        lastReset = performance.now()
-        schedule()
-      }
+      // Уход в фон не останавливает отсчёт: таймер продолжает идти, а при
+      // возврате сверяемся с дедлайном — вдруг фоновая вкладка не успела
+      // сработать или браузер задержал setTimeout.
+      if (document.hidden || active) return
+      const left = deadline - performance.now()
+      if (left <= 0) activate()
+      else arm(left)
     }
 
     for (const type of ACTIVITY) {

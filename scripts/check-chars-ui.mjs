@@ -23,6 +23,8 @@ import { QuickAddForm } from '@/components/QuickAddForm.tsx'
 import { SlotPicker } from '@/components/SlotPicker.tsx'
 import { SubBar } from '@/components/SubBar.tsx'
 import { TalentBlock } from '@/components/TalentBlock.tsx'
+import { AutolootChip } from '@/components/AutolootChip.tsx'
+import { AutolootEdit } from '@/components/AutolootEdit.tsx'
 import { TALENTS } from '@/lib/talents.ts'
 import { emptyDb, replaceDb } from '@/lib/store.ts'
 
@@ -31,9 +33,9 @@ const слоты = {
   rhand: пусто(1), lhand: пусто(1), head: пусто(1), chest: пусто(1), legs: пусто(1),
   gloves: пусто(1), feet: пусто(1), neck: пусто(1), ear: пусто(2), ring: пусто(2),
 }
-const персонаж = (id, name, cls) => ({
+const персонаж = (id, name, cls, extra = {}) => ({
   id, name, cls, level: 80, affil: 'roster', slots: слоты, subs: [],
-  subUnlocked: false, contacts: {}, away: {},
+  subUnlocked: false, contacts: {}, away: {}, ...extra,
 })
 
 /*
@@ -112,6 +114,53 @@ const карточки = renderToStaticMarkup(
 есть('второй персонаж назван', карточки, '2345')
 есть('профессия видна', карточки, 'Sorcerer')
 есть('принадлежность видна', карточки, 'Состав')
+есть('пустой автолут виден вопросом', карточки, 'АЛ ?')
+нет('в карточке нет плашки счётчика слотов', карточки, 'chip slots')
+
+const сАвтолутом = renderToStaticMarkup(
+  <СписокПерсонажей
+    вид="строка"
+    chars={[
+      персонаж('c1', 'PickMe', 'Sorcerer', { autoloot: { from: '2026-01-01', days: 0 } }),
+    ]}
+    всего={1}
+    фильтр="все"
+    сбросить={() => {}}
+    catalog={каталог}
+    onPick={() => {}}
+  />,
+)
+есть('вечный автолут подписан в карточке', сАвтолутом, 'АЛ навсегда')
+есть('вечный автолут оформлен плашкой', сАвтолутом, 'chip autoloot forever compact')
+есть('вечный автолут не выглядит просроченным', сАвтолутом, 'АЛ навсегда')
+нет('у вечного автолута нет низкой срочности', сАвтолутом, 'chip autoloot low')
+
+const чипАвтолута = renderToStaticMarkup(
+  <AutolootChip autoloot={{ from: '2026-01-01', days: 0 }} />,
+)
+есть('полная плашка автолута подписана', чипАвтолута, '>Автолут навсегда</span>')
+есть(
+  'у полной плашки есть подсказка',
+  чипАвтолута,
+  'Автолут навсегда: куплен 01.01.2026',
+)
+
+const правкаАвтолута = renderToStaticMarkup(
+  <AutolootEdit
+    from="2026-01-01"
+    days={0}
+    onFrom={() => {}}
+    onDays={() => {}}
+    onClear={() => {}}
+    заполнено
+  />,
+)
+есть('правка автолута подписана', правкаАвтолута, 'Автолут')
+есть('в правке есть дата покупки', правкаАвтолута, 'Дата покупки')
+есть('в правке есть срок', правкаАвтолута, 'На сколько')
+есть('в правке есть вечный вариант', правкаАвтолута, '>Навсегда</option>')
+есть('в правке видно, что автолут вечный', правкаАвтолута, '>навсегда</span>')
+есть('правка автолута оформлена общим блоком', правкаАвтолута, 'pa-edit autoloot-edit')
 
 const строки = renderToStaticMarkup(
   <СписокПерсонажей
@@ -128,6 +177,8 @@ const строки = renderToStaticMarkup(
 есть('в строке есть имя', строки, 'PickMe')
 есть('в строке есть снаряжение', строки, 'mx-gear')
 есть('снаряжение — таблица со своей шапкой', строки, 'mx-head')
+есть('в шапке есть колонка автолута', строки, '>Автолут</div>')
+есть('в строке есть ячейка автолута', строки, 'class="mx-al"')
 есть('переключатели наборов стоят под группами', строки, 'mx-set-line')
 нет('в колонке нет аватара', строки, 'mx-ava')
 нет('в строке нет карточки', строки, 'class="char-card')

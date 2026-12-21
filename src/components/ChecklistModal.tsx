@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { формаОткрыта, saveChecklist, useDb } from '@/lib/store'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { uid } from '@/lib/util'
 import { IconClose } from './Icons'
 
@@ -25,13 +26,8 @@ export function ChecklistModal({ onClose }: { onClose: () => void }) {
     return () => формаОткрыта(false)
   }, [])
 
-  useEffect(() => {
-    const нажать = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', нажать)
-    return () => window.removeEventListener('keydown', нажать)
-  }, [onClose])
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
   const изменить = (id: string, text: string) => {
     setПункты((было) => было.map((п) => (п.id === id ? { ...п, text } : п)))
@@ -54,8 +50,8 @@ export function ChecklistModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal checklist-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop" {...backdrop}>
+      <div className="modal checklist-modal">
         <div className="modal-head">
           <h3>Подготовить к прайму</h3>
           <button className="icon-btn" type="button" onClick={onClose} aria-label="Закрыть">

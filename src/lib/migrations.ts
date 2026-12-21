@@ -5,12 +5,13 @@
  * приводятся к нынешнему виду. Но есть правила, которые нельзя понять по
  * одному itemId — например, что двуручное оружие занимает обе руки. Это
  * свойство лежит в справочнике, а не в базе пати, поэтому такая миграция
- * запускается после загрузки items.json.
+ * запускается после загрузки справочника из market.json.
  *
  * Функции здесь чистые: получают базу и набор id, возвращают новую базу.
  * Так их можно проверить без браузера и без сети.
  */
-import type { CatalogItem, Char, Db, MoveLog, SlotEntry, WeaponSet } from '@/types'
+import type { Char, Db, MoveLog, SlotEntry, WeaponSet } from '@/types'
+import type { MarketItem } from './market'
 import { uid } from './util'
 
 export interface TwoHandedMigration {
@@ -188,6 +189,6 @@ export function migrateTwoHanded(
  * у парных, и у луков, копий и кастетов, которые в статье не названы
  * двуручными. Поэтому миграция больше не привязана к одному классу оружия.
  */
-export function twoHandedIds(items: readonly CatalogItem[]): Set<number> {
+export function twoHandedIds(items: readonly MarketItem[]): Set<number> {
   return new Set(items.filter((item) => item.twoHanded).map((item) => item.id))
 }

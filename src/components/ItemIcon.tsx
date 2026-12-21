@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CatalogItem } from '@/types'
+import type { MarketItem } from '@/lib/market'
 
 /**
  * Иконка предмета.
@@ -10,17 +10,21 @@ import type { CatalogItem } from '@/types'
  */
 export function ItemIcon({
   item,
+  icon,
   name,
   size = 24,
 }: {
-  item?: CatalogItem | null
+  item?: MarketItem | null
+  /** Иконка конкретной строки-варианта рынка; важнее иконки базовой вещи. */
+  icon?: string
   name: string
   size?: number
 }) {
   const [failed, setFailed] = useState(false)
   const initial = (name || '?').trim().charAt(0).toUpperCase() || '?'
+  const src = icon || item?.icon
 
-  if (!item?.icon || failed) {
+  if (!src || failed) {
     return (
       <span
         className="icon-fallback"
@@ -35,7 +39,7 @@ export function ItemIcon({
   return (
     <img
       className="icon"
-      src={`${import.meta.env.BASE_URL}${item.icon}`}
+      src={`${import.meta.env.BASE_URL}${src}`}
       alt=""
       width={size}
       height={size}

@@ -18,6 +18,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { loadMarketCatalog } from './lib/load-catalog.mjs'
 
 const сухой = process.argv.includes('--dry-run')
 const сейчас = new Date().toISOString()
@@ -44,7 +45,7 @@ try {
   })
   const { migrateTwoHanded, twoHandedIds } = await import(pathToFileURL(выход).href)
 
-  const каталог = JSON.parse(readFileSync('public/items.json', 'utf8'))
+  const каталог = loadMarketCatalog()
   const ids = twoHandedIds(каталог.items)
   if (ids.size === 0) {
     console.error('В справочнике нет двуручного оружия — миграция остановлена.')

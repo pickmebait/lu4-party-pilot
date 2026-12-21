@@ -1,10 +1,11 @@
 import { MAX_MOD, PRIORITY_LABEL, type Priority } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
 import { useAccess } from '@/lib/access'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { можетСоздаватьДля, useDb } from '@/lib/store'
 import { plural } from '@/lib/util'
 import { ItemIcon } from './ItemIcon'
-import { EffectChoices, hasEffectChoices, МНОЖЕСТВЕННЫЙ_ПОТОЛОК } from './ItemPicker'
+import { МНОЖЕСТВЕННЫЙ_ПОТОЛОК, findVariant } from './ItemPicker'
 
 /** Предмет в форме цели: вещь, заточка и выбранные эффекты. */
 export interface Черновик {
@@ -54,10 +55,12 @@ export function GoalForm({
   const db = useDb()
   const { master, ownCharId } = useAccess()
   const свой = db.chars.find((c) => c.id === ownCharId)
+  useEscapeClose(onCancel)
+  const backdrop = useBackdropDismiss(onCancel)
 
   return (
-    <div className="modal-backdrop" onClick={onCancel}>
-      <div className="modal wide" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop" {...backdrop}>
+      <div className="modal wide">
         <div className="modal-head">
           <h3>
             {правка
@@ -129,14 +132,16 @@ export function GoalForm({
           </div>
 
           <p className="hint">
-            Заточка, SA и редкий эффект указываются на каждый предмет отдельно. Прочерк
-            значит «любой»: «Кольцо Печати» и «Кольцо Печати +14» — разные цели, и вторая
-            сильно дороже.
+            Заточка, SA и редкий эффект указываются на каждый предмет отдельно и выбираются
+            готовыми вариантами в справочнике. Прочерк значит «любой»: «Кольцо Печати» и «Кольцо
+            Печати +14» — разные цели, и вторая сильно дороже.
           </p>
 
           <ul className="goal-items goal-items-form">
             {пачка.map((часть, номер) => {
               const item = catalog.byId(часть.itemId)
+              const вариант = findVariant(catalog, часть.itemId, часть)
+              const имя = catalog.nameOf(часть.itemId)
               const изменить = (правка: Partial<Черновик>) =>
                 onПачка(пачка.map((ч, i) => (i === номер ? { ...ч, ...правка } : ч)))
               return (
@@ -144,8 +149,27 @@ export function GoalForm({
                 // две пары перчаток, — поэтому номер в ключе обязателен.
                 <li key={`${часть.itemId}-${номер}`}>
                   <div className="goal-form-row">
-                    <ItemIcon item={item} name={catalog.nameOf(часть.itemId)} size={22} />
-                    <span className="goal-item-name">{catalog.nameOf(часть.itemId)}</span>
+                    <ItemIcon
+                      item={item}
+                      icon={вариант?.icon}
+                      name={имя}
+                      size={22}
+                    />
+                    <span className="goal-item-name">{имя}</span>
+                    {(часть.sa || часть.rare) && (
+                      <span className="cell-effects">
+                        {часть.sa && (
+                          <span className="cell-effect" title={`SA: ${часть.sa}`}>
+                            {часть.sa}
+                          </span>
+                        )}
+                        {часть.rare && (
+                          <span className="cell-effect rare" title="Нужен редкий эффект">
+                            R
+                          </span>
+                        )}
+                      </span>
+                    )}
                     <input
                       className="input tiny-input"
                       inputMode="numeric"
@@ -165,27 +189,6 @@ export function GoalForm({
                       ✕
                     </button>
                   </div>
-                  {hasEffectChoices(item) && (
-                    <details className="goal-item-effects">
-                      <summary>
-                        <span>Эффекты</span>
-                        {часть.sa && <span className="cell-effect">{часть.sa}</span>}
-                        {часть.rare && (
-                          <span className="cell-effect rare" title="Редкий эффект">
-                            R
-                          </span>
-                        )}
-                      </summary>
-                      <EffectChoices
-                        item={item!}
-                        sa={часть.sa ?? null}
-                        rare={!!часть.rare}
-                        group={String(номер)}
-                        onSa={(sa) => изменить({ sa: sa ?? undefined })}
-                        onRare={(rare) => изменить({ rare: rare || undefined })}
-                      />
-                    </details>
-                  )}
                 </li>
               )
             })}

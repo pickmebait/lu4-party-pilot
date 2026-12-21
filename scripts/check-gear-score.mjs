@@ -24,9 +24,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { loadMarket, loadMarketCatalog } from './lib/load-catalog.mjs'
 
 const корень = new URL('..', import.meta.url)
-const каталог = JSON.parse(readFileSync(new URL('../public/items.json', import.meta.url), 'utf8'))
+const каталог = loadMarketCatalog()
+const рынок = loadMarket()
 const партия = JSON.parse(
   readFileSync(new URL('../data/parties/y3z7bzisne.json', import.meta.url), 'utf8'),
 ).db
@@ -54,13 +56,13 @@ const median = (values) => {
 const armorValue = (item) => (item.physDef ?? 0) + (item.mpIncrease ?? 0) * 0.15
 const jewelryValue = (item) => (item.mDef ?? 0) + (item.mpIncrease ?? 0) * 0.2
 
-const grade = (item, value) => item.gradeName === 'A' && value(item) > 0
+const grade = (item, value) => item.grade === 'A' && value(item) > 0
 const closest = (items, value, target) =>
   [...items].sort((a, b) => Math.abs(value(a) - target) - Math.abs(value(b) - target))[0]
 
 /** Средний A-комплект: каждая вещь ближе всего к медиане своего слота. */
 function среднийКомплект() {
-  const A = каталог.items.filter((item) => item.gradeName === 'A')
+  const A = каталог.items.filter((item) => item.grade === 'A')
   const heavy = (slot) =>
     closest(
       A.filter((item) => item.slot === slot && item.armorType === 'heavy' && !item.fullbody),
@@ -115,8 +117,9 @@ const вход = join(папка, 'тест.mts')
 const выход = join(папка, 'тест.mjs')
 writeFileSync(
   вход,
-  `export { gearScore, gearScoresForChar, effectPoints } from '@/lib/gear-score'
-export { ARCHETYPES, armorFit, shieldPolicyFor, weaponFit } from '@/lib/gear-archetypes'`,
+  `export { gearScore, gearScoresForChar, gearScoreTitle, effectPoints } from '@/lib/gear-score'
+export { ARCHETYPES, armorFit, shieldPolicyFor, weaponFit } from '@/lib/gear-archetypes'
+export { isArmorSet, rareEffectsByBase } from '@/lib/catalog-variants'`,
   'utf8',
 )
 
@@ -133,9 +136,19 @@ try {
       '@': new URL('../src', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'),
     },
   })
-  const { gearScore, gearScoresForChar, effectPoints, ARCHETYPES, armorFit, shieldPolicyFor, weaponFit } =
-    await import(pathToFileURL(выход).href)
-  const options = { items: каталог.items, sets: каталог.sets }
+  const {
+    gearScore,
+    gearScoresForChar,
+    gearScoreTitle,
+    effectPoints,
+    ARCHETYPES,
+    armorFit,
+    shieldPolicyFor,
+    weaponFit,
+    isArmorSet,
+    rareEffectsByBase,
+  } = await import(pathToFileURL(выход).href)
+  const options = { items: рынок.items, sets: рынок.sets }
 
   /* 1. Нормализация: средний A-комплект ≈ 1000. */
   const слоты = среднийКомплект()
@@ -181,7 +194,7 @@ try {
 
   /* 3. Цельная броня: безопасная точка +4, а не +3. */
   const fullbody = каталог.items.find(
-    (item) => item.gradeName === 'A' && item.fullbody && item.armorType === 'heavy',
+    (item) => item.grade === 'A' && item.fullbody && item.armorType === 'heavy',
   )
   const fullbodyScores = []
   for (let mod = 0; mod <= 8; mod += 1) {
@@ -234,7 +247,7 @@ try {
   /* 4b. Цельная броня заменяет только верх и низ: шлем, перчатки и
    * ботинки остаются отдельными слотами и должны менять GS. */
   const цельная = каталог.items.find(
-    (item) => item.gradeName === 'A' && item.fullbody && item.armorType === 'light',
+    (item) => item.grade === 'A' && item.fullbody && item.armorType === 'light',
   )
   const сЦельной = {
     ...слоты,
@@ -265,11 +278,13 @@ try {
   /* 5. Полный комплект сильнее разрозненных вещей и ценит общую заточку. */
   const поId = new Map(каталог.items.map((item) => [item.id, item]))
   const nightmare = каталог.sets.find(
-    (set) => set.name === 'Nightmare Set' && set.type === 'heavy',
+    (set) => set.name === 'Nightmare Set' && set.types.includes('heavy'),
   )
   const слотыСета = (mods, withShield = true) => {
     const result = { ...слоты, legs: [], lhand: [] }
     for (const id of nightmare.pieces) {
+      // В рынке щит входит в pieces, но в GS он необязательная часть.
+      if (id === nightmare.shieldPiece) continue
       const item = поId.get(id)
       const key = item.slot === 'l_hand' ? 'lhand' : item.slot
       const mod = typeof mods === 'number' ? mods : (mods[key] ?? 0)
@@ -304,7 +319,7 @@ try {
   )
 
   const двуручный = каталог.items.find(
-    (item) => item.gradeName === 'A' && item.slot === 'r_hand' && item.twoHanded,
+    (item) => item.grade === 'A' && item.slot === 'r_hand' && item.twoHanded,
   )
   const сДвуручным = gearScore(
     {
@@ -322,7 +337,7 @@ try {
   const чужойШлем = closest(
     каталог.items.filter(
       (item) =>
-        item.gradeName === 'A' && item.slot === 'head' && !nightmare.pieces.includes(item.id),
+        item.grade === 'A' && item.slot === 'head' && !nightmare.pieces.includes(item.id),
     ),
     armorValue,
     armorValue(поId.get(nightmare.pieces.find((id) => поId.get(id)?.slot === 'head'))),
@@ -378,7 +393,7 @@ try {
   равно('SA одного грейда: полный GS не зависит от выбора SA', фокус.total, крит.total)
 
   const dualB = каталог.items.find(
-    (item) => item.gradeName === 'B' && item.dual && item.enchantBonuses?.length,
+    (item) => item.grade === 'B' && item.dual && item.enchantBonuses?.length,
   )
   const bDual4 = gearScore(
     { cls: 'Abyss Walker', slots: { ...слоты, rhand: [{ itemId: dualB.id, mod: 4 }] } },
@@ -396,7 +411,7 @@ try {
   )
 
   const dual = каталог.items.find(
-    (item) => item.gradeName === 'A' && item.dual && item.enchantBonuses?.length,
+    (item) => item.grade === 'A' && item.dual && item.enchantBonuses?.length,
   )
   const дуалДо = gearScore(
     { cls: 'Gladiator', slots: { ...слоты, rhand: [{ itemId: dual.id, mod: 3 }] } },
@@ -428,7 +443,7 @@ try {
   )
 
   /* 7. Чужое оружие не получает полный вес. */
-  const A = каталог.items.filter((item) => item.gradeName === 'A')
+  const A = каталог.items.filter((item) => item.grade === 'A')
   const staff = A.find((item) => item.weaponClass === 'Двуручные посохи')
   const sword = A.find((item) => item.weaponClass === 'Мечи')
   const магСКинжалом = gearScore(
@@ -594,11 +609,21 @@ try {
     `со щитом ${паладинСоЩитом.total}, без щита ${паладинБезЩита.total}`,
   )
 
+  const rareShieldBaseIds = new Set(
+    рынок.items
+      .filter(
+        (item) =>
+          item.kind === 'rare' &&
+          typeof item.targetId === 'number' &&
+          (item.rareEffects?.length || item.rareEffect),
+      )
+      .map((item) => item.targetId),
+  )
   const обычныйЩит = каталог.items.find(
-    (item) => item.slot === 'l_hand' && !item.rareEffects?.length && !item.rareEffect,
+    (item) => item.slot === 'l_hand' && !rareShieldBaseIds.has(item.id),
   )
   const редкийЩит = A.find(
-    (item) => item.slot === 'l_hand' && (item.rareEffects?.length || item.rareEffect),
+    (item) => item.slot === 'l_hand' && rareShieldBaseIds.has(item.id),
   )
   const дагерщикБезЩита = gearScore(
     {
@@ -722,6 +747,420 @@ try {
       'татуировки саба не меняют его GS',
       gearScoresForChar(сСабом, options).subs.s1.total,
       базовый.total,
+    )
+  }
+
+  /* 11. Новые эффекты рынка: MP, дальность, сопротивления, PvP-криты,
+   * лечение, вампиризм, шансы контроля, вес и защитные оговорки. */
+  равно('MP Recovery +15% считается', effectPoints('MP Recovery +15%.', физ), 30)
+  равно('MP recovery +1 считается', effectPoints('MP recovery +1', физ), 2)
+  равно('Skill MP Consumption -5% — это выгода', effectPoints('Skill MP Consumption -5%.', физ), 10)
+  равно(
+    'All Skills MP Consumption -5% — это выгода',
+    effectPoints('All Skills MP Consumption -5%', физ),
+    10,
+  )
+  равно(
+    'эпический Incoming Heal +10% считается',
+    effectPoints('Incoming Heal and HP Restoration Power +10%', физ),
+    20,
+  )
+  равно('Poison Chance +30% считается', effectPoints('Poison Chance +30%', физ), 45)
+  равно('Bleed Chance +30% считается', effectPoints('Bleed Chance +30%', физ), 45)
+  равно(
+    'P. Skills Crit. Damage +10% считается',
+    effectPoints('P. Skills Crit. Damage +10%', физ),
+    40,
+  )
+  равно(
+    'P. Critical Damage by 2% считается',
+    effectPoints('P. Critical Damage by 2%.', физ),
+    8,
+  )
+  равно(
+    'шанс оглушить обычной атакой даёт очки',
+    effectPoints('Has a chance to stun an enemy during a regular attack', физ),
+    25,
+  )
+
+  const лучник = ARCHETYPES['Silver Ranger']
+  равно(
+    'With Bow: Attack Range +100 и Skills Range +10% считаются лучнику',
+    effectPoints('With Bow: Attack Range +100 Skills Range +10%.', лучник),
+    45,
+  )
+  равно(
+    'дальность лука не считается тому, кто не может носить лук',
+    effectPoints('With Bow: Attack Range +100 Skills Range +10%.', физ),
+    10,
+  )
+  равно(
+    'сопротивления Shock/Mental/Fear/Silence считаются вместе',
+    effectPoints('Increases Shock and Mental/Fear/Silence resistances by 3%.', физ),
+    3,
+  )
+  равно(
+    'Hold/Root resistance и P.Critical Damage в одной фразе считаются оба',
+    effectPoints('Increases Hold/Root resistance by 3% and P.Critical Damage by 1%.', физ),
+    7,
+  )
+  равно(
+    'Sleep/Paralyze resistance и все 6 стихий считаются вместе',
+    effectPoints(
+      'Increases Sleep and Paralyze resistances by 3% and resist to all 6 elements by 1.',
+      физ,
+    ),
+    9,
+  )
+  равно(
+    'русское сопротивление магическому урону считается',
+    effectPoints('Сопротивление магическому урону +1', физ),
+    2,
+  )
+  равно('русский шанс блокировки магии считается', effectPoints('Шанс блокировки магии +2', физ), 4)
+  равно(
+    'вампиризм восстанавливает очки только физическим классам',
+    effectPoints('Восстановление HP +9% от нанесённого ближнего урона', физ),
+    36,
+  )
+  равно(
+    'вампиризм не считается магу',
+    effectPoints('Восстановление HP +9% от нанесённого ближнего урона', ARCHETYPES.Sorcerer),
+    0,
+  )
+  равно('обычное восстановление HP — не вампиризм', effectPoints('Восстановление HP +9%', физ), 18)
+  равно(
+    'мощность входящего лечения считается',
+    effectPoints('Мощность входящего лечения +10%', физ),
+    20,
+  )
+
+  /* 11b. Отрицательные статы штрафуют, защитные оговорки и вес — нет. */
+  равно('Макс. HP -270 уменьшает GS', effectPoints('Макс. HP -270', физ), -40)
+  равно('ВЫН -1 уменьшает GS', effectPoints('ВЫН (CON) -1', физ), -4)
+  равно('ИНТ -2 уменьшает GS магу', effectPoints('ИНТ (INT) -2', ARCHETYPES.Sorcerer), -12)
+  равно('«Не снижает МДР» ничего не даёт', effectPoints('Не снижает МДР', физ), 0)
+  равно(
+    '«Не увеличивает Физ. Атк.» ничего не даёт',
+    effectPoints('Не увеличивает Физ. Атк.', физ),
+    0,
+  )
+  равно('лимит веса не входит в GS', effectPoints('Лимит веса +5795', физ), 0)
+  равно('объём лёгких не входит в GS', effectPoints('Объем легких +200', физ), 0)
+
+  /* 12. Встроенные и редкие эффекты предметов. */
+  const sirra = поId.get(8678)
+  const sirraБез = gearScore(
+    { cls: 'Paladin', slots: { ...слоты, rhand: [{ itemId: sirra.id }] } },
+    options,
+  )
+  const sirraС = gearScore(
+    { cls: 'Paladin', slots: { ...слоты, rhand: [{ itemId: sirra.id, rare: true }] } },
+    options,
+  )
+  const sirraЭффект = sirraБез.effects.find((effect) => effect.label.includes('редкий Great Gale'))
+  правда(
+    'встроенный редкий эффект boss-оружия работает без флага rare',
+    sirraЭффект?.points === 60,
+    sirraБез.effects.map((effect) => `${effect.label}:${effect.points}`).join(', '),
+  )
+  равно('флаг rare не удваивает встроенный эффект boss-оружия', sirraС.total, sirraБез.total)
+
+  const elemental = поId.get(150)
+  const elementalБез = gearScore(
+    { cls: 'Sorcerer', slots: { ...слоты, rhand: [{ itemId: elemental.id }] } },
+    options,
+  )
+  const elementalС = gearScore(
+    { cls: 'Sorcerer', slots: { ...слоты, rhand: [{ itemId: elemental.id, rare: true }] } },
+    options,
+  )
+  правда(
+    'обычный редкий эффект не работает без флага rare',
+    !elementalБез.effects.some((effect) => effect.label.includes('редкий')),
+    elementalБез.effects.map((effect) => effect.label).join(', '),
+  )
+  const elementalЭффект = elementalС.effects.find(
+    (effect) => effect.label.includes('редкий Cleverness'),
+  )
+  равно('обычный редкий эффект с флагом rare даёт MP Recovery', elementalЭффект?.points, 30)
+  равно('обычный редкий эффект не удваивается', elementalС.effectBonus, 30)
+  правда(
+    'база с полным описанием не подменяется обрезанным rare-ребёнком',
+    rareEffectsByBase(рынок.items)
+      .get(289)?.[0]?.description?.includes('Attack Range +100') === true,
+    JSON.stringify(rareEffectsByBase(рынок.items).get(289)),
+  )
+  const soulBow = поId.get(289)
+  const soulBowЛучник = gearScore(
+    {
+      cls: 'Silver Ranger',
+      slots: { ...слоты, rhand: [{ itemId: soulBow.id, rare: true }], lhand: [] },
+    },
+    options,
+  )
+  const soulBowЭффект = soulBowЛучник.effects.find((effect) =>
+    effect.label.includes('редкий Clairvoyance'),
+  )
+  равно('Soul Bow: дальность и Skills Range считаются лучнику', soulBowЭффект?.points, 45)
+
+  /* 13. Шлемы с вариантами H./L./M. получают эффект под тип надетой брони. */
+  const nightmareHeavy = каталог.sets.find(
+    (set) => set.name === 'Nightmare Set' && set.types.includes('heavy'),
+  )
+  const nightmareLight = каталог.sets.find(
+    (set) => set.name === 'Nightmare Set' && set.types.includes('light'),
+  )
+  const nightmareMagic = каталог.sets.find(
+    (set) => set.name === 'Nightmare Set' && set.types.includes('magic'),
+  )
+  const шлемВарианты = рынок.items.filter(
+    (item) =>
+      item.kind === 'rare' &&
+      item.targetId === 2418 &&
+      (item.rareEffects?.length || item.rareEffect),
+  )
+  const эффектШлема = (kind) => {
+    const вариант = шлемВарианты.find((item) => item.setTypes?.includes(kind))
+    return (вариант.rareEffects ?? [вариант.rareEffect])[0]
+  }
+  const проверитьШлем = (cls, набор, kind) => {
+    const chest = набор.pieces.find((id) => поId.get(id)?.slot === 'chest')
+    const weaponClass = kind === 'magic' ? 'Двуручные посохи' : kind === 'light' ? 'Кинжалы' : 'Мечи'
+    const weapon = каталог.items.find(
+      (item) =>
+        item.grade === 'A' &&
+        item.slot === 'r_hand' &&
+        item.weaponClass === weaponClass &&
+        !item.dual &&
+        (kind !== 'heavy' || !item.twoHanded),
+    )
+    const score = gearScore(
+      {
+        cls,
+        slots: {
+          ...слоты,
+          rhand: [{ itemId: weapon.id }],
+          lhand: kind === 'heavy' ? слоты.lhand : [],
+          chest: [{ itemId: chest }],
+          head: [{ itemId: 2418, rare: true }],
+        },
+      },
+      options,
+    )
+    const ожидаемый = эффектШлема(kind)
+    const label = `Helm of Nightmare: редкий ${ожидаемый.name}`
+    const пункты = effectPoints(ожидаемый.description, ARCHETYPES[cls])
+    const найден = score.effects.find((effect) => effect.label === label)
+    правда(
+      `редкий шлем Nightmare (${kind}): выбран вариант ${kind.toUpperCase()}`,
+      найден?.points === пункты && пункты > 0,
+      `ожидалось ${label} = ${пункты}, получено ${score.effects.map((effect) => `${effect.label}:${effect.points}`).join(', ')}`,
+    )
+    правда(
+      `редкий шлем Nightmare (${kind}): чужие варианты не считаются`,
+      !score.effects.some(
+        (effect) => effect.label.includes('Helm of Nightmare: редкий') && effect.label !== label,
+      ),
+      score.effects.map((effect) => effect.label).join(', '),
+    )
+  }
+  проверитьШлем('Paladin', nightmareHeavy, 'heavy')
+  проверитьШлем('Swordsinger', nightmareLight, 'light')
+  проверитьШлем('Sorcerer', nightmareMagic, 'magic')
+
+  /* 14. Редкий комплект: set.rareBonuses — сумма всех редких частей. */
+  const rareSets = каталог.sets.filter(
+    (set) =>
+      isArmorSet(set) &&
+      set.rareBonuses?.length &&
+      ['heavy', 'light', 'magic'].includes(set.types[0]),
+  )
+  равно('броневых сетов с rareBonuses — 24', rareSets.length, 24)
+  for (const set of rareSets) {
+    const type = set.types[0]
+    const cls = type === 'heavy' ? 'Paladin' : type === 'light' ? 'Swordsinger' : 'Sorcerer'
+    const arch = ARCHETYPES[cls]
+    const weaponClass = type === 'heavy' ? 'Мечи' : type === 'light' ? 'Кинжалы' : 'Двуручные посохи'
+    const weapon = каталог.items.find(
+      (item) =>
+        item.grade === 'A' &&
+        item.slot === 'r_hand' &&
+        item.weaponClass === weaponClass &&
+        !item.dual &&
+        (type !== 'heavy' || !item.twoHanded),
+    )
+    const required = (set.basePieces?.length ? set.basePieces : set.pieces).filter(
+      (id) => id !== set.shieldPiece,
+    )
+    const базовые = {
+      rhand: [{ itemId: weapon.id }],
+      lhand: [],
+      neck: [],
+      ear: [],
+      ring: [],
+    }
+    const поставитьРедкость = (rareIds, withShield, mod) => {
+      const result = { ...базовые }
+      for (const id of required) {
+        result[поId.get(id).slot] = [{ itemId: id, rare: rareIds.includes(id), mod }]
+      }
+      if (withShield && set.shieldPiece) {
+        result.lhand = [{ itemId: set.shieldPiece, rare: true, mod }]
+      }
+      return result
+    }
+    const suffix = type === 'heavy' ? 'H.' : type === 'light' ? 'L.' : 'M.'
+    const armorGroup = set.rareBonuses.find((group) => group.label?.trim().endsWith(suffix))
+    const shieldGroup = set.rareBonuses.find(
+      (group) => group.label?.trim().toLowerCase() === 'щит',
+    )
+    const fit = armorFit(arch, { armorType: type })
+    const безРедкости = gearScore({ cls, slots: поставитьРедкость([], false, 6) }, options)
+    const полныйРедкий = gearScore(
+      { cls, slots: поставитьРедкость(required, Boolean(set.shieldPiece), 6) },
+      options,
+    )
+    const текстБрони = armorGroup.bonuses.join(' ')
+    const текстСоЩитом = [текстБрони, ...(shieldGroup?.bonuses ?? [])].join(' ')
+    const ожидаемыйРедкий = Math.round(effectPoints(текстБрони, arch, false) * fit)
+    const ожидаемыйРедкийСоЩитом = Math.round(
+      effectPoints(текстСоЩитом, arch, Boolean(set.shieldPiece)) * fit,
+    )
+    правда(
+      `редкий сет ${set.name} (${type}): выбран этот сет`,
+      полныйРедкий.setName === set.name,
+      `выбран ${полныйРедкий.setName}`,
+    )
+    равно(
+      `редкий сет ${set.name} (${type}): rareBonuses учтены суммой`,
+      полныйРедкий.setRareBonus,
+      set.shieldPiece ? ожидаемыйРедкийСоЩитом : ожидаемыйРедкий,
+    )
+    правда(
+      `редкий сет ${set.name} (${type}): редкие части не посчитаны дважды`,
+      !полныйРедкий.effects.some((effect) => effect.label.includes('редкий')),
+      полныйРедкий.effects.map((effect) => effect.label).join(', '),
+    )
+    правда(
+      `редкий сет ${set.name} (${type}): полный редкий сет выше обычного`,
+      полныйРедкий.setRareBonus > 0 && полныйРедкий.total > безРедкости.total,
+      `обычный ${безРедкости.total}, редкий ${полныйРедкий.total}`,
+    )
+    правда(
+      `редкий сет ${set.name} (${type}): подсказка GS показывает редкие очки`,
+      gearScoreTitle(полныйРедкий).includes(`редкие +${полныйРедкий.setRareBonus}`),
+      gearScoreTitle(полныйРедкий),
+    )
+    if (set.shieldPiece) {
+      const безЩита = gearScore({ cls, slots: поставитьРедкость(required, false, 6) }, options)
+      равно(
+        `редкий сет ${set.name} (${type}): без щита rare-бонус только брони`,
+        безЩита.setRareBonus,
+        Math.round(effectPoints(текстБрони, arch, false) * fit),
+      )
+    }
+    const однаРедкая = gearScore(
+      { cls, slots: поставитьРедкость([required[0]], false, 0) },
+      options,
+    )
+    равно(
+      `редкий сет ${set.name} (${type}): частично редкий сет не берёт сумму`,
+      однаРедкая.setRareBonus,
+      0,
+    )
+    правда(
+      `редкий сет ${set.name} (${type}): частично редкий сет даёт эффект своей части`,
+      однаРедкая.effects.some((effect) => effect.label.includes('редкий') && effect.points !== 0),
+      однаРедкая.effects.map((effect) => `${effect.label}:${effect.points}`).join(', '),
+    )
+  }
+
+  /* 14b. Бижутерные наборы не участвуют в GS как сеты брони. */
+  const ювелирные = рынок.sets.filter((set) => set.id?.startsWith('jewelry-'))
+  правда('ювелирные наборы есть в рынке', ювелирные.length > 0)
+  правда(
+    'ювелирные наборы не считаются броневыми сетами',
+    ювелирные.every((set) => !isArmorSet(set)),
+    ювелирные.map((set) => set.id).join(', '),
+  )
+  {
+    const набор = рынок.sets.find((set) => set.id === 'jewelry-majestic-set')
+    const pieceOf = (slot) => набор.pieces.find((id) => поId.get(id).slot === slot)
+    const ear = pieceOf('l_ear')
+    const ring = pieceOf('l_ring')
+    const слотыЮвелирки = {
+      ...слоты,
+      neck: [{ itemId: pieceOf('neck'), rare: true }],
+      ear: [
+        { itemId: ear, rare: true },
+        { itemId: ear, rare: true },
+      ],
+      ring: [
+        { itemId: ring, rare: true },
+        { itemId: ring, rare: true },
+      ],
+    }
+    const результат = gearScore({ cls: 'Paladin', slots: слотыЮвелирки }, options)
+    равно('ювелирный набор не даёт setRareBonus', результат.setRareBonus, 0)
+    правда(
+      'ювелирный набор не выбирается как сет брони',
+      результат.setName !== 'Majestic Set',
+      `сет ${результат.setName}`,
+    )
+  }
+
+  /* 15. Эпические предметы и олимпиадные короны. */
+  for (const [id, cls, expected] of [
+    [6660, 'Paladin', 223],
+    [6661, 'Paladin', 128],
+    [6662, 'Paladin', 174],
+    [36454, 'Sorcerer', 197],
+  ]) {
+    const item = поId.get(id)
+    равно(
+      `эпический предмет ${item.name} (${cls}) считается`,
+      effectPoints(item.epicBonuses.join(' '), ARCHETYPES[cls]),
+      expected,
+    )
+  }
+  {
+    const эпик = gearScore(
+      {
+        cls: 'Paladin',
+        slots: { ...слоты, ring: [{ itemId: 6662 }, слоты.ring[1]] },
+      },
+      options,
+    )
+    const эффект = эпик.effects.find(
+      (item) => item.label.includes('Ring of Core') && item.label.includes('эпический'),
+    )
+    равно('эпический бонус кольца входит в эффекты персонажа', эффект?.points, 174)
+  }
+  равно(
+    'олимпиадная корона не даёт очков за Resistance to Stun',
+    effectPoints('Resistance to Stun +80%. (Только для Олимпиады)', физ),
+    0,
+  )
+  равно(
+    'олимпиадная корона не даёт очков за Immunity to Stun',
+    effectPoints('Immunity to Stun. (Только для Олимпиады)', физ),
+    0,
+  )
+  {
+    const корона = поId.get(6834)
+    const сКороной = gearScore(
+      { cls: 'Paladin', slots: { ...слоты, head: [{ itemId: корона.id }] } },
+      options,
+    )
+    const сФлагом = gearScore(
+      { cls: 'Paladin', slots: { ...слоты, head: [{ itemId: корона.id, rare: true }] } },
+      options,
+    )
+    правда(
+      'олимпиадная корона не добавляет эффектов в GS',
+      сКороной.effectBonus === 0 && сФлагом.effectBonus === 0,
+      `${сКороной.effectBonus} / ${сФлагом.effectBonus}`,
     )
   }
 

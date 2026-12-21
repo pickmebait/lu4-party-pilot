@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { Catalog, CatalogItem } from '@/types'
+import type { MarketVariant } from '@/types'
+import { buildMarketVariants, isBaseEquipment } from './catalog-variants'
+import type { MarketData, MarketItem } from './market'
 import { normalize } from './util'
 
-const CATALOG_URL = `${import.meta.env.BASE_URL}items.json`
+/*
+ * Справочник персонажей — это public/market.json напрямую: раздел
+ * «Персонажи» и «Рынок» смотрят на один и тот же источник. Здесь только
+ * загрузка, индекс базовой экипировки и строки-варианты для пикера.
+ */
+const MARKET_URL = `${import.meta.env.BASE_URL}market.json`
 
 interface CatalogState {
   loading: boolean
-  catalog: Catalog | null
+  catalog: MarketData | null
   error: string | null
 }
 
@@ -15,15 +22,17 @@ export interface CatalogApi extends CatalogState {
   /** Откуда взят справочник — показываем в подсказке под списком. */
   source?: string
   /** Предмет по id или null, если его нет в справочнике. */
-  byId: (id: number) => CatalogItem | null
+  byId: (id: number) => MarketItem | null
   /** Название для показа. Никогда не пустая строка. */
   nameOf: (id: number) => string
   /** Поиск по названию, техническому имени и id. */
-  search: (q: string, limit?: number) => CatalogItem[]
+  search: (q: string, limit?: number) => MarketItem[]
   /** Сколько предметов подходит под фильтр слота — для подсказки в пикере. */
-  countMatching: (accepts: (item: CatalogItem) => boolean) => number
-  /** Все предметы справочника — нужно для подсчёта вариантов в фильтрах. */
-  all: () => CatalogItem[]
+  countMatching: (accepts: (item: MarketItem) => boolean) => number
+  /** Все базовые предметы справочника — нужно для подсчёта вариантов в фильтрах. */
+  all: () => MarketItem[]
+  /** Строки-варианты рынка для пикера: база, SA, редкий вариант и +4. */
+  variants: () => MarketVariant[]
   /** Предметы, которые уже есть в инвентаре/казне — чтобы выбирать из них. */
   knownIds: Set<number>
 }
@@ -31,32 +40,39 @@ export interface CatalogApi extends CatalogState {
 const EMPTY: CatalogState = { loading: true, catalog: null, error: null }
 
 let cache: CatalogState = EMPTY
-let index: Map<number, CatalogItem> | null = null
-let byName: Map<string, CatalogItem[]> | null = null
+let baseItems: MarketItem[] = []
+let variantRows: MarketVariant[] = []
+let index: Map<number, MarketItem> | null = null
+let byName: Map<string, MarketItem[]> | null = null
 const subscribers = new Set<() => void>()
 
-function buildIndex(items: CatalogItem[]) {
+/** Техническое имя из ссылки на карточку: /item/123-slug → slug. */
+function slugFromUrl(url: unknown): string | undefined {
+  if (typeof url !== 'string' || !url) return undefined
+  const tail = url.split('/').pop()
+  if (!tail) return undefined
+  const clean = tail.replace(/[?#].*$/, '').replace(/^\d+-/, '')
+  return clean || undefined
+}
+
+function buildIndex(items: MarketItem[]) {
   index = new Map()
   byName = new Map()
   for (const it of items) {
     index.set(it.id, it)
     const keys = new Set<string>()
     keys.add(normalize(it.name))
-    if (it.tex) {
-      const t = normalize(it.tex)
+    const slug = slugFromUrl(it.url)
+    if (slug) {
+      const t = normalize(slug)
       keys.add(t)
-      // «avadon_boots» должно находиться по «боots» — режем на части.
+      // «avadon_boots» должно находиться по «boots» — режем на части.
       for (const part of t.split(/[\s_\-.]+/)) if (part.length >= 3) keys.add(part)
     }
-    // Синонимы из источника: у одной вещи несколько названий, и игроки
-    // ищут по любому из них.
-    for (const alias of it.aliases ?? []) {
-      const a = normalize(alias)
-      if (a.length >= 3) keys.add(a)
-    }
-    // Название со звёздочкой из источника: ищем и по нему тоже, чтобы
-    // «Bastard Sword*Sword of Revolution» находился по обоим именам.
-    if (it.fullName) keys.add(normalize(it.fullName))
+    // Ищем и по типу, и по комплекту: игроки часто помнят не имя, а сет.
+    if (it.set) keys.add(normalize(it.set))
+    if (it.weaponType) keys.add(normalize(it.weaponType))
+    if (it.armorItemType) keys.add(normalize(it.armorItemType))
     for (const k of keys) {
       if (!k) continue
       const arr = byName!.get(k)
@@ -68,16 +84,21 @@ function buildIndex(items: CatalogItem[]) {
 
 async function load() {
   try {
-    const res = await fetch(CATALOG_URL, { cache: 'no-cache' })
+    const res = await fetch(MARKET_URL, { cache: 'no-cache' })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const json = (await res.json()) as Catalog
-    const items = Array.isArray(json.items) ? json.items : []
-    buildIndex(items)
-    cache = { loading: false, catalog: { ...json, items }, error: null }
+    const json = (await res.json()) as MarketData
+    baseItems = Array.isArray(json.items) ? json.items.filter(isBaseEquipment) : []
+    variantRows = buildMarketVariants(json)
+    buildIndex(baseItems)
+    cache = { loading: false, catalog: json, error: null }
   } catch (e) {
+    baseItems = []
+    variantRows = []
+    index = null
+    byName = null
     cache = {
       loading: false,
-      catalog: { generatedAt: '', items: [] },
+      catalog: null,
       error:
         e instanceof Error
           ? `Справочник предметов не загрузился (${e.message}). Приложение работает, но искать предметы по названию нельзя — заполни поле вручную.`
@@ -110,7 +131,7 @@ export function useCatalog(
   }, [])
 
   const byId = useCallback(
-    (id: number): CatalogItem | null => (index ? (index.get(id) ?? null) : null),
+    (id: number): MarketItem | null => (index ? (index.get(id) ?? null) : null),
     [],
   )
 
@@ -125,18 +146,18 @@ export function useCatalog(
     [customNames],
   )
 
-  const search = useCallback((q: string, limit = 60): CatalogItem[] => {
+  const search = useCallback((q: string, limit = 60): MarketItem[] => {
     if (!byName) return []
     const query = normalize(q)
     if (!query) return []
 
     // Сначала точное совпадение начала строки, потом вхождение — так
     // «клинок» показывает «Клинок Драко» выше, чем «Кровавый Клинок».
-    const starts: CatalogItem[] = []
-    const inner: CatalogItem[] = []
+    const starts: MarketItem[] = []
+    const inner: MarketItem[] = []
     const seen = new Set<number>()
 
-    const push = (list: CatalogItem[] | undefined, bucket: CatalogItem[]) => {
+    const push = (list: MarketItem[] | undefined, bucket: MarketItem[]) => {
       if (!list) return
       for (const it of list) {
         if (seen.has(it.id)) continue
@@ -167,13 +188,12 @@ export function useCatalog(
     return [...starts, ...inner].slice(0, limit)
   }, [])
 
-  const all = useCallback(
-    (): CatalogItem[] => (cache.catalog?.items ?? []),
-    [cache.catalog],
-  )
+  const all = useCallback((): MarketItem[] => baseItems, [])
+
+  const variants = useCallback((): MarketVariant[] => variantRows, [])
 
   const countMatching = useCallback(
-    (accepts: (item: CatalogItem) => boolean): number => {
+    (accepts: (item: MarketItem) => boolean): number => {
       if (!index) return 0
       let n = 0
       for (const it of index.values()) if (accepts(it)) n++
@@ -185,15 +205,16 @@ export function useCatalog(
   return useMemo(
     () => ({
       ...state,
-      count: state.catalog?.items.length ?? 0,
+      count: baseItems.length,
       source: state.catalog?.source,
       byId,
       nameOf,
       search,
       countMatching,
       all,
+      variants,
       knownIds,
     }),
-    [state, byId, nameOf, search, countMatching, all, knownIds],
+    [state, byId, nameOf, search, countMatching, all, variants, knownIds],
   )
 }

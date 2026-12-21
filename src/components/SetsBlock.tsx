@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { CatalogApi } from '@/lib/catalog'
 import { useAccess } from '@/lib/access'
 import { computeSets } from '@/lib/derived'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { addSet, формаОткрыта, removeSet, updateSet, useDb } from '@/lib/store'
 import { gradeLabel } from '@/types'
 import { plural } from '@/lib/util'
@@ -30,6 +31,8 @@ export function SetsBlock({ catalog }: { catalog: CatalogApi }) {
   const { canEditParty: правый } = useAccess()
   const [draft, setDraft] = useState<SetDraft | null>(null)
   const [pickingPiece, setPickingPiece] = useState(false)
+  useEscapeClose(() => setDraft(null), Boolean(draft))
+  const backdrop = useBackdropDismiss(() => setDraft(null))
 
   const progress = useMemo(() => computeSets(db), [db])
 
@@ -87,7 +90,7 @@ export function SetsBlock({ catalog }: { catalog: CatalogApi }) {
               <ul className="pieces">
                 {p.set.pieces.map((id) => {
                   const name = catalog.nameOf(id)
-                  const grade = catalog.byId(id)?.gradeName
+                  const grade = catalog.byId(id)?.grade
                   // Три разных состояния: надето на ком-то, лежит в казне, не найдено.
                   // Считать казну «собранной» нельзя — комплект собран только тем, что надето.
                   const state = p.worn.includes(id)
@@ -140,8 +143,8 @@ export function SetsBlock({ catalog }: { catalog: CatalogApi }) {
       )}
 
       {draft && (
-        <div className="modal-backdrop" onClick={() => setDraft(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-backdrop" {...backdrop}>
+          <div className="modal">
             <div className="modal-head">
               <h3>{draft.id ? 'Изменить комплект' : 'Новый комплект'}</h3>
               <button className="icon-btn" onClick={() => setDraft(null)}>
@@ -204,6 +207,7 @@ export function SetsBlock({ catalog }: { catalog: CatalogApi }) {
               <ItemPicker
                 catalog={catalog}
                 title="Часть комплекта"
+                variants={false}
                 onPick={(itemId) => {
                   if (!draft.pieces.includes(itemId)) {
                     setDraft({ ...draft, pieces: [...draft.pieces, itemId] })

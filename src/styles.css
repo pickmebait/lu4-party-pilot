@@ -323,6 +323,43 @@
   box-sizing: border-box;
 }
 
+/*
+ * Полоса прокрутки во всём приложении выглядит так же, как .mk-scroll
+ * в «Рынке»: прозрачная дорожка, узкий ползунок с тёмной обводкой. Правила
+ * общие, чтобы у карточек, пикеров, расписания и модалок не было своих полос
+ * разной ширины и цвета.
+ */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid #111722;
+  border-radius: 10px;
+  background: #33405a;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/*
+ * Firefox не понимает ::-webkit-scrollbar, ему нужны стандартные свойства.
+ * В Chrome и Safari их ставить нельзя: при них браузер перестаёт применять
+ * оформление ползунка выше и рисует свою тонкую полосу.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #33405a transparent;
+  }
+}
+
 html,
 body {
   margin: 0;
@@ -2112,24 +2149,6 @@ main {
   padding-bottom: 10px;
 }
 
-.chars-grid::-webkit-scrollbar {
-  height: 10px;
-}
-
-.chars-grid::-webkit-scrollbar-thumb {
-  background: var(--line-2);
-  border-radius: 6px;
-}
-
-.chars-grid::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-.chars-grid::-webkit-scrollbar-track {
-  background: var(--bg-3);
-  border-radius: 6px;
-}
-
 /* ------------------------------------------------------------- расписание */
 
 /*
@@ -2990,6 +3009,7 @@ main {
   --mx-count: 50px;
   --mx-links: 92px;
   --mx-pa: 76px;
+  --mx-al: 78px;
   --mx-cell: 34px;
   --mx-cell-gap: 3px;
   --mx-group-gap: 10px;
@@ -3008,24 +3028,6 @@ main {
   overflow-y: hidden;
 }
 
-.mx-scroll::-webkit-scrollbar {
-  height: 10px;
-}
-
-.mx-scroll::-webkit-scrollbar-thumb {
-  background: var(--line-2);
-  border-radius: 6px;
-}
-
-.mx-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-.mx-scroll::-webkit-scrollbar-track {
-  background: var(--bg-3);
-  border-radius: 6px;
-}
-
 /*
  * Сетка одна на шапку и на строки. min-width — сумма всех колонок с
  * зазорами; меньше неё таблица не сжимается, а уходит в прокрутку.
@@ -3037,10 +3039,10 @@ main {
   display: grid;
   grid-template-columns:
     var(--mx-id) var(--mx-role) var(--mx-class) var(--mx-gear)
-    var(--mx-count) var(--mx-links) var(--mx-pa);
+    var(--mx-count) var(--mx-links) var(--mx-pa) var(--mx-al);
   gap: 10px;
   justify-content: space-between;
-  min-width: 1478px;
+  min-width: 1566px;
 }
 
 /* --------------------------------------------------------- шапка таблицы */
@@ -3546,15 +3548,20 @@ a.mx-link:hover {
   font-size: 10px;
 }
 
-/* ---------------------------------------------------------------- ПА */
+/* ---------------------------------------------------------- ПА и автолут */
 
-.mx-pa {
+.mx-pa,
+.mx-al {
   display: flex;
   align-items: center;
+}
+
+.mx-al {
   padding-right: 12px;
 }
 
-.mx-pa .chip.pa {
+.mx-pa .chip.pa,
+.mx-al .chip.autoloot {
   padding: 0 6px;
   font-size: 9.5px;
   line-height: 16px;
@@ -3993,7 +4000,8 @@ a.mx-link:hover {
 .char-meta {
   display: flex;
   gap: 5px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  row-gap: 4px;
   align-items: center;
   min-width: 0;
   margin-bottom: 5px;
@@ -4033,17 +4041,6 @@ a.mx-link:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* Все слоты заняты: состояние, а не счёт. */
-.char-meta .chip.full {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--accent-2);
-  background: var(--accent-deep);
-  border-color: var(--accent-line);
-}
-
 /*
  * Премиум аккаунт в шапке — между именем и кнопками.
  *
@@ -4063,7 +4060,8 @@ a.mx-link:hover {
  * не перекрашивается палитрой, как остальные смысловые метки. Обычный
  * остаток — обычным цветом плашки: подсвечивать то, что в порядке, незачем.
  */
-.chip.pa {
+.chip.pa,
+.chip.autoloot {
   flex: none;
   font-family: inherit;
   font-size: 10px;
@@ -4073,20 +4071,35 @@ a.mx-link:hover {
   transition: border-color 0.1s, background 0.1s, color 0.1s;
 }
 
-.chip.pa:hover {
+.chip.pa:hover,
+.chip.autoloot:hover {
   border-color: var(--line-2);
   color: var(--text);
 }
 
-.chip.pa:focus-visible {
+.chip.pa:focus-visible,
+.chip.autoloot:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-.chip.pa.low {
+.chip.pa.low,
+.chip.autoloot.low {
   color: var(--err-text);
   background: color-mix(in srgb, var(--err-line) 60%, transparent);
   border-color: var(--err-line);
+}
+
+/*
+ * Вечный автолут не истекает, поэтому и цвет у него спокойный зелёный, а не
+ * красный вопрос или тревожный остаток. Нажимать на него нечего: даты
+ * окончания у вечного браслета нет, и курсор это показывает.
+ */
+.chip.autoloot.forever {
+  color: var(--ok-text);
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+  cursor: default;
 }
 
 /*
@@ -5350,8 +5363,6 @@ a.mx-link:hover {
   min-height: 0;
   padding-right: 2px;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
 }
 
 .pl-chosen-row {
@@ -5589,8 +5600,6 @@ a.mx-link:hover {
   min-height: 0;
   padding: 1px 14px 14px;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
 }
 
 .pl-grid {
@@ -5931,8 +5940,6 @@ a.mx-link:hover {
   min-height: 0;
   padding: 12px 14px 10px;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
 }
 
 .pl-insp-head {
@@ -6210,8 +6217,6 @@ a.mx-link:hover {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--line-2) transparent;
   }
 
   .pl-rail,
@@ -7175,27 +7180,6 @@ a.mx-link:hover {
   min-height: 0;
   padding: 2px 18px 12px;
   overflow: auto;
-  scrollbar-color: var(--line-2) transparent;
-  scrollbar-width: thin;
-}
-
-.picker-modal .picker-list::-webkit-scrollbar {
-  width: 9px;
-}
-
-.picker-modal .picker-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.picker-modal .picker-list::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: 5px;
-  background: var(--line-2);
-  background-clip: content-box;
-}
-
-.picker-modal .picker-list::-webkit-scrollbar-button {
-  display: none;
 }
 
 .picker-empty {
@@ -7365,153 +7349,68 @@ a.mx-link:hover {
 }
 
 /*
- * Разворот SA и редкого эффекта.
+ * Эффекты строки-варианта рынка: SA, редкие и справочные эффекты.
  *
- * Блок лежит под строкой, а не внутри неё: строка — это клик по выбору
- * предмета, а кнопка внутри кнопки браузер не разбирает. Описание занимает
- * всю ширину списка, чтобы длинный текст не обрывался на половине.
+ * Показываются прямо под названием, без раскрытия и выбора радио/галочками:
+ * строка сама и есть готовый вариант, клик по ней сразу выбирает и эффект.
  */
-.picker-expand {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-  margin: 0 8px 0 2px;
-  padding: 4px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface-deep);
-  color: var(--muted);
-  font: inherit;
+.picker-variant-effects {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin-top: 2px;
   font-size: 11px;
-  white-space: nowrap;
-  cursor: pointer;
+  line-height: 1.35;
 }
 
-.picker-expand:hover {
-  border-color: var(--line-2);
-  background: var(--bg-3);
-  color: var(--text);
+.picker-variant-effect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+  color: var(--muted);
 }
 
-.picker-expand.on {
-  border-color: var(--accent-line);
-  background: var(--accent-deep);
-  color: var(--accent-2);
-  text-decoration: none;
-}
-
-.picker-chevron {
-  display: inline-flex;
-  transition: transform 0.12s;
-}
-
-.picker-chevron.up {
-  transform: rotate(180deg);
-}
-
-.picker-effects {
-  display: grid;
-  gap: 7px;
-  margin: 0 0 4px;
-  padding: 10px 12px;
-  background: var(--bg-3);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.picker-effect {
-  display: grid;
-  grid-template-columns: minmax(0, 104px) 1fr;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.picker-effect-name {
+.picker-variant-effect-name {
   color: var(--accent-2);
   font-weight: 600;
 }
 
-.picker-effect-desc {
-  color: var(--muted);
-}
-
-.picker-effect.rare .picker-effect-name {
+.picker-variant-effect.rare .picker-variant-effect-name {
   color: var(--accent);
 }
 
-.picker-effect.common .picker-effect-name {
-  color: var(--accent-2);
-}
-
-.picker-effect.epic .picker-effect-name {
-  color: var(--accent-2);
-}
-
-.picker-effect.enchant .picker-effect-name {
+.picker-variant-effect.info .picker-variant-effect-name {
   color: var(--muted);
 }
 
-.picker-effect-line {
-  display: block;
+.picker-variant-effect-desc {
+  min-width: 0;
+  color: var(--muted);
 }
 
-.picker-source {
-  justify-self: start;
-  margin-top: 2px;
-  color: var(--accent-2);
-  font-size: 11px;
-  text-decoration: none;
+.picker-armor-mark,
+.picker-info-mark {
+  flex: none;
+  display: inline-block;
+  padding: 0 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
+  font-size: 9px;
+  line-height: 14px;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-.picker-source:hover {
-  text-decoration: underline;
+.picker-armor-mark {
+  border-color: rgba(110, 160, 220, 0.45);
+  color: #8fc0ef;
 }
 
-/* Выбор SA и редкого эффекта: список radio и галочка. */
-.picker-choice-group {
-  display: grid;
-  gap: 5px;
-}
-
-.picker-choice-head {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  color: var(--muted-dim);
-}
-
-.picker-choice {
-  display: grid;
-  grid-template-columns: auto minmax(0, 104px) 1fr;
-  gap: 8px;
-  align-items: start;
-  padding: 3px 5px;
-  border-radius: 5px;
-  font-size: 12px;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.picker-choice:hover {
-  background: var(--surface-deep);
-}
-
-.picker-choice input {
-  margin: 3px 0 0;
-  accent-color: var(--accent);
-}
-
-.picker-choice.rare {
-  padding-top: 6px;
-  border-top: 1px solid var(--line);
-}
-
-.picker-effects-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding-top: 3px;
+.picker-info-mark {
+  font-style: italic;
 }
 
 /* Иконка предмета: картинка или первая буква, если файла нет. */
@@ -7648,14 +7547,12 @@ a.mx-link:hover {
     padding: 6px 8px;
   }
 
-  .picker-expand {
-    margin-right: 6px;
-    padding: 5px;
-  }
-
-  .picker-expand-label,
   .picker-id {
     display: none;
+  }
+
+  .picker-variant-effect {
+    font-size: 10.5px;
   }
 
   .picker-subline {
@@ -8256,22 +8153,6 @@ a.mx-link:hover {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-}
-
-.side-scroll::-webkit-scrollbar,
-.schedule-side .cal-editor::-webkit-scrollbar {
-  width: 9px;
-}
-
-.side-scroll::-webkit-scrollbar-thumb,
-.schedule-side .cal-editor::-webkit-scrollbar-thumb {
-  background: var(--line-2);
-  border-radius: 6px;
-}
-
-.side-scroll::-webkit-scrollbar-track,
-.schedule-side .cal-editor::-webkit-scrollbar-track {
-  background: transparent;
 }
 
 /* Правка всегда внизу колонки: выбрал дни — и она уже на экране. */
@@ -10865,8 +10746,6 @@ a.mx-link:hover {
   gap: 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
 }
 
 .dash-att-row {
@@ -11798,51 +11677,6 @@ a.mx-link:hover {
   display: flex;
   align-items: center;
   gap: 7px;
-}
-
-/*
- * Выбор SA и редкого эффекта в форме цели.
- *
- * Свёрнут по умолчанию: пятнадцать раскрытых блоков превратили бы форму в
- * простыню. В заголовке видны уже выбранные метки, поэтому состояние понятно
- * без раскрытия.
- */
-.goal-item-effects {
-  margin: 4px 0 2px 29px;
-}
-
-.goal-item-effects > summary {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  width: fit-content;
-  cursor: pointer;
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.goal-item-effects > summary:hover {
-  color: var(--text);
-}
-
-.goal-item-effects[open] > summary {
-  margin-bottom: 5px;
-}
-
-/*
- * Общая форма красит все label в блок с отступом снизу. Для выбора эффектов
- * это ломает сетку: имя и описание слипаются в одну строку. Возвращаем
- * пикерную сетку — она уже рассчитана на радио и две колонки текста.
- */
-.goal-item-effects .picker-choice {
-  display: grid;
-  margin-bottom: 0;
-  color: inherit;
-  font-size: 12px;
-}
-
-.goal-item-effects .picker-choice.rare {
-  margin-top: 2px;
 }
 
 @media (max-width: 560px) {

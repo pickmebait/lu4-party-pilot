@@ -11,6 +11,7 @@
  * дублировать их в чужом агрегате незачем.
  */
 import type {
+  АвтолутСводка,
   ОсновнаяСводка,
   ПремиумСводка,
   СледующийПрайм,
@@ -19,6 +20,7 @@ import type {
 } from '@/lib/analytics'
 import type { CatalogApi } from '@/lib/catalog'
 import { paLeft, paUntil } from '@/lib/pa'
+import { autolootLeft, autolootUntil } from '@/lib/autoloot'
 import { РОЛЬ_ПОДПИСЬ, roleOfClass, rolesOfSubs } from '@/lib/roles'
 import { addDays, formatDay, isoKey, parseKey, primeOf } from '@/lib/schedule'
 import { dayShiftBetween, formatZoneWindow, userWindow } from '@/lib/timezone'
@@ -51,6 +53,7 @@ export interface ВходВнимания {
   явка30: Явка
   готовность: ОсновнаяСводка
   премиум: ПремиумСводка
+  автолут: АвтолутСводка
   комплекты: Снаряжение['комплекты']
   следующий: СледующийПрайм | null
   праймы7: string[]
@@ -69,6 +72,9 @@ const ПОРЯДОК_ЛИЧНЫХ = [
   'P-PA-EXPIRED',
   'P-PA-EXPIRING',
   'P-PA-MISSING',
+  'P-AL-EXPIRED',
+  'P-AL-EXPIRING',
+  'P-AL-MISSING',
   'P-PROFILE-EMPTY',
   'P-AWAY-NEXT',
   'P-GOALS',
@@ -86,6 +92,9 @@ const ПОРЯДОК_ПАТИ = [
   'T-PA-EXPIRED',
   'T-PA-EXPIRING',
   'T-PA-MISSING',
+  'T-AL-EXPIRED',
+  'T-AL-EXPIRING',
+  'T-AL-MISSING',
   'T-CONTACTS-MISSING',
   'T-EMPTY-CHAR',
   'T-GEAR-INCOMPLETE',
@@ -217,6 +226,7 @@ export function собратьВнимание(вход: ВходВнимани�
     явка30,
     готовность,
     премиум,
+    автолут,
     комплекты,
     следующий,
     праймы7,
@@ -268,6 +278,39 @@ export function собратьВнимание(вход: ВходВнимани�
         tone: 'warn',
         tag: 'ПА',
         title: 'ПА не указан',
+        count: 1,
+        note: 'Дата покупки и срок не заполнены — срок не проверить.',
+      })
+    }
+
+    const алОсталось = autolootLeft(own.autoloot, сегодня)
+    if (алОсталось !== null && алОсталось <= 0) {
+      личные.push({
+        id: 'P-AL-EXPIRED',
+        scope: 'me',
+        tone: 'bad',
+        tag: 'АЛ',
+        title: 'Автолут истёк',
+        count: 1,
+        note: `Автолут закончился ${днейНазад(-алОсталось)}, ${formatDay(autolootUntil(own.autoloot!, сегодня))}. Персонаж без автолута.`,
+      })
+    } else if (алОсталось !== null && алОсталось <= 7) {
+      личные.push({
+        id: 'P-AL-EXPIRING',
+        scope: 'me',
+        tone: 'warn',
+        tag: 'АЛ',
+        title: 'Автолут заканчивается',
+        count: алОсталось,
+        note: `Осталось ${алОсталось} ${plural(алОсталось, 'день', 'дня', 'дней')}, до ${formatDay(autolootUntil(own.autoloot!, сегодня))}.`,
+      })
+    } else if (алОсталось === null) {
+      личные.push({
+        id: 'P-AL-MISSING',
+        scope: 'me',
+        tone: 'warn',
+        tag: 'АЛ',
+        title: 'Автолут не указан',
         count: 1,
         note: 'Дата покупки и срок не заполнены — срок не проверить.',
       })
@@ -493,6 +536,62 @@ export function собратьВнимание(вход: ВходВнимани�
       title: 'ПА не указан',
       count: безПА.length,
       note: `${безПА.length} ${plural(безПА.length, 'человек', 'человека', 'человек')} не заполнили дату премиума — срок таких людей проверка пропускает.`,
+    })
+  }
+
+  const алИстёкшие = автолут.поПерсонажам.filter(
+    (п): п is typeof п & { осталось: number } =>
+      п.осталось !== null && п.осталось <= 0,
+  )
+  if (алИстёкшие.length > 0) {
+    пати.push({
+      id: 'T-AL-EXPIRED',
+      scope: 'party',
+      tone: 'bad',
+      tag: 'АЛ',
+      title: 'Автолут истёк',
+      count: алИстёкшие.length,
+      note: `${перечислить(алИстёкшие.map((п) => п.имя))} — без автолута; добыча не подбирается автоматически.`,
+    })
+  }
+
+  const алИстекают = автолут.поПерсонажам.filter(
+    (п): п is typeof п & { осталось: number } =>
+      п.осталось !== null &&
+      Number.isFinite(п.осталось) &&
+      п.осталось > 0 &&
+      п.осталось <= 7 &&
+      п.charId !== ownCharId,
+  )
+  if (алИстекают.length > 0) {
+    пати.push({
+      id: 'T-AL-EXPIRING',
+      scope: 'party',
+      tone: 'warn',
+      tag: 'АЛ',
+      title: 'Автолут заканчивается',
+      count: алИстекают.length,
+      note: алИстекают
+        .map(
+          (п) =>
+            `${п.имя} — ${п.осталось} ${plural(п.осталось, 'день', 'дня', 'дней')} (до ${formatDay(isoKey(addDays(parseKey(сегодня), п.осталось)))})`,
+        )
+        .join(' · '),
+    })
+  }
+
+  const безАЛ = автолут.поПерсонажам.filter(
+    (п) => п.осталось === null && п.charId !== ownCharId,
+  )
+  if (безАЛ.length > 0) {
+    пати.push({
+      id: 'T-AL-MISSING',
+      scope: 'party',
+      tone: 'warn',
+      tag: 'АЛ',
+      title: 'Автолут не указан',
+      count: безАЛ.length,
+      note: `${безАЛ.length} ${plural(безАЛ.length, 'человек', 'человека', 'человек')} не заполнили дату автолута — срок таких людей проверка пропускает.`,
     })
   }
 

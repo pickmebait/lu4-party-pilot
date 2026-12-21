@@ -7,12 +7,13 @@ import {
   GRADE_OPTIONS,
   JEWELRY_TYPE_OPTIONS,
   WEAPON_TYPE_LABELS,
-  setLabel,
-  type CatalogItem,
   type ItemEffectChoice,
+  type MarketVariant,
   type SlotDef,
 } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
+import type { MarketItem } from '@/lib/market'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { normalize } from '@/lib/util'
 import { IconChevron, IconClose, IconFilter, IconSearch } from './Icons'
 import { ItemIcon } from './ItemIcon'
@@ -20,11 +21,11 @@ import { ItemIcon } from './ItemIcon'
 /** Сколько предметов показывать на одной странице. */
 const PAGE_SIZES = [5, 10, 20] as const
 
-/** Потолок для поиска: справочник меньше двух тысяч предметов. */
+/** Потолок для поиска: вариантов рынка меньше двух тысяч. */
 const SEARCH_LIMIT = 5000
 
 /**
- * Сколько предметов можно набрать за один раз.
+ * Сколько строк можно набрать за один раз.
  *
  * Пятнадцать — не округлённое число, а длина списка, который ещё можно
  * разглядеть в форме: дальше он перестаёт помещаться на экране, и половина
@@ -51,6 +52,52 @@ export interface PickerChoice extends ItemEffectChoice {
   itemId: number
 }
 
+/**
+ * Ключ выбранного варианта: одна базовая вещь с разными SA или редким
+ * эффектом — это разные требования в цели и разные строки списка.
+ */
+export function choiceKey(
+  choice: Pick<PickerChoice, 'itemId' | 'sa' | 'rare'> & { mod?: number | null },
+): string {
+  return `${choice.itemId}|${choice.sa ?? ''}|${choice.rare ? '1' : ''}|${choice.mod ?? ''}`
+}
+
+const variantIndexes = new WeakMap<MarketVariant[], Map<string, MarketVariant>>()
+
+/**
+ * Строка-вариант рынка для уже выбранной вещи.
+ *
+ * В базе хранится itemId + sa + rare + mod, а иконка и название варианта
+ * живут в рынке. Для заглушек без variants() возвращает null — вызывающий
+ * тогда показывает базовую вещь.
+ */
+export function findVariant(
+  catalog: CatalogApi,
+  itemId: number,
+  choice: Pick<ItemEffectChoice, 'sa' | 'rare'> & { mod?: number | null } = {},
+): MarketVariant | null {
+  const rows = typeof catalog.variants === 'function' ? catalog.variants() : []
+  if (!rows.length) return null
+  let index = variantIndexes.get(rows)
+  if (!index) {
+    index = new Map(rows.map((row) => [choiceKey(row), row]))
+    variantIndexes.set(rows, index)
+  }
+  const exact = index.get(
+    choiceKey({ itemId, sa: choice.sa, rare: choice.rare, mod: choice.mod }),
+  )
+  if (exact) return exact
+  // Заточка в ячейке и цели хранится в том же поле mod, но у обычной вещи
+  // строка рынка одна — без mod. Поэтому при промахе ищем вариант без
+  // заточки: иначе SA и редкий эффект терялись бы у любой вещи с заточкой.
+  if (choice.mod !== undefined) {
+    return (
+      index.get(choiceKey({ itemId, sa: choice.sa, rare: choice.rare })) ?? null
+    )
+  }
+  return null
+}
+
 const РАЗДЕЛЫ = [
   { value: 'weapon', label: 'Оружие' },
   { value: 'armor', label: 'Броня' },
@@ -59,25 +106,23 @@ const РАЗДЕЛЫ = [
 
 interface Props {
   catalog: CatalogApi
-  /** Слот экранировки: задаёт и то, что подходит, и какие фильтры показывать. */
+  /** Слот экипировки: задаёт и то, что подходит, и какие фильтры показывать. */
   slot?: SlotDef
-  /** Для мест без слота — казны и целей: просто ограничение по типу. */
-  accepts?: (item: CatalogItem) => boolean
   /** Фильтры для мест без слота: у целей это раздел и грейд. */
   filters?: PickerFilters
   title?: string
+  /** Показывать строки-варианты рынка (SA и редкий вариант). */
+  variants?: boolean
   /**
    * Выбор предмета. Вторым аргументом приходят только выбранные свойства:
-   * один SA-эффект и отметка редкого. Для казны и целей он не нужен.
+   * один SA-эффект и отметка редкого варианта. Для казны и целей он не нужен.
    */
   onPick: (itemId: number, choice?: ItemEffectChoice) => void
   /**
    * Режим множественного выбора.
    *
    * Список не закрывается после выбора, строка отмечается, а внизу появляется
-   * кнопка, которая возвращает всё набраное разом. Нужен там, где человек за
-   * один заход перечисляет список: пятнадцать целей подряд выбирать по одному
-   * и каждый раз открывать пикер заново — пятнадцать лишних кругов.
+   * кнопка, которая возвращает всё набранное разом.
    */
   multi?: PickerChoice[]
   onPickMany?: (choices: PickerChoice[]) => void
@@ -86,14 +131,27 @@ interface Props {
   onClose: () => void
 }
 
+/** Запасные строки для тестовых заглушек справочника без variants(). */
+function baseVariantRows(items: MarketItem[]): MarketVariant[] {
+  return items.map((item) => ({
+    marketId: item.id,
+    marketIds: [item.id],
+    itemId: item.id,
+    name: item.name,
+    icon: item.icon,
+    url: item.url,
+    kind: 'base',
+    base: item,
+  }))
+}
+
 /**
- * Выбор предмета из справочника.
+ * Выбор предмета из справочника рынка.
  *
- * Список закрытый, ручного ввода по id нет. Сразу открывается весь список
- * предметов, подходящих под слот, — постранично, чтобы можно было
- * полистать, а не гадать. Поиск и фильтры только сужают этот список,
- * и пустым он становится ровно тогда, когда под условия не подошёл
- * ни один предмет.
+ * Список закрытый, ручного ввода по id нет. Каждая строка — готовый вариант
+ * рынка: базовая вещь, SA-вариант или редкий вариант со своей иконкой, именем
+ * и описанием эффекта. Клик сразу выбирает строку: раскрывающихся эффектов,
+ * radio и checkbox больше нет.
  *
  * Важно: предмет, у которого тип или грейд определить не удалось,
  * показывается при любом выборе. Иначе фильтр молча прятал бы вещи,
@@ -102,9 +160,9 @@ interface Props {
 export function ItemPicker({
   catalog,
   slot,
-  accepts,
   filters: filtersProp,
   title,
+  variants: withVariants = true,
   onPick,
   multi,
   onPickMany,
@@ -124,39 +182,54 @@ export function ItemPicker({
 
   // Множественный выбор живёт здесь, а не у вызывающего: пикер открыт поверх
   // формы цели, и держать набор в её состоянии значило бы терять его при
-  // каждом перерисовывании формы. Эффекты хранятся вместе с id: цель — это
-  // требование, и «любой меч» от «меча с Haste» отличается.
+  // каждом перерисовывании формы. Ключ — itemId + SA + редкий флаг + mod.
   const [отмечено, setОтмечено] = useState<PickerChoice[]>(multi ?? [])
   const множественный = !!onPickMany
   const полный = множественный && отмечено.length >= МНОЖЕСТВЕННЫЙ_ПОТОЛОК
 
-  const переключить = (id: number) => {
+  const переключить = (row: MarketVariant) => {
+    const key = choiceKey(row)
     setОтмечено((прежние) => {
-      if (прежние.some((в) => в.itemId === id)) return прежние.filter((в) => в.itemId !== id)
-      if (прежние.length >= МНОЖЕСТВЕННЫЙ_ПОТОЛОК) return прежние
-      return [...прежние, { itemId: id }]
-    })
-  }
-
-  /**
-   * Смена SA или редкого эффекта у выбранной вещи.
-   *
-   * Если вещь ещё не отмечена, она отмечается сама: человек уже сказал, что
-   * она нужна, — иначе выбор эффекта пропал бы вместе с неотмеченной строкой.
-   */
-  const изменитьЭффект = (id: number, правка: ItemEffectChoice) => {
-    setОтмечено((прежние) => {
-      const есть = прежние.some((в) => в.itemId === id)
-      if (!есть) {
-        if (прежние.length >= МНОЖЕСТВЕННЫЙ_ПОТОЛОК) return прежние
-        return [...прежние, { itemId: id, ...правка }]
+      if (прежние.some((в) => choiceKey(в) === key)) {
+        return прежние.filter((в) => choiceKey(в) !== key)
       }
-      return прежние.map((в) => (в.itemId === id ? { ...в, ...правка } : в))
+      if (прежние.length >= МНОЖЕСТВЕННЫЙ_ПОТОЛОК) return прежние
+      const choice: PickerChoice = { itemId: row.itemId }
+      if (row.sa) choice.sa = row.sa
+      if (row.rare) choice.rare = true
+      if (row.mod !== undefined) choice.mod = row.mod
+      return [...прежние, choice]
     })
   }
 
-  const acceptsFn = useMemo(() => accepts ?? slot?.accepts ?? (() => true), [accepts, slot])
+  const выбратьСтроку = (row: MarketVariant) => {
+    if (множественный) {
+      переключить(row)
+      return
+    }
+    const choice: ItemEffectChoice = {}
+    if (row.sa) choice.sa = row.sa
+    if (row.rare) choice.rare = true
+    if (row.mod !== undefined) choice.mod = row.mod
+    onPick(row.itemId, Object.keys(choice).length ? choice : undefined)
+    onClose()
+  }
+
+  const acceptsFn = useMemo(
+    () =>
+      slot
+        ? (item: MarketItem) => item.slot === slot.slot
+        : () => true,
+    [slot],
+  )
   const filters: PickerFilters = slot?.filters ?? filtersProp ?? {}
+
+  const всеСтроки = useMemo(() => {
+    const source = typeof catalog.variants === 'function' ? catalog.variants() : []
+    const rows = source.length ? source : baseVariantRows(catalog.all())
+    return withVariants ? rows : rows.filter((row) => row.kind === 'base')
+  }, [catalog, withVariants])
+
   const выбратьРаздел = (значение: string | null) => {
     setCategory(значение)
     setType(null)
@@ -169,26 +242,21 @@ export function ItemPicker({
     inputRef.current?.focus()
   }, [])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
-  /** Предметы, подходящие под слот: эпические — первыми, дальше по алфавиту. */
+  /** Строки, подходящие под слот: эпические — первыми, дальше по алфавиту. */
   const pool = useMemo(
     () =>
-      catalog
-        .all()
-        .filter(acceptsFn)
+      всеСтроки
+        .filter((row) => acceptsFn(row.base))
         .sort(
           (a, b) =>
-            Number(!!b.epic) - Number(!!a.epic) ||
-            a.name.localeCompare(b.name, 'ru'),
+            Number(!!b.base.isEpic) - Number(!!a.base.isEpic) ||
+            a.name.localeCompare(b.name, 'ru') ||
+            a.marketId - b.marketId,
         ),
-    [catalog, acceptsFn],
+    [всеСтроки, acceptsFn],
   )
 
   /*
@@ -228,99 +296,108 @@ export function ItemPicker({
   /**
    * Тип предмета брони: верх, низ, полные, шлем, перчатки, ботинки, щит,
    * аксессуар. Показываем только если в выбранном разделе действительно есть
-   * больше одного типа: в слоте «Низ» отдельный фильтр был бы кнопкой с одним
-   * значением.
+   * больше одного типа.
    */
   const показыватьТипПредметаПолей = filters.itemType || типРаздела === 'armor'
   const itemTypeOptions = useMemo(() => {
     if (!показыватьТипПредметаПолей) return []
     const есть = new Set(
-      pool.filter((it) => passesCategory(it, category)).map((it) => it.armorItemType).filter(Boolean),
+      pool
+        .filter((row) => passesCategory(row.base, category))
+        .map((row) => row.base.armorItemType)
+        .filter(Boolean),
     )
     return ARMOR_ITEM_TYPE_OPTIONS.filter((o) => есть.has(o.value))
   }, [показыватьТипПредметаПолей, category, pool])
 
   const показыватьТипПредмета = itemTypeOptions.length > 1
 
-  /**
-   * Показываем фильтр типа только если в данных есть хоть один предмет
-   * с этим типом. Иначе вылезут три кнопки с нулём — выглядит как поломка.
-   */
   const естьТипВДанных = useMemo(
-    () => typeOptions.some((o) => pool.some((it) => passesType(it, typeField, o.value))),
+    () => typeOptions.some((o) => pool.some((row) => passesType(row.base, typeField, o.value))),
     [typeOptions, pool, typeField],
   )
   const показыватьТип = typeOptions.length > 0 && естьТипВДанных
 
-  const matches = (it: CatalogItem) =>
-    acceptsFn(it) &&
-    passesCategory(it, category) &&
-    passesType(it, typeField, type) &&
-    passesItemType(it, itemType) &&
-    passesGrade(it, grade)
+  const matches = (row: MarketVariant) =>
+    acceptsFn(row.base) &&
+    passesCategory(row.base, category) &&
+    passesType(row.base, typeField, type) &&
+    passesItemType(row.base, itemType) &&
+    passesGrade(row.base, grade)
 
   const categoryCount = (value: string) =>
-    pool.filter((it) => passesCategory(it, value) && passesGrade(it, grade)).length
+    pool.filter((row) => passesCategory(row.base, value) && passesGrade(row.base, grade)).length
 
-  /** Сколько предметов в слоте с указанным типом и выбранным грейдом. */
+  /** Сколько строк в слоте с указанным типом и выбранным грейдом. */
   const typeCount = (value: string) =>
     pool.filter(
-      (it) =>
-        passesCategory(it, category) &&
-        passesType(it, typeField, value) &&
-        passesItemType(it, itemType) &&
-        passesGrade(it, grade),
+      (row) =>
+        passesCategory(row.base, category) &&
+        passesType(row.base, typeField, value) &&
+        passesItemType(row.base, itemType) &&
+        passesGrade(row.base, grade),
     ).length
 
   const itemTypeCount = (value: string) =>
     pool.filter(
-      (it) =>
-        passesCategory(it, category) &&
-        passesType(it, typeField, type) &&
-        passesItemType(it, value) &&
-        passesGrade(it, grade),
+      (row) =>
+        passesCategory(row.base, category) &&
+        passesType(row.base, typeField, type) &&
+        passesItemType(row.base, value) &&
+        passesGrade(row.base, grade),
     ).length
 
   const gradeCount = (value: string) =>
     pool.filter(
-      (it) =>
-        passesCategory(it, category) &&
-        passesType(it, typeField, type) &&
-        passesItemType(it, itemType) &&
-        passesGrade(it, value),
+      (row) =>
+        passesCategory(row.base, category) &&
+        passesType(row.base, typeField, type) &&
+        passesItemType(row.base, itemType) &&
+        passesGrade(row.base, value),
     ).length
 
-  /*
-   * «Все» в каждой строке показывает, сколько останется, если снять именно
-   * этот фильтр. Иначе после выбора «Оружие» строка типов предлагала бы
-   * «все 769», хотя оружия в справочнике 440.
-   */
   const typeTotal = pool.filter(
-    (it) =>
-      passesCategory(it, category) &&
-      passesItemType(it, itemType) &&
-      passesGrade(it, grade),
+    (row) =>
+      passesCategory(row.base, category) &&
+      passesItemType(row.base, itemType) &&
+      passesGrade(row.base, grade),
   ).length
   const itemTypeTotal = pool.filter(
-    (it) =>
-      passesCategory(it, category) &&
-      passesType(it, typeField, type) &&
-      passesGrade(it, grade),
+    (row) =>
+      passesCategory(row.base, category) &&
+      passesType(row.base, typeField, type) &&
+      passesGrade(row.base, grade),
   ).length
   const gradeTotal = pool.filter(
-    (it) =>
-      passesCategory(it, category) &&
-      passesType(it, typeField, type) &&
-      passesItemType(it, itemType),
+    (row) =>
+      passesCategory(row.base, category) &&
+      passesType(row.base, typeField, type) &&
+      passesItemType(row.base, itemType),
   ).length
 
   // С пустым поиском берём весь список слота по алфавиту. С поиском —
-  // ранжированную выдачу справочника, она умеет искать по синонимам
-  // и по техническому имени.
+  // ранжированную выдачу по названию варианта, эффекту и номерам рынка.
   const query = q.trim()
   const results = useMemo(
-    () => (query ? catalog.search(q, SEARCH_LIMIT) : pool).filter(matches),
-    [query, q, catalog, pool, acceptsFn, category, type, itemType, grade, typeField], // eslint-disable-line react-hooks/exhaustive-deps
+    () => {
+      if (!query) return pool.filter(matches)
+      const scored: { row: MarketVariant; score: number }[] = []
+      for (const row of pool) {
+        if (!matches(row)) continue
+        const score = variantSearchScore(row, query)
+        if (score !== null) scored.push({ row, score })
+      }
+      scored.sort(
+        (a, b) =>
+          a.score - b.score ||
+          Number(!!b.row.base.isEpic) - Number(!!a.row.base.isEpic) ||
+          a.row.name.localeCompare(b.row.name, 'ru') ||
+          a.row.marketId - b.row.marketId,
+      )
+      return scored.slice(0, SEARCH_LIMIT).map((item) => item.row)
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [query, q, catalog, pool, acceptsFn, category, type, itemType, grade, typeField],
   )
 
   const total = pool.length
@@ -333,7 +410,7 @@ export function ItemPicker({
 
   const pages = Math.max(1, Math.ceil(results.length / pageSize))
   const pageNo = Math.min(page, pages - 1)
-  const shown = results.slice(pageNo * pageSize, (pageNo * pageSize) + pageSize)
+  const shown = results.slice(pageNo * pageSize, pageNo * pageSize + pageSize)
   const from = results.length === 0 ? 0 : pageNo * pageSize + 1
   const to = Math.min((pageNo + 1) * pageSize, results.length)
 
@@ -348,11 +425,6 @@ export function ItemPicker({
   const onItemType = reset(setItemType)
   const onGrade = reset(setGrade)
 
-  /*
-   * Активные условия показываются чипами над списком. Это быстрее, чем
-   * открывать панель фильтров, чтобы вспомнить, почему список короткий,
-   * и снять одно условие, не трогая остальные.
-   */
   const активные: { key: string; label: string; clear: () => void }[] = []
   if (category) {
     const метка = РАЗДЕЛЫ.find((р) => р.value === category)?.label ?? category
@@ -395,11 +467,12 @@ export function ItemPicker({
     listRef.current?.scrollTo({ top: 0 })
   }
 
+  const выбранныеКлючи = useMemo(() => new Set(отмечено.map((в) => choiceKey(в))), [отмечено])
+
   return (
-    <div className="modal-backdrop picker-backdrop" onClick={onClose}>
+    <div className="modal-backdrop picker-backdrop" {...backdrop}>
       <div
         className="modal picker-modal"
-        onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label={title ?? slot?.label ?? 'выбор предмета'}
@@ -411,7 +484,8 @@ export function ItemPicker({
               className="picker-sub"
               title={catalog.source ? `Источник: ${catalog.source}` : undefined}
             >
-              Справочник: {catalog.count} предметов · список закрытый
+              Справочник: {catalog.count} предметов
+              {withVariants ? ` · ${всеСтроки.length} вариантов` : ''} · список закрытый
             </p>
           </div>
           <button className="icon-btn picker-close" onClick={onClose} aria-label="Закрыть">
@@ -536,24 +610,18 @@ export function ItemPicker({
               </p>
             </div>
           )}
-          {shown.map((it) => {
-            const choice = отмечено.find((в) => в.itemId === it.id)
+          {shown.map((row) => {
+            const key = choiceKey(row)
+            const chosen = выбранныеКлючи.has(key)
             return (
               <Row
-                key={it.id}
-                it={it}
-                inApp={catalog.knownIds.has(it.id)}
+                key={key}
+                row={row}
+                inApp={catalog.knownIds.has(row.itemId)}
                 multi={множественный}
-                chosen={!!choice}
-                effect={choice}
-                blocked={полный && !choice}
-                onPick={множественный ? переключить : onPick}
-                onEffect={
-                  множественный
-                    ? (правка) => изменитьЭффект(it.id, правка)
-                    : undefined
-                }
-                onClose={onClose}
+                chosen={chosen}
+                blocked={полный && !chosen}
+                onChoose={выбратьСтроку}
               />
             )
           })}
@@ -608,6 +676,7 @@ export function ItemPicker({
               title={catalog.source ? `Источник: ${catalog.source}` : undefined}
             >
               Справочник: {catalog.count} предметов
+              {withVariants ? ` · ${всеСтроки.length} вариантов` : ''}
               {catalog.source ? ` · ${catalog.source}` : ''}
             </span>
             {множественный && (
@@ -632,23 +701,68 @@ export function ItemPicker({
   )
 }
 
+/** Техническое имя из ссылки на карточку рынка: /item/123-slug → slug. */
+function slugFromUrl(url: unknown): string {
+  if (typeof url !== 'string' || !url) return ''
+  const tail = url.split('/').pop()
+  if (!tail) return ''
+  return tail.replace(/[?#].*$/, '').replace(/^\d+-/, '')
+}
+
+/**
+ * Ранжирование строк-вариантов по запросу: точный номер рынка или базы —
+ * первым, затем начало/вхождение названия и эффектов, потом описание.
+ */
+function variantSearchScore(row: MarketVariant, rawQuery: string): number | null {
+  const q = normalize(rawQuery)
+  if (!q) return 0
+  if (/^\d+$/.test(rawQuery)) {
+    const ids = [row.marketId, row.itemId, ...(row.marketIds ?? [])].map(String)
+    if (ids.includes(rawQuery)) return 0
+  }
+  const name = normalize(row.name)
+  const baseName = normalize(row.base.name)
+  if (name === q) return 1
+  if (name.startsWith(q)) return 2
+  if (baseName.startsWith(q)) return 3
+  if (name.includes(q) || baseName.includes(q)) return 4
+  const slug = slugFromUrl(row.base.url)
+  if (slug && normalize(slug).includes(q)) return 5
+  const effects: string[] = []
+  if (row.sa) effects.push(row.sa)
+  if (row.saEffect?.name) effects.push(row.saEffect.name)
+  if (row.saEffect?.description) effects.push(row.saEffect.description)
+  for (const effect of row.rareEffects ?? []) {
+    if (effect.name) effects.push(effect.name)
+    if (effect.description) effects.push(effect.description)
+  }
+  for (const effect of row.infoEffects ?? []) {
+    if (effect.name) effects.push(effect.name)
+    if (effect.description) effects.push(effect.description)
+  }
+  if (effects.some((text) => normalize(text).includes(q))) return 6
+  return null
+}
+
 /**
  * Тип бижутерии — это слот, а не редкость. Эпическая вещь остаётся кольцом,
  * серьгой или ожерельем: иначе фильтр «Кольца» прятал бы эпические кольца,
  * и они выглядели бы пропавшими из справочника.
  */
-function jewelryTypeOf(it: CatalogItem): string | null {
+function jewelryTypeOf(it: MarketItem): string | null {
   if (it.slot === 'l_ring') return 'l_ring'
   if (it.slot === 'l_ear') return 'l_ear'
   if (it.slot === 'neck') return 'neck'
   return null
 }
 
-function passesCategory(it: CatalogItem, value: string | null): boolean {
+function passesCategory(it: MarketItem, value: string | null): boolean {
   if (!value) return true
-  if (value === 'weapon') return it.slot === 'r_hand' || it.slot === 'l_hand'
+  if (value === 'weapon') return it.group === 'Оружие' || it.slot === 'r_hand'
   if (value === 'armor') {
     return (
+      it.group === 'Броня' ||
+      it.slot === 'l_hand' ||
       it.slot === 'head' ||
       it.slot === 'chest' ||
       it.slot === 'legs' ||
@@ -656,31 +770,38 @@ function passesCategory(it: CatalogItem, value: string | null): boolean {
       it.slot === 'feet'
     )
   }
-  if (value === 'jewelry') return it.slot === 'neck' || it.slot === 'l_ear' || it.slot === 'l_ring'
+  if (value === 'jewelry') {
+    return (
+      it.group === 'Бижутерия' ||
+      it.slot === 'neck' ||
+      it.slot === 'l_ear' ||
+      it.slot === 'l_ring'
+    )
+  }
   // Неизвестный раздел не прячет вещь: лучше показать лишнее, чем потерять.
   return true
 }
 
 function passesType(
-  it: CatalogItem,
+  it: MarketItem,
   field: 'weaponType' | 'armorType' | 'jewelryType' | null,
   value: string | null,
 ): boolean {
   if (!value || !field) return true
-  if (field === 'jewelryType') return value === 'epic' ? !!it.epic : jewelryTypeOf(it) === value
+  if (field === 'jewelryType') return value === 'epic' ? !!it.isEpic : jewelryTypeOf(it) === value
   return it[field] === value
 }
 
-function passesItemType(it: CatalogItem, value: string | null): boolean {
+function passesItemType(it: MarketItem, value: string | null): boolean {
   if (!value) return true
   // Предмет без определённого типа не прячем: иначе фильтр молча
   // выбрасывал бы старые или неполные записи.
   return !it.armorItemType || it.armorItemType === value
 }
 
-function passesGrade(it: CatalogItem, value: string | null): boolean {
+function passesGrade(it: MarketItem, value: string | null): boolean {
   if (!value) return true
-  return it.gradeName === value
+  return it.grade === value
 }
 
 function FilterRow({
@@ -724,43 +845,29 @@ function FilterRow({
   )
 }
 
-/** Есть ли у вещи что выбирать: SA-варианты или редкий эффект. */
-export function hasEffectChoices(item?: CatalogItem | null): boolean {
-  if (!item) return false
-  const редкие = item.rareEffects?.length
-    ? item.rareEffects
-    : item.rareEffect
-      ? [item.rareEffect]
-      : []
-  return (item.saEffects?.length ?? 0) > 0 || редкие.length > 0
-}
-
+/**
+ * Строка-вариант рынка. Клик по ней сразу выбирает вещь: строка с SA или
+ * редким эффектом уже несёт в себе этот выбор, поэтому раскрывать её нечего.
+ */
 function Row({
-  it,
+  row,
   inApp,
   multi,
   chosen,
-  effect,
   blocked,
-  onPick,
-  onEffect,
-  onClose,
+  onChoose,
 }: {
-  it: CatalogItem
+  row: MarketVariant
   /** Уже надето в пати или лежит в казне — помечаем, чтобы было видно. */
   inApp: boolean
   /** Режим множественного выбора: строка не закрывает список. */
   multi?: boolean
   chosen?: boolean
-  /** Уже выбранные эффекты вещи в режиме списка. */
-  effect?: ItemEffectChoice
   /** Потолок выбора достигнут — строка гасится, но не исчезает. */
   blocked?: boolean
-  onPick: (itemId: number, choice?: ItemEffectChoice) => void
-  /** Смена SA или редкого эффекта в режиме списка. */
-  onEffect?: (choice: ItemEffectChoice) => void
-  onClose: () => void
+  onChoose: (row: MarketVariant) => void
 }) {
+  const it = row.base
   const stats: string[] = []
   if (typeof it.atkPhys === 'number') stats.push(`физ. АТК ${it.atkPhys}`)
   if (typeof it.atkMag === 'number') stats.push(`маг. АТК ${it.atkMag}`)
@@ -773,110 +880,72 @@ function Row({
   else if (it.twoHanded) stats.push('двуручное')
   if (it.fullbody) stats.push('цельное')
 
-  const [effectsOpen, setEffectsOpen] = useState(false)
-  const [localSa, setLocalSa] = useState<string | null>(null)
-  const [localRare, setLocalRare] = useState(false)
-  /*
-   * В режиме списка эффекты принадлежат вызывающему: он хранит их вместе с
-   * выбранным предметом. Иначе свёрнутая и снова раскрытая строка теряла бы
-   * выбор, а форма цели — то, что человек уже отметил.
-   */
-  const sa = multi ? (effect?.sa ?? null) : localSa
-  const rare = multi ? effect?.rare === true : localRare
-  const редкие = it.rareEffects?.length
-    ? it.rareEffects
-    : it.rareEffect
-      ? [it.rareEffect]
-      : []
-  const естьЭффекты =
-    (it.saEffects?.length ?? 0) > 0 ||
-    !!it.saCommon ||
-    редкие.length > 0 ||
-    (it.enchantBonuses?.length ?? 0) > 0 ||
-    !!it.epicBonus
-  /*
-   * У оружия с SA или редким эффектом один клик по строке не надевает вещь:
-   * сначала нужно выбрать эффект. Поэтому строка раскрывает выбор, а вещь
-   * надевается кнопкой «Выбрать». В множественном выборе клик по-прежнему
-   * отмечает предмет, но эффекты тоже доступны — иначе цель не смогла бы
-   * потребовать конкретный SA.
-   *
-   * Бонус заточки и общий SA-бонус — справочные: они не мешают надеть вещь
-   * одним кликом и просто показываются в раскрытом блоке.
-   */
-  const естьВыборЭффектов = hasEffectChoices(it)
-  const выбираетЭффекты = !multi && естьВыборЭффектов
-
-  const setSa = (имя: string | null) => {
-    if (multi) onEffect?.({ sa: имя ?? undefined, rare })
-    else setLocalSa(имя)
+  const titleBits = [row.name, it.weaponClass, ...stats]
+  if (row.mod !== undefined) titleBits.push(`заточка +${row.mod}`)
+  if (row.saEffect?.name) titleBits.push(`SA: ${row.saEffect.name}`)
+  for (const effect of row.rareEffects ?? []) {
+    if (effect.name) titleBits.push(`редкий: ${effect.name}`)
   }
+  if (blocked) titleBits.push('Потолок выбора — снимите что-нибудь')
+  const title = titleBits.filter(Boolean).join(' · ')
 
-  const setRare = (включён: boolean) => {
-    if (multi) onEffect?.({ sa: sa ?? undefined, rare: включён })
-    else setLocalRare(включён)
-  }
-
-  const выбрать = () => {
-    onPick(it.id, { sa: sa ?? undefined, rare: rare || undefined })
-    if (!multi) onClose()
-  }
-
-  const действие = () => {
-    if (выбираетЭффекты) {
-      setEffectsOpen(true)
-      return
-    }
-    выбрать()
-  }
+  const hasInfo =
+    !!row.saEffect || (row.rareEffects?.length ?? 0) > 0 || (row.infoEffects?.length ?? 0) > 0
 
   return (
-    /*
-     * Разворачиваемые эффекты — соседняя строка под основной, а не вложенная
-     * кнопка в кнопку: вложенную кнопку браузер не разбирает, и клик по
-     * «Эффекты» одновременно выбирал бы предмет. Поэтому выбор предмета —
-     * отдельная кнопка внутри строки, а блок эффектов лежит под ней.
-     */
-    <>
     <div
       className={`picker-row ${inApp ? 'in-app' : ''} ${multi ? 'multi' : ''} ${chosen ? 'chosen' : ''} ${blocked ? 'blocked' : ''}`}
     >
       <button
         type="button"
         className="picker-row-main"
-        onClick={действие}
+        onClick={() => onChoose(row)}
         aria-pressed={multi ? chosen : undefined}
-        title={[
-          setLabel(it),
-          it.weaponClass,
-          ...stats,
-          blocked ? 'Потолок выбора — снимите что-нибудь' : '',
-          выбираетЭффекты && !effectsOpen ? 'Нажми, чтобы выбрать SA и редкий эффект' : '',
-        ]
-          .filter(Boolean)
-          .join(' · ')}
+        title={title}
       >
         {multi && (
           <span className="picker-check" aria-hidden="true">
             {chosen ? '✓' : ''}
           </span>
         )}
-        <ItemIcon item={it} name={it.name} size={30} />
+        <ItemIcon item={it} icon={row.icon} name={row.name} size={30} />
         <span className="picker-main">
           <span className="picker-line">
             {/* Грейд стоит перед названием: по нему предмет ищут в списке,
                 а не после того, как прочитали всю строку. */}
-            {it.gradeName && <span className={`tag grade g-${it.gradeName}`}>{it.gradeName}</span>}
-            <span className="picker-name">{it.name}</span>
+            {it.grade && <span className={`tag grade g-${it.grade}`}>{it.grade}</span>}
+            <span className="picker-name">{row.name}</span>
             <span className="picker-badges">
+              {row.kind === 'sa' && (
+                <span className="mk-variant-mark mk-sa-mark" title="Вариант с SA-эффектом">
+                  SA
+                </span>
+              )}
+              {row.rare && (
+                <span className="mk-rare-mark" title="Редкий вариант">
+                  R
+                </span>
+              )}
+              {row.kind === 'plus4' && (
+                <span
+                  className="mk-variant-mark mk-plus4-mark"
+                  title={row.rare ? 'Редкая версия, заточка +4' : 'Заточка +4'}
+                >
+                  +4
+                </span>
+              )}
               {/* Эпическая бижутерия — не отдельный тип слота, поэтому метка
                   видна и в общем списке, и внутри фильтра «Кольца» или «Серьги». */}
-              {it.epic && (
+              {it.isEpic && (
                 <span className="tag epic" title="Эпическая бижутерия">
                   эпическая
                 </span>
               )}
-              {inApp && <span className="tag in-app-mark" title="Уже есть в пати">в пати</span>}
+              {inApp && (
+                <span className="tag in-app-mark" title="Уже есть в пати">
+                  в пати
+                </span>
+              )}
             </span>
           </span>
           <span className="picker-subline">
@@ -892,224 +961,54 @@ function Row({
                   {ARMOR_ITEM_TYPE_LABELS[it.armorItemType] ?? it.armorItemType}
                 </span>
               )}
-            {/* В списке видно, что уже выбрано: иначе после закрытия эффектов
-                пришлось бы открывать строку снова, чтобы вспомнить SA. */}
-            {multi && (sa || rare) && (
-              <span className="cell-effects">
-                {sa && <span className="cell-effect">{sa}</span>}
-                {rare && (
-                  <span className="cell-effect rare" title="Редкий эффект">
-                    R
-                  </span>
-                )}
-              </span>
-            )}
             {stats.length > 0 && (
               <span className="picker-stats">{stats.slice(0, 3).join(' · ')}</span>
             )}
-            <span className="picker-id">#{it.id}</span>
+            <span className="picker-id">#{row.marketId}</span>
           </span>
+          {hasInfo && (
+            <span className="picker-variant-effects">
+              {row.saEffect && (
+                <span className="picker-variant-effect sa">
+                  <span className="picker-variant-effect-name">
+                    SA{row.saEffect.name ? ` ${row.saEffect.name}` : ''}
+                  </span>
+                  {row.saEffect.description && (
+                    <span className="picker-variant-effect-desc">{row.saEffect.description}</span>
+                  )}
+                </span>
+              )}
+              {row.rareEffects?.map((effect, i) => (
+                <span className="picker-variant-effect rare" key={`rare-${i}`}>
+                  {effect.armorType && (
+                    <span className="picker-armor-mark">
+                      {ARMOR_TYPE_LABELS[effect.armorType] ?? effect.armorType}
+                    </span>
+                  )}
+                  {effect.name && (
+                    <span className="picker-variant-effect-name">{effect.name}</span>
+                  )}
+                  {effect.description && (
+                    <span className="picker-variant-effect-desc">{effect.description}</span>
+                  )}
+                </span>
+              ))}
+              {row.infoEffects?.map((effect, i) => (
+                <span className="picker-variant-effect info" key={`info-${i}`}>
+                  <span className="picker-info-mark">справка</span>
+                  {effect.name && (
+                    <span className="picker-variant-effect-name">{effect.name}</span>
+                  )}
+                  {effect.description && (
+                    <span className="picker-variant-effect-desc">{effect.description}</span>
+                  )}
+                </span>
+              ))}
+            </span>
+          )}
         </span>
       </button>
-      {естьЭффекты && (
-        <button
-          type="button"
-          className={`picker-expand${effectsOpen ? ' on' : ''}`}
-          onClick={() => setEffectsOpen((v) => !v)}
-          title={effectsOpen ? 'Скрыть эффекты' : 'Показать эффекты'}
-          aria-expanded={effectsOpen}
-        >
-          <span className="picker-expand-label">{effectsOpen ? 'Скрыть' : 'Эффекты'}</span>
-          <span className={`picker-chevron${effectsOpen ? ' up' : ''}`} aria-hidden="true">
-            <IconChevron size={10} />
-          </span>
-        </button>
-      )}
     </div>
-    {effectsOpen && естьЭффекты && (
-      <div className="picker-effects">
-        {естьВыборЭффектов ? (
-          <>
-            <EffectChoices item={it} sa={sa} rare={rare} onSa={setSa} onRare={setRare} />
-            {!multi && (
-              <div className="picker-effects-actions">
-                <button className="btn primary" onClick={выбрать}>
-                  Выбрать
-                </button>
-              </div>
-            )}
-          </>
-        ) : (
-          <EffectDetails item={it} />
-        )}
-      </div>
-    )}
-    </>
-  )
-}
-
-/**
- * Выбор свойств оружия: один SA-эффект из списка и галочка редкого эффекта.
- *
- * Вынесено отдельным компонентом, чтобы разметку можно было проверить без
- * раскрытия строки: у строки выбор появляется только после клика, а проверка
- * собирает статический HTML.
- */
-export function EffectChoices({
-  item,
-  sa,
-  rare,
-  onSa,
-  onRare,
-  group,
-}: {
-  item: CatalogItem
-  sa: string | null
-  rare: boolean
-  onSa: (name: string | null) => void
-  onRare: (on: boolean) => void
-  /**
-   * Различает радиогруппы одинаковых вещей в одной форме.
-   *
-   * В цели один и тот же предмет может стоять дважды — две пары перчаток.
-   * Без метки у обеих строк было бы одно имя группы, и браузер считал бы их
-   * одним выбором, хотя это два разных требования.
-   */
-  group?: string
-}) {
-  const имяГруппы = `sa-${item.id}${group ? `-${group}` : ''}`
-  const эффекты = item.saEffects ?? []
-  const редкие = item.rareEffects?.length
-    ? item.rareEffects
-    : item.rareEffect
-      ? [item.rareEffect]
-      : []
-  if (
-    эффекты.length === 0 &&
-    редкие.length === 0 &&
-    !item.saCommon &&
-    (item.enchantBonuses?.length ?? 0) === 0 &&
-    !item.epicBonus
-  ) {
-    return null
-  }
-
-  return (
-    <>
-      {эффекты.length > 0 && (
-        <div className="picker-choice-group" role="radiogroup" aria-label="SA эффект">
-          <div className="picker-choice-head">SA-эффект — можно выбрать один</div>
-          <label className="picker-choice">
-            <input
-              type="radio"
-              name={имяГруппы}
-              checked={sa === null}
-              onChange={() => onSa(null)}
-            />
-            <span className="picker-effect-name">Без SA</span>
-            <span className="picker-effect-desc">Эффект не выбран</span>
-          </label>
-          {эффекты.map((э, i) => {
-            const имя = э.name ?? ''
-            return (
-              <label className="picker-choice" key={i}>
-                <input
-                  type="radio"
-                  name={имяГруппы}
-                  checked={sa === имя}
-                  onChange={() => onSa(имя || null)}
-                />
-                <span className="picker-effect-name">{имя || 'SA'}</span>
-                <span className="picker-effect-desc">{э.description}</span>
-              </label>
-            )
-          })}
-        </div>
-      )}
-      {редкие.length > 0 && (
-        <label className="picker-choice rare">
-          <input
-            type="checkbox"
-            checked={rare}
-            onChange={(e) => onRare(e.target.checked)}
-          />
-          <span className="picker-effect-name">Редкий эффект</span>
-          <span className="picker-effect-desc">
-            {редкие.map((э, i) => (
-              <span className="picker-effect-line" key={i}>
-                {э.name ? `${э.name}: ` : ''}
-                {э.description}
-              </span>
-            ))}
-          </span>
-        </label>
-      )}
-      <EffectDetails item={item} hideRare />
-    </>
-  )
-}
-
-/**
- * Справочные эффекты предмета: общий SA-бонус, бонус заточки, эпический
- * бонус и редкие варианты. Показываются и в режиме выбора, и просто при
- * раскрытии строки — поэтому вынесены отдельно от радиокнопок.
- */
-export function EffectDetails({
-  item,
-  hideRare,
-}: {
-  item: CatalogItem
-  hideRare?: boolean
-}) {
-  const редкие = item.rareEffects?.length
-    ? item.rareEffects
-    : item.rareEffect
-      ? [item.rareEffect]
-      : []
-
-  return (
-    <>
-      {item.saCommon && (
-        <div className="picker-effect common">
-          <span className="picker-effect-name">Общее для всех SA</span>
-          {item.saCommon.description && (
-            <span className="picker-effect-desc">{item.saCommon.description}</span>
-          )}
-        </div>
-      )}
-      {item.epicBonus && (
-        <div className="picker-effect epic">
-          <span className="picker-effect-name">Эпический бонус</span>
-          {item.epicBonus.description && (
-            <span className="picker-effect-desc">{item.epicBonus.description}</span>
-          )}
-        </div>
-      )}
-      {item.enchantBonuses?.map((б, i) => (
-        <div className="picker-effect enchant" key={i}>
-          <span className="picker-effect-name">С заточки +{б.mod}</span>
-          <span className="picker-effect-desc">{б.description}</span>
-        </div>
-      ))}
-      {!hideRare &&
-        редкие.map((э, i) => (
-          <div className="picker-effect rare" key={i}>
-            <span className="picker-effect-name">{э.name || 'Rare'}</span>
-            {э.description && <span className="picker-effect-desc">{э.description}</span>}
-          </div>
-        ))}
-      {item.url && (
-        <a
-          className="picker-source"
-          href={item.url}
-          target="_blank"
-          rel="noreferrer"
-          onClick={(e) => e.stopPropagation()}
-        >
-          Источник на masterwork.wiki ↗
-        </a>
-      )}
-    </>
   )
 }
 

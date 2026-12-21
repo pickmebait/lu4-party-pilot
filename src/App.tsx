@@ -21,6 +21,7 @@ import { openSession } from './lib/api'
 import { migrateGear, signOut, updateSession, useDb, useSession } from './lib/store'
 import type { Db } from './types'
 import { applyPalette, loadPalette } from './lib/palette'
+import { useBackdropDismiss } from './lib/modal'
 import { plural } from './lib/util'
 import { isoToday, primeHours, primeOf } from './lib/schedule'
 
@@ -215,6 +216,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(прочитатьВкладку)
   const [менюРазделов, setМенюРазделов] = useState(false)
   const естьСессия = Boolean(session)
+  const sheetBackdrop = useBackdropDismiss(() => setМенюРазделов(false))
 
   /*
    * Переключение вкладки начинается сверху.
@@ -269,8 +271,8 @@ export default function App() {
    * Миграция снаряжения, которой нужен справочник.
    *
    * Запускается только мастер: токен персонажа не имеет права сохранять
-   * чужие ветки, а миграция правит сразу всех. Ждём загрузки items.json —
-   * до неё не отличить двуручное оружие от обычного.
+   * чужие ветки, а миграция правит сразу всех. Ждём загрузки справочника из
+   * market.json — до неё не отличить двуручное оружие от обычного.
    *
    * db в зависимостях намеренно: после загрузки серверной базы её надо
    * прогнать ещё раз, а повторный вызов на уже исправленной базе ничего
@@ -406,14 +408,13 @@ export default function App() {
       </header>
 
       {менюРазделов && (
-        <div className="tabs-sheet-backdrop" onClick={() => setМенюРазделов(false)}>
+        <div className="tabs-sheet-backdrop" {...sheetBackdrop}>
           <div
             className="tabs-sheet"
             id="tabs-sheet"
             role="dialog"
             aria-modal="true"
             aria-label="Все разделы"
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="tabs-sheet-head">
               <b>Все разделы</b>
@@ -470,7 +471,7 @@ export default function App() {
         {tab === 'wishes' && <GoalsView catalog={catalog} />}
       </main>
 
-      {/* Заставка после 10–15 с простоя: случайная сцена поверх всего окна. */}
+      {/* Заставка после 120 с простоя: случайная сцена поверх всего окна. */}
       <Screensaver />
     </div>
   )

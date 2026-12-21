@@ -17,6 +17,7 @@ import {
   type Goal,
 } from '@/lib/goals'
 import { formatAgo } from '@/lib/util'
+import { findVariant } from './ItemPicker'
 import { ItemIcon } from './ItemIcon'
 
 /** Приоритет — не строчка текста, а цвет левой полосы карточки. */
@@ -103,7 +104,9 @@ export function GoalCard({
       </div>
 
       <ul className="goal-items">
-        {цель.items.map((предмет, номер) => (
+        {цель.items.map((предмет, номер) => {
+          const вариант = findVariant(catalog, предмет.itemId, предмет)
+          return (
           <li key={`${предмет.itemId}-${номер}`} className={предмет.готово ? 'got' : ''}>
             <label className="goal-check" title={моя ? (предмет.готово ? 'Вернуть в работу' : 'Отметить добытым') : 'Закрывает цель только её создатель или мастер'}>
               <input
@@ -113,7 +116,12 @@ export function GoalCard({
                 onChange={() => отметитьПредмет(цель.id, номер, !предмет.готово)}
               />
             </label>
-            <ItemIcon item={catalog.byId(предмет.itemId)} name={catalog.nameOf(предмет.itemId)} size={22} />
+            <ItemIcon
+              item={catalog.byId(предмет.itemId)}
+              icon={вариант?.icon}
+              name={catalog.nameOf(предмет.itemId)}
+              size={22}
+            />
             <span className="goal-item-name">{catalog.nameOf(предмет.itemId)}</span>
             {/*
               Эффекты — такие же метки, как в снаряжении персонажа: SA
@@ -145,7 +153,8 @@ export function GoalCard({
               </span>
             </span>
           </li>
-        ))}
+          )
+        })}
       </ul>
 
       <div className="goal-meta">

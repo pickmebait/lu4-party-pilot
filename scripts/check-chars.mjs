@@ -59,6 +59,12 @@ import { TALENT_NAME_MAX, TALENT_PRESETS } from '@/types.ts'
 import { migrateTwoHanded, twoHandedIds } from '@/lib/migrations.ts'
 import { levelForInput, levelToSave, LEVEL_MIN, LEVEL_MAX } from '@/lib/classes.ts'
 import { привестиНик, написаноБезПробелов, НИК_МАКС } from '@/lib/nick.ts'
+import {
+  autolootLeft,
+  autolootUntil,
+  autolootUrgency,
+  isAutolootForever,
+} from '@/lib/autoloot.ts'
 
 let пройдено = 0
 const ошибки: string[] = []
@@ -896,6 +902,40 @@ const норма = getDb().chars[0].talents
   'дробный уровень усечён, отрицательный отброшен',
   норма[3],
   { name: 'Четвёртый', talents: { [String(мастA.id)]: 1 } },
+)
+
+/* ------------------------------------------------------------- автолут */
+
+равно('автолут: остаток считается от покупки', autolootLeft({ from: '2026-10-01', days: 30 }, '2026-10-11'), 20)
+равно('автолут: последний день — один', autolootLeft({ from: '2026-10-01', days: 30 }, '2026-10-30'), 1)
+равно('автолут: после срока — ноль', autolootLeft({ from: '2026-10-01', days: 30 }, '2026-10-31'), 0)
+равно('автолут: просрочка не обрезается', autolootLeft({ from: '2026-10-01', days: 3 }, '2026-10-10'), -6)
+равно('автолут: пустой — null', autolootLeft(undefined, '2026-10-11'), null)
+равно('автолут: дата без срока — null', autolootLeft({ from: 'мусор', days: 30 }, '2026-10-11'), null)
+равно('автолут: дата окончания', autolootUntil({ from: '2026-10-01', days: 30 }, '2026-10-11'), '2026-10-31')
+равно('автолут: порог срочности — три дня', [autolootUrgency(3), autolootUrgency(4)], ['low', 'ok'])
+правда('автолут: вечный не истекает', isAutolootForever({ from: '2026-01-01', days: 0 }) && autolootLeft({ from: '2026-01-01', days: 0 }, '2030-01-01') === Infinity)
+равно('автолут: у вечного нет даты окончания', autolootUntil({ from: '2026-01-01', days: 0 }, '2026-10-11'), '')
+
+const базаАвтолута = emptyDb()
+базаАвтолута.chars = [
+  { ...emptyChar(), id: 'a1', name: 'Срок', autoloot: { from: '2026-10-01', days: 30 } },
+  { ...emptyChar(), id: 'a2', name: 'Вечный', autoloot: { from: '2026-10-01', days: 0 } },
+  { ...emptyChar(), id: 'a3', name: 'Половина', autoloot: { from: '2026-10-01', days: null } },
+  { ...emptyChar(), id: 'a4', name: 'Мусор', autoloot: { from: 'когда-то', days: 30 } },
+  { ...emptyChar(), id: 'a5', name: 'Без поля' },
+]
+replaceDb(базаАвтолута)
+равно(
+  'автолут сохраняется при загрузке, половинные и битые записи отброшены',
+  getDb().chars.map((c) => c.autoloot ?? null),
+  [
+    { from: '2026-10-01', days: 30 },
+    { from: '2026-10-01', days: 0 },
+    null,
+    null,
+    null,
+  ],
 )
 
 /* -------------------------------------------------------------- уровень */

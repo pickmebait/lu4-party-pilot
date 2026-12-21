@@ -1,12 +1,14 @@
 // Verifies the loot database and the character catalog it reuses.
 //
 // The main invariant is that all 1734 item ids from monster drop/spoil are
-// present exactly once, every main icon is a local PNG, and public/items.json
-// still contains the same 769 equipment items used by the character section.
+// present exactly once, every main icon is a local PNG, and the character
+// catalog built from public/market.json still contains the same 769
+// equipment items used by the character section.
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { loadMarketCatalog } from './lib/load-catalog.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const ITEMS = join(ROOT, 'data/masterwork/items')
@@ -14,7 +16,6 @@ const LIST = join(ITEMS, 'list.json')
 const PARSED = join(ITEMS, 'parsed.json')
 const RAW = join(ITEMS, 'raw')
 const MONSTERS = join(ROOT, 'data/masterwork/monsters/parsed.json')
-const CATALOG = join(ROOT, 'public/items.json')
 const LOOT = join(ROOT, 'public/items-loot.json')
 const ALLOW_PARTIAL = process.env.ITEMS_ALLOW_PARTIAL === '1'
 
@@ -36,9 +37,9 @@ const readJson = (file, label) => {
 const list = readJson(LIST, 'список предметов')
 const parsed = readJson(PARSED, 'parsed items')
 const monsters = readJson(MONSTERS, 'parsed monsters')
-const catalog = readJson(CATALOG, 'каталог персонажей')
+const catalog = loadMarketCatalog()
 const loot = readJson(LOOT, 'публичная база предметов')
-if (!list || !parsed || !monsters || !catalog || !loot) {
+if (!list || !parsed || !monsters || !loot) {
   for (const error of errors) console.error(`  - ${error}`)
   process.exit(1)
 }
@@ -46,7 +47,7 @@ if (!list || !parsed || !monsters || !catalog || !loot) {
 if (!Array.isArray(list) || !list.length) fail('список предметов пуст')
 if (!Array.isArray(parsed)) fail('parsed items — не массив')
 if (!Array.isArray(monsters)) fail('parsed monsters — не массив')
-if (!Array.isArray(catalog.items)) fail('items.json: нет массива items')
+if (!Array.isArray(catalog.items)) fail('market.json: каталог без массива items')
 if (!Array.isArray(loot.items)) fail('items-loot.json: нет массива items')
 
 const listById = new Map(list.map((item) => [Number(item.id), item]))
@@ -231,9 +232,9 @@ if (inCatalog !== expectedInCatalog) fail(`inCatalog ${inCatalog}, ожидал�
 if (loot.loot?.inCatalog !== inCatalog) fail('loot.inCatalog не совпадает')
 if (loot.loot?.newItems !== loot.items.length - inCatalog) fail('loot.newItems не совпадает')
 
-// Каталог персонажей не должен измениться: 769 предметов, 65 комплектов,
-// все иконки локальные. Это и есть гарантия, что раздел «Персонажи» остался
-// на прежней логике и прежних данных.
+// Каталог персонажей из рынка не должен терять прежние данные: 769
+// предметов, 65 комплектов, все иконки локальные. Это и есть гарантия, что
+// раздел «Персонажи» остался на прежней логике и прежних данных.
 if (catalog.items.length !== 769) fail(`каталог персонажей: ${catalog.items.length} предметов вместо 769`)
 if (!Array.isArray(catalog.sets) || catalog.sets.length !== 65) {
   fail(`каталог персонажей: ${catalog.sets?.length ?? 'нет'} комплектов вместо 65`)

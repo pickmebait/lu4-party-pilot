@@ -6,10 +6,10 @@
  *
  * Запуск: node scripts/report-armor.mjs [сколькоПоказать]
  */
-import { readFileSync } from 'node:fs'
+import { loadMarketCatalog } from './lib/load-catalog.mjs'
 
 const показать = Number(process.argv[2] || 15)
-const каталог = JSON.parse(readFileSync('public/items.json', 'utf8'))
+const каталог = loadMarketCatalog()
 const брони = каталог.items.filter((п) => ['head', 'chest', 'legs', 'gloves', 'feet'].includes(п.slot))
 
 const ИМЯ_СЛОТА = {

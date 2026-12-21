@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { TATTOO_SLOTS } from '@/types'
 import { removeTattoo, setTattoo, type Branch } from '@/lib/store'
 import { TATTOO_BY_ID, TATTOO_DYES, TATTOO_STATS } from '@/lib/tattoos'
@@ -136,6 +137,8 @@ export function TattooPicker({
 }) {
   const [поиск, setПоиск] = useState('')
   const [стат, setСтат] = useState<string | null>(null)
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
   const rows = useMemo(() => {
     const q = поиск.trim().toLowerCase()
     return TATTOO_DYES.filter((dye) => {
@@ -147,14 +150,8 @@ export function TattooPicker({
 
   return (
     <Portal>
-      <div className="modal-backdrop" onClick={onClose}>
-        <div
-          className="modal tattoo-modal"
-          onClick={(event) => event.stopPropagation()}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') onClose()
-          }}
-        >
+      <div className="modal-backdrop" {...backdrop}>
+        <div className="modal tattoo-modal">
           <h3>Татуировка · слот {слот + 1}</h3>
           <p className="hint">
             Краска даёт прибавку к одному стату и штраф к другому. Подпись показывает оба

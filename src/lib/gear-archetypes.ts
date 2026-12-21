@@ -201,11 +201,34 @@ export const ARCHETYPES: Record<string, Archetype> = {
  * значения), не угадываем её по названию, а смотрим на надетые вещи:
  * оружие задаёт тип урона, верх — тип брони.
  */
+/**
+ * Тип брони записи рынка: явный `armorType`, а если его нет — единственный
+ * тип комплекта. У старых вещей без разметки тип неизвестен.
+ */
+export function armorKindOf(armor: {
+  armorType?: string | null
+  setTypes?: readonly string[] | null
+} | null | undefined): ArmorKind | undefined {
+  const visible = armor?.armorType
+  if (visible === 'heavy' || visible === 'light' || visible === 'magic') return visible
+  const types = armor?.setTypes
+  if (types?.length === 1) {
+    const only = types[0]
+    if (only === 'heavy' || only === 'light' || only === 'magic') return only
+  }
+  return undefined
+}
+
 export function archetypeFor(
   cls: string,
   equipped: {
-    weapon?: { atkPhys?: number; atkMag?: number; twoHanded?: boolean; dual?: boolean } | null
-    armor?: { armorType?: ArmorKind; setType?: ArmorKind } | null
+    weapon?: {
+      atkPhys?: number | null
+      atkMag?: number | null
+      twoHanded?: boolean | null
+      dual?: boolean | null
+    } | null
+    armor?: { armorType?: string | null; setTypes?: readonly string[] | null } | null
   } = {},
 ): Archetype {
   const known = ARCHETYPES[cls?.trim()]
@@ -213,7 +236,7 @@ export function archetypeFor(
 
   const weapon = equipped.weapon
   const magic = Boolean(weapon && (weapon.atkMag ?? 0) > (weapon.atkPhys ?? 0) * 1.1)
-  const armor = equipped.armor?.armorType ?? equipped.armor?.setType ?? (magic ? 'magic' : 'light')
+  const armor = armorKindOf(equipped.armor) ?? (magic ? 'magic' : 'light')
 
   return {
     damage: magic ? 'magic' : 'physical',
@@ -226,7 +249,11 @@ export function archetypeFor(
 /** Подходит ли класс оружия архетипу: 1 — штатное, 0.3 — своё, но не штатное. */
 export function weaponFit(
   archetype: Archetype,
-  weapon: { weaponClass?: string; atkPhys?: number; atkMag?: number },
+  weapon: {
+    weaponClass?: string | null
+    atkPhys?: number | null
+    atkMag?: number | null
+  },
 ): number {
   const weaponClass = weapon.weaponClass
   if (archetype.anyWeapon) return 1
@@ -263,8 +290,11 @@ const ARMOR_FIT: Record<ArmorKind, Record<ArmorKind, number>> = {
   magic: { heavy: 0.5, light: 0.7, magic: 1 },
 }
 
-export function armorFit(archetype: Archetype, armor: { armorType?: ArmorKind; setType?: ArmorKind }): number {
-  const kind = armor.armorType ?? armor.setType
+export function armorFit(
+  archetype: Archetype,
+  armor: { armorType?: string | null; setTypes?: readonly string[] | null },
+): number {
+  const kind = armorKindOf(armor)
   // Шлемы и часть старых вещей не размечены по типу брони: их носят все
   // варианты комплекта, поэтому считаем нейтральными, а не «чужими».
   if (!kind) return 1
@@ -283,7 +313,10 @@ export function armorFit(archetype: Archetype, armor: { armorType?: ArmorKind; s
 export type ShieldPolicy = 'required' | 'optional-rare' | 'none'
 
 export function shieldPolicyFor(
-  weapon: { weaponClass?: string; dual?: boolean; twoHanded?: boolean } | null | undefined,
+  weapon:
+    | { weaponClass?: string | null; dual?: boolean | null; twoHanded?: boolean | null }
+    | null
+    | undefined,
 ): ShieldPolicy {
   if (!weapon || weapon.dual || weapon.twoHanded) return 'none'
   return weapon.weaponClass && DAGGER_CLASSES.has(weapon.weaponClass)

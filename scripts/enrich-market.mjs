@@ -15,7 +15,7 @@
 // script is idempotent: existing market items are updated in place, missing
 // Soul Crystal variants are added once.
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -23,6 +23,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const MARKET_PATH = join(ROOT, 'public/market.json')
 const ITEMS_PATH = join(ROOT, 'public/items.json')
 const PARSED_PATH = join(ROOT, 'data/masterwork/items/parsed.json')
+const PARSED_DIR = join(ROOT, 'data/masterwork/items/parsed')
 const ARMOR_PATH = join(ROOT, 'data/masterwork/posts/armor.json')
 const JEWELRY_PATH = join(ROOT, 'data/masterwork/posts/jewelry.json')
 const WEAPONS_PATH = join(ROOT, 'data/masterwork/posts/weapons.json')
@@ -68,6 +69,61 @@ const SLOT_LABEL = {
 }
 
 // ------------------------------------------------------------------ оружие
+
+/**
+ * Классы оружия из market.json → подписи типов из справочника персонажей.
+ * Пишем прямо в market.json, чтобы разделы не восстанавливали тип по классу
+ * каждый по-своему.
+ */
+const WEAPON_TYPE = {
+  Посохи: 'Магические посохи',
+  Другое: 'Другое',
+  'Двуручные посохи': 'Двуручные посохи',
+  Мечи: 'Мечи',
+  Топоры: 'Топоры',
+  Кинжалы: 'Кинжалы',
+  Луки: 'Луки',
+  'Двуручные мечи': 'Двуручные мечи',
+  Кастеты: 'Кастеты',
+  Копья: 'Копья',
+  'Парные мечи': 'Парные мечи',
+  'Магические кинжалы': 'Магические кинжалы',
+  'Парные кинжалы': 'Парные кинжалы',
+  'Магические мечи': 'Магические мечи',
+  'Парные топоры': 'Парные топоры',
+  'Двуручные топоры': 'Двуручные топоры',
+}
+
+/** Классы, которые занимают обе руки. Парные дополнительно получают dual. */
+const TWO_HANDED = new Set([
+  'Двуручные посохи',
+  'Луки',
+  'Двуручные мечи',
+  'Кастеты',
+  'Копья',
+  'Парные мечи',
+  'Парные кинжалы',
+  'Парные топоры',
+  'Двуручные топоры',
+])
+const DUAL = new Set(['Парные мечи', 'Парные кинжалы', 'Парные топоры'])
+
+function applyWeaponType(item) {
+  const weaponClass = item.weaponClass
+  if (!weaponClass) return
+  const weaponType = WEAPON_TYPE[weaponClass]
+  if (weaponType) item.weaponType = weaponType
+  if (TWO_HANDED.has(weaponClass)) item.twoHanded = true
+  if (DUAL.has(weaponClass)) item.dual = true
+  if (/^Парн/.test(String(weaponClass))) {
+    item.twoHanded = true
+    item.dual = true
+  }
+}
+
+function isPairedWeapon(item) {
+  return /^Парн/.test(String(item?.weaponClass ?? ''))
+}
 
 /** Rare weapon effects from the wiki post: "Keshanberk - Destruction ... P. Atk. +5%." */
 function readRareWeaponEffects() {
@@ -154,6 +210,8 @@ function copyWeaponData(item) {
     item.enchantBonuses = base.enchantBonuses
   }
 
+  applyWeaponType(item)
+
   if (item.kind === 'rare') {
     const post = rareWeaponEffects.get(clean(item.name))
     const fallback = (source?.rareEffects ?? base?.rareEffects ?? [])[0]
@@ -187,6 +245,45 @@ function copyArmorData(item) {
     // Подписи вида "Тело (двойное)" в карточках сетов.
     if (item.armorItemType === 'full' || item.fullbody) item.fullbody = true
   }
+}
+
+/**
+ * Эффекты олимпиадных аксессуаров.
+ *
+ * У них нет редкой версии: бонус «Только для Олимпиады» относится к самой
+ * вещи. В старом справочнике он лежал в rareEffect/rareEffects, и без
+ * переноса карточка на рынке оставалась без описания эффекта.
+ */
+const OLYMPIAD_ACCESSORY_IDS = [6834, 6835, 6837, 6838, 6839, 6841]
+
+function copyOlympiadAccessoryEffects() {
+  const same = (a, b) =>
+    clean(a?.name) === clean(b?.name) &&
+    clean(a?.description) === clean(b?.description)
+  let updated = 0
+  for (const id of OLYMPIAD_ACCESSORY_IDS) {
+    const item = marketById.get(id)
+    const source = catalogById.get(id)
+    if (!item || !source) continue
+    let changed = false
+    if (source.rareEffect && !same(item.rareEffect, source.rareEffect)) {
+      item.rareEffect = { ...source.rareEffect }
+      changed = true
+    }
+    if (Array.isArray(source.rareEffects) && source.rareEffects.length) {
+      const list = source.rareEffects.map((effect) => ({ ...effect }))
+      const current = item.rareEffects ?? []
+      const differs =
+        current.length !== list.length ||
+        list.some((effect, index) => !same(current[index], effect))
+      if (differs) {
+        item.rareEffects = list
+        changed = true
+      }
+    }
+    if (changed) updated += 1
+  }
+  return updated
 }
 
 // ------------------------------------------------------------- бижутерия
@@ -239,8 +336,12 @@ function restructure(item) {
       const grade = String(item.name).match(/([DCBAS])-Grade/i)?.[1]?.toUpperCase()
       item.sub = grade ? `${grade}-Grade` : item.sub ?? null
     } else if (group === 'Алхимия') {
-      const tier = String(item.name).match(/Tier\s+([A-Z])/i)?.[1]?.toUpperCase()
-      item.sub = tier ? `Tier ${tier}` : item.sub ?? null
+      if (/Reagent Cache/i.test(String(item.name))) {
+        item.sub = 'Сундуки'
+      } else {
+        const tier = String(item.name).match(/Tier\s+([A-Z])/i)?.[1]?.toUpperCase()
+        item.sub = tier ? `Tier ${tier}` : item.sub ?? null
+      }
     }
   }
 
@@ -986,7 +1087,9 @@ function recalcSets() {
       if (source.setEnchant?.length) set.setEnchant = source.setEnchant
     }
 
-    const rows = market.items.filter((item) => setMatchesItem(set, item))
+    const rows = market.items.filter(
+      (item) => !item.hidden && setMatchesItem(set, item),
+    )
     const basePieces = rows.filter((item) => kindBucket(item) === 'base').map((item) => item.id)
     const rareCount = rows.filter((item) => kindBucket(item) === 'rare').length
     const recipeCount = rows.filter((item) => kindBucket(item) === 'recipe').length
@@ -1151,6 +1254,7 @@ function ensureSoulCrystalVariants() {
         enchantBonuses: parent.enchantBonuses ?? null,
         rareEffect: parent.rareEffect ?? null,
       }
+      applyWeaponType(data)
 
       const existing = marketById.get(id)
       if (existing) {
@@ -1171,12 +1275,287 @@ function ensureSoulCrystalVariants() {
   return { added, updated }
 }
 
+// ------------------------------------------------- парное оружие и +4
+
+const PLUS4_ID_OFFSET = 1_000_000
+
+const individualCardCache = new Map()
+function individualCard(id) {
+  const key = Number(id)
+  if (individualCardCache.has(key)) return individualCardCache.get(key)
+  const path = join(PARSED_DIR, `${key}.json`)
+  let card = null
+  if (existsSync(path)) {
+    try {
+      card = JSON.parse(readFileSync(path, 'utf8'))
+    } catch {
+      card = null
+    }
+  }
+  individualCardCache.set(key, card)
+  return card
+}
+
+function statNumber(value) {
+  const match = String(value ?? '').match(/-?\d+(?:[.,]\d+)?/)
+  return match ? Number(match[0].replace(',', '.')) : null
+}
+
+/** Физ. и маг. атака на +4 из таблицы заточки карточки предмета. */
+function weaponPlus4Stats(card) {
+  const headers = card?.enchant?.headers ?? []
+  const rows = card?.enchant?.rows ?? []
+  const row = rows.find((cells) => String(cells?.[0] ?? '').trim() === '+4')
+  if (!row) return null
+  const physIdx = headers.findIndex((header) => /Физ\.\s*Атк/i.test(String(header)))
+  const magIdx = headers.findIndex((header) => /Маг\.\s*Атк/i.test(String(header)))
+  const atkPhys = physIdx >= 0 ? statNumber(row[physIdx]) : null
+  const atkMag = magIdx >= 0 ? statNumber(row[magIdx]) : null
+  return atkPhys != null || atkMag != null ? { atkPhys, atkMag } : null
+}
+
+/** «Предметное» — предметное умение с карточки, а не редкий эффект. */
+function withoutItemSkill(effects) {
+  return (effects ?? []).filter((effect) => clean(effect?.name) !== 'Предметное')
+}
+
+/**
+ * Чистит rareEffects оружия от «Предметное» и дописывает Earth базе
+ * Yaksa Mace*Yaksa Mace (в weapons.json у неё только «Предметное», а
+ * редкий вариант — Yaksa Mace*Yaksa Mace - Earth).
+ */
+function cleanWeaponRareEffects() {
+  let changed = 0
+  for (const item of market.items) {
+    if (item.top !== 'equipment' || item.group !== 'Оружие') continue
+    if (Array.isArray(item.rareEffects)) {
+      const filtered = withoutItemSkill(item.rareEffects)
+      if (filtered.length !== item.rareEffects.length) {
+        item.rareEffects = filtered
+        changed += 1
+      }
+    }
+    if (clean(item.rareEffect?.name) === 'Предметное') {
+      item.rareEffect = item.rareEffects?.[0] ?? null
+      changed += 1
+    }
+  }
+
+  const yaksa = marketById.get(34903)
+  if (yaksa && isPairedWeapon(yaksa)) {
+    const list = Array.isArray(yaksa.rareEffects) ? yaksa.rareEffects.slice() : []
+    if (!list.some((effect) => clean(effect?.name) === 'Earth')) {
+      list.push({ name: 'Earth', description: 'Max HP +10%.' })
+      yaksa.rareEffects = list
+      changed += 1
+    }
+  }
+  return changed
+}
+
+/**
+ * Редкие варианты парного оружия: 16 карточек из individual parsed.
+ * В агрегате parsed.json их нет, а в рынке у них дочерних записей не было.
+ * Добавляем только те, у которых база уже есть в рынке.
+ */
+function ensurePairedRareVariants() {
+  const pairedBases = market.items.filter(
+    (item) =>
+      item.top === 'equipment' &&
+      item.group === 'Оружие' &&
+      item.kind === 'base' &&
+      isPairedWeapon(item),
+  )
+  const baseByName = new Map(pairedBases.map((base) => [base.name, base]))
+  const candidates = []
+
+  for (const file of readdirSync(PARSED_DIR)) {
+    if (!/^\d+\.json$/.test(file)) continue
+    const id = Number(file.slice(0, -5))
+    if (parsedById.has(id)) continue
+    const card = individualCard(id)
+    if (!card) continue
+    const match = clean(card.name).match(/^(.*\S)\s+-\s+([A-Za-z][A-Za-z ']+)$/)
+    if (!match) continue
+    const base = baseByName.get(clean(match[1]))
+    if (!base) continue
+    const effectName = clean(match[2])
+    const baseEffect = withoutItemSkill(base.rareEffects).find(
+      (effect) => clean(effect.name) === effectName,
+    )
+    const post = rareWeaponEffects.get(clean(card.name))
+    if (!baseEffect && !post) continue
+    candidates.push({ id, card, base, effectName, baseEffect, post })
+  }
+
+  candidates.sort((a, b) => a.id - b.id)
+  let added = 0
+  let updated = 0
+  for (const { id, card, base, effectName, baseEffect, post } of candidates) {
+    const description = clean(baseEffect?.description || post?.effect || '')
+    const effect = { name: effectName, description }
+    const attack = weaponAttackFromCard(card)
+    const data = {
+      id,
+      name: clean(card.name),
+      grade: card.grade || base.grade || null,
+      icon: localIcon(card.icon) || localIcon(card.panelIcon) || base.icon,
+      url: card.url ?? null,
+      top: 'equipment',
+      group: 'Оружие',
+      sub: card.grade || base.sub || null,
+      set: null,
+      type: 'Weapon',
+      kind: 'rare',
+      isRare: true,
+      isEpic: false,
+      target: base.name,
+      targetId: base.id,
+      weaponClass: base.weaponClass ?? null,
+      slot: base.slot ?? 'r_hand',
+      setTypes: [],
+      typeText: `Оружие / ${base.weaponClass ?? 'Оружие'} / ${base.slot ?? 'r_hand'}`,
+      amount: null,
+      source: 'rare',
+      catalog: false,
+      note: null,
+      atkPhys: attack?.atkPhys ?? base.atkPhys ?? null,
+      atkMag: attack?.atkMag ?? base.atkMag ?? null,
+      saEffects: [],
+      rareEffect: effect,
+      rareEffects: [effect],
+      enchantBonuses: base.enchantBonuses?.length
+        ? base.enchantBonuses.map((bonus) => ({ ...bonus }))
+        : [],
+    }
+    applyWeaponType(data)
+
+    const existing = marketById.get(id)
+    if (existing) {
+      Object.assign(existing, data)
+      updated += 1
+    } else {
+      market.items.push(data)
+      marketById.set(id, data)
+      added += 1
+    }
+  }
+  return { added, updated, found: candidates.length }
+}
+
+/**
+ * Синтетические +4-варианты парного оружия для отслеживания цен:
+ * по одному на каждую обычную базу и на каждого редкого ребёнка.
+ * ID лежат вне диапазона реальных предметов (1_000_000 + id родителя).
+ */
+function ensurePairedPlus4Variants() {
+  const parents = market.items.filter(
+    (item) =>
+      item.top === 'equipment' &&
+      item.group === 'Оружие' &&
+      isPairedWeapon(item) &&
+      (item.kind === 'base' ||
+        (item.kind === 'rare' &&
+          item.targetId != null &&
+          Boolean(marketById.get(Number(item.targetId))) &&
+          isPairedWeapon(marketById.get(Number(item.targetId))))),
+  )
+  let added = 0
+  let updated = 0
+
+  for (const parent of parents) {
+    const id = PLUS4_ID_OFFSET + Number(parent.id)
+    const stats = weaponPlus4Stats(individualCard(parent.id))
+    const isRare = parent.kind === 'rare'
+    const data = {
+      id,
+      name: `${parent.name} +4`,
+      grade: parent.grade ?? null,
+      icon: parent.icon ?? '',
+      url: parent.url ?? null,
+      top: 'equipment',
+      group: 'Оружие',
+      sub: parent.sub ?? null,
+      set: null,
+      type: 'Weapon',
+      kind: 'plus4',
+      isRare,
+      isEpic: false,
+      target: parent.name,
+      targetId: parent.id,
+      weaponClass: parent.weaponClass ?? null,
+      slot: parent.slot ?? 'r_hand',
+      setTypes: [],
+      typeText: parent.typeText ?? 'Оружие',
+      amount: null,
+      source: 'plus4',
+      catalog: false,
+      note: 'Заточка +4',
+      atkPhys: stats?.atkPhys ?? parent.atkPhys ?? null,
+      atkMag: stats?.atkMag ?? parent.atkMag ?? null,
+      saEffects: [],
+      enchantBonuses: parent.enchantBonuses?.length
+        ? parent.enchantBonuses.map((bonus) => ({ ...bonus }))
+        : [],
+    }
+    if (isRare) {
+      data.rareEffect = parent.rareEffect ?? null
+      data.rareEffects = parent.rareEffects?.length
+        ? parent.rareEffects.map((effect) => ({ ...effect }))
+        : parent.rareEffect
+          ? [{ ...parent.rareEffect }]
+          : []
+    }
+    applyWeaponType(data)
+
+    const existing = marketById.get(id)
+    if (existing) {
+      Object.assign(existing, data)
+      updated += 1
+    } else {
+      market.items.push(data)
+      marketById.set(id, data)
+      added += 1
+    }
+  }
+  return { added, updated, total: parents.length }
+}
+
 // ------------------------------------------------------------------- main
+
+// Relic of the Saints (310) на вики — оружие NG, а не чертёж.
+function fixRelicOfTheSaints() {
+  const item = marketById.get(310)
+  if (!item) return false
+  Object.assign(item, {
+    top: 'equipment',
+    group: 'Оружие',
+    sub: 'NG',
+    set: null,
+    type: 'Weapon',
+    kind: 'base',
+    isRare: false,
+    isEpic: false,
+    target: null,
+    targetId: null,
+    weaponClass: 'Другое',
+    slot: 'r_hand',
+    setTypes: [],
+    typeText: 'Оружие / Другое / r_hand',
+    atkPhys: 19,
+    atkMag: 22,
+    catalog: true,
+    note: null,
+  })
+  applyWeaponType(item)
+  return true
+}
 
 for (const item of market.items) {
   restructure(item)
 }
 
+const relicFixed = fixRelicOfTheSaints()
 const recipesAdded = ensureRecipeItems()
 const sealed = ensureSealedItems()
 const unidentified = ensureUnidentifiedItems()
@@ -1186,6 +1565,11 @@ for (const item of market.items) {
   else if (item.group === 'Броня') copyArmorData(item)
   else if (item.group === 'Бижутерия') copyJewelryData(item)
 }
+
+const cleanedEffects = cleanWeaponRareEffects()
+const olympiadEffects = copyOlympiadAccessoryEffects()
+const pairedRare = ensurePairedRareVariants()
+const pairedPlus4 = ensurePairedPlus4Variants()
 
 const recipesLinked = linkRecipeItems()
 const weaponPartsAdded = ensureWeaponParts()
@@ -1214,7 +1598,7 @@ const MASTER_COIN = {
   url: 'https://masterwork.wiki/lu4-gamma/item/4037-master-coin',
   top: 'donate',
   group: 'Донат',
-  sub: null,
+  sub: 'Валюта',
   set: null,
   type: 'Other',
   kind: 'currency',
@@ -1246,30 +1630,345 @@ function addMasterCoin() {
 
 addMasterCoin()
 
+/**
+ * Ручные предметы рынка, которых нет в каталоге и дроп-базе.
+ *
+ * Данные сверены с карточками вики Masterwork (Lu4: Gamma) 21.12.2026:
+ *  - рунные коробки — донат, подкатегория «Руны»;
+ *  - сундуки реагентов — алхимия, подкатегория «Сундуки»;
+ *  - Proof of Loyalty — расходники, группа «Другое».
+ */
+const WIKI_SCRAPED_AT = '2026-12-21T12:00:00.000Z'
+
+const DONATE_RUNE_BOXES = [
+  {
+    id: 39904,
+    name: 'Box with Rune of EXP & SP +15% for 60 minutes',
+    icon: 'icons-mw/box_with_rune_exp_15.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39904-box-with-rune-of-exp-sp-15-for-60-minutes',
+    note: 'При открытии даёт личную руну на 60 минут: EXP +15%, SP +15%. Срок руны идёт и вне игры.',
+  },
+  {
+    id: 39905,
+    name: 'Box with Rune of EXP & SP +15% for 5 hours',
+    icon: 'icons-mw/box_with_rune_exp_15.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39905-box-with-rune-of-exp-sp-15-for-5-hours',
+    note: 'При открытии даёт личную руну на 5 часов: EXP +15%, SP +15%. Срок руны идёт и вне игры.',
+  },
+  {
+    id: 39906,
+    name: 'Box with Rune of EXP & SP +25% for 60 minutes',
+    icon: 'icons-mw/box_with_rune_exp_25.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39906-box-with-rune-of-exp-sp-25-for-60-minutes',
+    note: 'При открытии даёт личную руну на 60 минут: EXP +25%, SP +25%. Срок руны идёт и вне игры.',
+  },
+  {
+    id: 39907,
+    name: 'Box with Rune of EXP & SP +25% for 5 hours',
+    icon: 'icons-mw/box_with_rune_exp_25.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39907-box-with-rune-of-exp-sp-25-for-5-hours',
+    note: 'При открытии даёт личную руну на 5 часов: EXP +25%, SP +25%. Срок руны идёт и вне игры.',
+  },
+]
+
+const ALCHEMY_CACHES = [
+  {
+    id: 39455,
+    name: 'Ashen Reagent Cache Tier D',
+    icon: 'icons-mw/unrefined_reagent_box_d.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39455-ashen-reagent-cache',
+    note: 'Запечатанный сундук с реагентами Tier D: Cinder Dust (24%), Mire Resin (24%), Pale Ichor (24%), Bitter Salt (14%), Red Caustic (14%).',
+  },
+  {
+    id: 39456,
+    name: 'Argent Reagent Cache Tier C',
+    icon: 'icons-mw/unrefined_reagent_box_c.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39456-argent-reagent-cache',
+    note: 'Запечатанный сундук с реагентами Tier C: Argent Dust (24%), Verdigris Resin (24%), Glass Ichor (24%), Mercurial Salt (14%), Pale Vitriol (14%).',
+  },
+  {
+    id: 39457,
+    name: 'Lunar Reagent Cache Tier B',
+    icon: 'icons-mw/unrefined_reagent_box_b.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39457-lunar-reagent-cache',
+    note: 'Запечатанный сундук с реагентами Tier B: Moonstone Sliver (24%), Night Resin (24%), Umbral Bile (24%), Quicksilver Bead (14%), Sulfur Bloom (14%).',
+  },
+  {
+    id: 39458,
+    name: 'Gilded Reagent Cache Tier A',
+    icon: 'icons-mw/unrefined_reagent_box_a.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39458-gilded-reagent-cache',
+    note: 'Запечатанный сундук с реагентами Tier A: Gilt Flake (24%), Auric Cinder (24%), Dusk Resin (24%), Gilding Salt (14%), Black Mercury (14%).',
+  },
+  {
+    id: 39459,
+    name: 'Aetheric Reagent Cache Tier M',
+    icon: 'icons-mw/unrefined_reagent_box_m.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/39459-aetheric-reagent-cache',
+    note: 'Запечатанный сундук с реагентами Tier M: Aether Ash (24%), Ghostlight Filament (24%), Veil Resin (24%), Void Salt (14%), Aether Mercury (14%).',
+  },
+]
+
+const PROOF_OF_LOYALTY = {
+  id: 9910,
+  name: 'Proof of Loyalty',
+  grade: 'NG',
+  icon: 'icons-mw/etc_broken_crystal_red_i00.png',
+  url: 'https://masterwork.wiki/lu4-gamma/item/9910-proof-of-loyalty',
+  top: 'consumable',
+  group: 'Другое',
+  sub: null,
+  set: null,
+  type: null,
+  kind: 'material',
+  isRare: false,
+  isEpic: false,
+  target: null,
+  targetId: null,
+  weaponClass: null,
+  slot: null,
+  setTypes: [],
+  typeText: 'Другое',
+  amount: null,
+  source: { page: 'https://masterwork.wiki/lu4-gamma/item/9910-proof-of-loyalty', scrapedAt: WIKI_SCRAPED_AT },
+  catalog: false,
+  note: 'Нужен для повышения уровня клана и изучения клановых умений.',
+}
+
+function upsertMarketItem(data) {
+  const id = Number(data.id)
+  const existing = marketById.get(id)
+  if (existing) {
+    Object.assign(existing, data)
+    return false
+  }
+  const item = { ...data }
+  market.items.push(item)
+  marketById.set(id, item)
+  return true
+}
+
+function ensureManualMarketItems() {
+  let added = 0
+  for (const box of DONATE_RUNE_BOXES) {
+    const isNew = upsertMarketItem({
+      id: box.id,
+      name: box.name,
+      grade: 'NG',
+      icon: box.icon,
+      url: box.url,
+      top: 'donate',
+      group: 'Донат',
+      sub: 'Руны',
+      set: null,
+      type: 'Other',
+      kind: 'box',
+      isRare: false,
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: null,
+      setTypes: [],
+      typeText: 'Донат',
+      amount: null,
+      source: 'donate',
+      catalog: false,
+      note: box.note,
+    })
+    if (isNew) added += 1
+  }
+  for (const cache of ALCHEMY_CACHES) {
+    const isNew = upsertMarketItem({
+      id: cache.id,
+      name: cache.name,
+      grade: 'NG',
+      icon: cache.icon,
+      url: cache.url,
+      top: 'alchemy',
+      group: 'Алхимия',
+      sub: 'Сундуки',
+      set: null,
+      type: null,
+      kind: 'container',
+      isRare: false,
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: null,
+      setTypes: [],
+      typeText: 'Алхимия',
+      amount: null,
+      source: { page: cache.url, scrapedAt: WIKI_SCRAPED_AT },
+      catalog: false,
+      note: cache.note,
+    })
+    if (isNew) added += 1
+  }
+  if (upsertMarketItem(PROOF_OF_LOYALTY)) added += 1
+  return added
+}
+
+const manualMarketAdded = ensureManualMarketItems()
+
+/**
+ * Эпические скиллбуки — книги умений, которые падают с эпических боссов.
+ * В каталоге их не было, поэтому добавляем вручную и держим отдельной
+ * группой «Эпические» первой в разделе «Умения».
+ */
+const EPIC_SKILLBOOKS = [
+  {
+    id: 10552,
+    name: "Spellbook: Fighter's Will",
+    icon: 'icons-mw/br_spell_books_sword_i00.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/10552-spellbook-fighters-will',
+  },
+  {
+    id: 10553,
+    name: "Spellbook: Archer's Will",
+    icon: 'icons-mw/archer_will_book.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/10553-spellbook-archers-will',
+  },
+  {
+    id: 14219,
+    name: "Spellbook: Magician's Will",
+    icon: 'icons-mw/br_spell_books_magic_i00.png',
+    url: 'https://masterwork.wiki/lu4-gamma/item/14219-spellbook-magicians-will',
+  },
+]
+
+function ensureEpicSkillbooks() {
+  let added = 0
+  for (const book of EPIC_SKILLBOOKS) {
+    const data = {
+      id: book.id,
+      name: book.name,
+      grade: 'NG',
+      icon: book.icon,
+      url: book.url,
+      top: 'skills',
+      group: 'Эпические',
+      sub: null,
+      set: null,
+      type: null,
+      kind: 'spellbook',
+      isRare: false,
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: null,
+      setTypes: [],
+      typeText: 'Эпические',
+      amount: null,
+      source: {
+        page: book.url,
+        scrapedAt: '2026-12-21T12:00:00.000Z',
+      },
+      catalog: false,
+      note: null,
+    }
+    const existing = marketById.get(book.id)
+    if (existing) {
+      Object.assign(existing, data)
+    } else {
+      market.items.push(data)
+      marketById.set(book.id, data)
+      added += 1
+    }
+  }
+  return added
+}
+
+const epicSkillbooksAdded = ensureEpicSkillbooks()
+
 const soulStats = ensureSoulCrystalVariants()
 const craftTypes = inferCraftSetTypes()
+
+/**
+ * Скрывает из витрины то, чего сейчас нет в игре или что не продаётся:
+ *  - рецепты A Grade 100% (данные остаются в market.json на будущее);
+ *  - Unidentified-предметы (в игре они не продаются, а карточки-контейнеры
+ *    остаются в базе, чтобы не собирать их заново).
+ */
+function markHiddenRecipes() {
+  let marked = 0
+  let unidentified = 0
+  const hiddenIds = new Set()
+  for (const item of market.items) {
+    const hideRecipe =
+      item.top === 'craft' &&
+      item.group === 'Рецепты' &&
+      String(item.grade ?? '').toUpperCase() === 'A' &&
+      /\(100%\)\s*$/i.test(String(item.name ?? ''))
+    const hideUnidentified =
+      item.source === 'unidentified' || /^Unidentified\s+/i.test(String(item.name ?? ''))
+    if (hideRecipe) {
+      item.hidden = true
+      item.hiddenReason = 'Рецепт A Grade 100% отсутствует в игре'
+      hiddenIds.add(Number(item.id))
+      marked += 1
+    } else if (hideUnidentified) {
+      item.hidden = true
+      item.hiddenReason = 'Unidentified-предметы не продаются на рынке'
+      unidentified += 1
+    } else if ('hidden' in item || 'hiddenReason' in item) {
+      delete item.hidden
+      delete item.hiddenReason
+    }
+  }
+  // Встроенные рецепты вещей, которые ссылаются на скрытый рецепт-предмет,
+  // тоже помечаем: в игре такого рецепта нет, а данные остаются в market.json.
+  for (const item of market.items) {
+    if (item.hidden) continue
+    for (const recipe of [item.recipe, ...(item.recipeVariants ?? [])]) {
+      if (!recipe) continue
+      const sourceId =
+        recipe.source?.id != null ? Number(recipe.source.id) : null
+      if (sourceId != null && hiddenIds.has(sourceId)) recipe.hidden = true
+      else if ('hidden' in recipe) delete recipe.hidden
+    }
+  }
+  return { marked, unidentified }
+}
+
+const hiddenState = markHiddenRecipes()
+const hiddenRecipes = hiddenState.marked
+const hiddenUnidentified = hiddenState.unidentified
 
 recalcSets()
 
 // ------------------------------------------------------------------ счётчики
 
+const visibleItems = market.items.filter((item) => !item.hidden)
 const groupCounts = {}
 const topCounts = {}
-for (const item of market.items) {
+for (const item of visibleItems) {
   const groupKey = `${item.top}/${item.group}`
   groupCounts[groupKey] = (groupCounts[groupKey] || 0) + 1
   topCounts[item.top] = (topCounts[item.top] || 0) + 1
 }
 
 const sourceStats = {}
-for (const item of market.items) {
-  sourceStats[item.source] = (sourceStats[item.source] || 0) + 1
+for (const item of visibleItems) {
+  // У части записей source — объект {page, scrapedAt} со страницы вики.
+  const key =
+    typeof item.source === 'string'
+      ? item.source
+      : item.source && typeof item.source === 'object' && item.source.page
+        ? 'wiki'
+        : item.source && typeof item.source === 'object'
+          ? 'other'
+          : 'unknown'
+  sourceStats[key] = (sourceStats[key] || 0) + 1
 }
 
 market.groupCounts = groupCounts
 market.counts = {
   total: market.items.length + (market.excluded?.length ?? 0),
-  displayed: market.items.length,
+  displayed: visibleItems.length,
+  hidden: market.items.length - visibleItems.length,
   excluded: market.excluded?.length ?? 0,
   fallback: market.fallback?.length ?? 0,
   equipment: topCounts.equipment || 0,
@@ -1280,12 +1979,12 @@ market.counts = {
   skills: topCounts.skills || 0,
   craft: topCounts.craft || 0,
   donate: topCounts.donate || 0,
-  rare: market.items.filter((item) => item.kind === 'rare').length,
-  recipes: market.items.filter(
+  rare: visibleItems.filter((item) => item.kind === 'rare').length,
+  recipes: visibleItems.filter(
     (item) => item.kind === 'recipe' || item.kind === 'recipe-other',
   ).length,
-  parts: market.items.filter((item) => item.kind === 'part').length,
-  materials: market.items.filter((item) => item.kind === 'material').length,
+  parts: visibleItems.filter((item) => item.kind === 'part').length,
+  materials: visibleItems.filter((item) => item.kind === 'material').length,
   sets: market.sets.length,
   sourceStats,
 }
@@ -1296,7 +1995,10 @@ market.sets.sort((a, b) => String(a.id).localeCompare(String(b.id)))
 
 writeFileSync(MARKET_PATH, `${JSON.stringify(market, null, 2)}\n`, 'utf8')
 
-console.log('Предметов в рынке:', market.items.length)
+console.log('Скрыто рецептов A Grade 100%:', hiddenRecipes)
+console.log('Скрыто Unidentified-предметов:', hiddenUnidentified)
+console.log('Ручных предметов рынка добавлено:', manualMarketAdded)
+console.log('Предметов в рынке:', market.items.length, '· видимых:', visibleItems.length)
 console.log('  Ресурсы:', topCounts.resources || 0)
 console.log('  Заточки:', topCounts.enchant || 0)
 console.log('  Алхимия:', topCounts.alchemy || 0)
@@ -1305,11 +2007,31 @@ console.log('  Экипировка:', topCounts.equipment || 0)
 console.log('  Расходники:', topCounts.consumable || 0)
 console.log('  Умения:', topCounts.skills || 0)
 console.log('  Донат:', topCounts.donate || 0)
+console.log('Эпических скиллбуков добавлено:', epicSkillbooksAdded)
 console.log('SA-вариантов добавлено:', soulStats.added, 'обновлено:', soulStats.updated)
 console.log('Тип брони восстановлен у кусков и рецептов:', craftTypes)
 console.log('Запечатанных вещей добавлено:', sealed.added, 'обновлено:', sealed.updated)
 console.log('Unidentified добавлено:', unidentified)
 console.log('Редких бонусов оружия из поста:', rareWeaponEffects.size)
+console.log('Relic of the Saints исправлен:', relicFixed)
+console.log('«Предметное» убрано из rareEffects (изменений):', cleanedEffects)
+console.log('Эффектов олимпиадных аксессуаров перенесено (предметов):', olympiadEffects)
+console.log(
+  'Редких вариантов парного оружия найдено:',
+  pairedRare.found,
+  'добавлено:',
+  pairedRare.added,
+  'обновлено:',
+  pairedRare.updated,
+)
+console.log(
+  '+4-вариантов парного оружия:',
+  pairedPlus4.total,
+  'добавлено:',
+  pairedPlus4.added,
+  'обновлено:',
+  pairedPlus4.updated,
+)
 console.log('Рецептов добавлено:', recipesAdded, 'связано с предметами:', recipesLinked)
 console.log('Кусков оружия добавлено:', weaponPartsAdded)
 console.log(

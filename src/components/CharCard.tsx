@@ -14,8 +14,8 @@ import { CharDialogs } from './CharDialogs'
 import { ContactsBlock } from './ContactsBlock'
 import { GearStack } from './GearStack'
 import { SubBar } from './SubBar'
+import { AutolootChip } from './AutolootChip'
 import { PaChip } from './PaChip'
-import { IconCheck } from './Icons'
 
 /**
  * Карточка персонажа: шапка, переключатель веток и снаряжение.
@@ -37,8 +37,8 @@ export function CharCard({
   catalog: CatalogApi
   onPick: (target: Branch, slot: SlotKey, index: number) => void
 }) {
-  // Ветка, слоты, права и счётчик занятых слотов выводит общий хук: то же
-  // самое нужно строке, и выводить это дважды значило бы однажды разойтись.
+  // Ветка, слоты и права выводятся общим хуком: то же самое нужно строке,
+  // и выводить это дважды значило бы однажды разойтись.
   const {
     сабы,
     саб,
@@ -54,7 +54,6 @@ export function CharCard({
     level,
     правый,
     свой,
-    счётчик,
   } = useПерсонаж(char)
   const действия = useДействияПерсонажа(char, саб, setВыбранный)
 
@@ -63,10 +62,6 @@ export function CharCard({
   // которую человек сейчас смотрит.
   const scores = useGearScores(char, catalog)
   const score = scores ? (саб ? (scores.subs[саб.id] ?? null) : scores.main) : null
-
-  const filled = счётчик.занято
-  const total = счётчик.всего
-
 
   const контактов = Object.keys(char.contacts ?? {}).length
 
@@ -154,14 +149,9 @@ export function CharCard({
             </div>
 
             {/*
-              Профессия и уровень — одной плашкой через пробел, слоты
-              записаны коротко «4/12», премиум — «ПА 12 дн.». Так даже у
-              самой длинной профессии с сабом все плашки помещаются в
-              строку: раньше последняя выходила за край карточки на 31 px.
-
-              Премиум стоит здесь же, после счётчика слотов. Он занимал место
-              рядом с кнопками и толкал их вправо, хотя это свойство аккаунта,
-              а не действие: там, где прочие сведения о персонаже.
+              Профессия и уровень — одной плашкой через пробел, премиум —
+              «ПА 12 дн.», автолут — «АЛ 30 дн.». Плашки метаданных занимают
+              свою строку на всю ширину карточки.
 
               Длиннее всех профессия — пусть ужимается первой, числа
               остаются читаемыми целиком.
@@ -180,17 +170,8 @@ export function CharCard({
                   GS {score.total}
                 </span>
               )}
-              {filled === total ? (
-                <span className="chip slots full" title={`Все ${total} слотов заняты`}>
-                  <IconCheck />
-                  {filled}/{total}
-                </span>
-              ) : (
-                <span className="chip slots" title={`${filled} из ${total} слотов занято`}>
-                  {filled}/{total}
-                </span>
-              )}
               <PaChip pa={char.pa} compact />
+              <AutolootChip autoloot={char.autoloot} compact />
             </div>
 
             <ContactsBlock char={char} onEdit={правый ? действия.открытьКонтакты : undefined} />

@@ -2,8 +2,8 @@
  * Аудит полноты справочника.
  *
  * Собирает все поля, которые приложение читает из предметов, и сверяет их с
- * тем, что реально лежит в public/items.json. Показывает, чего не хватает и
- * у скольких предметов.
+ * тем, что реально отдаёт справочник, собранный из public/market.json.
+ * Показывает, чего не хватает и у скольких предметов.
  *
  * Поля берутся из исходников, а не из выдуманного списка: если код начнёт
  * читать новое поле, аудит это заметит.
@@ -11,8 +11,9 @@
  * Запуск: node scripts/audit-fields.mjs
  */
 import { readFileSync, readdirSync } from 'node:fs'
+import { loadMarketCatalog } from './lib/load-catalog.mjs'
 
-const каталог = JSON.parse(readFileSync('public/items.json', 'utf8'))
+const каталог = loadMarketCatalog()
 const предметы = каталог.items
 
 /** Читает все обращения к полям предметов в исходниках приложения. */
@@ -41,8 +42,10 @@ for (const п of предметы) for (const к of Object.keys(п)) естьВ�
 const читаетсяПриложением = поляИзИсходников()
 
 /** Поля, которые есть в типе, но приложение их не читает. */
-const источник = readFileSync('src/types.ts', 'utf8')
-const блокТипа = источник.slice(источник.indexOf('export interface CatalogItem'))
+const источник = readFileSync('src/lib/market.ts', 'utf8')
+const начало = источник.indexOf('export interface MarketItem')
+const конец = источник.indexOf('\n}', начало)
+const блокТипа = начало >= 0 && конец > начало ? источник.slice(начало, конец) : ''
 const вТипе = [...блокТипа.matchAll(/^\s{2}([a-zA-Z_][a-zA-Z0-9_]*)\??:/gm)].map((m) => m[1])
 
 console.log('Справочник:', предметы.length, 'предметов')
@@ -78,5 +81,5 @@ if (пустые.length) {
 
 const неИспользуются = вТипе.filter((п) => !читаетсяПриложением.includes(п))
 console.log('')
-console.log(`В типе CatalogItem объявлено полей: ${вТипе.length}, приложение читает ${читаетсяПриложением.length}`)
+console.log(`В типе MarketItem объявлено полей: ${вТипе.length}, приложение читает ${читаетсяПриложением.length}`)
 console.log('Объявлены, но не читаются:', неИспользуются.join(', ') || '—')

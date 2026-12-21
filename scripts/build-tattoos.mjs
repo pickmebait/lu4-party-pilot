@@ -1,8 +1,9 @@
 // Builds the small dye catalogue used by the character tattoo block.
 //
 // Full dye cards live in the market (180 items, many shared icons). The
-// character section does not load market.json, so it gets only what the three
-// tattoo slots need: id, name, icon and a short label like "+3 DEX -3 CON".
+// character tattoo block does not need the full market cards, so the build
+// picks only what the three tattoo slots need: id, name, icon and a short
+// label like "+3 DEX -3 CON".
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'

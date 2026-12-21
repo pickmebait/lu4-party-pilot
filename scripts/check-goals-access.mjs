@@ -164,11 +164,12 @@ console.log('\nПрава в разделе целей')
 )
 
 шаг(
-  /from '\.\/ItemPicker'/.test(форма) || /from '\.\/ItemPicker\.tsx'/.test(форма)
-    ? /EffectChoices/.test(форма) && /hasEffectChoices/.test(форма)
-    : false,
+  /from '\.\/ItemPicker'/.test(форма) &&
+    /findVariant\(catalog, часть\.itemId, часть\)/.test(форма) &&
+    /if \(row\.sa\) choice\.sa = row\.sa/.test(пикер) &&
+    /if \(row\.rare\) choice\.rare = true/.test(пикер),
   'в форме цели можно выбрать SA и редкий эффект',
-  'без этого цель умеет требовать только предмет и заточку',
+  'без строк-вариантов рынка цель умеет требовать только предмет и заточку',
 )
 
 шаг(
@@ -178,17 +179,20 @@ console.log('\nПрава в разделе целей')
 )
 
 шаг(
-  /const изменитьЭффект = \(id: number, правка: ItemEffectChoice\)/.test(пикер) &&
-    /onEffect=/.test(пикер) &&
-    /onEffect\?\.\(\{ sa: имя \?\? undefined, rare \}\)/.test(пикер),
-  'в списке можно поменять эффект у выбранной вещи',
-  'иначе SA выбирается только при надевании, а цель — нет',
+  /export function choiceKey\s*\(\s*choice/.test(пикер) &&
+    /choiceKey\(row\)/.test(пикер) &&
+    /выбранныеКлючи\.has\(key\)/.test(пикер) &&
+    /choiceKey\(часть\) === ключ/.test(цели),
+  'выбранный вариант цели узнаётся по itemId, SA и редкому флагу',
+  'иначе у одной вещи теряются разные SA или отметка редкого варианта',
 )
 
 шаг(
-  /\.goal-item-effects \.picker-choice \{[\s\S]*?display: grid/.test(стили),
+  /\.picker-variant-effects \{[\s\S]*?display: flex/.test(стили) &&
+    /\.picker-variant-effect \{[\s\S]*?flex-wrap: wrap/.test(стили) &&
+    !/\.goal-item-effects/.test(стили),
   'выбор эффектов в форме не ломает сетку общей формы',
-  'общее правило .form label делает label блоком, и имя слипается с описанием',
+  'старые блоки раскрытия и радио убраны, эффекты идут компактной строкой',
 )
 
 /* ------------------------------------------- слияние: правда на конфликте */

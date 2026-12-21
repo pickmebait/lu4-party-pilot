@@ -6,7 +6,7 @@
  * у которого не осталось кнопки, или вторая половина парного предмета,
  * у которой почему-то снова появились свои кнопки заточки.
  *
- * Компоненты вызываются с настоящими данными из public/items.json, разметка
+ * Компоненты вызываются с настоящими данными из public/market.json, разметка
  * проверяется по кускам. Клики не нажимаются — проверяем, что кнопки есть,
  * подписаны и стоят не там, где им быть нельзя.
  *
@@ -17,22 +17,39 @@ import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const путьКаталога = new URL('../public/items.json', import.meta.url).pathname.replace(/^[/\\]([A-Za-z]:)/, '$1')
+const путьРынка = new URL('../public/market.json', import.meta.url).pathname.replace(/^[/\\]([A-Za-z]:)/, '$1')
 
 const ТЕСТ = `
 import { renderToStaticMarkup } from 'react-dom/server'
-import { readFileSync } from 'node:fs'
-import { ItemPicker, EffectChoices } from '@/components/ItemPicker.tsx'
+import { existsSync, readFileSync } from 'node:fs'
+import { ItemPicker, choiceKey } from '@/components/ItemPicker.tsx'
 import { GearStack } from '@/components/GearStack.tsx'
 import { equip } from '@/lib/slots.ts'
 import { SLOTS } from '@/types.ts'
-import { предметы } from './данные.mjs'
+import { skillKindLabel } from '@/lib/market-text.ts'
+import { GROUP_ORDER, SUB_ORDERS } from '@/lib/market.ts'
+import { предметы, варианты, рынок } from './данные.mjs'
 
 const каталог = {
-  loading: false, catalog: { items: предметы }, error: null, count: предметы.length,
+  loading: false, catalog: { items: предметы, variants: варианты }, error: null, count: предметы.length,
   source: 'проверка', byId: (id) => предметы.find((i) => i.id === id) ?? null,
   nameOf: (id) => предметы.find((i) => i.id === id)?.name ?? ('Предмет #' + id),
-  search: () => [], countMatching: () => 0, all: () => предметы, knownIds: new Set(),
+  search: () => [], countMatching: () => 0, all: () => предметы, variants: () => варианты, knownIds: new Set(),
+}
+
+/** Тот же справочник, но с одной вещью (или группой): пикер больше не принимает accepts. */
+const каталогДля = (фильтр) => {
+  const вещи = предметы.filter(фильтр)
+  const строки = варианты.filter((r) => фильтр(r.base))
+  return {
+    ...каталог,
+    count: вещи.length,
+    catalog: { ...каталог.catalog, items: вещи, variants: строки },
+    byId: (id) => вещи.find((i) => i.id === id) ?? null,
+    nameOf: (id) => вещи.find((i) => i.id === id)?.name ?? ('Предмет #' + id),
+    all: () => вещи,
+    variants: () => строки,
+  }
 }
 
 let пройдено = 0
@@ -48,6 +65,10 @@ const нет = (подпись, разметка, кусок) => {
 const равно = (подпись, получили, ждём) => {
   пройдено++
   if (получили !== ждём) ошибки.push(подпись + '\\n      получили: ' + получили + '\\n      ждём:     ' + ждём)
+}
+const правда = (подпись, условие, подробности = '') => {
+  пройдено++
+  if (!условие) ошибки.push(подпись + (подробности ? ' — ' + подробности : ''))
 }
 
 const пусто = (n) => Array.from({ length: n }, () => null)
@@ -67,15 +88,33 @@ const призрак = (разметка) => {
 
 const ветка = { charId: 'c1', subId: 's1' }
 
-/* --- Пикер оружия: фильтр по типу и разворот эффектов. --- */
+/* --- Пикер оружия: строки-варианты рынка с эффектами и иконками. --- */
+
+/** Экранирование текста так, как его выводит React в атрибутах и тексте. */
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
 
 const сSA = предметы.find((i) => i.slot === 'r_hand' && i.saEffects?.length)
+const saРяд = варианты.find((r) => r.itemId === сSA.id && r.kind === 'sa' && r.saEffect?.description)
 const пикерОружия = renderToStaticMarkup(
-  <ItemPicker catalog={каталог} slot={SLOTS.rhand} accepts={(i) => i.id === сSA.id} onPick={() => {}} onClose={() => {}} />,
+  <ItemPicker catalog={каталогДля((i) => i.id === сSA.id)} slot={SLOTS.rhand} onPick={() => {}} onClose={() => {}} />,
 )
-есть('у оружия с SA есть разворот эффектов', пикерОружия, 'Эффекты')
+есть('у оружия с SA есть строка-вариант с эффектом', пикерОружия, 'class="picker-variant-effects"')
+есть('SA-вариант помечен бейджем SA', пикерОружия, 'class="mk-variant-mark mk-sa-mark"')
+есть('описание SA-эффекта видно в строке', пикерОружия, esc(saРяд.saEffect.description))
+есть('иконка SA-варианта взята с рынка', пикерОружия, 'src="/' + saРяд.icon + '"')
+есть('иконка базовой вещи тоже с рынка', пикерОружия, 'src="/' + сSA.icon + '"')
 есть('у оружия показан фильтр по типу', пикерОружия, 'Тип оружия')
 есть('название оружия в списке', пикерОружия, сSA.name)
+нет('в пикере нет раскрывающихся эффектов', пикерОружия, 'picker-expand')
+нет('в пикере нет details эффектов', пикерОружия, '<details')
+нет('в пикере нет radio выбора SA', пикерОружия, 'type="radio"')
+нет('в пикере нет checkbox выбора эффекта', пикерОружия, 'type="checkbox"')
 
 // Окно пикера: шапка, поиск, сворачиваемые фильтры и подвал с пагинацией.
 // Проверяем каркас, а не только тексты: если фильтры снова уедут в общий
@@ -89,55 +128,65 @@ const пикерОружия = renderToStaticMarkup(
 // Грейда S в базе нет: если он всплывёт в фильтре, это старая привычка.
 нет('грейда S в фильтре нет', пикерОружия, '>S<span class="chip-count"')
 
-/* --- SA и редкий эффект: выбор при надевании оружия. --- */
+/* --- Редкий вариант, объединённые шлемы и справочные эффекты. --- */
 
-const двуручныйSA = предметы.find((i) => i.slot === 'r_hand' && i.twoHanded && i.saEffects?.length)
-const сRare = предметы.find((i) => i.slot === 'r_hand' && i.rareEffect)
-const выборSA = renderToStaticMarkup(
-  <EffectChoices item={двуручныйSA} sa={null} rare={false} onSa={() => {}} onRare={() => {}} />,
+const редкийРяд = варианты.find(
+  (r) => r.kind === 'rare' && r.base.slot === 'r_hand' && r.rareEffects?.length,
 )
-есть('в выборе SA есть радиокнопки', выборSA, 'type="radio"')
-есть('можно остаться без SA', выборSA, 'Без SA')
-// Плюс пункт «Без SA»: выбрать можно ровно один эффект.
-равно('SA выбирается только один', (выборSA.match(/type="radio"/g) || []).length, двуручныйSA.saEffects.length + 1)
-есть('описание SA видно', выборSA, двуручныйSA.saEffects[1].description)
+const пикерРедкого = renderToStaticMarkup(
+  <ItemPicker catalog={каталогДля((i) => i.id === редкийРяд.itemId)} slot={SLOTS.rhand} onPick={() => {}} onClose={() => {}} />,
+)
+есть('редкий вариант помечен буквой R', пикерРедкого, 'class="mk-rare-mark"')
+есть('описание редкого эффекта видно', пикерРедкого, esc(редкийРяд.rareEffects[0].description))
+есть('иконка редкого варианта с рынка', пикерРедкого, 'src="/' + редкийРяд.icon + '"')
 
-const выборRare = renderToStaticMarkup(
-  <EffectChoices item={сRare} sa={null} rare={false} onSa={() => {}} onRare={() => {}} />,
+const слитныйРяд = варианты.find((r) => r.kind === 'rare' && (r.rareEffects?.length ?? 0) > 1)
+const пикерСлитных = renderToStaticMarkup(
+  <ItemPicker catalog={каталогДля((i) => i.id === слитныйРяд.itemId)} onPick={() => {}} onClose={() => {}} />,
 )
-есть('есть галочка редкого эффекта', выборRare, 'type="checkbox"')
-есть('редкий эффект подписан', выборRare, 'Редкий эффект')
-есть('описание редкого эффекта видно', выборRare, сRare.rareEffect.description)
-
-const сОбщим = предметы.find((i) => i.slot === 'r_hand' && i.saCommon)
-const выборОбщего = renderToStaticMarkup(
-  <EffectChoices item={сОбщим} sa={null} rare={false} onSa={() => {}} onRare={() => {}} />,
-)
-есть('общий бонус SA подписан отдельно', выборОбщего, 'Общее для всех SA')
-есть('описание общего бонуса видно', выборОбщего, сОбщим.saCommon.description)
-равно(
-  'общий бонус не стал четвёртым SA',
-  (выборОбщего.match(/type="radio"/g) || []).length,
-  сОбщим.saEffects.length + 1,
-)
-
-const сЗаточкой = предметы.find((i) => i.enchantBonuses?.length)
-const выборЗаточки = renderToStaticMarkup(
-  <EffectChoices item={сЗаточкой} sa={null} rare={false} onSa={() => {}} onRare={() => {}} />,
-)
-есть('бонус заточки виден в эффектах', выборЗаточки, 'С заточки +' + сЗаточкой.enchantBonuses[0].mod)
-есть('описание бонуса заточки видно', выборЗаточки, сЗаточкой.enchantBonuses[0].description)
-
-const сДвумяРедкими = предметы.find((i) => (i.rareEffects?.length ?? 0) > 1)
-const выборДвухРедких = renderToStaticMarkup(
-  <EffectChoices item={сДвумяРедкими} sa={null} rare={false} onSa={() => {}} onRare={() => {}} />,
-)
-for (const эффект of сДвумяРедкими.rareEffects) {
-  есть('видны все редкие варианты', выборДвухРедких, эффект.description)
+for (const эффект of слитныйРяд.rareEffects) {
+  есть('видны все редкие эффекты шлема', пикерСлитных, esc(эффект.description))
 }
+равно(
+  'метки типа брони у всех редких эффектов',
+  (пикерСлитных.match(/class="picker-armor-mark"/g) || []).length,
+  слитныйРяд.rareEffects.length,
+)
+
+const инфоРяд = варианты.find((r) => r.kind === 'base' && (r.infoEffects?.length ?? 0) > 0)
+const пикерИнфо = renderToStaticMarkup(
+  <ItemPicker catalog={каталогДля((i) => i.id === инфоРяд.itemId)} onPick={() => {}} onClose={() => {}} />,
+)
+есть('справочный эффект помечен «справка»', пикерИнфо, 'class="picker-info-mark">справка</span>')
+есть('описание справочного эффекта видно', пикерИнфо, esc(инфоРяд.infoEffects[0].description))
+
+const саРедкий = варианты.find((r) => r.kind === 'sa' && r.rare && r.saEffect)
+const пикерСАРедкий = renderToStaticMarkup(
+  <ItemPicker catalog={каталогДля((i) => i.id === саРедкий.itemId)} onPick={() => {}} onClose={() => {}} />,
+)
+есть(
+  'у SA на редком родителе оба бейджа в одной строке',
+  пикерСАРедкий,
+  'mk-sa-mark" title="Вариант с SA-эффектом">SA</span><span class="mk-rare-mark"',
+)
+
+// Казне и комплектам эффекты не нужны: им показываются только базовые строки.
+const пикерКазна = renderToStaticMarkup(
+  <ItemPicker catalog={каталогДля((i) => i.id === 70)} variants={false} onPick={() => {}} onClose={() => {}} />,
+)
+равно(
+  'без вариантов показывается одна базовая строка',
+  (пикерКазна.match(/class="picker-row-main"/g) || []).length,
+  1,
+)
+нет('без вариантов SA-строки не показываются', пикерКазна, 'mk-sa-mark')
+есть('казна просит пикер без вариантов', readFileSync('src/components/Warehouse.tsx', 'utf8'), 'variants={false}')
+есть('комплекты просят пикер без вариантов', readFileSync('src/components/SetsBlock.tsx', 'utf8'), 'variants={false}')
 
 // Выбор — часть надетой вещи: при надевании он попадает в ячейку,
 // а у двуручного предмета — и во вторую половину.
+const двуручныйSA = предметы.find((i) => i.slot === 'r_hand' && i.twoHanded && i.saEffects?.length)
+const сRare = предметы.find((i) => i.slot === 'r_hand' && i.rareEffects?.length)
 const слотыSA = пустыеСлоты()
 equip({ slots: слотыSA }, 'rhand', 0, двуручныйSA, { sa: 'Haste' })
 равно('SA записан в ячейку', слотыSA.rhand[0]?.sa, 'Haste')
@@ -151,7 +200,7 @@ equip({ slots: слотыRare }, 'rhand', 0, сRare, { rare: true })
 
 const серьга = предметы.find((i) => i.slot === 'l_ear')
 const пикерСерьги = renderToStaticMarkup(
-  <ItemPicker catalog={каталог} slot={SLOTS.ear} accepts={(i) => i.id === серьга.id} onPick={() => {}} onClose={() => {}} />,
+  <ItemPicker catalog={каталогДля((i) => i.id === серьга.id)} slot={SLOTS.ear} onPick={() => {}} onClose={() => {}} />,
 )
 есть('у бижутерии показан её тип', пикерСерьги, 'Тип бижутерии')
 // React экранирует апостроф в «Apprentice's Earring», поэтому ищем уже
@@ -180,8 +229,8 @@ const счётчик = (разметка, метка) => {
   return m ? Number(m[1]) : -1
 }
 
-const эпическоеКольцо = предметы.find((i) => i.epic && i.slot === 'l_ring')
-const всеКольца = предметы.filter((i) => i.slot === 'l_ring')
+const эпическоеКольцо = предметы.find((i) => i.isEpic && i.slot === 'l_ring')
+const всеКольца = варианты.filter((r) => r.base.slot === 'l_ring')
 const пикерКолец = renderToStaticMarkup(
   <ItemPicker catalog={каталог} slot={SLOTS.ring} onPick={() => {}} onClose={() => {}} />,
 )
@@ -191,16 +240,15 @@ const пикерКолец = renderToStaticMarkup(
 равно(
   'счётчик «Эпическая» считает только эпические кольца',
   счётчик(пикерКолец, 'Эпическая'),
-  всеКольца.filter((i) => i.epic).length,
+  всеКольца.filter((r) => r.base.isEpic).length,
 )
 // Эпические вещи стоят первыми, а не теряются на второй странице.
 есть('эпическое кольцо видно на первой странице', пикерКолец, эпическоеКольцо.name)
 // В строке видно, почему предмет попал под фильтр «Эпическая».
 const пикерЭпика = renderToStaticMarkup(
   <ItemPicker
-    catalog={каталог}
+    catalog={каталогДля((i) => i.isEpic === true && i.slot === 'l_ring')}
     slot={SLOTS.ring}
-    accepts={(i) => i.epic === true && i.slot === 'l_ring'}
     onPick={() => {}}
     onClose={() => {}}
   />,
@@ -226,45 +274,41 @@ const пикерЦели = renderToStaticMarkup(
 есть('в разделе есть бижутерия', пикерЦели, 'Бижутерия<span class="chip-count">')
 есть('у цели есть фильтр грейда', пикерЦели, '<div class="filter-label">Грейд</div>')
 равно(
-  'счётчик «все» равен всему справочнику',
+  'счётчик «все» равен числу строк-вариантов',
   счётчик(пикерЦели, 'все'),
-  предметы.length,
+  варианты.length,
 )
 равно(
-  'счётчик оружия совпадает со справочником',
+  'счётчик оружия считает строки-варианты оружия',
   счётчик(пикерЦели, 'Оружие'),
-  предметы.filter((i) => i.slot === 'r_hand' || i.slot === 'l_hand').length,
+  варианты.filter((r) => r.base.group === 'Оружие').length,
 )
 равно(
-  'счётчик брони совпадает со справочником',
+  'счётчик брони считает строки-варианты брони',
   счётчик(пикерЦели, 'Броня'),
-  предметы.filter((i) =>
-    ['head', 'chest', 'legs', 'gloves', 'feet'].includes(i.slot),
-  ).length,
+  варианты.filter((r) => r.base.group === 'Броня').length,
 )
 равно(
-  'счётчик бижутерии совпадает со справочником',
+  'счётчик бижутерии считает строки-варианты бижутерии',
   счётчик(пикерЦели, 'Бижутерия'),
-  предметы.filter((i) => ['neck', 'l_ear', 'l_ring'].includes(i.slot)).length,
+  варианты.filter((r) => r.base.group === 'Бижутерия').length,
 )
 равно(
-  'счётчик грейда считает по всему справочнику',
+  'счётчик грейда считает строки-варианты по грейду',
   счётчик(пикерЦели, 'D'),
-  предметы.filter((i) => i.gradeName === 'D').length,
+  варианты.filter((r) => r.base.grade === 'D').length,
 )
 
 // Выбранная вещь хранит эффекты: иначе цель «меч с Haste» неотличима
 // от «просто меча». В списке это видно сразу, без раскрытия строки.
-const цельСЭффектом = предметы.find(
-  (i) => i.slot === 'r_hand' && i.saEffects?.some((э) => э.name),
+const выбранныйРяд = варианты.find(
+  (r) => r.kind === 'sa' && r.rare && r.sa && r.saEffect,
 )
-const имяSA = цельСЭффектом.saEffects.find((э) => э.name).name
 const пикерВыбора = renderToStaticMarkup(
   <ItemPicker
-    catalog={каталог}
+    catalog={каталогДля((i) => i.id === выбранныйРяд.itemId)}
     filters={{ category: true, grade: true }}
-    accepts={(i) => i.id === цельСЭффектом.id}
-    multi={[{ itemId: цельСЭффектом.id, sa: имяSA, rare: true }]}
+    multi={[{ itemId: выбранныйРяд.itemId, sa: выбранныйРяд.sa, rare: true }]}
     onPick={() => {}}
     onPickMany={() => {}}
     onClose={() => {}}
@@ -272,9 +316,14 @@ const пикерВыбора = renderToStaticMarkup(
 )
 есть('выбранная вещь отмечена в списке', пикерВыбора, 'aria-pressed="true"')
 есть('счётчик выбора называет предел', пикерВыбора, 'Выбрано 1 из 15')
-есть('SA выбранной вещи виден в строке', пикерВыбора, 'class="cell-effect">' + имяSA + '</span>')
-есть('редкий эффект выбранной вещи виден', пикерВыбора, 'cell-effect rare')
+есть('SA выбранной вещи виден в строке', пикерВыбора, 'class="mk-variant-mark mk-sa-mark"')
+есть('редкий эффект выбранной вещи виден', пикерВыбора, 'class="mk-rare-mark"')
 есть('кнопка списка подписана', пикерВыбора, '>Добавить выбранное</button>')
+равно(
+  'ключ выбора различает SA и редкий флаг',
+  choiceKey({ itemId: 1, sa: 'Haste', rare: true }) !== choiceKey({ itemId: 1 }),
+  true,
+)
 
 /* --- Парное оружие: вторая половина без кнопок. --- */
 
@@ -355,6 +404,20 @@ const стекЭффект = renderToStaticMarkup(
 нет('вместо названия SA не стоит заглушка', стекЭффект, '>SA</span>')
 есть('редкий эффект виден в ячейке', стекЭффект, 'cell-effect rare')
 
+// Иконка ячейки снаряжения тоже вариантная: SA-вещь не должна показывать
+// базовую текстуру, если у её строки рынка своя.
+const saСИконкой = варианты.find((r) => r.kind === 'sa' && r.base.slot === 'r_hand' && r.icon && r.icon !== r.base.icon)
+const слотыИконкаВарианта = пустыеСлоты()
+слотыИконкаВарианта.rhand[0] = { itemId: saСИконкой.itemId, sa: saСИконкой.sa }
+const стекИконкаВарианта = renderToStaticMarkup(
+  <GearStack ветка={ветка} слоты={слотыИконкаВарианта} catalog={каталог} правый={true} onPick={() => {}} />,
+)
+есть('в ячейке снаряжения иконка SA-варианта с рынка', стекИконкаВарианта, 'src="/' + saСИконкой.icon + '"')
+нет('в ячейке с SA не остаётся базовая иконка', стекИконкаВарианта, 'src="/' + saСИконкой.base.icon + '"')
+const списокПерсонажей = readFileSync('src/components/CharRow.tsx', 'utf8')
+есть('в строке персонажа иконка берётся по варианту', списокПерсонажей, 'findVariant(catalog, entry.itemId, entry)')
+есть('в строке персонажа передаётся иконка варианта', списокПерсонажей, 'icon={вариант?.icon}')
+
 // Бонус, который открывается заточкой, виден прямо в ячейке.
 const сБонусомЗаточки = предметы.find((i) => i.dual && i.enchantBonuses?.length)
 const модБонуса = сБонусомЗаточки.enchantBonuses[0].mod
@@ -368,7 +431,7 @@ const стекБонус = renderToStaticMarkup(
 
 // У шлема бывает несколько вариантов комплекта: показываем число, а не
 // делаем вид, что комплект один.
-const сВариантами = предметы.find((i) => (i.sets?.length ?? 0) > 1)
+const сВариантами = предметы.find((i) => (i.setTypes?.length ?? 0) > 1)
 const слотыВариант = пустыеСлоты()
 слотыВариант.head[0] = { itemId: сВариантами.id }
 const стекВариант = renderToStaticMarkup(
@@ -543,12 +606,170 @@ if (вКомплекте) {
   есть('комплект сказан в подсказке предмета', стекКомплект, вКомплекте.set)
 }
 
+/* --- Карточка парного оружия на рынке: редкие версии и заточка +4. --- */
+
+const карточкаРынка = readFileSync('src/components/Market.tsx', 'utf8')
+есть(
+  'парное без редких версий: блок называется «Заточка +4»',
+  карточкаРынка,
+  "title: pairedNoRare ? 'Заточка +4' : 'Редкие версии'",
+)
+есть(
+  'парное без редких версий: в навигации «Заточка +4»',
+  карточкаРынка,
+  "nav: pairedNoRare ? 'Заточка +4' : 'Редкие'",
+)
+есть(
+  'парное: бонус +4 показан и в карточке +4-варианта',
+  карточкаРынка,
+  'const pairEnhancedShow = (): boolean => pairedEnchantBonuses.length > 0',
+)
+есть(
+  'парное: +4-вариант находит семью через редкого родителя',
+  карточкаРынка,
+  "if (parent.kind === 'rare' && parent.targetId != null)",
+)
+есть('парное: ссылки не дублируют саму карточку', карточкаРынка, 'row.id !== item.id')
+есть(
+  'парное: у +4-варианта бейдж типа, а не второй +4',
+  карточкаРынка,
+  "item.kind === 'base' || item.kind === 'plus4'",
+)
+есть(
+  'парное: редкий эффект +4-варианта берётся у базы',
+  карточкаРынка,
+  'if (!list.length && pairedRoot && pairedRoot.id !== item.id)',
+)
+
+/* --- Эпические скиллбуки в «Умениях». --- */
+
+равно('«Эпические» — первая подкатегория умений', GROUP_ORDER.skills?.[0], 'Эпические')
+равно(
+  'порядок подкатегорий умений',
+  (GROUP_ORDER.skills ?? []).join(','),
+  'Эпические,Баф слот,Книги,Амулеты,Чертежи',
+)
+const эпическиеКниги = рынок.items.filter((i) => i.top === 'skills' && i.group === 'Эпические')
+равно('в «Эпические» три скиллбука', эпическиеКниги.length, 3)
+равно(
+  'ID эпических скиллбуков',
+  эпическиеКниги.map((i) => i.id).sort((a, b) => a - b).join(','),
+  '10552,10553,14219',
+)
+равно('счётчик группы «Эпические»', рынок.groupCounts?.['skills/Эпические'], 3)
+for (const [id, name] of [
+  [10552, "Spellbook: Fighter's Will"],
+  [10553, "Spellbook: Archer's Will"],
+  [14219, "Spellbook: Magician's Will"],
+]) {
+  const item = рынок.items.find((i) => i.id === id)
+  правда(
+    'скиллбук ' + id + ' — эпическая книга умений',
+    Boolean(item) &&
+      item.name === name &&
+      item.top === 'skills' &&
+      item.group === 'Эпические' &&
+      item.kind === 'spellbook' &&
+      item.typeText === 'Эпические' &&
+      item.catalog === false,
+    JSON.stringify({ name: item?.name, group: item?.group, kind: item?.kind, typeText: item?.typeText }),
+  )
+  равно('подпись скиллбука ' + id, skillKindLabel(item ?? {}), 'Эпическая книга')
+  правда(
+    'иконка скиллбука ' + id + ' лежит в public',
+    Boolean(item?.icon) && existsSync('public/' + item.icon),
+    item?.icon,
+  )
+}
+равно('подпись обычной книги умений', skillKindLabel({ group: 'Книги', kind: 'spellbook' }), 'Книга умения')
+равно('подпись амулета умений', skillKindLabel({ group: 'Амулеты', kind: 'amulet' }), 'Амулет')
+равно('подпись баф-слота', skillKindLabel({ group: 'Баф слот', kind: 'spellbook' }), 'Баф слот')
+есть('мета-строка умения — тип и грейд без повтора', карточкаРынка, "return [skillKindLabel(item), itemGrade(item)].filter(Boolean).join(' · ')")
+есть('факты умения называют раздел «Умения»', карточкаРынка, "facts.push(['Категория', 'Умения'], ['Группа', item.group || '—'])")
+нет('в фактах умений нет старой подмены на «Книги»', карточкаРынка, "item.group || 'Книги'")
+есть('в «Эпические» есть секция в плиточном режиме', карточкаРынка, 'GROUP_ORDER.skills ?? []')
+
+/* --- Донат, сундуки алхимии, Proof of Loyalty и скрытые Unidentified. --- */
+
+равно('порядок подкатегорий доната', (SUB_ORDERS['donate/Донат'] ?? []).join(','), 'Руны,Валюта')
+равно(
+  'порядок подкатегорий алхимии: сундуки первыми',
+  (SUB_ORDERS['alchemy/Алхимия'] ?? []).join(','),
+  'Сундуки,Tier D,Tier C,Tier B,Tier A,Tier M',
+)
+const рунныеКоробки = рынок.items.filter((i) => i.top === 'donate' && i.sub === 'Руны')
+равно('рунных коробок четыре', рунныеКоробки.length, 4)
+равно(
+  'ID рунных коробок',
+  рунныеКоробки.map((i) => i.id).sort((a, b) => a - b).join(','),
+  '39904,39905,39906,39907',
+)
+правда(
+  'рунные коробки видимы, в группе Донат и с локальными иконками',
+  рунныеКоробки.every(
+    (i) =>
+      !i.hidden &&
+      i.group === 'Донат' &&
+      i.grade === 'NG' &&
+      i.icon &&
+      existsSync('public/' + i.icon),
+  ),
+)
+равно('Master Coin в подразделе Валюта', рынок.items.find((i) => i.id === 4037)?.sub, 'Валюта')
+равно('счётчик группы Донат', рынок.groupCounts?.['donate/Донат'], 5)
+
+const сундукиРеагентов = рынок.items.filter((i) => i.top === 'alchemy' && i.sub === 'Сундуки')
+равно('сундуков реагентов пять', сундукиРеагентов.length, 5)
+равно(
+  'ID сундуков реагентов',
+  сундукиРеагентов.map((i) => i.id).sort((a, b) => a - b).join(','),
+  '39455,39456,39457,39458,39459',
+)
+правда(
+  'сундуки видимы, в группе Алхимия и с локальными иконками',
+  сундукиРеагентов.every(
+    (i) => !i.hidden && i.group === 'Алхимия' && i.icon && existsSync('public/' + i.icon),
+  ),
+)
+равно('счётчик алхимии с сундуками', рынок.groupCounts?.['alchemy/Алхимия'], 189)
+
+const proofOfLoyalty = рынок.items.find((i) => i.id === 9910)
+правда(
+  'Proof of Loyalty в расходниках, группа Другое',
+  Boolean(proofOfLoyalty) &&
+    proofOfLoyalty.name === 'Proof of Loyalty' &&
+    proofOfLoyalty.top === 'consumable' &&
+    proofOfLoyalty.group === 'Другое' &&
+    proofOfLoyalty.sub === null &&
+    !proofOfLoyalty.hidden &&
+    existsSync('public/' + proofOfLoyalty.icon),
+)
+равно('счётчик расходников «Другое»', рынок.groupCounts?.['consumable/Другое'], 4)
+
+const скрытыеUnidentified = рынок.items.filter(
+  (i) => /^Unidentified\s+/i.test(i.name) || i.source === 'unidentified',
+)
+правда(
+  'Unidentified-предметы скрыты из витрины, но остаются в базе',
+  скрытыеUnidentified.length === 120 && скрытыеUnidentified.every((i) => i.hidden === true),
+)
+равно('скрытых всего — рецепты и Unidentified', рынок.counts?.hidden, 188)
+равно(
+  'в видимых счетчиках нет скрытых Unidentified',
+  рынок.items.filter((i) => i.source === 'unidentified' && !i.hidden).length,
+  0,
+)
+
 export default { пройдено, ошибки }
 `
 
 const ДАННЫЕ = `
 import { readFileSync } from 'node:fs'
-export const предметы = JSON.parse(readFileSync(${JSON.stringify(путьКаталога)}, 'utf8')).items
+import { buildMarketVariants, isBaseEquipment } from '@/lib/catalog-variants.ts'
+const рынок = JSON.parse(readFileSync(${JSON.stringify(путьРынка)}, 'utf8'))
+export const предметы = рынок.items.filter(isBaseEquipment)
+export const варианты = buildMarketVariants(рынок)
+export { рынок }
 `
 
 /*

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { Portal } from './Portal'
 
 /** Сколько секунд надо подождать, прежде чем кнопка удаления оживёт. */
@@ -46,6 +47,8 @@ export function ConfirmModal({
   onCancel: () => void
 }) {
   const [осталось, setОсталось] = useState(пауза)
+  useEscapeClose(onCancel)
+  const backdrop = useBackdropDismiss(onCancel)
 
   useEffect(() => {
     const таймер = setInterval(() => {
@@ -62,20 +65,8 @@ export function ConfirmModal({
 
   return (
     <Portal>
-      <div className="modal-backdrop" onClick={onCancel}>
-        {/*
-          Escape ловится на самом окне, а не на кнопке удаления: фокус стоит
-          на «Отмене», и слушатель на кнопке срабатывал бы только если бы её
-          выбрали мышью. Событие всплывает от любого элемента внутри окна,
-          так что срабатывает всегда, пока открыто окно.
-        */}
-        <div
-          className="modal small"
-          onClick={(e) => e.stopPropagation()}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onCancel()
-          }}
-        >
+      <div className="modal-backdrop" {...backdrop}>
+        <div className="modal small">
           <h3>{заголовок}</h3>
           <p className="hint">{текст}</p>
 

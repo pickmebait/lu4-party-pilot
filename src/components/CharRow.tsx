@@ -24,11 +24,13 @@ import {
   telegramLink,
 } from '@/lib/contacts'
 import { ItemIcon } from './ItemIcon'
+import { findVariant } from './ItemPicker'
 import { useПерсонаж } from '@/lib/useChar'
 import { useДействияПерсонажа } from '@/lib/useCharActions'
 import { useGearScores } from '@/lib/useGearScores'
 import { CharDialogs } from './CharDialogs'
 import { IconDiscord, IconPhone, IconTelegram, IconUser } from './Icons'
+import { AutolootChip } from './AutolootChip'
 import { PaChip } from './PaChip'
 import { TalentModal } from './TalentBlock'
 import { TattooPicker } from './TattooBlock'
@@ -184,6 +186,7 @@ export function CharRowHead() {
       <div className="mx-h">Слоты</div>
       <div className="mx-h">Связь</div>
       <div className="mx-h">ПА</div>
+      <div className="mx-h">Автолут</div>
     </div>
   )
 }
@@ -574,6 +577,10 @@ export function CharRow({
         <PaChip pa={char.pa} compact />
       </div>
 
+      <div className="mx-al">
+        <AutolootChip autoloot={char.autoloot} compact />
+      </div>
+
       {татуСлот !== null && правый && (
         <TattooPicker
           слот={татуСлот}
@@ -665,9 +672,10 @@ function SlotIcon({
 
   const item = catalog.byId(entry.itemId)
   const name = catalog.nameOf(entry.itemId)
+  const вариант = findVariant(catalog, entry.itemId, entry)
   const mod = entry.mod ?? 0
   const ghost = entry.spans === true
-  const grade = gradeCode(item?.gradeName)
+  const grade = gradeCode(item?.grade)
 
   return (
     <button
@@ -676,7 +684,7 @@ function SlotIcon({
       disabled={!правый}
       title={[
         `${label}: ${name}`,
-        item?.gradeName ? `ранг ${item.gradeName}` : '',
+        item?.grade ? `ранг ${item.grade}` : '',
         `№${entry.itemId}`,
         mod > 0 ? `заточка +${mod} из ${MAX_MOD}` : '',
         entry.sa ? `SA: ${entry.sa}` : '',
@@ -688,7 +696,7 @@ function SlotIcon({
         .join(' · ')}
       onClick={onPick}
     >
-      <ItemIcon item={item} name={name} size={20} />
+      <ItemIcon item={item} icon={вариант?.icon} name={name} size={20} />
       {!ghost && mod > 0 && <span className="slot-mod">+{mod}</span>}
     </button>
   )

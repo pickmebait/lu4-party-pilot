@@ -22,6 +22,12 @@
  * ранжировать оружие: Focus, Critical Damage и Haste должны стоить одинаково.
  * Иначе B-парное оружие с сильным SA обгоняет A-оружие только из-за веса
  * текста эффекта, хотя грейд ниже.
+ *
+ * Поверх базы считаются эффекты рынка: SA, редкие варианты (в том числе
+ * встроенные эффекты boss-оружия без отдельной редкой записи), эпические
+ * бонусы, заточка парного оружия, обычные и редкие бонусы полного сета,
+ * его заточка по самой слабой части. Олимпиадные эффекты не входят в GS,
+ * PvP-бонусы входят.
  */
 
 import {
@@ -29,20 +35,21 @@ import {
   MAX_MOD,
   SLOTS,
   SLOT_KEYS,
-  gradeLabel,
   type ArmorSet,
-  type CatalogItem,
-  type CatalogSet,
   type Char,
+  type MarketVariantEffect,
   type SlotEntry,
   type SlotKey,
   type Sub,
   type WeaponSet,
 } from '@/types'
+import type { MarketItem, MarketSet } from './market'
+import { isArmorSet, isBaseEquipment, rareEffectsByBase } from './catalog-variants'
 import { armorSetsOf, weaponSetsOf } from './slots'
 import {
   archetypeFor,
   armorFit,
+  armorKindOf,
   canUseBow,
   shieldPolicyFor,
   weaponFit,
@@ -91,15 +98,23 @@ interface MedianIndex {
 }
 
 interface CatalogContext {
-  itemsById: Map<number, CatalogItem>
-  sets: readonly CatalogSet[]
+  itemsById: Map<number, MarketItem>
+  sets: readonly MarketSet[]
+  rareEffects: Map<number, MarketVariantEffect[]>
+  /**
+   * Встроенные редкие эффекты базовых вещей (boss-оружие, олимпиадные
+   * короны). Они принадлежат самой вещи, а не выбираемому редкому варианту,
+   * поэтому учитываются всегда.
+   */
+  intrinsicRare: Map<number, MarketVariantEffect[]>
   medians: MedianIndex
   medianCache: Map<string, number>
 }
 
 export interface GearScoreOptions {
-  items: readonly CatalogItem[]
-  sets?: readonly CatalogSet[]
+  /** Записи рынка: в расчёт идут только базовые вещи, rare-дети дают эффекты. */
+  items: readonly MarketItem[]
+  sets?: readonly MarketSet[]
 }
 
 export interface GearScoreSlot {
@@ -126,6 +141,8 @@ export interface GearScoreResult {
   setName: string | null
   /** Из чего сложился бонус сета. */
   setEffectBonus: number
+  /** Дополнительный бонус полного редкого комплекта. */
+  setRareBonus: number
   setCompletionBonus: number
   setEnchantBonus: number
   /** Минимальная заточка комплекта, по которой начислен бонус: 3…10. */
@@ -171,29 +188,32 @@ interface Contribution {
 interface SetScore {
   points: number
   effect: number
+  rare: number
   completion: number
   enchant: number
   enchantLevel: number | null
   name: string | null
+  /** Части сета, чьи редкие эффекты уже вошли в общий `rare`-бонус сета. */
+  rarePieceIds: ReadonlySet<number> | null
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-const armorValue = (item: CatalogItem) =>
+const armorValue = (item: MarketItem) =>
   (item.physDef ?? 0) + (item.mpIncrease ?? 0) * 0.15
 
-const jewelryValue = (item: CatalogItem) =>
+const jewelryValue = (item: MarketItem) =>
   (item.mDef ?? 0) + (item.mpIncrease ?? 0) * 0.2
 
-function gradeKey(item: CatalogItem): string {
-  return item.gradeName || gradeLabel(item.grade) || 'NG'
+function gradeKey(item: MarketItem): string {
+  return item.grade || 'NG'
 }
 
 function firstEntry(cells: (SlotEntry | null)[] | undefined): SlotEntry | null {
   return cells?.[0] ?? null
 }
 
-function itemOf(entry: SlotEntry | null, ctx: CatalogContext): CatalogItem | null {
+function itemOf(entry: SlotEntry | null, ctx: CatalogContext): MarketItem | null {
   return entry ? (ctx.itemsById.get(entry.itemId) ?? null) : null
 }
 
@@ -204,9 +224,28 @@ function pushValue(map: Map<string, number[]>, key: string, value: number): void
   else map.set(key, [value])
 }
 
+/** Собственные редкие эффекты записи рынка (без rare-детей). */
+function ownRareEffects(item: MarketItem): MarketVariantEffect[] {
+  const raw = [...(item.rareEffects ?? []), ...(item.rareEffect ? [item.rareEffect] : [])]
+  const result: MarketVariantEffect[] = []
+  for (const effect of raw) {
+    if (!effect) continue
+    const name = effect.name || undefined
+    const description = effect.description || undefined
+    if (!name && !description) continue
+    if (result.some((known) => known.name === name && known.description === description)) continue
+    result.push({
+      ...(name ? { name } : {}),
+      ...(description ? { description } : {}),
+    })
+  }
+  return result
+}
+
 /** Индекс медиан по грейду, слоту и типу. Строится один раз на каталог. */
 function createContext(options: GearScoreOptions): CatalogContext {
-  const itemsById = new Map<number, CatalogItem>()
+  const itemsById = new Map<number, MarketItem>()
+  const intrinsicRare = new Map<number, MarketVariantEffect[]>()
   const medians: MedianIndex = {
     weapon: new Map(),
     armor: new Map(),
@@ -214,8 +253,25 @@ function createContext(options: GearScoreOptions): CatalogContext {
     shield: new Map(),
   }
 
-  for (const item of options.items) {
+  // Сначала собираем базы и id, на которые ссылаются rare-дети: если редкий
+  // вариант вынесен отдельной записью, эффект на базе — копия для рынка,
+  // а не встроенное свойство. Встроенными считаем только эффекты без
+  // отдельного редкого варианта (boss-оружие, олимпиадные короны).
+  const rareTargets = new Set<number>()
+  for (const raw of options.items) {
+    if (raw && raw.kind === 'rare' && typeof raw.targetId === 'number') {
+      rareTargets.add(raw.targetId)
+    }
+  }
+
+  for (const raw of options.items) {
+    if (!raw || !isBaseEquipment(raw)) continue
+    const item = raw
     itemsById.set(item.id, item)
+    if (!rareTargets.has(item.id)) {
+      const intrinsic = ownRareEffects(item)
+      if (intrinsic.length) intrinsicRare.set(item.id, intrinsic)
+    }
     const grade = gradeKey(item)
 
     if (item.slot === 'r_hand') {
@@ -253,7 +309,7 @@ function createContext(options: GearScoreOptions): CatalogContext {
       item.slot === 'gloves' ||
       item.slot === 'feet'
     ) {
-      const armorKind = item.armorType ?? item.setType ?? '*'
+      const armorKind = armorKindOf(item) ?? '*'
       const slot = item.fullbody ? 'fullbody' : item.slot
       const value = armorValue(item)
       pushValue(medians.armor, `armor:${grade}:${slot}:${armorKind}`, value)
@@ -264,7 +320,15 @@ function createContext(options: GearScoreOptions): CatalogContext {
     }
   }
 
-  return { itemsById, sets: options.sets ?? [], medians, medianCache: new Map() }
+  const sets = (options.sets ?? []).filter(isArmorSet)
+  return {
+    itemsById,
+    sets,
+    rareEffects: rareEffectsByBase(options.items),
+    intrinsicRare,
+    medians,
+    medianCache: new Map(),
+  }
 }
 
 /*
@@ -273,8 +337,8 @@ function createContext(options: GearScoreOptions): CatalogContext {
  * при каждой перерисовке списка персонажей.
  */
 let contextCache: {
-  items: readonly CatalogItem[]
-  sets: readonly CatalogSet[]
+  items: readonly MarketItem[]
+  sets: readonly MarketSet[]
   ctx: CatalogContext
 } | null = null
 
@@ -309,7 +373,7 @@ function medianFor(ctx: CatalogContext, map: Map<string, number[]>, keys: string
 }
 
 function medianForItem(
-  item: CatalogItem,
+  item: MarketItem,
   kind: ItemKind,
   archetype: Archetype,
   ctx: CatalogContext,
@@ -347,7 +411,7 @@ function medianForItem(
     ])
   }
 
-  const armorKind = item.armorType ?? item.setType ?? '*'
+  const armorKind = armorKindOf(item) ?? '*'
   const slot = item.fullbody ? 'fullbody' : item.slot
   return medianFor(ctx, ctx.medians.armor, [
     `armor:${grade}:${slot}:${armorKind}`,
@@ -358,7 +422,7 @@ function medianForItem(
   ])
 }
 
-function statValue(item: CatalogItem, kind: ItemKind, archetype: Archetype): number {
+function statValue(item: MarketItem, kind: ItemKind, archetype: Archetype): number {
   if (kind === 'weapon') {
     if (archetype.damage === 'magic') return item.atkMag ?? 0
     if (archetype.damage === 'physical') return item.atkPhys ?? 0
@@ -370,7 +434,7 @@ function statValue(item: CatalogItem, kind: ItemKind, archetype: Archetype): num
 }
 
 function qualityOf(
-  item: CatalogItem,
+  item: MarketItem,
   kind: ItemKind,
   archetype: Archetype,
   ctx: CatalogContext,
@@ -446,6 +510,7 @@ type EffectStat =
   | 'castTimePct'
   | 'mpCostPct'
   | 'mpCostPhysPct'
+  | 'mpCostAllPct'
   | 'hpRegenPct'
   | 'incomingHealing'
   | 'shieldBlockPct'
@@ -458,6 +523,9 @@ type EffectStat =
   | 'pvpDmgPct'
   | 'pvpDefPct'
   | 'weight'
+  | 'statusChance'
+  | 'rangeFlat'
+  | 'skillRangePct'
   | 'stat'
 
 interface EffectPattern {
@@ -485,6 +553,14 @@ const EFFECT_PATTERNS: EffectPattern[] = [
   { re: /Макс\.\s*MP\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'maxMpPct' },
   { re: /Макс\.\s*MP\s*([+-]\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'maxMpFlat' },
   { re: /Бонус\s+восстановления\s+HP\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'hpRegenPct' },
+  {
+    re: /Восстановление\s+HP\s*\+(\d+(?:[.,]\d+)?)\s*%(?!\s*от\s+нанес)/gi,
+    stat: 'hpRegenPct',
+  },
+  {
+    re: /Восстановление\s+HP\s*\+(\d+(?:[.,]\d+)?)\s*%\s*от\s+нанес[её]нного\s+(?:ближнего\s+)?урона/gi,
+    stat: 'vampiricPct',
+  },
   { re: /Бонус\s+восстановления\s+MP\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mpRegenPct' },
   { re: /Бонус\s+восстановления\s+MP\s*\+(\d+(?:[.,]\d+)?)\b(?!\s*%)/gi, stat: 'mpRegenFlat' },
   { re: /Регенерация\s+MP\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'mpRegenFlat' },
@@ -512,6 +588,7 @@ const EFFECT_PATTERNS: EffectPattern[] = [
     stat: 'mpCostPct',
   },
   { re: /Расход\s+MP\s+Физ\.\s+умений\s*([+-]\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mpCostPhysPct' },
+  { re: /Расход\s+MP\s+всех\s+умений\s*([+-]\d+(?:[.,]\d+)?)\s*%/gi, stat: 'mpCostAllPct' },
   { re: /Время\s+применения\s+умений\s*([+-]\d+(?:[.,]\d+)?)\s*%/gi, stat: 'reusePct' },
   {
     re: /Шанс\s+прерывания\s+чтения\s+заклинания\s*-\s*(\d+(?:[.,]\d+)?)/gi,
@@ -520,12 +597,18 @@ const EFFECT_PATTERNS: EffectPattern[] = [
   { re: /Блок\s+Магии\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'magicBlockFlat' },
   { re: /Отражение\s+Магии\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'reflectMagicFlat' },
   {
+    re: /Сопротивление\s+магическому\s+урону\s*\+(\d+(?:[.,]\d+)?)/gi,
+    stat: 'magicBlockFlat',
+  },
+  { re: /Шанс\s+блокировки\s+магии\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'magicBlockFlat' },
+  {
     re: /Отражение\s+(?:любого\s+(?:полученного\s+)?)?урона\s*\+(\d+(?:[.,]\d+)?)\s*%/gi,
     stat: 'reflectPct',
   },
   { re: /Шанс\s+Блока\s+Щитом\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'shieldBlockPct' },
   { re: /Эффект\s+Ярости\s+Вампира\s*\+(\d+(?:[.,]\d+)?)\s*%/gi, stat: 'vampiricPct' },
   { re: /Лимит\s+веса\s*\+(\d+(?:[.,]\d+)?)\s*%?/gi, stat: 'weight' },
+  { re: /Объем\s+легких\s*\+(\d+(?:[.,]\d+)?)/gi, stat: 'weight' },
   { re: /СИЛ(?:\s*\(STR\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'STR' },
   { re: /ВЫН(?:\s*\(CON\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'CON' },
   { re: /ЛВК(?:\s*\(DEX\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'DEX' },
@@ -534,6 +617,7 @@ const EFFECT_PATTERNS: EffectPattern[] = [
   { re: /ДУХ(?:\s*\(MEN\))?\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 1, statName: 'MEN' },
 
   // Английские бонусы SA, редких вещей и оружия.
+  { re: /P\.\s*Atk\.\s*with\s+Bow\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pAtkBowPct' },
   { re: /P\.\s*Atk\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pAtkPct' },
   { re: /M\.\s*Atk\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mAtkPct' },
   { re: /P\.\s*Def\.\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pDefPct' },
@@ -546,16 +630,33 @@ const EFFECT_PATTERNS: EffectPattern[] = [
   { re: /Max\s*HP\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'maxHpFlat' },
   { re: /Max\s*MP\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'maxMpPct' },
   { re: /Max\s*MP\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'maxMpFlat' },
-  { re: /MP\s*Regeneration\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mpRegenPct' },
+  { re: /MP\s*Regeneration\s+(?:Bonus\s*)?\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mpRegenPct' },
   { re: /MP\s*Regeneration\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'mpRegenFlat' },
+  { re: /MP\s*Recovery\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mpRegenPct' },
+  { re: /MP\s*Recovery\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'mpRegenFlat' },
+  { re: /HP\s*Regeneration\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'hpRegenPct' },
+  {
+    re: /Recovers?\s+as\s+HP\s+(\d+(?:\.\d+)?)\s*%\s*of\s+melee\s+damage\s+dealt/gi,
+    stat: 'vampiricPct',
+  },
   { re: /Healing\s*Power\s*\+(\d+(?:\.\d+)?)/gi, stat: 'healing' },
+  {
+    re: /Incoming\s+Heal(?:\s+and\s+HP\s+Restoration\s+Power)?(?:\s+Power)?\s*\+(\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'incomingHealing',
+  },
   { re: /P\.\s*Crit\.\s*Rate\s*\+(\d+(?:\.\d+)?)/gi, stat: 'pCrit' },
   { re: /P\.\s*Crit\.\s*Damage\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'critDmgFlat' },
+  { re: /P\.\s*Critical\s+Damage\s*(?:\+|by)\s*(\d+(?:\.\d+)?)\s*%/gi, stat: 'critDmgPct' },
+  { re: /P\.\s*Critical\s+Damage\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'critDmgFlat' },
   { re: /M\.\s*Crit\.\s*Damage\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'mCritDmgPct' },
   { re: /(?<!M\.\s)Crit\.\s*Damage\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'critDmgPct' },
   { re: /Accuracy\s*\+(\d+(?:\.\d+)?)/gi, stat: 'accuracy' },
   { re: /Evasion\s*\+(\d+(?:\.\d+)?)/gi, stat: 'evasion' },
   { re: /Speed\s*\+(\d+(?:\.\d+)?)/gi, stat: 'speed' },
+  {
+    re: /Resistance\s+to\s+Turn\s+to\s+Stone(?:\s*\(Medusa\))?\s*\+(\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'resistPct',
+  },
   {
     re: /Resistance\s+(?:to\s+)?[A-Za-z ]+?\s*\+(\d+(?:\.\d+)?)\s*%/gi,
     stat: 'resistPct',
@@ -565,8 +666,12 @@ const EFFECT_PATTERNS: EffectPattern[] = [
     stat: 'resistPct',
   },
   {
-    re: /Increases\s+[A-Za-z ]+?\s+resistances?\s+by\s+(\d+(?:\.\d+)?)\s*%/gi,
+    re: /Increases\s+[A-Za-z/ ]+?\s+resistances?\s+by\s+(\d+(?:\.\d+)?)\s*%/gi,
     stat: 'resistPct',
+  },
+  {
+    re: /resist(?:ance)?\s+to\s+all\s+6\s+elements\s+by\s+(\d+(?:\.\d+)?)/gi,
+    stat: 'resistFlat',
   },
   {
     re: /Resistance\s+to\s+magic\s+damage\s*\+(\d+(?:\.\d+)?)/gi,
@@ -592,7 +697,29 @@ const EFFECT_PATTERNS: EffectPattern[] = [
     re: /Healing\s+Efficiency\s*\+(\d+(?:\.\d+)?)\s*%/gi,
     stat: 'incomingHealing',
   },
-  { re: /resistance\s+to\s+all\s+6\s+elements\s+by\s+(\d+(?:\.\d+)?)/gi, stat: 'resistFlat' },
+  {
+    re: /Chance\s+to\s+interrupt\s+magic\s+casting\s*-\s*(\d+(?:\.\d+)?)/gi,
+    stat: 'interruptResist',
+  },
+  {
+    re: /(?:Poison|Hold|Bleed|Stun|Silence|Fear)(?:\s*\/\s*(?:Poison|Hold|Bleed|Stun|Silence|Fear))*\s+Chance\s*\+(\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'statusChance',
+  },
+  {
+    re: /All\s+Skills\s+MP\s+Consumption\s*([+-]\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'mpCostAllPct',
+  },
+  {
+    re: /Skill\s+MP\s+Consumption\s*([+-]\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'mpCostAllPct',
+  },
+  {
+    re: /Consumption\s*MP\s*for\s*P\.\s*Skills\s*([+-]\d+(?:\.\d+)?)\s*%/gi,
+    stat: 'mpCostPhysPct',
+  },
+  { re: /Bow\s+Reuse\s+Delay\s*([+-]\d+(?:\.\d+)?)\s*%/gi, stat: 'reusePct' },
+  { re: /Attack\s+Range\s*\+(\d+(?:\.\d+)?)\b(?!\s*%)/gi, stat: 'rangeFlat' },
+  { re: /Skills?\s+Range\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'skillRangePct' },
   { re: /Damage\s+in\s+PvP\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pvpDmgPct' },
   { re: /PvP\s+Damage\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pvpDmgPct' },
   { re: /PvP\s+Def(?:ense)?\.?\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'pvpDefPct' },
@@ -604,6 +731,7 @@ const EFFECT_PATTERNS: EffectPattern[] = [
   },
   { re: /Vampiric\s*Rage\s*effect\s*\+(\d+(?:\.\d+)?)\s*%/gi, stat: 'vampiricPct' },
   { re: /Weight\s*Gauge\s*\+(\d+(?:\.\d+)?)/gi, stat: 'weight' },
+  { re: /Weight\s*Limit\s*\+(\d+(?:\.\d+)?)/gi, stat: 'weight' },
   { re: /(STR|DEX|CON|INT|WIT|MEN)\s*([+-]\d+)/gi, stat: 'stat', valueGroup: 2 },
 ]
 
@@ -679,6 +807,8 @@ function pointsFor(
       return magic ? -value * 2 : 0
     case 'mpCostPhysPct':
       return -value * (physical ? 2 : 0.5)
+    case 'mpCostAllPct':
+      return -value * 2
     case 'shieldBlockPct':
       return shieldActive ? value * 2 : 0
     case 'reflectPct':
@@ -697,6 +827,14 @@ function pointsFor(
       // PvP-бонусы универсальны: 5% урона или защиты стоят столько же,
       // сколько заметный обычный процентный бонус.
       return value * 4
+    case 'statusChance':
+      // Шанс наложить контроль/яд/кровотечение с атаки — полезен всем.
+      return value * 1.5
+    case 'rangeFlat':
+      // Дальность атаки нужна только тем, кто реально стреляет из лука.
+      return canUseBow(archetype) ? value * 0.25 : 0
+    case 'skillRangePct':
+      return value * (canUseBow(archetype) || magic ? 2 : 1)
     case 'weight':
       return 0
     case 'stat':
@@ -785,6 +923,8 @@ export function effectPoints(
       if (Number.isFinite(value)) total += pointsFor(pattern.stat, value, archetype, shieldActive)
     }
   }
+  // Шанс оглушить обычной атакой — не число, а отдельное свойство оружия.
+  if (/Has a chance to stun an enemy during a regular attack/i.test(text)) total += 25
   const points = Math.round(total)
   effectCache.set(key, points)
   return points
@@ -797,14 +937,24 @@ export function effectPoints(
  * `rare` один, а вариант определяет надетый доспех: маг в редком шлеме
  * получает магический эффект, а не первый из списка.
  */
-function rareEffectFor(item: CatalogItem, armorKind: ArmorKind | undefined) {
-  if (item.rareEffect) return item.rareEffect
-  const effects = item.rareEffects ?? []
-  if (effects.length <= 1) return effects[0] ?? null
+function rareEffectFor(
+  item: MarketItem,
+  armorKind: ArmorKind | undefined,
+  archetype: Archetype,
+  ctx: CatalogContext,
+): MarketVariantEffect | null {
+  const effects = ctx.rareEffects.get(item.id) ?? []
+  if (!effects.length) return null
+  if (effects.length === 1) return effects[0]
 
-  const suffix =
-    armorKind === 'heavy' ? 'H.' : armorKind === 'light' ? 'L.' : armorKind === 'magic' ? 'M.' : null
-  const match = suffix ? effects.find((effect) => effect.name?.endsWith(suffix)) : null
+  // Если верх не надет или без типа, вариант шлема определяем по самому
+  // предмету, а затем по родному типу брони класса.
+  const kind = armorKind ?? armorKindOf(item) ?? archetype.armor
+  const typed = effects.find((effect) => effect.armorType === kind)
+  if (typed) return typed
+
+  const suffix = kind === 'heavy' ? 'H.' : kind === 'light' ? 'L.' : 'M.'
+  const match = effects.find((effect) => effect.name?.endsWith(suffix))
   return match ?? effects[0]
 }
 
@@ -819,7 +969,7 @@ function rareEffectFor(item: CatalogItem, armorKind: ArmorKind | undefined) {
  */
 const SA_BONUS = 240
 
-function saBonus(item: CatalogItem, archetype: Archetype): number {
+function saBonus(item: MarketItem, archetype: Archetype): number {
   const factor = GRADE_FACTOR[gradeKey(item)] ?? 0.1
   const fit = item.slot === 'r_hand' ? weaponFit(archetype, item) : 1
   return Math.round(SA_BONUS * factor * fit)
@@ -838,10 +988,12 @@ function pvpBonusPoints(text: string, archetype: Archetype): number {
 
 function effectParts(
   entry: SlotEntry,
-  item: CatalogItem,
+  item: MarketItem,
   archetype: Archetype,
   armorKind: ArmorKind | undefined,
   shieldActive: boolean,
+  ctx: CatalogContext,
+  rareOverride: ReadonlySet<number> | null,
 ): GearScoreEffect[] {
   const parts: GearScoreEffect[] = []
   const add = (
@@ -860,17 +1012,24 @@ function effectParts(
   if (entry.sa) {
     const sa =
       item.saEffects?.find((effect) => effect.name === entry.sa) ??
-      (item.saEffects?.length === 1 ? item.saEffects[0] : null)
+      item.saEffects?.[0] ??
+      null
     // Все SA одного грейда стоят одинаково: это альтернативы для билда,
     // а не разные по силе свойства оружия.
     if (sa) add(`SA ${sa.name ?? ''}`.trim(), undefined, saBonus(item, archetype))
   }
-  if (entry.rare) {
-    // В базе хранится только флаг. Вариант брони берём с надетого доспеха.
-    const rare = rareEffectFor(item, armorKind)
+
+  // Редкий эффект. У boss-оружия и олимпиадных корон он встроен в саму
+  // вещь и действует всегда; у обычной экипировки — только с флагом rare,
+  // причём у шлемов выбирается вариант под тип надетого доспеха.
+  const intrinsic = ctx.intrinsicRare.get(item.id)
+  if (intrinsic?.length) {
+    for (const rare of intrinsic) add(`редкий ${rare.name ?? ''}`.trim(), rare.description)
+  } else if (entry.rare && !rareOverride?.has(item.id)) {
+    const rare = rareEffectFor(item, armorKind, archetype, ctx)
     if (rare) add(`редкий ${rare.name ?? ''}`.trim(), rare.description)
   }
-  if (item.epicBonus) add('эпический', item.epicBonus.description)
+  if (item.epicBonuses?.length) add('эпический', item.epicBonuses.join(' '))
 
   /*
    * Бонус заточки парного оружия открывается на +4 и по цене равен одному
@@ -920,50 +1079,98 @@ function completeSetBonus(
   const empty: SetScore = {
     points: 0,
     effect: 0,
+    rare: 0,
     completion: 0,
     enchant: 0,
     enchantLevel: null,
     name: null,
+    rarePieceIds: null,
   }
   if (!ctx.sets.length || base <= 0) return empty
 
-  // Заточка каждой вещи: у многослотовой копии берём максимум, чтобы
-  // цельная броня не посчиталась дважды с разными уровнями.
+  // Заточка и редкость каждой вещи: у многослотовой копии берём максимум,
+  // чтобы цельная броня не посчиталась дважды с разными уровнями.
   const mods = new Map<number, number>()
+  const rareFlags = new Map<number, boolean>()
   for (const key of SLOT_KEYS) {
     for (const entry of slots[key] ?? []) {
       if (!entry) continue
       const mod = clamp(entry.mod ?? 0, 0, MAX_MOD)
       mods.set(entry.itemId, Math.max(mods.get(entry.itemId) ?? 0, mod))
+      if (entry.rare) rareFlags.set(entry.itemId, true)
     }
   }
 
   let best = empty
   for (const set of ctx.sets) {
-    if (!set.pieces.length || !set.pieces.every((id) => mods.has(id))) continue
+    // Щит входит в рынок как часть сета, но для полноты комплекта он
+    // необязателен: без него сет всё равно считается полным.
+    const requiredPieces = (set.basePieces?.length ? set.basePieces : (set.pieces ?? [])).filter(
+      (id) => id !== set.shieldPiece,
+    )
+    if (!requiredPieces.length || !requiredPieces.every((id) => mods.has(id))) continue
 
-    const fit = setFit(set.type, archetype)
+    const setType = armorKindOf({ setTypes: set.types })
+    const fit = setFit(setType, archetype)
     let effect = effectPoints((set.bonuses ?? []).join(' '), archetype, shieldActive) * fit
     // Бонусы щита комплекта работают, только когда щит реально считается:
     // при кинжале — лишь редкий, без щита — никогда.
     if (shieldActive && set.shieldPiece && set.shieldBonuses?.length && mods.has(set.shieldPiece)) {
       effect += effectPoints(set.shieldBonuses.join(' '), archetype, shieldActive) * fit
     }
+
+    /*
+     * Редкий комплект. `set.rareBonuses` — это суммарный бонус всех редких
+     * частей («Суммарный бонус всех редких частей» из справочника), а не
+     * добавка сверх них. Поэтому при полностью редком сете берём готовую
+     * сумму из таблицы, а редкие эффекты его частей по отдельности не
+     * считаем — иначе они бы удвоились. Если редкие только часть вещей,
+     * каждая такая вещь даёт свой эффект сама.
+     */
+    let rare = 0
+    let rarePieceIds: Set<number> | null = null
+    if (set.rareBonuses?.length && requiredPieces.every((id) => rareFlags.get(id))) {
+      const typeSuffix = setType === 'heavy' ? 'H.' : setType === 'light' ? 'L.' : setType ? 'M.' : null
+      const armorGroup = typeSuffix
+        ? set.rareBonuses.find((group) => group.label?.trim().endsWith(typeSuffix))
+        : undefined
+      if (armorGroup?.bonuses?.length) {
+        const bonuses = [...armorGroup.bonuses]
+        const ids = new Set<number>(requiredPieces)
+        const shieldGroup = set.rareBonuses.find(
+          (group) => group.label?.trim().toLowerCase() === 'щит',
+        )
+        const rareShield =
+          shieldActive &&
+          set.shieldPiece != null &&
+          mods.has(set.shieldPiece) &&
+          rareFlags.get(set.shieldPiece) === true
+        if (rareShield && shieldGroup?.bonuses?.length) {
+          bonuses.push(...shieldGroup.bonuses)
+          ids.add(set.shieldPiece as number)
+        }
+        rare = effectPoints(bonuses.join(' '), archetype, shieldActive) * fit
+        rarePieceIds = ids
+      }
+    }
+
     const completion = base * SET_COMPLETION_RATE * fit
-    const minMod = Math.min(...set.pieces.map((id) => mods.get(id) ?? 0))
+    const minMod = Math.min(...requiredPieces.map((id) => mods.get(id) ?? 0))
     const level = clamp(Math.floor(minMod), 0, MAX_MOD)
     const row = level >= 3 ? set.setEnchant?.find((entry) => entry.mod === level) : undefined
     const enchant = row ? effectPoints(row.bonuses.join(' '), archetype, shieldActive) * fit : 0
-    const points = effect + completion + enchant
+    const points = effect + rare + completion + enchant
 
     if (points > best.points) {
       best = {
         points,
         effect,
+        rare,
         completion,
         enchant,
         enchantLevel: row ? level : null,
         name: set.name,
+        rarePieceIds,
       }
     }
   }
@@ -995,7 +1202,7 @@ function scoreCombination(
   const weapon = itemOf(weaponEntry, ctx)
   const chestEntry = firstEntry(slots.chest)
   const chest = itemOf(chestEntry, ctx)
-  const armorKind = chest?.armorType ?? chest?.setType
+  const armorKind = armorKindOf(chest)
   const twoHanded = Boolean(weapon?.twoHanded || weapon?.dual)
   const shieldEntry = twoHanded ? null : firstEntry(slots.lhand)
   const shield = itemOf(shieldEntry, ctx)
@@ -1025,7 +1232,7 @@ function scoreCombination(
     key: string,
     label: string,
     weight: number,
-    item: CatalogItem | null,
+    item: MarketItem | null,
     kind: ItemKind,
     entry: SlotEntry | null,
     fit: number,
@@ -1133,7 +1340,15 @@ function scoreCombination(
       if (!entry || entry.spans) continue
       const item = ctx.itemsById.get(entry.itemId)
       if (!item) continue
-      for (const part of effectParts(entry, item, archetype, armorKind, shieldActive)) {
+      for (const part of effectParts(
+        entry,
+        item,
+        archetype,
+        armorKind,
+        shieldActive,
+        ctx,
+        set.rarePieceIds,
+      )) {
         effects.push({ label: `${item.name}: ${part.label}`, points: part.points })
       }
     }
@@ -1141,9 +1356,10 @@ function scoreCombination(
 
   const baseRounded = Math.round(base)
   const setEffect = Math.round(set.effect)
+  const setRare = Math.round(set.rare)
   const setCompletion = Math.round(set.completion)
   const setEnchant = Math.round(set.enchant)
-  const setBonus = setEffect + setCompletion + setEnchant
+  const setBonus = setEffect + setRare + setCompletion + setEnchant
   const effectBonus = Math.round(effects.reduce((sum, effect) => sum + effect.points, 0))
 
   let filled = 0
@@ -1160,6 +1376,7 @@ function scoreCombination(
     setBonus,
     setName: set.name,
     setEffectBonus: setEffect,
+    setRareBonus: setRare,
     setCompletionBonus: setCompletion,
     setEnchantBonus: setEnchant,
     setEnchantLevel: set.enchantLevel,
@@ -1208,6 +1425,7 @@ function scoreBranch(input: BranchInput, ctx: CatalogContext): GearScoreResult {
     setBonus: 0,
     setName: null,
     setEffectBonus: 0,
+    setRareBonus: 0,
     setCompletionBonus: 0,
     setEnchantBonus: 0,
     setEnchantLevel: null,
@@ -1263,6 +1481,7 @@ export function gearScoreTitle(score: GearScoreResult): string {
   if (score.setBonus) {
     const details: string[] = []
     if (score.setEffectBonus) details.push(`эффект +${score.setEffectBonus}`)
+    if (score.setRareBonus) details.push(`редкие +${score.setRareBonus}`)
     if (score.setCompletionBonus) details.push(`полный +${score.setCompletionBonus}`)
     if (score.setEnchantLevel && score.setEnchantBonus) {
       details.push(`заточка +${score.setEnchantLevel}: +${score.setEnchantBonus}`)

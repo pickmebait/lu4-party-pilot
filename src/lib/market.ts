@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useMemo } from 'react'
 import type { MarketPriceSide } from '@/types'
+import { ARMOR_TYPE_LABELS } from '@/types'
 import {
   mergeMarketState,
   removeMarketPrice,
@@ -40,6 +41,9 @@ export interface MarketRecipe {
   successRate: number | null
   ingredients: MarketRecipeLink[]
   result: MarketRecipeLink | null
+  source?: { id?: number | null; name?: string | null; url?: string | null } | null
+  /** Устаревший вариант рецепта (например, A Grade 100%): в витрине скрыт. */
+  hidden?: boolean
 }
 
 export interface MarketSource {
@@ -71,6 +75,9 @@ export interface MarketItem {
   source: string | MarketSource
   catalog: boolean
   note: string | null
+  /** Скрыт из витрины рынка (данные остаются в базе на будущее). */
+  hidden?: boolean
+  hiddenReason?: string
   /** Первый (обычно 100%) рецепт предмета, если он крафтится. */
   recipe?: MarketRecipe | null
   /** Второй вариант рецепта: 70% или альтернативный набор. */
@@ -242,7 +249,7 @@ export const GROUP_ORDER: Record<string, string[]> = {
     'Другое',
   ],
   alchemy: ['Алхимия'],
-  skills: ['Баф слот', 'Книги', 'Амулеты', 'Чертежи'],
+  skills: ['Эпические', 'Баф слот', 'Книги', 'Амулеты', 'Чертежи'],
   craft: ['Рецепты', 'Куски'],
   donate: ['Донат'],
 }
@@ -257,7 +264,8 @@ export const GROUP_ORDER: Record<string, string[]> = {
 export const SUB_ORDERS: Record<string, string[]> = {
   'resources/Ресурсы': ['Уровень 0', 'Уровень 1', 'Уровень 2', 'Уровень 3', 'Уровень 4'],
   'enchant/Заточки': ['D-Grade', 'C-Grade', 'B-Grade', 'A-Grade'],
-  'alchemy/Алхимия': ['Tier D', 'Tier C', 'Tier B', 'Tier A', 'Tier M'],
+  'alchemy/Алхимия': ['Сундуки', 'Tier D', 'Tier C', 'Tier B', 'Tier A', 'Tier M'],
+  'donate/Донат': ['Руны', 'Валюта'],
 }
 
 export const KIND_TABS = [
@@ -400,8 +408,24 @@ export function setDisplayName(set: MarketSet): string {
   return `${set.name} · ${type} Set`
 }
 
+/**
+ * Подпись комплекта для ячейки снаряжения.
+ *
+ * У тяжёлой, лёгкой и магической версии одного комплекта совпадает имя,
+ * поэтому вариант показываем рядом. У шлема, который входит сразу в три
+ * варианта, вместо типа стоит число вариантов. Бижутерия к комплектам
+ * персонажей не относится — для неё подписи нет.
+ */
+export function setLabel(item: MarketItem): string {
+  if (!item.set || item.type === 'Jewelry' || !item.setTypes?.length) return ''
+  if (item.setTypes.length > 1) return `${item.set} · ${item.setTypes.length} варианта`
+  const type = ARMOR_TYPE_LABELS[item.setTypes[0]]
+  return type ? `${item.set} · ${type}` : item.set
+}
+
 const KIND_LABEL: Record<string, string> = {
   rare: 'рар',
+  plus4: 'заточка +4',
   recipe: 'рецепт',
   'recipe-other': 'рецепт',
   part: 'кусок',
@@ -418,6 +442,7 @@ const ARMOR_TYPE_LABEL: Record<string, string> = {
 
 const SOURCE_LABEL: Record<string, string> = {
   catalog: 'Каталог',
+  plus4: 'Заточка +4',
   loot: 'Дроп-база',
   rare: 'Rare-дроп',
   recipe: 'Рецепт',
@@ -453,9 +478,45 @@ export function loadMarketData(force = false): Promise<MarketData> {
         return res.json() as Promise<MarketData>
       })
       .then((data) => {
-        marketCache = data
+        const sourceItems = Array.isArray(data.items) ? data.items : []
+        const items: MarketItem[] = []
+        for (const item of sourceItems) {
+          if (item.hidden) continue
+          const recipes = [
+            item.recipe,
+            ...(item.recipeVariants ?? []),
+          ].filter((recipe): recipe is MarketRecipe => Boolean(recipe))
+          const visibleRecipes = recipes.filter((recipe) => !recipe.hidden)
+          if (visibleRecipes.length === recipes.length) {
+            items.push(item)
+            continue
+          }
+          const next: MarketItem = { ...item }
+          if (visibleRecipes.length) {
+            next.recipe = visibleRecipes[0]
+            if (visibleRecipes.length > 1) next.recipeVariants = visibleRecipes.slice(1)
+            else delete next.recipeVariants
+          } else {
+            delete next.recipe
+            delete next.recipeVariants
+          }
+          items.push(next)
+        }
+        const visible =
+          items.length === sourceItems.length
+            ? data
+            : {
+                ...data,
+                items,
+                counts: {
+                  ...data.counts,
+                  displayed: items.length,
+                  hidden: sourceItems.length - items.length,
+                },
+              }
+        marketCache = visible
         marketFetchedAt = Date.now()
-        return data
+        return visible
       })
       .catch((error) => {
         marketPromise = null
@@ -601,21 +662,7 @@ export const gradeClass = (grade: string): string => String(grade || 'NG').toLow
 
 // ------------------------------------------------------------- подписи
 
-/** Красивое имя по строке: «Recipe: Dragon Slayer(60%)» → с пробелом. */
-export function prettyName(name: string | null | undefined): string {
-  return String(name || '').replace(/^(Recipe:\s*.+?)(\(\d+%\))$/i, '$1 $2')
-}
-
-export function displayName(item: MarketItem): string {
-  const parts = String(item.name || '').split('*')
-  const name =
-    parts.length < 2
-      ? item.name
-      : parts[0] === parts[1]
-        ? `${parts[0]} (парное)`
-        : parts.join(' + ')
-  return prettyName(name)
-}
+export { displayName, prettyName } from './market-text'
 
 export function assetUrl(icon: string | null | undefined): string {
   const value = String(icon || '')
@@ -685,6 +732,7 @@ export function tileMeta(item: MarketItem): string {
     if (item.slot && SLOT_LABEL[item.slot]) bits.push(SLOT_LABEL[item.slot])
     else if (item.typeText) bits.push(item.typeText)
     if (item.kind === 'rare') bits.push('рар')
+    else if (item.kind === 'plus4') bits.push('+4')
     else if (item.kind === 'recipe' || item.kind === 'recipe-other') bits.push('рецепт')
     else if (item.kind === 'part') bits.push('кусок')
     else if (item.kind === 'sa') bits.push('SA')

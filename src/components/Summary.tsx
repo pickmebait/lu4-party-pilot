@@ -4,6 +4,7 @@ import {
   дниПраймов,
   началоПериода,
   основнаяГотовность,
+  автолутСводка,
   премиумСводка,
   праймЗаПериод,
   явкаЗаПериод,
@@ -108,6 +109,7 @@ export function SummaryView({
   )
   const готовность = useMemo(() => основнаяГотовность(db), [db])
   const премиум = useMemo(() => премиумСводка(db, сегодня), [db, сегодня])
+  const автолут = useMemo(() => автолутСводка(db, сегодня), [db, сегодня])
 
   const начало = сОт ?? началоИстории(db, сегодня)
   const крошка =
@@ -146,6 +148,7 @@ export function SummaryView({
           явка30={явка30}
           готовность={готовность}
           премиум={премиум}
+          автолут={автолут}
           catalog={catalog}
           onOpenSchedule={onOpenSchedule}
           onOpenRaids={onOpenRaids}

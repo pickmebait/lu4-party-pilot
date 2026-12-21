@@ -63,6 +63,8 @@ import {
   type PriceSide,
 } from '@/lib/market'
 import type { DealFocus, DealType } from '@/lib/market-analytics'
+import { skillKindLabel } from '@/lib/market-text'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { plural } from '@/lib/util'
 import { MarketAnalyticsView } from './MarketAnalytics'
 import { MarketCraftView, type CraftFocus } from './MarketCraft'
@@ -173,6 +175,11 @@ function weaponRootId(
   if (item.kind === 'rare') {
     return item.targetId != null ? Number(item.targetId) : item.id
   }
+  if (item.kind === 'plus4') {
+    // +4-вариант живёт в группе своего родителя: базы или редкой версии.
+    const target = item.targetId != null ? byId.get(Number(item.targetId)) : null
+    return target ? weaponRootId(target, byId, baseByName) : item.id
+  }
   if (item.kind === 'sa') {
     const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
     if (!parent) return item.id
@@ -188,15 +195,19 @@ function weaponRootId(
   return item.id
 }
 
-/** Порядок вариантов: рарное, SA рарного, обычные SA, Unidentified. */
+/** Порядок вариантов: рарное, его +4, SA рарного, +4 базы, обычные SA, Unidentified. */
 function weaponVariantRank(item: MarketItem, byId: Map<number, MarketItem>): number {
   if (item.kind === 'rare') return 0
+  if (item.kind === 'plus4') {
+    const target = item.targetId != null ? byId.get(Number(item.targetId)) : null
+    return target?.kind === 'rare' || item.isRare ? 1 : 3
+  }
   if (item.kind === 'sa') {
     const parent = item.saParent != null ? byId.get(Number(item.saParent)) : null
-    return parent?.kind === 'rare' ? 1 : 2
+    return parent?.kind === 'rare' ? 2 : 4
   }
-  if (item.source === 'unidentified') return 3
-  return 4
+  if (item.source === 'unidentified') return 5
+  return 6
 }
 
 /** Собирает оружие в группы: одна плитка на базовый предмет, варианты внутри. */
@@ -245,23 +256,29 @@ function buildWeaponGroups(
   return groups
 }
 
-/** Рарное ли это оружие или SA-вариант рарного. */
+/** Рарное ли это оружие или SA-вариант / +4 рарного. */
 function isRareWeapon(item: MarketItem, byId: Map<number, MarketItem>): boolean {
   let current: MarketItem | undefined = item
   const seen = new Set<number>()
   while (current && !seen.has(current.id)) {
     seen.add(current.id)
     if (current.kind === 'rare') return true
+    if (current.kind === 'plus4') {
+      if (current.isRare) return true
+      current = current.targetId != null ? byId.get(Number(current.targetId)) : undefined
+      continue
+    }
     if (current.kind !== 'sa' || current.saParent == null) return false
     current = byId.get(Number(current.saParent))
   }
   return false
 }
 
-/** Подпись варианта в плитке: SA или Unidentified. Рарность уже даёт R. */
+/** Подпись варианта в плитке: SA, +4 или Unidentified. Рарность уже даёт R. */
 function variantMark(item: MarketItem): { text: string; className: string } | null {
   if (item.source === 'unidentified') return { text: 'U', className: 'mk-unid-mark' }
   if (item.kind === 'sa') return { text: 'SA', className: 'mk-sa-mark' }
+  if (item.kind === 'plus4') return { text: '+4', className: 'mk-plus4-mark' }
   return null
 }
 
@@ -989,6 +1006,7 @@ function BWeaponCard({
   const rareCount = variants.filter((item) => item.kind === 'rare').length
   const saCount = variants.filter((item) => item.kind === 'sa').length
   const unidCount = variants.filter((item) => item.source === 'unidentified').length
+  const plus4Count = variants.filter((item) => item.kind === 'plus4').length
   const grade = itemGrade(group.primary)
   const saEffects = weaponSaEffects(group)
   const rareEffects = weaponRareEffects(group)
@@ -1033,13 +1051,16 @@ function BWeaponCard({
           </div>
           <div className="mk-vb-csub">{tileMeta(group.primary)}</div>
         </div>
-        {(rareCount > 0 || saCount > 0) && (
+        {(rareCount > 0 || saCount > 0 || plus4Count > 0) && (
           <div className="mk-vb-wbadges">
             {rareCount > 0 && (
               <span className="mk-vb-tb mk-vb-tb-r">R {formatPrice(rareCount)}</span>
             )}
             {saCount > 0 && (
               <span className="mk-vb-tb mk-vb-tb-sa">SA {formatPrice(saCount)}</span>
+            )}
+            {plus4Count > 0 && (
+              <span className="mk-vb-tb mk-vb-tb-plus4">+4 {formatPrice(plus4Count)}</span>
             )}
           </div>
         )}
@@ -1109,6 +1130,11 @@ function BWeaponCard({
             )}
             {saCount > 0 && (
               <span className="mk-weapon-badge mk-badge-sa">SA {formatPrice(saCount)}</span>
+            )}
+            {plus4Count > 0 && (
+              <span className="mk-weapon-badge mk-badge-plus4">
+                +4 {formatPrice(plus4Count)}
+              </span>
             )}
             {unidCount > 0 && (
               <span className="mk-weapon-badge mk-badge-unid">
@@ -1196,7 +1222,7 @@ const CRAFT_GRADE_ORDER = ['A', 'B', 'C', 'D', 'NG']
  */
 function isSectionedCategory(info: CategoryInfo): boolean {
   if (info.favorites || !info.top) return false
-  if (info.top === 'resources' || info.top === 'alchemy' || info.top === 'skills' || info.top === 'craft') {
+  if (info.top === 'resources' || info.top === 'alchemy' || info.top === 'skills' || info.top === 'craft' || info.top === 'donate') {
     return true
   }
   return (
@@ -1312,12 +1338,24 @@ function collectTileSections(
   }
 
   if (info.top === 'donate') {
-    sections.push({
-      key: 'all',
-      label: info.label,
-      subtitle: info.group && info.group !== info.label ? info.group : undefined,
-      items: rows,
-    })
+    if (info.sub) {
+      sections.push({
+        key: 'all',
+        label: info.label,
+        subtitle: info.group && info.group !== info.label ? info.group : undefined,
+        items: rows,
+      })
+      return sections
+    }
+    for (const part of groupRowsByOrder(
+      rows,
+      SUB_ORDERS['donate/Донат'] ?? [],
+      (item) => item.sub ?? null,
+      'other',
+      (key) => (key === 'other' ? 'Прочие' : key),
+    )) {
+      sections.push({ key: part.key, label: part.label, items: part.items })
+    }
     return sections
   }
 
@@ -1752,6 +1790,7 @@ const DOSSIER_SLOT_LABEL: Record<string, string> = {
 
 const DOSSIER_KIND_LABEL: Record<string, string> = {
   base: 'Базовый предмет',
+  plus4: 'Заточка +4',
   rare: 'Редкий предмет',
   recipe: 'Рецепт',
   'recipe-other': 'Рецепт',
@@ -1770,6 +1809,8 @@ const DOSSIER_KIND_LABEL: Record<string, string> = {
   'life-stone': 'Life Stone',
   'soul-crystal': 'Soul Crystal',
   alchemy: 'Алхимия',
+  container: 'Сундук',
+  box: 'Коробка',
   amulet: 'Амулет',
   currency: 'Валюта',
 }
@@ -1793,6 +1834,8 @@ const DOSSIER_KIND_BADGE: Record<string, string> = {
   'life-stone': 'Life Stone',
   'soul-crystal': 'Soul Crystal',
   alchemy: 'Alchemy',
+  container: 'Cache',
+  box: 'Box',
   amulet: 'Amulet',
   currency: 'MC',
 }
@@ -1802,7 +1845,11 @@ function equipmentTypeLabel(item: MarketItem): string {
   if (item.group === 'Оружие' || item.type === 'Weapon') {
     const cls = String(item.weaponClass || '')
     if (/двуруч/i.test(cls)) return 'Двуручный меч'
-    if (/парн|dual/i.test(cls)) return 'Парные мечи'
+    if (/парн|dual/i.test(cls)) {
+      if (/топор|axe/i.test(cls)) return 'Парные топоры'
+      if (/кинжал|dagger/i.test(cls)) return 'Парные кинжалы'
+      return 'Парные мечи'
+    }
     if (/лук|bow/i.test(cls)) return 'Лук'
     if (/кинжал|dagger/i.test(cls)) return 'Кинжал'
     if (/копь|spear/i.test(cls)) return 'Копьё'
@@ -1924,17 +1971,7 @@ function dossierMetaLine(
     return [dossierKindType(item), itemGrade(item), 'Расходник'].filter(Boolean).join(' · ')
   }
   if (item.top === 'skills') {
-    const head =
-      item.group === 'Книги'
-        ? 'Книга'
-        : item.group === 'Амулеты'
-          ? 'Амулет'
-          : item.group === 'Чертежи'
-            ? 'Чертёж'
-            : item.group === 'Баф слот'
-              ? 'Баф'
-              : item.group
-    return [head, itemGrade(item), dossierKindType(item)].filter(Boolean).join(' · ')
+    return [skillKindLabel(item), itemGrade(item)].filter(Boolean).join(' · ')
   }
   if (item.top === 'enchant') {
     return ['Свиток', itemGrade(item), enchantTarget(item).long].filter(Boolean).join(' · ')
@@ -2447,8 +2484,47 @@ function MarketDetailModal({
     [item.id, itemsById],
   )
 
+  const pairedWeapon = /^Парн/.test(String(item.weaponClass ?? ''))
+  const pairedEnchantBonuses = pairedWeapon
+    ? (item.enchantBonuses ?? []).filter((bonus) => bonus.mod === 4 && bonus.description)
+    : []
+
+  /*
+   * Семья парного оружия: база, её редкие версии и +4-варианты. Открытая
+   * карточка может быть самой базой, редкой версией или +4-вариантом —
+   * корнем в любом случае остаётся одна и та же база.
+   */
+  const pairedRoot = useMemo(() => {
+    if (!pairedWeapon || item.top !== 'equipment') return null
+    if (item.kind === 'base') return item
+    if (item.kind === 'rare') {
+      return item.targetId != null ? itemsById.get(Number(item.targetId)) ?? null : null
+    }
+    if (item.kind === 'plus4' && item.targetId != null) {
+      const parent = itemsById.get(Number(item.targetId))
+      if (!parent) return null
+      if (parent.kind === 'base') return parent
+      if (parent.kind === 'rare' && parent.targetId != null) {
+        return itemsById.get(Number(parent.targetId)) ?? null
+      }
+    }
+    return null
+  }, [item, itemsById, pairedWeapon])
+
+  const pairedRares = useMemo(() => {
+    if (!pairedRoot) return []
+    return [...itemsById.values()]
+      .filter((row) => row.kind === 'rare' && row.targetId === pairedRoot.id)
+      .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+  }, [itemsById, pairedRoot])
+
   const rareEffects = (() => {
     const list = item.rareEffect ? [item.rareEffect] : [...(item.rareEffects ?? [])]
+    // +4-вариант обычной базы не хранит редкий эффект сам — берём его у базы.
+    if (!list.length && pairedRoot && pairedRoot.id !== item.id) {
+      if (pairedRoot.rareEffect) list.push(pairedRoot.rareEffect)
+      else if (pairedRoot.rareEffects?.length) list.push(...pairedRoot.rareEffects)
+    }
     if (!list.length) {
       for (const row of rareCandidates) {
         if (row.rareEffect) list.push(row.rareEffect)
@@ -2468,6 +2544,28 @@ function MarketDetailModal({
     if (item.top !== 'equipment' || item.kind !== 'base') return []
     return rareCandidates
   }, [item.kind, item.top, rareCandidates])
+
+  // Ссылки на +4-варианты: у базы, её редких версий и в карточке самого +4.
+  const plus4Variants = useMemo(() => {
+    if (item.top !== 'equipment' || item.group !== 'Оружие') return []
+    const targets = new Set<number>()
+    if (pairedRoot) {
+      targets.add(pairedRoot.id)
+      for (const row of pairedRares) targets.add(row.id)
+    } else {
+      targets.add(item.id)
+      for (const row of rareVariants) targets.add(row.id)
+    }
+    return [...itemsById.values()]
+      .filter(
+        (row) =>
+          row.kind === 'plus4' &&
+          row.id !== item.id &&
+          row.targetId != null &&
+          targets.has(Number(row.targetId)),
+      )
+      .sort((a, b) => a.id - b.id)
+  }, [item.group, item.id, item.top, itemsById, pairedRares, pairedRoot, rareVariants])
 
   const usedIn = useMemo(() => {
     const rows: { item: MarketItem; success: number | null }[] = []
@@ -2566,14 +2664,14 @@ function MarketDetailModal({
   })()
 
   const slotValue = dossierSlot(item, targetItem)
-  const kindType = dossierKindType(item)
+  const kindType = item.top === 'skills' ? skillKindLabel(item) : dossierKindType(item)
   const railStats: { label: string; value: string; accent?: boolean }[] = []
   const facts: [string, string][] = []
   const category =
     item.top === 'consumable'
       ? 'Расходники'
       : item.top === 'skills'
-        ? 'Книги'
+        ? 'Умения'
         : item.top === 'enchant'
           ? 'Заточки'
           : item.kind === 'sa'
@@ -2687,7 +2785,7 @@ function MarketDetailModal({
     railStats.push({ label: 'Грейд', value: itemGrade(item) })
     railStats.push({ label: 'ID', value: `#${item.id}` })
 
-    facts.push(['Категория', item.group || 'Книги'], ['Группа', item.group || '—'])
+    facts.push(['Категория', 'Умения'], ['Группа', item.group || '—'])
     facts.push(['Тип', kindType], ['Источник', sourceLabel(item)], ['ID', `#${item.id}`])
   } else if (item.top === 'enchant') {
     const enchant = enchantTarget(item)
@@ -2713,7 +2811,7 @@ function MarketDetailModal({
 
   const badges: string[] = [itemGrade(item)]
   const kindBadge =
-    item.kind === 'base'
+    item.kind === 'base' || item.kind === 'plus4'
       ? String(item.type || '')
       : item.kind === 'rare'
         ? 'Rare'
@@ -2727,6 +2825,8 @@ function MarketDetailModal({
     badges.push(item.set || 'Редкий')
   } else if (item.kind === 'sa') {
     if (item.saEffect?.name) badges.push(item.saEffect.name)
+  } else if (item.kind === 'plus4') {
+    badges.push('+4')
   } else if (item.top === 'equipment') {
     badges.push(item.set || 'Base')
   } else if (item.top === 'consumable') {
@@ -2948,13 +3048,8 @@ function MarketDetailModal({
     sectionRefs.current[key]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
   useEffect(() => {
     dialogRef.current?.scrollTo({ top: 0 })
@@ -3061,50 +3156,106 @@ function MarketDetailModal({
     })
   }
 
-  if (rareEffects.length > 0 || rareVariants.length > 0) {
+  // Парное оружие без редких версий: блок посвящён только заточке +4,
+  // иначе «Редкие версии» обещали бы то, чего у оружия нет.
+  const pairedNoRare =
+    pairedWeapon &&
+    rareEffects.length === 0 &&
+    pairedRares.length === 0 &&
+    rareVariants.length === 0
+
+  const pairEnhancedShow = (): boolean => pairedEnchantBonuses.length > 0
+
+  // «Готовые варианты» парного оружия показывают всю семью, кроме самой карточки.
+  const readyVariants: { row: MarketItem; label: string }[] = []
+  {
+    const seen = new Set<number>()
+    const push = (row: MarketItem) => {
+      if (row.id === item.id || seen.has(row.id)) return
+      seen.add(row.id)
+      readyVariants.push({
+        row,
+        label:
+          row.kind === 'plus4' && displayName(row) === displayName(item)
+            ? `${displayName(row)} — заточка +4`
+            : displayName(row),
+      })
+    }
+    if (item.kind === 'base' || !pairedRoot) {
+      for (const row of rareVariants) push(row)
+      for (const row of plus4Variants) push(row)
+    } else {
+      push(pairedRoot)
+      for (const row of pairedRares) push(row)
+      for (const row of plus4Variants) push(row)
+    }
+  }
+
+  const hasRareBlock =
+    rareEffects.length > 0 ||
+    readyVariants.length > 0 ||
+    plus4Variants.length > 0 ||
+    pairEnhancedShow()
+  if (hasRareBlock) {
+    const variantCount = readyVariants.length
     sections.push({
       key: 'rare',
-      title: 'Редкие версии',
-      nav: 'Редкие',
+      title: pairedNoRare ? 'Заточка +4' : 'Редкие версии',
+      nav: pairedNoRare ? 'Заточка +4' : 'Редкие',
       aside:
         item.kind === 'rare'
           ? 'Rare'
-          : rareEffects.length > 0
-            ? `${rareEffects.length} ${plural(
-                rareEffects.length,
-                'эффект',
-                'эффекта',
-                'эффектов',
-              )}`
-            : `${rareVariants.length} ${plural(
-                rareVariants.length,
-                'версия',
-                'версии',
-                'версий',
-              )}`,
+          : pairedNoRare
+            ? pairedEnchantBonuses.length > 0
+              ? 'Предметное'
+              : `${variantCount} ${plural(
+                  variantCount,
+                  'версия',
+                  'версии',
+                  'версий',
+                )}`
+            : rareEffects.length > 0
+              ? `${rareEffects.length} ${plural(
+                  rareEffects.length,
+                  'эффект',
+                  'эффекта',
+                  'эффектов',
+                )}`
+              : `${variantCount} ${plural(
+                  variantCount,
+                  'версия',
+                  'версии',
+                  'версий',
+                )}`,
       content: (
         <div className="mk-b-panel">
-          <div className="mk-b-rare-list">
-            {rareEffects.map((effect, index) => (
-              <div className="mk-b-rare-row" key={`${effect.name ?? 'rare'}-${index}`}>
-                {effect.name && <b>{effect.name}</b>}
-                <span>{effect.description}</span>
-              </div>
-            ))}
-          </div>
-          {rareVariants.length > 0 && (
+          {(rareEffects.length > 0 || pairEnhancedShow()) && (
+            <div className="mk-b-rare-list">
+              {rareEffects.map((effect, index) => (
+                <div className="mk-b-rare-row" key={`${effect.name ?? 'rare'}-${index}`}>
+                  {effect.name && <b>{effect.name}</b>}
+                  <span>{effect.description}</span>
+                </div>
+              ))}
+              {pairEnhancedShow() && (
+                <div className="mk-b-rare-row mk-b-plus4-row">
+                  <b>Заточка +4</b>
+                  <span>{pairedEnchantBonuses.map((bonus) => bonus.description).join(' · ')}</span>
+                </div>
+              )}
+            </div>
+          )}
+          {readyVariants.length > 0 && (
             <div className="mk-b-links">
               <span>Готовые варианты:</span>
-              {rareVariants.map((row) => (
+              {readyVariants.map(({ row, label }) => (
                 <button
                   className="mk-b-link"
                   type="button"
                   key={row.id}
                   onClick={() => onOpenItem(row)}
                 >
-                  {displayName(row) === displayName(item)
-                    ? `${displayName(row)} — редкая`
-                    : displayName(row)}
+                  {label}
                 </button>
               ))}
             </div>
@@ -3557,7 +3708,7 @@ function MarketDetailModal({
               key={row.entry.id}
             >
               <span className="mk-b-hist-date">
-                <em>{row.side === 'sale' ? 'прод.' : 'скуп.'}</em>
+                <em>{PRICE_SIDE_LABEL[row.side]}</em>
                 {formatDateTime(row.entry.at)}
                 {row.current && <i>текущая</i>}
               </span>
@@ -3612,12 +3763,7 @@ function MarketDetailModal({
   }
 
   return (
-    <div
-      className="mk-modal"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
+    <div className="mk-modal" {...backdrop}>
       <div
         ref={dialogRef}
         className="mk-detail-dialog mk-b-dialog"
@@ -3943,7 +4089,7 @@ function MarketBody({ data }: { data: MarketData }) {
   // Варианты с уже вставленным SA не засоряют общий список и таблицу «Все
   // предметы»: в разделе «Оружие» они раскрываются внутри группы базовой вещи.
   const listItems = useMemo(
-    () => data.items.filter((item) => item.kind !== 'sa'),
+    () => data.items.filter((item) => item.kind !== 'sa' && item.kind !== 'plus4'),
     [data.items],
   )
   const weaponGroupsAll = useMemo(

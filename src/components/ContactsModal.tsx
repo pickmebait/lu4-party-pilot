@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { формаОткрыта, setCharContacts } from '@/lib/store'
 import type { Char, Contacts } from '@/types'
 import { Portal } from './Portal'
@@ -26,6 +27,8 @@ export function ContactsModal({
 }) {
   const [c, setC] = useState<Contacts>(char.contacts ?? {})
   const [имя] = useState(char.name || 'персонажа')
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
   // Пока набраны контакты, база извне не подставляется — иначе правка пропала бы.
   useEffect(() => {
@@ -45,7 +48,6 @@ export function ContactsModal({
         placeholder={правый ? пример : 'не заполнено'}
         onChange={(e) => setC({ ...c, [ключ]: e.target.value })}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') onClose()
           if (e.key === 'Enter' && правый) {
             setCharContacts(char.id, c)
             onClose()
@@ -59,8 +61,8 @@ export function ContactsModal({
 
   return (
     <Portal>
-      <div className="modal-backdrop" onClick={onClose}>
-        <div className="modal small" onClick={(e) => e.stopPropagation()}>
+      <div className="modal-backdrop" {...backdrop}>
+        <div className="modal small">
           <h3>Контакты — {имя}</h3>
           <p className="hint">
             {правый

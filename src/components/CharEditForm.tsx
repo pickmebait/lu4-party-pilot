@@ -6,6 +6,7 @@ import { формаОткрыта } from '@/lib/store'
 import { AffiliationSelect } from './AffiliationSelect'
 import { NickInput } from './NickInput'
 import { ClassSelect, LevelInput } from './ClassLevel'
+import { AutolootEdit, autolootFromFields } from './AutolootEdit'
 import { PaEdit, paFromFields } from './PaEdit'
 
 /**
@@ -41,6 +42,7 @@ export function CharEditForm({
   const [level, setLevel] = useState((саб ? саб.level : char.level) > 0 ? String(саб ? саб.level : char.level) : '')
   const [affil, setAffil] = useState(char.affil)
   const [paFrom, setPaFrom] = useState(char.pa?.from ?? '')
+  const [autolootFrom, setAutolootFrom] = useState(char.autoloot?.from ?? '')
 
   /*
    * Пока форма открыта, базу извне не подставляют.
@@ -54,6 +56,7 @@ export function CharEditForm({
     return () => формаОткрыта(false)
   }, [])
   const [paDays, setPaDays] = useState(char.pa?.days ?? 30)
+  const [autolootDays, setAutolootDays] = useState(char.autoloot?.days ?? 30)
 
   const занятые = useMemo(
     () => [char.cls, ...char.subs.filter((s) => s.id !== саб?.id).map((s) => s.cls)],
@@ -65,7 +68,14 @@ export function CharEditForm({
     // Платный аккаунт — свойство аккаунта, а не ветки: у саба своего нет, так
     // же как принадлежности.
     if (саб) onDone({ name: привестиНик(name), affil }, пара)
-    else onDone({ name: привестиНик(name), affil, ...пара, pa: paFromFields(paFrom, paDays) })
+    else
+      onDone({
+        name: привестиНик(name),
+        affil,
+        ...пара,
+        pa: paFromFields(paFrom, paDays),
+        autoloot: autolootFromFields(autolootFrom, autolootDays),
+      })
   }
 
 
@@ -82,14 +92,24 @@ export function CharEditForm({
       {/* У саба своей принадлежности нет: она принадлежит персонажу целиком. */}
       {!саб && <AffiliationSelect value={affil} onChange={setAffil} />}
       {!саб && (
-        <PaEdit
-          from={paFrom}
-          days={paDays}
-          onFrom={setPaFrom}
-          onDays={setPaDays}
-          onClear={() => setPaFrom('')}
-          заполнено={!!char.pa}
-        />
+        <>
+          <PaEdit
+            from={paFrom}
+            days={paDays}
+            onFrom={setPaFrom}
+            onDays={setPaDays}
+            onClear={() => setPaFrom('')}
+            заполнено={!!char.pa}
+          />
+          <AutolootEdit
+            from={autolootFrom}
+            days={autolootDays}
+            onFrom={setAutolootFrom}
+            onDays={setAutolootDays}
+            onClear={() => setAutolootFrom('')}
+            заполнено={!!char.autoloot}
+          />
+        </>
       )}
       <div className="row">
         <button className="btn tiny primary" onClick={save}>

@@ -29,6 +29,7 @@ import {
   type TalentPoints,
 } from '@/lib/talents'
 import { Portal } from './Portal'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { IconClose } from './Icons'
 
 /** Основа и три саба: очки вида начисляются в каждом слоте класса. */
@@ -415,14 +416,10 @@ export function TalentModal({
   const длинаИмени = Array.from(пресет.name).length
 
   // Окно открывается по ячейке, фокус остаётся на ней, поэтому Escape ловим
-  // на окне целиком, а не на keydown внутри разметки окна.
-  useEffect(() => {
-    const нажать = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', нажать)
-    return () => window.removeEventListener('keydown', нажать)
-  }, [onClose])
+  // на окне целиком, а не на keydown внутри разметки окна. Общий стек
+  // закрывает только верхнее окно.
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
 
   // Таймер подтверждения копирования не должен сработать после закрытия окна.
   useEffect(
@@ -485,13 +482,12 @@ export function TalentModal({
 
   return (
     <Portal>
-      <div className="modal-backdrop talent-backdrop" onClick={onClose}>
+      <div className="modal-backdrop talent-backdrop" {...backdrop}>
         <div
           className="modal talent-modal"
           role="dialog"
           aria-modal="true"
           aria-label="Таланты"
-          onClick={(event) => event.stopPropagation()}
         >
           <header className="pl-top">
             <div className="pl-title">

@@ -1,5 +1,6 @@
 /**
- * Сравнение текущего справочника с тем, что лежит в последнем коммите.
+ * Сравнение текущего справочника (public/market.json) с прежним
+ * public/items.json из последнего коммита.
  *
  * Показывает, что именно исчезло при пересборке и почему: настоящий дубль
  * или потеря данных. Сборку приходится переделывать после смены правил
@@ -9,6 +10,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
+import { loadMarketCatalog } from './lib/load-catalog.mjs'
 
 const ревизия = process.argv[2] || 'HEAD'
 const git = process.platform === 'win32' ? 'C:\\Program Files\\Git\\cmd\\git.exe' : 'git'
@@ -16,23 +18,24 @@ const git = process.platform === 'win32' ? 'C:\\Program Files\\Git\\cmd\\git.exe
 const прошлый = JSON.parse(
   execSync(`"${git}" show ${ревизия}:public/items.json`, { maxBuffer: 1 << 26 }).toString('utf8'),
 ).items
-const текущий = JSON.parse(readFileSync('public/items.json', 'utf8')).items
+const текущий = loadMarketCatalog().items
 
-/** То, по чему предмет узнают в пикере: имя, слот, грейд, статы, тип, SA-класс, иконка. */
+/** То, по чему предмет узнают в пикере: имя, слот, грейд, статы, тип, иконка. */
 const подпись = (п) =>
   [
     п.name,
     п.slot ?? '',
-    п.gradeName ?? '',
+    п.gradeName ?? п.grade ?? '',
     п.atkPhys ?? '',
     п.atkMag ?? '',
     п.physDef ?? '',
     п.mDef ?? '',
     п.weaponType ?? '',
-    п.armorType ?? '',
-    п.variant ?? '',
     п.icon ?? '',
   ].join('|')
+
+/** Ссылка на вики различает дубли с одинаковой подписью. */
+const источник = (п) => п.url ?? п.tex ?? ''
 
 const естьТеперь = new Map(текущий.map((п) => [подпись(п), п]))
 const идентификаторы = new Set(текущий.map((п) => п.id))
@@ -47,11 +50,11 @@ let какДубль = 0
 const подозрительные = []
 for (const п of исчезли) {
   const близнец = естьТеперь.get(подпись(п))
-  if (близнец && близнец.tex !== п.tex) {
+  if (близнец && источник(близнец) !== источник(п)) {
     какДубль++
   } else {
     подозрительные.push(
-      `  ${п.id} ${п.name} (tex ${п.tex}) → ${близнец ? `${близнец.id} (tex ${близнец.tex})` : 'БЛИЗНЕЦА НЕТ'}`,
+      `  ${п.id} ${п.name} (${источник(п)}) → ${близнец ? `${близнец.id} (${источник(близнец)})` : 'БЛИЗНЕЦА НЕТ'}`,
     )
   }
 }

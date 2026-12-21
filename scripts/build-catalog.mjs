@@ -1,6 +1,10 @@
 ﻿/**
  * Сборка public/items.json из трёх статей masterwork.wiki.
  *
+ * Это промежуточный справочник: раздел «Персонажи» читает public/market.json,
+ * а items.json нужен для его обогащения (scripts/enrich-market.mjs), сборки
+ * базы дропа и сверки со старыми версиями.
+ *
  * Источники:
  *   data/masterwork/posts/weapons.json   все виды оружия
  *   data/masterwork/posts/jewelry.json   все виды бижутерии

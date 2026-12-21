@@ -10,6 +10,8 @@ import {
 } from '@/lib/store'
 import { прогрессЦели, статусЦели, type Goal } from '@/lib/goals'
 import {
+  choiceKey,
+  findVariant,
   ItemPicker,
   matches,
   МНОЖЕСТВЕННЫЙ_ПОТОЛОК,
@@ -59,10 +61,24 @@ function пустоеОбщее(): Общее {
 function черновикиИзВыбора(выбор: PickerChoice[], прежние: Черновик[]): Черновик[] {
   const остаток = [...прежние]
   return выбор.map((в) => {
-    const найден = остаток.findIndex((часть) => часть.itemId === в.itemId)
-    if (найден < 0) return { itemId: в.itemId, mod: null, sa: в.sa, rare: в.rare }
-    const прежняя = остаток.splice(найден, 1)[0]
-    return { ...прежняя, sa: в.sa, rare: в.rare }
+    const ключ = choiceKey(в)
+    const найден = остаток.findIndex((часть) => choiceKey(часть) === ключ)
+    if (найден >= 0) {
+      const прежняя = остаток.splice(найден, 1)[0]
+      return { ...прежняя, mod: в.mod ?? прежняя.mod, sa: в.sa, rare: в.rare }
+    }
+    // Та же вещь, но без заточки в строке рынка: заточку из прежнего
+    // черновика сохраняем, иначе выбор заново сбрасывал бы +14.
+    const безЗаточки = choiceKey({ itemId: в.itemId, sa: в.sa, rare: в.rare })
+    const прежний = остаток.findIndex(
+      (часть) =>
+        choiceKey({ itemId: часть.itemId, sa: часть.sa, rare: часть.rare }) === безЗаточки,
+    )
+    if (прежний >= 0) {
+      const прежняя = остаток.splice(прежний, 1)[0]
+      return { ...прежняя, mod: в.mod ?? прежняя.mod, sa: в.sa, rare: в.rare }
+    }
+    return { itemId: в.itemId, mod: в.mod ?? null, sa: в.sa, rare: в.rare }
   })
 }
 
@@ -293,6 +309,7 @@ export function GoalsView({ catalog }: { catalog: CatalogApi }) {
             itemId: часть.itemId,
             sa: часть.sa,
             rare: часть.rare,
+            mod: findVariant(catalog, часть.itemId, часть)?.mod,
           }))}
           manyLabel={правка ? 'Сохранить выбор' : undefined}
           onPick={() => undefined}
