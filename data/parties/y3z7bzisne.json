@@ -89,7 +89,7 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-12-21T02:11:47.971Z"
+      "lastUsedAt": "2026-12-21T02:13:51.081Z"
     },
     {
       "id": "qzmywfatwi",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-21T02:11:47.971Z",
+    "updatedAt": "2026-12-21T02:13:51.081Z",
     "updatedBy": "VanillaRaf",
     "chars": [
       {
@@ -3926,7 +3926,7 @@
           }
         ],
         "tattoos": [
-          null,
+          4624,
           null,
           null
         ],
@@ -4115,7 +4115,7 @@
           "from": "2026-10-10",
           "days": 100
         },
-        "updatedAt": "2026-12-21T02:11:45.862Z"
+        "updatedAt": "2026-12-21T02:13:48.468Z"
       }
     ],
     "warehouse": {
