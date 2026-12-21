@@ -89,7 +89,7 @@
       "charId": "cmwq69mfp768etk",
       "charName": "VanillaRaf",
       "createdAt": "2026-11-21T09:00:46.488Z",
-      "lastUsedAt": "2026-12-21T01:55:11.852Z"
+      "lastUsedAt": "2026-12-21T02:00:11.929Z"
     },
     {
       "id": "qzmywfatwi",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-20T19:08:16.025Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-21T02:00:11.929Z",
+    "updatedBy": "VanillaRaf",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -3842,6 +3842,7 @@
           "rhand": [
             {
               "itemId": 234,
+              "mod": 1,
               "sa": "Focus",
               "rare": true
             }
@@ -4017,7 +4018,8 @@
         "pa": {
           "from": "2026-10-10",
           "days": 100
-        }
+        },
+        "updatedAt": "2026-12-21T02:00:08.752Z"
       }
     ],
     "warehouse": {
