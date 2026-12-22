@@ -81,7 +81,7 @@
       "charId": "cmwq66t2r1qd67x",
       "charName": "MGR",
       "createdAt": "2026-11-21T09:00:05.320Z",
-      "lastUsedAt": "2026-12-22T07:49:55.481Z"
+      "lastUsedAt": "2026-12-22T07:50:00.937Z"
     },
     {
       "id": "sxztnw2dbw",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-22T07:49:55.481Z",
+    "updatedAt": "2026-12-22T07:50:00.937Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -3405,7 +3405,9 @@
                 }
               ],
               "ear": [
-                null,
+                {
+                  "itemId": 864
+                },
                 null
               ],
               "ring": [
@@ -3439,7 +3441,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-22T07:49:51.988Z"
+        "updatedAt": "2026-12-22T07:49:56.887Z"
       },
       {
         "id": "cmwq6720w3hg3bx",
