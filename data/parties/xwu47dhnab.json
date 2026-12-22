@@ -5,10 +5,79 @@
   "masterHash": "03c327937a127968938673c7eb944eaef428c58161a12962b43cc811abec3490",
   "tokens": [],
   "db": {
-    "version": 1,
-    "updatedAt": "2026-12-22T11:56:09.021Z",
-    "updatedBy": "",
-    "chars": [],
+    "version": 16,
+    "updatedAt": "2026-12-22T11:59:26.341Z",
+    "updatedBy": "Мастер",
+    "chars": [
+      {
+        "id": "cmxynic321udin1",
+        "name": "SaintDU4",
+        "cls": "Bishop",
+        "level": 75,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-22T11:59:23.822Z"
+      }
+    ],
     "warehouse": {
       "stacks": [],
       "log": []
@@ -16,6 +85,19 @@
     "goals": [],
     "sets": [],
     "customNames": {},
+    "schedule": {
+      "prime": {},
+      "primeTheme": {},
+      "offs": [],
+      "checklist": []
+    },
+    "history": [],
+    "raids": {
+      "kills": {},
+      "accounts": {},
+      "favorites": [],
+      "queueHidden": []
+    },
     "market": {
       "prices": {},
       "favorites": []
