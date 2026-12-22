@@ -81,7 +81,7 @@
       "charId": "cmwq66t2r1qd67x",
       "charName": "MGR",
       "createdAt": "2026-11-21T09:00:05.320Z",
-      "lastUsedAt": "2026-12-22T07:50:50.535Z"
+      "lastUsedAt": "2026-12-22T07:51:31.568Z"
     },
     {
       "id": "sxztnw2dbw",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-22T07:50:50.535Z",
+    "updatedAt": "2026-12-22T07:51:31.568Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -3374,8 +3374,8 @@
               "lhand": [
                 {
                   "itemId": 287,
-                  "rare": true,
-                  "spans": true
+                  "spans": true,
+                  "rare": true
                 }
               ],
               "head": [
@@ -3454,7 +3454,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-22T07:50:47.726Z"
+        "updatedAt": "2026-12-22T07:51:29.243Z"
       },
       {
         "id": "cmwq6720w3hg3bx",
