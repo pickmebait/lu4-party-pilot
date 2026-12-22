@@ -81,7 +81,7 @@
       "charId": "cmwq66t2r1qd67x",
       "charName": "MGR",
       "createdAt": "2026-11-21T09:00:05.320Z",
-      "lastUsedAt": "2026-12-22T07:47:26.544Z"
+      "lastUsedAt": "2026-12-22T07:47:48.374Z"
     },
     {
       "id": "sxztnw2dbw",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-22T07:47:26.544Z",
+    "updatedAt": "2026-12-22T07:47:48.374Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -3372,24 +3372,16 @@
                 null
               ],
               "head": [
-                {
-                  "itemId": 2414
-                }
+                null
               ],
               "chest": [
-                {
-                  "itemId": 398
-                }
+                null
               ],
               "legs": [
-                {
-                  "itemId": 418
-                }
+                null
               ],
               "gloves": [
-                {
-                  "itemId": 2455
-                }
+                null
               ],
               "feet": [
                 {
@@ -3434,7 +3426,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-22T07:47:24.160Z"
+        "updatedAt": "2026-12-22T07:47:45.569Z"
       },
       {
         "id": "cmwq6720w3hg3bx",
