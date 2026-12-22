@@ -81,7 +81,7 @@
       "charId": "cmwq66t2r1qd67x",
       "charName": "MGR",
       "createdAt": "2026-11-21T09:00:05.320Z",
-      "lastUsedAt": "2026-12-22T07:51:31.568Z"
+      "lastUsedAt": "2026-12-22T07:52:22.725Z"
     },
     {
       "id": "sxztnw2dbw",
@@ -102,7 +102,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-22T07:51:31.568Z",
+    "updatedAt": "2026-12-22T07:52:22.725Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -3362,8 +3362,8 @@
           },
           {
             "id": "smwt731ae5nb3bb",
-            "cls": "Warlord",
-            "level": 72,
+            "cls": "Phantom Ranger",
+            "level": 56,
             "slots": {
               "rhand": [
                 {
@@ -3454,7 +3454,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-22T07:51:29.243Z"
+        "updatedAt": "2026-12-22T07:52:20.264Z"
       },
       {
         "id": "cmwq6720w3hg3bx",
