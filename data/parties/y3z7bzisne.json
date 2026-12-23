@@ -57,7 +57,7 @@
       "charId": "cmwq6720w3hg3bx",
       "charName": "aequus",
       "createdAt": "2026-11-21T08:56:22.293Z",
-      "lastUsedAt": "2026-12-05T22:32:23.458Z"
+      "lastUsedAt": "2026-12-23T16:29:20.878Z"
     },
     {
       "id": "xi3a4b7mt2",
@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-22T07:54:11.406Z",
-    "updatedBy": "MGR",
+    "updatedAt": "2026-12-23T16:29:20.878Z",
+    "updatedBy": "aequus",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -3531,6 +3531,66 @@
             }
           ]
         },
+        "extraWeaponSets": [
+          {
+            "rhand": [
+              {
+                "itemId": 97,
+                "sa": "Towering Blow"
+              }
+            ],
+            "lhand": [
+              {
+                "itemId": 97,
+                "spans": true,
+                "sa": "Towering Blow"
+              }
+            ]
+          },
+          {
+            "rhand": [
+              {
+                "itemId": 34934
+              }
+            ],
+            "lhand": [
+              {
+                "itemId": 34934,
+                "spans": true
+              }
+            ]
+          }
+        ],
+        "extraArmorSets": [
+          {
+            "head": [
+              {
+                "itemId": 2418
+              }
+            ],
+            "chest": [
+              {
+                "itemId": 2394
+              }
+            ],
+            "legs": [
+              {
+                "itemId": 2394,
+                "spans": true
+              }
+            ],
+            "gloves": [
+              {
+                "itemId": 5772
+              }
+            ],
+            "feet": [
+              {
+                "itemId": 5784
+              }
+            ]
+          }
+        ],
         "talents": [
           {
             "name": "",
@@ -3559,7 +3619,7 @@
           {
             "id": "smx03yq5l19g1l5",
             "cls": "Warsmith",
-            "level": 52,
+            "level": 54,
             "slots": {
               "rhand": [
                 {
@@ -3576,40 +3636,57 @@
               ],
               "head": [
                 {
-                  "itemId": 2414
+                  "itemId": 2416,
+                  "mod": 3
                 }
               ],
               "chest": [
                 {
-                  "itemId": 356
+                  "itemId": 358,
+                  "mod": 3
                 }
               ],
               "legs": [
                 {
-                  "itemId": 356,
-                  "spans": true
+                  "itemId": 2380,
+                  "mod": 3
                 }
               ],
               "gloves": [
                 {
-                  "itemId": 2462
+                  "itemId": 5718,
+                  "mod": 3
                 }
               ],
               "feet": [
                 {
-                  "itemId": 2438
+                  "itemId": 5734,
+                  "mod": 3
                 }
               ],
               "neck": [
-                null
+                {
+                  "itemId": 926
+                }
               ],
               "ear": [
-                null,
-                null
+                {
+                  "itemId": 864,
+                  "mod": 1,
+                  "rare": true
+                },
+                {
+                  "itemId": 864
+                }
               ],
               "ring": [
-                null,
-                null
+                {
+                  "itemId": 895,
+                  "mod": 2
+                },
+                {
+                  "itemId": 895
+                }
               ]
             },
             "talents": [
@@ -3700,7 +3777,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-05T12:00:12.544Z"
+        "updatedAt": "2026-12-11T03:57:36.415Z"
       },
       {
         "id": "cmwq67vwh5tkd9a",
