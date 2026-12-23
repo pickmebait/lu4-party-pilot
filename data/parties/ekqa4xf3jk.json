@@ -5,16 +5,170 @@
   "masterHash": "2bab989fd06aff9944f24ec836617263e3dfa96cb28613165cde5b9164d64d2a",
   "tokens": [],
   "db": {
-    "version": 1,
-    "updatedAt": "2026-12-04T07:53:18.250Z",
-    "updatedBy": "",
-    "chars": [],
+    "version": 16,
+    "updatedAt": "2026-12-23T16:30:05.230Z",
+    "updatedBy": "Мастер",
+    "chars": [
+      {
+        "id": "cmy0clm1q1pwc7k",
+        "name": "aequus",
+        "cls": "Bounty Hunter",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-23T16:29:33.278Z"
+      },
+      {
+        "id": "cmy0cma8t3relac",
+        "name": "MGR",
+        "cls": "",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-23T16:30:04.637Z"
+      }
+    ],
     "warehouse": {
       "stacks": [],
       "log": []
     },
     "goals": [],
     "sets": [],
-    "customNames": {}
+    "customNames": {},
+    "schedule": {
+      "prime": {},
+      "primeTheme": {},
+      "offs": [],
+      "checklist": []
+    },
+    "history": [],
+    "raids": {
+      "kills": {},
+      "accounts": {},
+      "favorites": [],
+      "queueHidden": []
+    },
+    "market": {
+      "prices": {},
+      "favorites": []
+    }
   }
 }
