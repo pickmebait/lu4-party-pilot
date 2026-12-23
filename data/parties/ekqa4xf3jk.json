@@ -3,7 +3,15 @@
   "name": "DARAMs",
   "createdAt": "2026-12-04T07:53:18.250Z",
   "masterHash": "2bab989fd06aff9944f24ec836617263e3dfa96cb28613165cde5b9164d64d2a",
-  "tokens": [],
+  "tokens": [
+    {
+      "id": "6pryipztre",
+      "hash": "78f23cc595022596ddc1a4ba4339eadcd165c99b681b8a83ac091986b4d580fc",
+      "charId": "cmy0clm1q1pwc7k",
+      "charName": "aequus",
+      "createdAt": "2026-12-23T16:35:42.366Z"
+    }
+  ],
   "db": {
     "version": 16,
     "updatedAt": "2026-12-23T16:30:05.230Z",
