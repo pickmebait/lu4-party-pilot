@@ -436,6 +436,35 @@
   color: var(--accent-2);
 }
 
+.craft-view .cv-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.craft-view .cv-cat-btn {
+  flex: 1 0 auto;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted-dim);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.craft-view .cv-cat-btn:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.craft-view .cv-cat-btn.is-on {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-2);
+}
+
 .craft-view .cv-catalog-count {
   display: flex;
   align-items: center;
@@ -722,6 +751,54 @@
   align-items: center;
   gap: 6px;
   flex: none;
+}
+
+.craft-view .cv-qty {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-deep) 82%, var(--accent) 8%),
+    var(--accent-deep)
+  );
+  overflow: hidden;
+}
+
+.craft-view .cv-qty-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-2);
+  font: 700 16px/1 var(--mono);
+  cursor: pointer;
+}
+
+.craft-view .cv-qty-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.craft-view .cv-qty-btn:disabled {
+  color: var(--muted-dim);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.craft-view .cv-qty-val {
+  min-width: 36px;
+  padding: 0 5px;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent-2);
+  font: 700 12px/34px var(--mono);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .craft-view .cv-stats {

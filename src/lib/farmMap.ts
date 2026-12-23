@@ -36,6 +36,8 @@ export interface FarmMapPin {
   big?: boolean
   label?: string
   sub?: string
+  /** Готовая HTML-подсказка (например, с ценой); важнее sub, если задана. */
+  subHtml?: string
   active?: boolean
   /** id монстра: все метки одного монстра группируются и подсвечиваются вместе. */
   monsterId?: number
@@ -506,7 +508,7 @@ export class FarmMap {
       }${pin.zoneId ? ` data-zone-id="${esc(pin.zoneId)}"` : ''}${
         pin.active ? ' aria-pressed="true"' : ' aria-pressed="false"'
       } style="left:${pin.x}%;top:${pin.y}%${pin.color ? `;--pin:${esc(pin.color)}` : ''}" aria-label="${esc(pin.label || '')}${pin.sub ? ` — ${esc(pin.sub)}` : ''}">
-        <span class="fmap-pin-tip">${pin.label ? `<b>${esc(pin.label)}</b>` : ''}${pin.sub ? `<small>${esc(pin.sub)}</small>` : ''}</span>
+        <span class="fmap-pin-tip">${pin.label ? `<b>${esc(pin.label)}</b>` : ''}${pin.subHtml != null ? `<small>${pin.subHtml}</small>` : pin.sub ? `<small>${esc(pin.sub)}</small>` : ''}</span>
       </button>`,
       )
       .join('')

@@ -5,7 +5,8 @@
 import {
   LEVEL_TONES,
   effectiveSpot,
-  spotMetricValue,
+  isSpotSuitable,
+  metricFromEff,
   type EffectiveSpot,
   type FarmItemModel,
   type FarmModel,
@@ -43,6 +44,8 @@ export interface ExplorerState {
   zoneBand: ZoneBand
   /** Отключённые группы свечения (id из легенды текущего режима). */
   glowOff: Set<string>
+  /** Общий переключатель «Свечение»: гасит все кластеры, но не скрывает пины. */
+  glowMasterOff: boolean
   sel: Selection | null
   expandedZones: Set<string>
   /** Раскрытые группы локаций в списке «Спотов» (по умолчанию свёрнуты). */
@@ -100,19 +103,6 @@ export function effectiveMap(
   return out
 }
 
-export function metricFromEff(eff: EffectiveSpot, metric: MetricKey): number {
-  switch (metric) {
-    case 'xp':
-      return eff.xp
-    case 'drop':
-      return eff.drop
-    case 'spoil':
-      return eff.spoil
-    default:
-      return eff.total
-  }
-}
-
 export function filterSpots(
   model: FarmModel,
   query: string,
@@ -122,21 +112,22 @@ export function filterSpots(
   effMap?: Map<number, EffectiveSpot>,
 ): FarmMonsterModel[] {
   const q = query.trim().toLowerCase()
+  const eff = effMap ?? effectiveMap(model, playerLvl)
   const out = model.monsters.filter((m) => {
     if (zone && m.zone !== zone) return false
+    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
+    if (!isSpotSuitable(e)) return false
     if (!q) return true
     const z = model.zoneById.get(m.zone)
     return `${m.name} ${m.id} ${m.race} ${z?.name || ''} ${z?.hint || ''}`
       .toLowerCase()
       .includes(q)
   })
-  const eff = effMap ?? effectiveMap(model, playerLvl)
-  const valueOf = (m: FarmMonsterModel): number => {
-    const e = eff.get(m.id)
-    return e ? metricFromEff(e, metric) : spotMetricValue(m, metric, playerLvl)
-  }
   const values = new Map<number, number>()
-  for (const m of out) values.set(m.id, valueOf(m))
+  for (const m of out) {
+    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
+    values.set(m.id, metricFromEff(e, metric))
+  }
   out.sort(
     (a, b) =>
       (values.get(b.id) ?? 0) - (values.get(a.id) ?? 0) ||

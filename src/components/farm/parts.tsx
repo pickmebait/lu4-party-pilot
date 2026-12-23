@@ -2,7 +2,7 @@
  * Мелкие детали карточки «Фарма»: иконка с запасной буквой, пилюли над
  * картой и таблицы штрафов уровней (опыт, дроп и спойл).
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { assetUrl } from '@/lib/market'
 import {
   LOOT_PENALTY_RULES,
@@ -40,25 +40,51 @@ export function Icon({
   )
 }
 
+/** Цена или денежная сумма: цвет как у .item-price-big и значок «А» (адена). */
+export function Price({
+  children,
+  className,
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <span className={`farm-price${className ? ` ${className}` : ''}`} title="Адена">
+      <span className="farm-price-ico" aria-hidden="true">
+        A
+      </span>
+      <span className="farm-price-num">{children}</span>
+    </span>
+  )
+}
+
 export interface PillSpec {
   label: string
   value?: string | number | null
   tone?: string
+  /** Значение — деньги (адена): показывать цветом цены и со значком «А». */
+  money?: boolean
 }
 
-export function pill(label: string, value?: string | number | null, tone = ''): PillSpec {
-  return { label, value, tone }
+export function pill(
+  label: string,
+  value?: string | number | null,
+  tone = '',
+  money = false,
+): PillSpec {
+  return { label, value, tone, money }
 }
 
 export function PillView({ p }: { p: PillSpec }) {
+  const hasValue = p.value != null && p.value !== ''
   return (
-    <span className={`ex-pill${p.tone ? ` tone-${p.tone}` : ''}`}>
+    <span className={`ex-pill${p.tone ? ` tone-${p.tone}` : ''}${p.money ? ' is-money' : ''}`}>
       <i />
       {p.label}
-      {p.value != null && p.value !== '' ? (
+      {hasValue ? (
         <>
           {' '}
-          <b>{p.value}</b>
+          <b>{p.money ? <Price>{p.value}</Price> : p.value}</b>
         </>
       ) : null}
     </span>

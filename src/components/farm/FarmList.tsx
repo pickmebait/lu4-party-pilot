@@ -10,6 +10,7 @@ import {
   fmt,
   fmtCompact,
   gradeClass,
+  metricFromEff,
   metricOf,
   plural,
   type EffectiveSpot,
@@ -19,13 +20,8 @@ import {
   type FarmZone,
   type MetricKey,
 } from '@/lib/farm'
-import {
-  LIST_LIMIT,
-  metricFromEff,
-  type Mode,
-  type Selection,
-} from './logic'
-import { Icon } from './parts'
+import { LIST_LIMIT, type Mode, type Selection } from './logic'
+import { Icon, Price } from './parts'
 
 interface FarmListProps {
   model: FarmModel
@@ -50,7 +46,7 @@ interface FarmListProps {
 }
 
 const TONE_CSS: Record<string, string> = {
-  xp: 'var(--xp)',
+  xp: 'var(--xp-2)',
   drop: 'var(--drop)',
   spoil: 'var(--spoil)',
   total: 'var(--total)',
@@ -113,12 +109,18 @@ function SpotRow({
         </span>
         <span className="ex-row-sub">
           <span className="t-xp">XP {fmtCompact(eff.xp)}</span>
-          <span>дроп {fmtCompact(eff.drop)}</span>
-          <span>спойл {fmtCompact(eff.spoil)}</span>
+          <span>
+            дроп <Price>{fmtCompact(eff.drop)}</Price>
+          </span>
+          <span>
+            спойл <Price>{fmtCompact(eff.spoil)}</Price>
+          </span>
         </span>
       </span>
       <span className="ex-row-val">
-        <b className={`t-${metric.tone}`}>{metric.fmt(value)}</b>
+        <b className={`t-${metric.tone}`}>
+          {metric.key === 'xp' ? metric.fmt(value) : <Price>{metric.fmt(value)}</Price>}
+        </b>
         <small>{metric.key === 'xp' ? 'опыт' : metric.short.toLowerCase()}</small>
       </span>
       <span
@@ -176,13 +178,27 @@ function ItemRow({
           ID {it.id} · дроп {it.drop} · спойл {it.spoil}
         </span>
         <span className="ex-row-sub">
-          <span className="t-drop">дроп {fmtCompact(ev.drop)}</span>
-          <span className="t-spoil">спойл {fmtCompact(ev.spoil)}</span>
+          <span className="t-drop">
+            дроп <Price>{fmtCompact(ev.drop)}</Price>
+          </span>
+          <span className="t-spoil">
+            спойл <Price>{fmtCompact(ev.spoil)}</Price>
+          </span>
         </span>
       </span>
       <span className="ex-row-val">
-        <b className={priced ? undefined : 'none'}>{priced ? fmt(it.price) : '—'}</b>
-        <small>{priced ? `EV ${fmtCompact(ev.total)}` : 'нет цены'}</small>
+        <b className={priced ? undefined : 'none'}>
+          {priced ? <Price>{fmt(it.price)}</Price> : '—'}
+        </b>
+        <small>
+          {priced ? (
+            <>
+              EV <Price>{fmtCompact(ev.total)}</Price>
+            </>
+          ) : (
+            'нет цены'
+          )}
+        </small>
       </span>
       <span
         className="ex-row-bar"
@@ -240,7 +256,9 @@ function ZoneRow({
         </span>
       </span>
       <span className="ex-row-val">
-        <b className="t-drop">{fmtCompact(top.revTop)}</b>
+        <b className="t-drop">
+          <Price>{fmtCompact(top.revTop)}</Price>
+        </b>
         <small>топ выручки</small>
       </span>
       <span className="ex-row-bar" />
@@ -291,11 +309,18 @@ function SpotGroups({
     })
     return out
   }, [shown])
-  const totalByZone = useMemo(() => {
-    const out = new Map<string, number>()
-    for (const m of spotList) out.set(m.zone, (out.get(m.zone) ?? 0) + 1)
+  const metric = metricOf(metricKey)
+  const zoneStats = useMemo(() => {
+    const out = new Map<string, { n: number; sum: number }>()
+    for (const m of spotList) {
+      const e = effMap.get(m.id)
+      const s = out.get(m.zone) ?? { n: 0, sum: 0 }
+      s.n += 1
+      s.sum += e ? metricFromEff(e, metricKey) : metric.get(m)
+      out.set(m.zone, s)
+    }
     return out
-  }, [spotList])
+  }, [spotList, effMap, metricKey, metric])
 
   const topEff = spotList.length ? effMap.get(spotList[0].id) : undefined
   const maxVal = topEff ? metricFromEff(topEff, metricKey) : 0
@@ -311,7 +336,10 @@ function SpotGroups({
     <>
       {groups.map((g) => {
         const zone = model.zoneById.get(g.zoneId)
-        const totalN = totalByZone.get(g.zoneId) ?? g.rows.length
+        const stats = zoneStats.get(g.zoneId)
+        const totalN = stats?.n ?? g.rows.length
+        const sum = stats?.sum ?? 0
+        const money = metric.key !== 'xp'
         const open = expandedSpots.has(g.zoneId)
         const color = model.zoneColor.get(g.zoneId) || 'var(--accent-2)'
         const label = zone?.name || 'Без локации'
@@ -345,12 +373,29 @@ function SpotGroups({
                     : '—'}
                 </span>
               </span>
-              <span
-                className="ex-spot-zone-cnt"
-                aria-label={`${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')}`}
-              >
-                <b>{g.rows.length < totalN ? `${g.rows.length}/${fmt(totalN)}` : fmt(totalN)}</b>
-                <small>{plural(totalN, 'монстр', 'монстра', 'монстров')}</small>
+              <span className="ex-spot-zone-stats">
+                <span
+                  className="ex-spot-zone-sum"
+                  title={`${metric.label} по локации: ${metric.fmtFull(sum)}`}
+                >
+                  <b className={`t-${metric.tone}`}>
+                    {money ? <Price>{metric.fmt(sum)}</Price> : metric.fmt(sum)}
+                  </b>
+                  <small>
+                    {metric.key === 'xp'
+                      ? 'опыт'
+                      : metric.key === 'total'
+                        ? 'выручка'
+                        : metric.short.toLowerCase()}
+                  </small>
+                </span>
+                <span
+                  className="ex-spot-zone-cnt"
+                  aria-label={`${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')}`}
+                >
+                  <b>{g.rows.length < totalN ? `${g.rows.length}/${fmt(totalN)}` : fmt(totalN)}</b>
+                  <small>{plural(totalN, 'монстр', 'монстра', 'монстров')}</small>
+                </span>
               </span>
             </button>
             {open ? (

@@ -526,6 +526,61 @@
 .farm-view .item-price-big span { color: var(--muted); font-size: 10px; }
 .farm-view .item-price-big.none { border-color: var(--line); background: color-mix(in srgb, var(--panel-2) 30%, transparent); }
 .farm-view .item-price-big.none b { color: var(--muted); font-size: 12px; }
+
+/* Цена/денежная сумма: цвет как у .item-price-big и значок «А» (адена). */
+.farm-view .farm-price.farm-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent-2);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.farm-view .farm-price .farm-price-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-2);
+  font: 700 7.5px/1 var(--mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.farm-view .farm-price .farm-price-num { color: inherit; font: inherit; }
+.farm-view .item-price-big .farm-price { font: inherit; color: var(--accent-2); }
+.farm-view .item-price-big .farm-price-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  font-size: 10px;
+}
+.farm-view .rev-top .farm-price-ico { width: 15px; height: 15px; font-size: 9px; }
+.farm-view .ex-row-sub .farm-price-ico,
+.farm-view .ex-row-val small .farm-price-ico,
+.farm-view .loot-val small .farm-price-ico,
+.farm-view .rev-legend .farm-price-ico,
+.farm-view .rev-row .lbl small .farm-price-ico,
+.farm-view .cov-box small .farm-price-ico,
+.farm-view .zm-val small .farm-price-ico,
+.farm-view .ex-spot-zone-sum .farm-price-ico,
+.farm-view .ex-pill .farm-price-ico,
+.farm-view .fmap-pin-tip .farm-price-ico {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  font-size: 6.5px;
+}
+.farm-view .ex-row-sub .farm-price,
+.farm-view .rev-legend .farm-price,
+.farm-view .rev-row .lbl small .farm-price {
+  gap: 2px;
+}
 .farm-view .item-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
 .farm-view .item-fact { padding: 7px 6px; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel-2) 32%, transparent); text-align: center; }
 .farm-view .item-fact b { display: block; font: 700 13px/1.2 var(--mono); }
@@ -843,9 +898,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.farm-view .ex-spot-zone-cnt { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 1px; }
-.farm-view .ex-spot-zone-cnt b { color: var(--accent-2); font: 700 10px/1.15 var(--mono); white-space: nowrap; }
+.farm-view .ex-spot-zone-stats { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 2px; }
+.farm-view .ex-spot-zone-sum,
+.farm-view .ex-spot-zone-cnt { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; white-space: nowrap; }
+.farm-view .ex-spot-zone-sum b { color: var(--accent-2); font: 700 10px/1.15 var(--mono); }
+.farm-view .ex-spot-zone-sum small,
 .farm-view .ex-spot-zone-cnt small { color: var(--muted-2); font-size: 7.5px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.farm-view .ex-spot-zone-cnt b { color: var(--muted); font: 600 9px/1.15 var(--mono); white-space: nowrap; }
 .farm-view .ex-spot-rows {
   display: flex;
   flex-direction: column;
@@ -936,7 +995,7 @@
 }
 .farm-view .ex-pill i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--pc, var(--accent-2)); box-shadow: 0 0 8px var(--pc, var(--accent-2)); }
 .farm-view .ex-pill b { color: var(--accent-2); font-family: var(--mono); font-weight: 600; }
-.farm-view .ex-pill.tone-xp { --pc: var(--xp); }
+.farm-view .ex-pill.tone-xp { --pc: var(--xp-2); }
 .farm-view .ex-pill.tone-xp b { color: var(--xp-2); }
 .farm-view .ex-pill.tone-drop { --pc: var(--drop); }
 .farm-view .ex-pill.tone-drop b { color: var(--drop); }
@@ -1601,7 +1660,8 @@
   background: linear-gradient(90deg, rgba(47, 111, 235, 0.13), rgba(232, 236, 243, 0.76));
 }
 [data-palette='light'] .farm-view .ex-spot-rows { border-left-color: var(--line); }
-[data-palette='light'] .farm-view .ex-spot-zone-cnt b { color: var(--accent-deep, var(--accent)); }
+[data-palette='light'] .farm-view .ex-spot-zone-sum b { color: var(--accent-2); }
+[data-palette='light'] .farm-view .ex-spot-zone-cnt b { color: var(--muted); }
 [data-palette='light'] .farm-view .ex-lvl,
 [data-palette='light'] .farm-view .lvl-chip,
 [data-palette='light'] .farm-view .zone-block-head .zone-go {
@@ -1705,6 +1765,14 @@
   font-style: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Опыт везде одним цветом, как у .t-xp (голубой), даже внутри карточек,
+   строк рейтинга и сводок локаций. */
+.farm-view .stat-card b.t-xp,
+.farm-view .ex-row-val b.t-xp,
+.farm-view .ex-spot-zone-sum b.t-xp {
+  color: var(--xp-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

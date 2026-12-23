@@ -67,26 +67,21 @@ const ITEM_GLOW_GROUPS: LegendGlowGroup[] = [
   { id: 'both', label: 'дроп + спойл', color: CANVAS_TONES.both },
 ]
 
-function levelGlowGroups(mode: Mode): LegendGlowGroup[] {
-  return [
-    ...LEVEL_TONES.map((t) => ({ id: t.id as string, label: t.label, color: t.color })),
-    {
-      id: 'selected',
-      label: mode === 'zones' ? 'выбранная зона' : 'выбранный спот',
-      color: CANVAS_TONES.selected,
-    },
-  ]
+function levelGlowGroups(): LegendGlowGroup[] {
+  return LEVEL_TONES.map((t) => ({
+    id: t.id as string,
+    label: t.label,
+    color: t.color,
+  }))
 }
 
 function legendGlowGroups(mode: Mode): LegendGlowGroup[] {
-  return mode === 'items' ? ITEM_GLOW_GROUPS : levelGlowGroups(mode)
+  return mode === 'items' ? ITEM_GLOW_GROUPS : levelGlowGroups()
 }
 
-/** Все группы свечения режима (включая скрытую группу выбранной цели). */
+/** Все группы свечения режима (только кластеры; подсветка выбора не скрывается). */
 function allGlowIds(mode: Mode): string[] {
-  return mode === 'items'
-    ? [...ITEM_GLOW_GROUPS.map((g) => g.id), 'selected']
-    : levelGlowGroups(mode).map((g) => g.id)
+  return legendGlowGroups(mode).map((g) => g.id)
 }
 
 /** Ввод уровня персонажа: число со стрелками −/+ (ползунок — рядом). */
@@ -245,7 +240,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     itemFilter: 'all',
     zoneQuery: '',
     zoneBand: 'all',
-    glowOff: new Set<string>(),
+    glowOff: new Set<string>(), glowMasterOff: false,
     sel: null,
     expandedZones: new Set<string>(),
     expandedSpots: new Set<string>(),
@@ -292,7 +287,6 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   const revealSelRef = useRef(false)
   const lastListSigRef = useRef('')
   const lastDetailKeyRef = useRef('')
-  const skipFitRef = useRef(true)
   const skipRevealRef = useRef(false)
   const lastMapKeyRef = useRef('')
 
@@ -328,8 +322,9 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         zoneList,
         mapActions,
         state.glowOff,
+        state.glowMasterOff,
       ),
-    [model, state.mode, state.metric, state.playerLvl, sel, spotList, itemList, zoneList, mapActions, state.glowOff],
+    [model, state.mode, state.metric, state.playerLvl, sel, spotList, itemList, zoneList, mapActions, state.glowOff, state.glowMasterOff],
   )
 
   const listSig = [
@@ -352,7 +347,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         sub:
           spotList.length === model.monsters.length
             ? `все ${fmt(model.monsters.length)} монстров`
-            : `${fmt(spotList.length)} из ${fmt(model.monsters.length)} монстров`,
+            : `${fmt(spotList.length)} из ${fmt(model.monsters.length)} · штрафы ниже 50%`,
         count: `сортировка: ${metric.label.toLowerCase()}`,
       }
     }
@@ -404,7 +399,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         sel: null,
         expandedZones: new Set<string>(),
         expandedSpots: new Set<string>(),
-        glowOff: new Set<string>(),
+        glowOff: new Set<string>(), glowMasterOff: false,
         ...(mode === 'items' ? { itemQuery: '', itemFilter: 'all' as ItemFilter } : {}),
         ...(mode === 'zones' ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
       }
@@ -523,13 +518,9 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   function toggleAllGlow() {
     setState((s) => {
       const ids = allGlowIds(s.mode)
-      const next = new Set(s.glowOff)
-      if (ids.some((id) => !next.has(id))) {
-        for (const id of ids) next.add(id)
-      } else {
-        next.clear()
-      }
-      return { ...s, glowOff: next }
+      const anyOn = !s.glowMasterOff && ids.some((id) => !s.glowOff.has(id))
+      if (anyOn) return { ...s, glowMasterOff: true }
+      return { ...s, glowMasterOff: false, glowOff: new Set<string>() }
     })
   }
 
@@ -549,7 +540,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       itemQuery: '',
       itemFilter: 'all',
       expandedZones: new Set<string>(),
-      glowOff: new Set<string>(),
+      glowOff: new Set<string>(), glowMasterOff: false,
       sel: {
         type: 'item',
         id: itemId,
@@ -615,7 +606,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       ...s,
       mode: 'zones',
       ...(clears ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
-      glowOff: new Set<string>(),
+      glowOff: new Set<string>(), glowMasterOff: false,
       sel: { type: 'zone', id: zoneId },
       expandedZones: new Set<string>(),
       rightOpen: true,
@@ -633,7 +624,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       query: '',
       expandedZones: new Set<string>(),
       expandedSpots: new Set<string>([zoneId]),
-      glowOff: new Set<string>(),
+      glowOff: new Set<string>(), glowMasterOff: false,
       sel: null,
       rightOpen: true,
       detailsClosed: false,
@@ -710,7 +701,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
           mode: 'spots',
           ...(hidden ? { query: '', zone: '' } : {}),
           expandedSpots,
-          glowOff: new Set<string>(),
+          glowOff: new Set<string>(), glowMasterOff: false,
           sel: { type: 'monster', id: m.id },
           rightOpen: true,
           detailsClosed: false,
@@ -721,7 +712,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       setState((s) => ({
         ...s,
         mode: 'zones',
-        glowOff: new Set<string>(),
+        glowOff: new Set<string>(), glowMasterOff: false,
         sel: { type: 'monster', id: m.id, fromZone: fromZone ?? m.zone },
         rightOpen: true,
         detailsClosed: false,
@@ -730,7 +721,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       setState((s) => ({
         ...s,
         mode: 'items',
-        glowOff: new Set<string>(),
+        glowOff: new Set<string>(), glowMasterOff: false,
         sel: { type: 'monster', id: m.id, fromItem: fromItem ?? undefined },
         rightOpen: true,
         detailsClosed: false,
@@ -772,6 +763,9 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       onPickBackground: () => {},
     })
     mapRef.current = m
+    // Новый экземпляр карты (в том числе после StrictMode) должен заново
+    // применить центрирование из mapView, даже если fitKey не изменился.
+    lastMapKeyRef.current = ''
     return () => {
       m.destroy()
       mapRef.current = null
@@ -794,9 +788,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     lastMapKeyRef.current = mapView.fitKey
     const skipReveal = skipRevealRef.current
     skipRevealRef.current = false
-    const first = skipFitRef.current
-    skipFitRef.current = false
-    if (!first && !skipReveal && keyChanged && mapView.fitPoints && mapView.fitPoints.length) {
+    if (!skipReveal && keyChanged && mapView.fitPoints && mapView.fitPoints.length) {
       m.centerOn(mapView.fitPoints)
     }
   }, [mapView])
@@ -915,8 +907,11 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
 
   const legendGroups = legendGlowGroups(state.mode)
   const glowIds = allGlowIds(state.mode)
-  const allGlowOn = glowIds.every((id) => !state.glowOff.has(id))
-  const someGlowOn = glowIds.some((id) => !state.glowOff.has(id))
+  const glowOnIds = state.glowMasterOff
+    ? []
+    : glowIds.filter((id) => !state.glowOff.has(id))
+  const allGlowOn = glowOnIds.length === glowIds.length
+  const someGlowOn = glowOnIds.length > 0
   const glowStatus = allGlowOn ? 'включено' : someGlowOn ? 'включено частично' : 'выключено'
 
   return (
@@ -940,9 +935,9 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
               aria-label={`Всё свечение: ${glowStatus}`}
               title={
                 allGlowOn
-                  ? 'Всё свечение включено — нажмите, чтобы выключить'
+                  ? 'Всё свечение включено — нажмите, чтобы выключить (пины останутся)'
                   : someGlowOn
-                    ? 'Часть свечения включена — нажмите, чтобы выключить всё'
+                    ? 'Часть свечения включена — нажмите, чтобы выключить всё (пины останутся)'
                     : 'Свечение выключено — нажмите, чтобы включить всё'
               }
               onClick={toggleAllGlow}
@@ -961,7 +956,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
                   className={`lg${on ? '' : ' off'}`}
                   data-glow-group={g.id}
                   aria-pressed={on}
-                  title={`${g.label}: свечение ${on ? 'включено' : 'выключено'} — клик, чтобы ${on ? 'выключить' : 'включить'}`}
+                  title={`${g.label}: свечение и пины ${on ? 'включены' : 'скрыты'} — клик, чтобы ${on ? 'скрыть' : 'показать'}`}
                   onClick={() => toggleGlowGroup(g.id)}
                 >
                   <i style={{ '--c': g.color } as CSSProperties} />
@@ -977,10 +972,10 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
             ) : null}
             <span className="ex-note">
               {state.mode === 'items'
-                ? 'свечение — где выгоднее добывать; клик по группе скрывает её'
+                ? 'свечение — где выгоднее добывать; клик по группе скрывает свечение и пины этого цвета, подсветка выбранного остаётся'
                 : state.mode === 'zones'
-                  ? 'свечение — плотность точек в зоне; клик по группе скрывает её'
-                  : 'свечение — плотность и выгода монстров; клик по группе скрывает её'}
+                  ? 'свечение — плотность точек в зоне; клик по группе скрывает свечение и пины монстров этого цвета, пульсация выбранной зоны остаётся'
+                  : 'свечение — плотность и выгода монстров; клик по группе скрывает свечение и пины монстров этого цвета, пульсация выбранного спота остаётся'}
             </span>
           </div>
         </div>
@@ -1110,7 +1105,8 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
               </div>
               <span className="ex-hint ex-lvl-hint">
                 Штрафы уровней — по разнице «ур. монстра − ур. игрока»: опыт и дроп/спойл
-                снижаются, подробности в карточке.
+                снижаются; монстры со штрафом 50% и выше (по опыту или дропу/спойлу) не
+                показываются, подробности в карточке.
               </span>
             </div>
 

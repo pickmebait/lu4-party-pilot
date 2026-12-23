@@ -17,6 +17,9 @@ import {
   type RefObject,
 } from 'react'
 import {
+  GROUP_ORDER,
+  SUB_ORDERS,
+  TOP_NAMES,
   assetUrl,
   formatPrice,
   type MarketData,
@@ -28,8 +31,15 @@ import { plural } from '@/lib/util'
 
 const CRAFT_KEY = 'lu4.market.craft.v1'
 const MAX_DEPTH = 6
-const DEFAULT_PLAN = [5471, 5419]
+const DEFAULT_PLAN = [5470, 5418]
 const GRADES = ['all', 'A', 'B', 'C', 'D', 'NG'] as const
+const CATEGORIES = [
+  { id: 'all', label: 'Все' },
+  { id: 'weapon', label: 'Оружие' },
+  { id: 'armor', label: 'Броня' },
+  { id: 'jewelry', label: 'Бижутерия' },
+  { id: 'other', label: 'Другое' },
+] as const
 const GRADE_RANK: Record<string, number> = {
   S: 0,
   A: 1,
@@ -40,6 +50,14 @@ const GRADE_RANK: Record<string, number> = {
 }
 
 type GradeFilter = (typeof GRADES)[number]
+type CategoryFilter = (typeof CATEGORIES)[number]['id']
+
+function categoryOfGroup(group: string | null | undefined): Exclude<CategoryFilter, 'all'> {
+  if (group === 'Оружие') return 'weapon'
+  if (group === 'Броня') return 'armor'
+  if (group === 'Бижутерия') return 'jewelry'
+  return 'other'
+}
 
 type Notify = (text: string, kind?: 'сделано' | 'ошибка') => void
 
@@ -79,6 +97,10 @@ interface CraftNode {
   icon: string | null
   grade: string | null
   kind: string
+  /** Категория предмета в справочнике рынка (как в виде «Цены»). */
+  top: string | null
+  group: string | null
+  sub: string | null
   amount: number
   children: CraftNode[]
   recipeId: number | null
@@ -124,6 +146,9 @@ interface CraftRoute {
 interface BuyGroup {
   key: string
   name: string
+  top: string
+  group: string
+  sub: string | null
   rows: CraftNode[]
 }
 
@@ -131,6 +156,7 @@ interface StoredCraft {
   plan?: unknown
   activeId?: unknown
   grade?: unknown
+  category?: unknown
   done?: unknown
   buyDone?: unknown
 }
@@ -151,10 +177,10 @@ function buildCraftModel(data: MarketData): CraftModel {
   const recipes: CraftRecipe[] = []
 
   for (const item of data.items) {
-    if (!isRecipeKind(item.kind)) continue
+    if (!isRecipeKind(item.kind) || item.hidden) continue
     const recipe = item.recipe
     const result = recipe?.result
-    if (!recipe || !result || result.id == null) continue
+    if (!recipe || recipe.hidden || !result || result.id == null) continue
     const outputItem = byId.get(result.id)
     recipes.push({
       id: item.id,
@@ -208,9 +234,10 @@ function buildCraftModel(data: MarketData): CraftModel {
   // чтобы дерево открывалось, а каталог мастерской не менялся.
   for (const item of data.items) {
     if (isRecipeKind(item.kind)) continue
+    if (item.hidden) continue
     const recipe = item.recipe
     const result = recipe?.result
-    if (!recipe || !result || result.id == null) continue
+    if (!recipe || recipe.hidden || !result || result.id == null) continue
     if (coveredOutputs.has(result.id)) continue
     const outputItem = byId.get(result.id)
     recipeById.set(-item.id, {
@@ -240,9 +267,10 @@ function buildCraftModel(data: MarketData): CraftModel {
   // равном шансе: так в дереве остаётся рецепт, а не случайная альтернатива.
   const producers = new Map<number, Producer[]>()
   for (const item of data.items) {
+    if (item.hidden) continue
     const variants = [item.recipe, ...(item.recipeVariants || [])]
     for (const recipe of variants) {
-      if (!recipe?.result || recipe.result.id == null) continue
+      if (!recipe || recipe.hidden || !recipe.result || recipe.result.id == null) continue
       const list = producers.get(recipe.result.id) || []
       list.push({ item, recipe })
       producers.set(recipe.result.id, list)
@@ -273,8 +301,9 @@ function buildCraftModel(data: MarketData): CraftModel {
     parentKey: string,
     index: number,
   ): CraftNode => {
+    const source = link.id != null ? byId.get(link.id) : undefined
     const rawKind =
-      link.kind || byId.get(link.id ?? -1)?.kind || 'material'
+      link.kind || source?.kind || 'material'
     const kind = rawKind === 'recipe-other' ? 'recipe' : rawKind
     const node: CraftNode = {
       id: link.id,
@@ -282,6 +311,9 @@ function buildCraftModel(data: MarketData): CraftModel {
       icon: link.icon,
       grade: link.grade,
       kind,
+      top: source?.top ?? null,
+      group: source?.group ?? null,
+      sub: source?.sub ?? null,
       amount,
       children: [],
       recipeId: null,
@@ -332,12 +364,16 @@ function buildCraftModel(data: MarketData): CraftModel {
   }
 
   const buildTree = (recipe: CraftRecipe): CraftTree => {
+    const outputItem = byId.get(recipe.output.id)
     const root: CraftNode = {
       id: recipe.output.id,
       name: recipe.output.name,
       icon: recipe.output.icon,
       grade: recipe.output.grade,
       kind: 'craft',
+      top: outputItem?.top ?? null,
+      group: outputItem?.group ?? null,
+      sub: outputItem?.sub ?? null,
       amount: recipe.output.amount || 1,
       children: [],
       recipeId: recipe.id,
@@ -472,44 +508,82 @@ function planStats(
   return { crafts, adena, maxDepth, leaves, recipeIds }
 }
 
-function materialGroup(name = '', kind = ''): string {
-  if (/adena/i.test(name)) return 'adena'
-  if (kind === 'recipe') return 'recipe'
-  if (/crystal|gemstone|stone/i.test(name)) return 'crystal'
-  if (
-    /ore|alloy|coke|coal|charcoal|nugget|mold|hardener|enria|asofe|steel|mithril|silver|gold|oriharukon|thons|anvil|frame|lock|lubricant|plate|metal|thread/i.test(
-      name,
-    )
-  ) {
-    return 'metal'
-  }
-  if (/hemp|leather|braid|fiber|bone|cloth|suede|rope|cord|varnish|powder/i.test(name)) {
-    return 'organic'
-  }
-  return 'other'
+const TOP_ORDER = Object.keys(TOP_NAMES)
+const CRAFT_SUB_ORDER = ['A', 'B', 'C', 'D', 'NG', 'M']
+const EQUIPMENT_SUB_ORDER = ['EPIC', 'A', 'B', 'C', 'D', 'NG']
+
+function buyGroupLabel(top: string, group: string, sub: string | null): string {
+  if (!top && !group) return 'Прочее'
+  const topLabel = (top && TOP_NAMES[top]) || top || 'Прочее'
+  const parts = [topLabel]
+  if (group && group !== topLabel) parts.push(group)
+  if (sub) parts.push(sub)
+  return parts.join(' · ')
 }
 
-const GROUP_NAMES: Record<string, string> = {
-  metal: 'Руды и металл',
-  crystal: 'Кристаллы и камни',
-  organic: 'Ткани и органика',
-  other: 'Прочее',
+function buySubOrder(top: string, group: string): string[] {
+  return (
+    SUB_ORDERS[`${top}/${group}`] ||
+    (top === 'craft'
+      ? CRAFT_SUB_ORDER
+      : top === 'equipment'
+        ? EQUIPMENT_SUB_ORDER
+        : [])
+  )
+}
+
+function buyOrderIndex(value: string | null, order: string[]): number {
+  if (!value) return -1
+  const index = order.indexOf(value)
+  return index < 0 ? order.length + 100 : index
+}
+
+function compareBuyGroups(a: BuyGroup, b: BuyGroup): number {
+  const topA = buyOrderIndex(a.top, TOP_ORDER)
+  const topB = buyOrderIndex(b.top, TOP_ORDER)
+  if (topA !== topB) return topA - topB
+  if (a.top !== b.top) return a.top.localeCompare(b.top, 'ru')
+
+  const groupA = buyOrderIndex(a.group, GROUP_ORDER[a.top] || [])
+  const groupB = buyOrderIndex(b.group, GROUP_ORDER[b.top] || [])
+  if (groupA !== groupB) return groupA - groupB
+  if (a.group !== b.group) return a.group.localeCompare(b.group, 'ru')
+
+  const subA = buyOrderIndex(a.sub, buySubOrder(a.top, a.group))
+  const subB = buyOrderIndex(b.sub, buySubOrder(b.top, b.group))
+  if (subA !== subB) return subA - subB
+  if ((a.sub || '') !== (b.sub || '')) {
+    return (a.sub || '').localeCompare(b.sub || '', 'ru')
+  }
+  return a.key.localeCompare(b.key, 'ru')
 }
 
 function groupLeaves(leaves: Map<number | string, CraftNode>): BuyGroup[] {
-  const groups = new Map<string, CraftNode[]>()
+  const groups = new Map<string, BuyGroup>()
   for (const leaf of leaves.values()) {
-    const key = materialGroup(leaf.name, leaf.kind)
-    const rows = groups.get(key)
-    if (rows) rows.push(leaf)
-    else groups.set(key, [leaf])
-  }
-  return ['metal', 'crystal', 'organic', 'other']
-    .filter((key) => groups.has(key))
-    .map((key) => ({
+    const top = leaf.top || ''
+    const group = leaf.group || ''
+    const sub = leaf.sub || null
+    const key = [top || 'other', group, sub || ''].filter(Boolean).join('/')
+    const existing = groups.get(key)
+    if (existing) {
+      existing.rows.push(leaf)
+      continue
+    }
+    groups.set(key, {
       key,
-      name: GROUP_NAMES[key],
-      rows: (groups.get(key) || []).sort(
+      name: buyGroupLabel(top, group, sub),
+      top,
+      group,
+      sub,
+      rows: [leaf],
+    })
+  }
+  return [...groups.values()]
+    .sort(compareBuyGroups)
+    .map((group) => ({
+      ...group,
+      rows: group.rows.sort(
         (a, b) => b.amount - a.amount || a.name.localeCompare(b.name),
       ),
     }))
@@ -633,6 +707,7 @@ interface InitialCraft {
   plan: CraftEntry[]
   activeId: number | 'all'
   grade: GradeFilter
+  category: CategoryFilter
   done: string[]
   buyDone: string[]
 }
@@ -645,6 +720,7 @@ function readCraftState(model: CraftModel): InitialCraft {
     plan: fallbackPlan,
     activeId: fallbackPlan[0]?.recipeId ?? 'all',
     grade: 'all',
+    category: 'all',
     done: [],
     buyDone: [],
   }
@@ -670,6 +746,9 @@ function readCraftState(model: CraftModel): InitialCraft {
         count: Number.isFinite(rawCount) ? Math.max(1, Math.floor(rawCount)) : 1,
       })
     }
+    // Старый план мог состоять только из скрытых 100%-рецептов: заменяем
+    // его парой по умолчанию, но сохранённый пустой план уважаем.
+    if (!plan.length && parsed.plan.length) plan.push(...fallbackPlan)
 
     let activeId: number | 'all'
     if (parsed.activeId === 'all') {
@@ -686,6 +765,11 @@ function readCraftState(model: CraftModel): InitialCraft {
       (GRADES as readonly string[]).includes(parsed.grade)
         ? (parsed.grade as GradeFilter)
         : 'all'
+    const category =
+      typeof parsed.category === 'string' &&
+      CATEGORIES.some((item) => item.id === parsed.category)
+        ? (parsed.category as CategoryFilter)
+        : 'all'
     const done = Array.isArray(parsed.done)
       ? parsed.done.filter((item): item is string => typeof item === 'string')
       : []
@@ -695,7 +779,7 @@ function readCraftState(model: CraftModel): InitialCraft {
         )
       : []
 
-    return { plan, activeId, grade, done, buyDone }
+    return { plan, activeId, grade, category, done, buyDone }
   } catch {
     return fallback
   }
@@ -987,22 +1071,26 @@ function CraftCatalogPanel({
   catalogCount,
   query,
   grade,
+  category,
   activeId,
   planIds,
   searchRef,
   onQuery,
   onGrade,
+  onCategory,
   onPick,
 }: {
   catalog: CatalogRecipe[]
   catalogCount: number
   query: string
   grade: GradeFilter
+  category: CategoryFilter
   activeId: number | 'all'
   planIds: Set<number>
   searchRef: RefObject<HTMLInputElement>
   onQuery: (value: string) => void
   onGrade: (value: GradeFilter) => void
+  onCategory: (value: CategoryFilter) => void
   onPick: (recipeId: number) => void
 }) {
   return (
@@ -1028,15 +1116,29 @@ function CraftCatalogPanel({
             onChange={(event) => onQuery(event.target.value)}
           />
         </div>
-        <div className="cv-grades">
+        <div className="cv-grades" role="group" aria-label="Грейд рецепта">
           {GRADES.map((value) => (
             <button
               key={value}
               className={`cv-grade-btn${grade === value ? ' is-on' : ''}`}
               type="button"
+              aria-pressed={grade === value}
               onClick={() => onGrade(value)}
             >
               {value === 'all' ? 'Все' : value}
+            </button>
+          ))}
+        </div>
+        <div className="cv-cats" role="group" aria-label="Категория предмета">
+          {CATEGORIES.map((item) => (
+            <button
+              key={item.id}
+              className={`cv-cat-btn${category === item.id ? ' is-on' : ''}`}
+              type="button"
+              aria-pressed={category === item.id}
+              onClick={() => onCategory(item.id)}
+            >
+              {item.label}
             </button>
           ))}
         </div>
@@ -1118,6 +1220,7 @@ function CraftTabs({
   onClose: (id: number) => void
   onAdd: () => void
 }) {
+  const totalCrafts = plan.reduce((sum, entry) => sum + entry.count, 0)
   return (
     <div className="cv-tabs" role="tablist" aria-label="Предметы плана">
       <button
@@ -1125,14 +1228,14 @@ function CraftTabs({
         type="button"
         role="tab"
         aria-selected={activeId === 'all'}
-        title="Крафт по всем предметам плана"
+        title={`Крафтов по всем предметам плана: ${formatPrice(totalCrafts)}`}
         onClick={() => onSelect('all')}
       >
         <span className="cv-tab-all">
           <IconLayers />
         </span>
         <span>Все</span>
-        <b className="cv-tab-n">{plan.length}</b>
+        <b className="cv-tab-n">{formatPrice(totalCrafts)}</b>
       </button>
       {plan.map((entry) => {
         const tree = getTree(entry.recipeId)
@@ -1151,6 +1254,9 @@ function CraftTabs({
             >
               <CraftIcon icon={tree.output.icon} name={tree.output.name} />
               <span>{tree.output.name}</span>
+              <b className="cv-tab-n" title={`Крафтов: ${entry.count}`}>
+                ×{formatPrice(entry.count)}
+              </b>
             </button>
             <button
               className="cv-tab-x"
@@ -1175,11 +1281,13 @@ function CraftTabs({
 
 function CraftTreeNode({
   node,
+  count = 1,
   open,
   onToggle,
   hideRoot = false,
 }: {
   node: CraftNode
+  count?: number
   open: Set<string>
   onToggle: (key: string) => void
   hideRoot?: boolean
@@ -1191,6 +1299,7 @@ function CraftTreeNode({
           <CraftTreeNode
             key={child.key}
             node={child}
+            count={count}
             open={open}
             onToggle={onToggle}
           />
@@ -1213,7 +1322,8 @@ function CraftTreeNode({
     : node.kind === 'recipe'
       ? 'рецепт · покупается на рынке'
       : 'базовый ресурс · закупка'
-  const qty = Math.max(1, Math.round(node.amount))
+  const qty = Math.max(1, Math.round((node.amount || 1) * count))
+  const crafts = Math.max(1, node.crafts || 1) * count
 
   return (
     <div className="cv-node">
@@ -1244,7 +1354,7 @@ function CraftTreeNode({
         <span className="cv-tree-right">
           <span className="cv-tree-crafts">
             {node.recipeId
-              ? `крафт ×${formatPrice(node.crafts || 1)}`
+              ? `крафт ×${formatPrice(crafts)}`
               : 'закупить'}
           </span>
           <span className="cv-tree-qty">×{formatPrice(qty)}</span>
@@ -1256,6 +1366,7 @@ function CraftTreeNode({
             <CraftTreeNode
               key={child.key}
               node={child}
+              count={count}
               open={open}
               onToggle={onToggle}
             />
@@ -1272,22 +1383,24 @@ function CraftItemDetail({
   tree,
   stats,
   positions,
+  count,
   open,
   onToggle,
   onCollapse,
   onExpand,
   onCopy,
-  onAdd,
+  onCount,
 }: {
   tree: CraftTree
   stats: ReturnType<typeof treeStats>
   positions: number
+  count: number
   open: Set<string>
   onToggle: (key: string) => void
   onCollapse: () => void
   onExpand: () => void
   onCopy: () => void
-  onAdd: () => void
+  onCount: (count: number) => void
 }) {
   return (
     <>
@@ -1328,9 +1441,30 @@ function CraftItemDetail({
           <button className="cv-ghost" type="button" onClick={onCopy}>
             <IconCopy /> Состав
           </button>
-          <button className="cv-gold" type="button" onClick={onAdd}>
-            <IconPlus /> Ещё предмет
-          </button>
+          <div className="cv-qty" role="group" aria-label="Количество крафтов">
+            <button
+              className="cv-qty-btn"
+              type="button"
+              onClick={() => onCount(count - 1)}
+              disabled={count <= 1}
+              aria-label="Меньше крафтов"
+              title={count <= 1 ? 'Минимум 1 крафт' : 'Уменьшить количество'}
+            >
+              −
+            </button>
+            <b className="cv-qty-val" title="Количество крафтов">
+              ×{formatPrice(count)}
+            </b>
+            <button
+              className="cv-qty-btn"
+              type="button"
+              onClick={() => onCount(count + 1)}
+              aria-label="Больше крафтов"
+              title="Увеличить количество"
+            >
+              +
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1354,7 +1488,7 @@ function CraftItemDetail({
           </b>
         </div>
         <div className="cv-stat is-gold">
-          <span>Адена за крафт</span>
+          <span>{count > 1 ? `Адена за ${formatPrice(count)} шт.` : 'Адена за крафт'}</span>
           <b>
             {formatPrice(stats.adena)}
             <small>A</small>
@@ -1381,6 +1515,7 @@ function CraftItemDetail({
         <div className="cv-tree">
           <CraftTreeNode
             node={tree.root}
+            count={count}
             open={open}
             onToggle={onToggle}
             hideRoot
@@ -1978,6 +2113,7 @@ export function MarketCraftView({
   const [plan, setPlan] = useState<CraftEntry[]>(initial.plan)
   const [activeId, setActiveId] = useState<number | 'all'>(initial.activeId)
   const [grade, setGrade] = useState<GradeFilter>(initial.grade)
+  const [category, setCategory] = useState<CategoryFilter>(initial.category)
   const [query, setQuery] = useState('')
   const [done, setDone] = useState<Set<string>>(() => new Set(initial.done))
   const [buyDone, setBuyDone] = useState<Set<string>>(
@@ -2001,6 +2137,7 @@ export function MarketCraftView({
       )
       setActiveId(recipeId)
       setGrade('all')
+      setCategory('all')
       setQuery('')
     }
     onFocusHandled?.()
@@ -2014,6 +2151,7 @@ export function MarketCraftView({
           plan,
           activeId,
           grade,
+          category,
           done: [...done],
           buyDone: [...buyDone],
         }),
@@ -2022,7 +2160,7 @@ export function MarketCraftView({
       // Приватный режим или переполненное хранилище: план просто не
       // переживёт перезагрузку, экран продолжает работать.
     }
-  }, [plan, activeId, grade, done, buyDone])
+  }, [plan, activeId, grade, category, done, buyDone])
 
   useEffect(() => {
     if (activeId !== 'all' && !plan.some((entry) => entry.recipeId === activeId)) {
@@ -2039,6 +2177,9 @@ export function MarketCraftView({
     const needle = query.trim().toLowerCase()
     return model.catalog.filter((recipe) => {
       if (grade !== 'all' && recipe.grade !== grade) return false
+      if (category !== 'all' && categoryOfGroup(recipe.output.group) !== category) {
+        return false
+      }
       if (!needle) return true
       return (
         recipe.output.name.toLowerCase().includes(needle) ||
@@ -2046,18 +2187,21 @@ export function MarketCraftView({
         String(recipe.output.id).includes(needle)
       )
     })
-  }, [grade, model.catalog, query])
+  }, [category, grade, model.catalog, query])
 
   const activeTree =
     activeId === 'all' ? null : model.getTree(activeId)
   const currentTab: number | 'all' = activeTree ? activeId : 'all'
+  const activeCount = activeTree
+    ? plan.find((entry) => entry.recipeId === activeTree.recipe.id)?.count ?? 1
+    : 1
   const detail = useMemo(() => {
     if (!activeTree) return null
     return {
-      stats: treeStats(activeTree.root),
+      stats: treeStats(activeTree.root, activeCount),
       positions: countNodes(activeTree.root),
     }
-  }, [activeTree])
+  }, [activeTree, activeCount])
 
   const open = useMemo(() => {
     if (!activeTree) return new Set<string>()
@@ -2118,6 +2262,18 @@ export function MarketCraftView({
     if (activeId === recipeId) setActiveId(rest[0]?.recipeId ?? 'all')
   }
 
+  const setRecipeCount = (recipeId: number, next: number) => {
+    const count = Math.max(1, Math.floor(next))
+    if (!Number.isFinite(count)) return
+    setPlan((previous) =>
+      previous.map((entry) =>
+        entry.recipeId === recipeId && entry.count !== count
+          ? { ...entry, count }
+          : entry,
+      ),
+    )
+  }
+
   const toggleStep = (key: string) => {
     setDone((previous) => {
       const next = new Set(previous)
@@ -2167,9 +2323,9 @@ export function MarketCraftView({
 
   const copyComposition = () => {
     if (!activeTree) return
-    const stats = treeStats(activeTree.root)
+    const stats = treeStats(activeTree.root, activeCount)
     const lines = [
-      `${activeTree.output.name} ×1`,
+      `${activeTree.output.name} ×${formatPrice(activeCount)}`,
       `Рецепт: ${activeTree.recipe.name}`,
       '',
       ...[...stats.leaves.values()]
@@ -2227,11 +2383,13 @@ export function MarketCraftView({
           catalogCount={model.catalog.length}
           query={query}
           grade={grade}
+          category={category}
           activeId={currentTab}
           planIds={planIds}
           searchRef={searchRef}
           onQuery={setQuery}
           onGrade={setGrade}
+          onCategory={setCategory}
           onPick={openRecipe}
         />
 
@@ -2249,12 +2407,13 @@ export function MarketCraftView({
               tree={activeTree}
               stats={detail.stats}
               positions={detail.positions}
+              count={activeCount}
               open={open}
               onToggle={toggleNode}
               onCollapse={collapseTree}
               onExpand={expandTree}
               onCopy={copyComposition}
-              onAdd={focusCatalog}
+              onCount={(next) => setRecipeCount(activeTree.recipe.id, next)}
             />
           ) : (
             <CraftAllPlan

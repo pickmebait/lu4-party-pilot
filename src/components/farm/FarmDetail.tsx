@@ -5,7 +5,7 @@
  * эффективные опыт, дроп, спойл и итог по штрафам masterwork.wiki (пост 498).
  * В «Предметах» и «Локациях» остаются базовые значения и EV по рынку пати.
  */
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties, type ReactNode } from 'react'
 import {
   effectiveSpot,
   fmt,
@@ -28,7 +28,7 @@ import {
   type MetricKey,
   type MonsterLootRow,
 } from '@/lib/farm'
-import { Icon, PenaltyBlock } from './parts'
+import { Icon, PenaltyBlock, Price } from './parts'
 
 /* --------------------------------------------------------------- монстр */
 
@@ -90,8 +90,10 @@ function LootRow({
         </small>
       </span>
       <span className="loot-val">
-        <b className={priced ? undefined : 'none'}>{priced ? fmtVal(value) : '—'}</b>
-        <small>{priced ? `${fmtCompact(item.price!)} / шт` : 'нет цены'}</small>
+        <b className={priced ? undefined : 'none'}>
+          {priced ? <Price>{fmtVal(value)}</Price> : '—'}
+        </b>
+        <small>{priced ? (<><Price>{fmtCompact(item.price!)}</Price> / шт</>) : 'нет цены'}</small>
       </span>
     </button>
   )
@@ -158,8 +160,13 @@ export function MonsterDetail({
   const dropShare = marketSum > 0 ? (dropM / marketSum) * 100 : 0
   const spoilShare = marketSum > 0 ? (spoil / marketSum) * 100 : 0
   const xpPenaltyNote = eff && eff.xpPct ? ` · −${eff.xpPct}%` : ''
-  const baseMoneyNote = (base: number) =>
-    eff && eff.lootPct ? ` · база ${fmt(base)}` : ''
+  const baseMoneyNote = (base: number): ReactNode =>
+    eff && eff.lootPct ? (
+      <>
+        {' '}
+        · база <Price>{fmt(base)}</Price>
+      </>
+    ) : null
 
   return (
     <>
@@ -205,7 +212,11 @@ export function MonsterDetail({
             {xpPenaltyNote}
           </small>
           <b className="t-xp">{fmt(xp)}</b>
-          {eff ? <em className="stat-sub">база {fmt(monster.xp)}</em> : null}
+          {eff ? (
+            <em className="stat-sub">
+              база <span className="t-xp">{fmt(monster.xp)}</span>
+            </em>
+          ) : null}
         </div>
         <div className="stat-card">
           <small>SP за убийство</small>
@@ -228,7 +239,9 @@ export function MonsterDetail({
       <div className="rev-box">
         <div className="rev-top">
           <span>Выручка за убийство · {metric.label.toLowerCase()}</span>
-          <b>{fmt(total)}</b>
+          <b>
+            <Price>{fmt(total)}</Price>
+          </b>
         </div>
         {marketSum > 0 ? (
           <>
@@ -239,11 +252,11 @@ export function MonsterDetail({
             <div className="rev-legend">
               <span>
                 <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
-                дроп {fmtCompact(dropM)} · {Math.round(dropShare)}%
+                дроп <Price>{fmtCompact(dropM)}</Price> · {Math.round(dropShare)}%
               </span>
               <span>
                 <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
-                спойл {fmtCompact(spoil)} · {Math.round(spoilShare)}%
+                спойл <Price>{fmtCompact(spoil)}</Price> · {Math.round(spoilShare)}%
               </span>
             </div>
           </>
@@ -256,7 +269,9 @@ export function MonsterDetail({
               <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
               Дроп предметов <small>по рынку{baseMoneyNote(monster.dropM)}</small>
             </span>
-            <span className="amount t-drop">{fmt(dropM)}</span>
+            <span className="amount t-drop">
+              <Price>{fmt(dropM)}</Price>
+            </span>
           </div>
           <div className="rev-row">
             <span className="lbl">
@@ -266,18 +281,24 @@ export function MonsterDetail({
                 {fmtQty(monster.adena)} шт × 1{baseMoneyNote(monster.adena)}
               </small>
             </span>
-            <span className="amount">{fmt(adena)}</span>
+            <span className="amount">
+              <Price>{fmt(adena)}</Price>
+            </span>
           </div>
           <div className="rev-row">
             <span className="lbl">
               <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
               Спойл <small>по рынку{baseMoneyNote(monster.spoil)}</small>
             </span>
-            <span className="amount t-spoil">{fmt(spoil)}</span>
+            <span className="amount t-spoil">
+              <Price>{fmt(spoil)}</Price>
+            </span>
           </div>
           <div className="rev-row total">
             <span className="lbl">Итого за убийство</span>
-            <span className="amount">{fmt(total)}</span>
+            <span className="amount">
+              <Price>{fmt(total)}</Price>
+            </span>
           </div>
         </div>
       </div>
@@ -417,7 +438,7 @@ function ZoneBlock({
               <small>L{m.lvl}</small>
             </span>
             <span className="zm-val">
-              {priced ? fmtVal(row.value) : '—'}
+              {priced ? <Price>{fmtVal(row.value)}</Price> : '—'}
               <small>{ch.join(' · ')}</small>
             </span>
           </button>
@@ -495,7 +516,7 @@ export function ItemDetail({
       </div>
 
       <div className={`item-price-big${priced ? '' : ' none'}`}>
-        <b>{priced ? `${fmt(item.price)} адены` : 'Нет цены на рынке'}</b>
+        <b>{priced ? <Price>{`${fmt(item.price)} адены`}</Price> : 'Нет цены на рынке'}</b>
         <span>
           {priced ? priceMeta : 'вклад предмета в выручку не считается'}
         </span>
@@ -520,16 +541,18 @@ export function ItemDetail({
         <div className="cov-box" style={{ marginTop: 8 }}>
           <div className="cov-top">
             <span>Вклад в выручку по всем {fmt(model.data.counts.monsters)} монстрам</span>
-            <b className="t-drop">{fmtCompact(ev.total)}</b>
+            <b className="t-drop">
+              <Price>{fmtCompact(ev.total)}</Price>
+            </b>
           </div>
           <div className="rev-legend">
             <span>
               <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
-              дроп {fmtCompact(ev.drop)}
+              дроп <Price>{fmtCompact(ev.drop)}</Price>
             </span>
             <span>
               <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
-              спойл {fmtCompact(ev.spoil)}
+              спойл <Price>{fmtCompact(ev.spoil)}</Price>
             </span>
           </div>
           <small>сумма ожиданий «шанс × количество × цена» за одно убийство каждого монстра</small>
@@ -628,7 +651,9 @@ export function ZoneDetail({
         </div>
         <div className="stat-card">
           <small>Топ выручки</small>
-          <b className="t-total">{fmtCompact(zoneTop.revTop)}</b>
+          <b className="t-total">
+            <Price>{fmtCompact(zoneTop.revTop)}</Price>
+          </b>
         </div>
         <div className="stat-card">
           <small>Основных монстров</small>
@@ -661,11 +686,19 @@ export function ZoneDetail({
                 </small>
               </span>
               <span className="zm-val">
-                {metric.fmt(metric.get(m))}
+                {metric.key === 'xp' ? (
+                  <span className="t-xp">{metric.fmt(metric.get(m))}</span>
+                ) : (
+                  <Price>{metric.fmt(metric.get(m))}</Price>
+                )}
                 <small>
-                  {metric.key === 'xp'
-                    ? `выручка ${fmtCompact(m.total)}`
-                    : `XP ${fmtCompact(m.xp)}`}
+                  {metric.key === 'xp' ? (
+                    <>
+                      выручка <Price>{fmtCompact(m.total)}</Price>
+                    </>
+                  ) : (
+                    <span className="t-xp">XP {fmtCompact(m.xp)}</span>
+                  )}
                 </small>
               </span>
             </button>

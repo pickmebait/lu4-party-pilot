@@ -461,14 +461,21 @@ export function effectiveSpot(m: FarmMonsterModel, playerLvl: number): Effective
   }
 }
 
-/** Эффективное значение метрики для спота при уровне персонажа. */
-export function spotMetricValue(m: FarmMonsterModel, metric: MetricKey, playerLvl: number): number {
-  const e = effectiveSpot(m, playerLvl)
+/** С какого штрафа (опыт или дроп/спойл) монстр перестаёт подходить для фарма. */
+export const SPOT_PENALTY_LIMIT = 50
+
+/** Подходящий спот: и опыт, и дроп/спойл штрафуются меньше чем на 50%. */
+export function isSpotSuitable(eff: Pick<EffectiveSpot, 'xpPct' | 'lootPct'>): boolean {
+  return eff.xpPct < SPOT_PENALTY_LIMIT && eff.lootPct < SPOT_PENALTY_LIMIT
+}
+
+/** Эффективное значение метрики по уже посчитанному effectiveSpot. */
+export function metricFromEff(eff: EffectiveSpot, metric: MetricKey): number {
   switch (metric) {
-    case 'xp': return e.xp
-    case 'drop': return e.drop
-    case 'spoil': return e.spoil
-    default: return e.total
+    case 'xp': return eff.xp
+    case 'drop': return eff.drop
+    case 'spoil': return eff.spoil
+    default: return eff.total
   }
 }
 
@@ -892,17 +899,19 @@ export function spotClustersFor(
   metric: MetricKey,
   playerLvl: number,
 ): FarmCluster[] {
-  return gridClusters(
-    model.monsters.map((m) => {
-      const band = levelBand(m.lvl)
-      return {
-        pts: m.pts,
-        weight: spotMetricValue(m, metric, playerLvl),
-        color: band.color,
-        group: band.id,
-      }
-    }),
-  )
+  const entries: { pts: [number, number][]; weight: number; color: string; group: string }[] = []
+  for (const m of model.monsters) {
+    const eff = effectiveSpot(m, playerLvl)
+    if (!isSpotSuitable(eff)) continue
+    const band = levelBand(m.lvl)
+    entries.push({
+      pts: m.pts,
+      weight: metricFromEff(eff, metric),
+      color: band.color,
+      group: band.id,
+    })
+  }
+  return gridClusters(entries)
 }
 
 /** Кластеры предмета: где выгоднее добывать (вес — вклад в EV), цвет — источник добычи. */
