@@ -32,9 +32,16 @@ import {
   type FarmZone,
   type MetricKey,
 } from '@/lib/farm'
+import { fmtSec, ROW_COLORS, type SpotRow } from '@/lib/farmSpot'
 import type { FarmMapPin } from '@/lib/farmMap'
 import type { Mode, Selection } from './logic'
 import { pill, type PillSpec } from './parts'
+
+/** Состояние «Просчитать спот» для фоновой карты: локация и каналы спота. */
+export interface CalcMapInput {
+  zoneId: string
+  rows: SpotRow[]
+}
 
 export interface FarmMapActions {
   /** Выбрать монстра так же, как при клике по его точке на карте. */
@@ -138,6 +145,7 @@ export function buildMapView(
   actions: FarmMapActions,
   glowOff?: ReadonlySet<string>,
   glowMasterOff = false,
+  calc?: CalcMapInput,
 ): FarmMapView {
   let clusters: FarmCluster[] | null = null
   let highlights: FarmHighlight[] = []
@@ -146,6 +154,43 @@ export function buildMapView(
   let fitKey = `${mode}:none`
   const pins: FarmMapPin[] = []
   const pills: PillSpec[] = []
+
+  // «Просчитать спот»: карта — фон, на ней подсвечена выбранная локация и
+  // отмечены каналы спота цветом строки.
+  if (mode === 'calc') {
+    const zone = model.zoneById.get(calc?.zoneId ?? '')
+    if (zone) {
+      highlights = zoneHighlight(model, zone.id)
+      fitPoints = highlights.length ? highlights : [{ x: zone.x, y: zone.y, tone: 'zone' }]
+      fitKey = `calc:${zone.id}`
+      const rows = calc?.rows ?? []
+      const seen = new Set<number>()
+      rows.forEach((row, i) => {
+        if (seen.has(row.id)) return
+        seen.add(row.id)
+        const m = model.monsterById.get(row.id)
+        if (!m) return
+        const color = ROW_COLORS[i % ROW_COLORS.length]
+        addMonsterPins(
+          pins,
+          model,
+          m,
+          color,
+          'calc',
+          false,
+          (g) => `×${row.count} · респ. ${fmtSec(row.resp)}${g.zone && g.zone.id !== zone.id ? ` · ${g.zone.name}` : ''}`,
+          () => {},
+        )
+      })
+      pills.push(pill(zone.name, `${fmt(zone.pts)} т.`, 'zone'))
+      const mobs = rows.reduce((sum, r) => sum + r.count, 0)
+      pills.push(pill('Каналов', rows.length))
+      pills.push(pill('Мобов', mobs))
+    } else {
+      fitKey = 'calc:none'
+    }
+    return { clusters, highlights: highlights.length ? highlights : null, pins, pickIds, fitPoints, fitKey, pills }
+  }
 
   if (mode === 'spots') {
     clusters = spotClustersFor(model, metricKey, playerLvl)
@@ -280,7 +325,7 @@ export function buildMapView(
     } else {
       fitKey = 'it:none'
     }
-  } else {
+  } else if (mode === 'zones') {
     clusters = buildZoneClusters(model)
     const z = sel?.type === 'zone' ? model.zoneById.get(sel.id) : undefined
     const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined

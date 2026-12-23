@@ -59,6 +59,9 @@ export function buildDetailView(
   let key = ''
   let content: ReactNode = null
 
+  // У «Просчитать спот» своя разметка; панель деталей не используется.
+  if (mode === 'calc') return { title, sub, key: 'calc', content }
+
   if (mode === 'spots') {
     title = 'Карточка спота'
     const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined

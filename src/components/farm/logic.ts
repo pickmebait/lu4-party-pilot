@@ -16,7 +16,7 @@ import {
   type MetricKey,
 } from '@/lib/farm'
 
-export type Mode = 'spots' | 'items' | 'zones'
+export type Mode = 'spots' | 'items' | 'zones' | 'calc'
 export type ItemFilter = 'all' | 'priced' | 'drop' | 'spoil'
 export type ZoneBand = 'all' | LevelBandId
 
@@ -197,6 +197,8 @@ export function resolveSelection(
   zoneList: FarmZone[],
   model: FarmModel,
 ): Selection | null {
+  // «Просчитать спот» — отдельный калькулятор без выбора строки на карте.
+  if (mode === 'calc') return null
   if (mode === 'spots') {
     if (
       sel?.type === 'monster' &&

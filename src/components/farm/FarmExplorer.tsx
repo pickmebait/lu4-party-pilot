@@ -29,8 +29,10 @@ import {
 import { FarmMap } from '@/lib/farmMap'
 import { assetUrl } from '@/lib/market'
 import { useDb } from '@/lib/store'
+import { defaultSpotState, type SpotState } from '@/lib/farmSpot'
 import { buildDetailView, type DetailActions, type DetailContext } from './detailView'
 import { FarmList } from './FarmList'
+import { SpotCalc } from './SpotCalc'
 import {
   ITEM_FILTERS,
   ZONE_BANDS,
@@ -53,6 +55,7 @@ const MODES: { id: Mode; icon: string; label: string; sub: string }[] = [
   { id: 'spots', icon: '⚔', label: 'Споты', sub: 'опыт и выручка' },
   { id: 'items', icon: '◈', label: 'Предметы', sub: 'где добыть' },
   { id: 'zones', icon: '✦', label: 'Локации', sub: 'зоны карты' },
+  { id: 'calc', icon: '∑', label: 'Просчитать спот', sub: 'калькулятор часа' },
 ]
 
 interface LegendGlowGroup {
@@ -251,6 +254,11 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
 
   const levels = model.data.counts.levels
   const counts = model.data.counts
+  // Состояние 4-го режима «Просчитать спот» живёт, пока открыт раздел «Фарм».
+  const [spotState, setSpotState] = useState<SpotState>(() =>
+    defaultSpotState(model, initialLevel),
+  )
+  const isCalc = state.mode === 'calc'
 
   /* --------------------------------------------------------------- выборки */
 
@@ -275,6 +283,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
 
   /* ---------------------------------------------------------------- ссылки */
 
+  const rootRef = useRef<HTMLElement>(null)
   const mapRootRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<FarmMap | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -323,8 +332,24 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         mapActions,
         state.glowOff,
         state.glowMasterOff,
+        isCalc ? { zoneId: spotState.zoneId, rows: spotState.rows } : undefined,
       ),
-    [model, state.mode, state.metric, state.playerLvl, sel, spotList, itemList, zoneList, mapActions, state.glowOff, state.glowMasterOff],
+    [
+      model,
+      state.mode,
+      state.metric,
+      state.playerLvl,
+      sel,
+      spotList,
+      itemList,
+      zoneList,
+      mapActions,
+      state.glowOff,
+      state.glowMasterOff,
+      isCalc,
+      spotState.zoneId,
+      spotState.rows,
+    ],
   )
 
   const listSig = [
@@ -391,6 +416,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   function setMode(mode: Mode) {
     if (state.mode === mode) return
     resetListScrollRef.current = true
+    if (rootRef.current) rootRef.current.scrollTop = 0
     setState((s) => {
       if (s.mode === mode) return s
       return {
@@ -416,6 +442,13 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     if (lvl === state.playerLvl) return
     resetListScrollRef.current = true
     setState((s) => ({ ...s, playerLvl: lvl }))
+  }
+
+  // Уровень из «Просчитать спот»: общий с разделом и синхронный с SpotState.
+  function handleCalcLvl(value: number) {
+    handlePlayerLvl(value)
+    const lvl = clampLevel(value, levels)
+    setSpotState((s) => (s.playerLvl === lvl ? s : { ...s, playerLvl: lvl }))
   }
 
   function handleZoneChange(zone: string) {
@@ -751,7 +784,8 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
 
   /* ---------------------------------------------------------------- эффекты */
 
-  // Карта создаётся один раз; выборки и цены приходят через setPoints/setLayers.
+  // Карта живёт на протяжении всего раздела, в том числе в «Просчитать спот»
+  // (там она служит фоном: подсветка локации и пины каналов спота).
   useEffect(() => {
     const root = mapRootRef.current
     if (!root) return
@@ -763,8 +797,8 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       onPickBackground: () => {},
     })
     mapRef.current = m
-    // Новый экземпляр карты (в том числе после StrictMode) должен заново
-    // применить центрирование из mapView, даже если fitKey не изменился.
+    // Первый слой карты (после StrictMode или возврата на вкладку «Фарм»)
+    // должен заново применить центрирование из mapView.
     lastMapKeyRef.current = ''
     return () => {
       m.destroy()
@@ -803,6 +837,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       },
     }
     mapPickRef.current = (id: number) => {
+      if (state.mode === 'calc') return
       if (state.mode === 'spots') {
         if (!spotList.some((m) => m.id === id)) return
         revealSelRef.current = true
@@ -914,13 +949,62 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   const someGlowOn = glowOnIds.length > 0
   const glowStatus = allGlowOn ? 'включено' : someGlowOn ? 'включено частично' : 'выключено'
 
+  const topBar = (
+    <header className="ex-top glass">
+      <div className="ex-modes" role="tablist" aria-label="Режим раздела">
+        {MODES.map((mm) => (
+          <button
+            key={mm.id}
+            type="button"
+            className={`ex-mode${state.mode === mm.id ? ' on' : ''}`}
+            data-mode={mm.id}
+            role="tab"
+            aria-selected={state.mode === mm.id}
+            onClick={() => setMode(mm.id)}
+          >
+            <i aria-hidden="true">{mm.icon}</i>
+            <span>
+              <b>{mm.label}</b>
+              <small>
+                {mm.id === 'zones'
+                  ? `${counts.zones} ${plural(counts.zones, 'зона', 'зоны', 'зон')} карты`
+                  : mm.sub}
+              </small>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="ex-top-stats" aria-label="Сводка данных">
+        <span>
+          <b>{fmt(counts.monsters)}</b> монстров
+        </span>
+        <span>
+          <b>{fmt(counts.zones)}</b> локаций
+        </span>
+        <span>
+          <b>{fmt(counts.points)}</b> точек спавна
+        </span>
+        <span className="accent">
+          <b>{fmt(model.priceCount)}</b>{' '}
+          {plural(model.priceCount, 'предмет', 'предмета', 'предметов')} с ценой
+        </span>
+      </div>
+    </header>
+  )
+
   return (
-    <section className="view farm-view farm-root" aria-label="Фарм">
+    <section
+      ref={rootRef}
+      className="view farm-view farm-root"
+      aria-label="Фарм"
+    >
       <div
-        className={`ex-stage${state.leftOpen ? '' : ' left-closed'}${state.rightOpen ? '' : ' right-closed'}`}
+        className={`ex-stage${isCalc ? ' ex-stage-calc' : ''}${state.leftOpen ? '' : ' left-closed'}${state.rightOpen ? '' : ' right-closed'}`}
       >
         <div className="ex-map-wrap">
           <div id="map" className="ex-map" ref={mapRootRef} />
+          {!isCalc ? (
+            <>
           <div className="ex-mapinfo" id="map-info">
             {mapView.pills.map((p, i) => (
               <PillView key={`${p.label}:${i}`} p={p} />
@@ -978,49 +1062,25 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
                   : 'свечение — плотность и выгода монстров; клик по группе скрывает свечение и пины монстров этого цвета, пульсация выбранного спота остаётся'}
             </span>
           </div>
+            </>
+          ) : null}
         </div>
 
-        <header className="ex-top glass">
-          <div className="ex-modes" role="tablist" aria-label="Режим раздела">
-            {MODES.map((mm) => (
-              <button
-                key={mm.id}
-                type="button"
-                className={`ex-mode${state.mode === mm.id ? ' on' : ''}`}
-                data-mode={mm.id}
-                role="tab"
-                aria-selected={state.mode === mm.id}
-                onClick={() => setMode(mm.id)}
-              >
-                <i aria-hidden="true">{mm.icon}</i>
-                <span>
-                  <b>{mm.label}</b>
-                  <small>
-                    {mm.id === 'zones'
-                      ? `${counts.zones} ${plural(counts.zones, 'зона', 'зоны', 'зон')} карты`
-                      : mm.sub}
-                  </small>
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="ex-top-stats" aria-label="Сводка данных">
-            <span>
-              <b>{fmt(counts.monsters)}</b> монстров
-            </span>
-            <span>
-              <b>{fmt(counts.zones)}</b> локаций
-            </span>
-            <span>
-              <b>{fmt(counts.points)}</b> точек спавна
-            </span>
-            <span className="accent">
-              <b>{fmt(model.priceCount)}</b>{' '}
-              {plural(model.priceCount, 'предмет', 'предмета', 'предметов')} с ценой
-            </span>
-          </div>
-        </header>
+        {topBar}
 
+        {isCalc ? (
+          <div className="ex-calc" id="calc-layer">
+            <SpotCalc
+              model={model}
+              state={spotState}
+              setState={setSpotState}
+              playerLvl={state.playerLvl}
+              defaultLevel={initialLevel}
+              onPlayerLvl={handleCalcLvl}
+            />
+          </div>
+        ) : (
+          <>
         <aside
           className="ex-panel ex-left glass"
           id="left"
@@ -1243,18 +1303,22 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         >
           <span aria-hidden="true">‹</span> Детали
         </button>
+          </>
+        )}
       </div>
 
-      <footer className="ex-foot">
-        <span>
-          Данные карты фарма · {fmt(counts.monsters)} монстров и {fmt(counts.points)} точек
-          спавна · цены из базы этой пати
-        </span>
-        <span>
-          Выручка — ожидание за одно убийство: шанс × количество × цена · Adena по 1 адене ·
-          непокрытые цены учтены как 0
-        </span>
-      </footer>
+      {!isCalc ? (
+        <footer className="ex-foot">
+          <span>
+            Данные карты фарма · {fmt(counts.monsters)} монстров и {fmt(counts.points)} точек
+            спавна · цены из базы этой пати
+          </span>
+          <span>
+            Выручка — ожидание за одно убийство: шанс × количество × цена · Adena по 1 адене ·
+            непокрытые цены учтены как 0
+          </span>
+        </footer>
+      ) : null}
     </section>
   )
 }
