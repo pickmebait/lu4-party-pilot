@@ -1,0 +1,244 @@
+/*
+ * Чистая логика раздела «Фарм»: фильтры, сортировка, выбор и эффективные
+ * значения при уровне персонажа (для «Спотов»).
+ */
+import {
+  LEVEL_TONES,
+  effectiveSpot,
+  spotMetricValue,
+  type EffectiveSpot,
+  type FarmItemModel,
+  type FarmModel,
+  type FarmMonsterModel,
+  type FarmZone,
+  type LevelBandId,
+  type MetricKey,
+} from '@/lib/farm'
+
+export type Mode = 'spots' | 'items' | 'zones'
+export type ItemFilter = 'all' | 'priced' | 'drop' | 'spoil'
+export type ZoneBand = 'all' | LevelBandId
+
+export type Selection =
+  | { type: 'monster'; id: number; fromItem?: number; fromZone?: string }
+  | {
+      type: 'item'
+      id: number
+      fromMonster?: number
+      fromMode?: Mode
+      fromZone?: string
+      fromItem?: number
+    }
+  | { type: 'zone'; id: string }
+
+export interface ExplorerState {
+  mode: Mode
+  metric: MetricKey
+  query: string
+  playerLvl: number
+  zone: string
+  itemQuery: string
+  itemFilter: ItemFilter
+  zoneQuery: string
+  zoneBand: ZoneBand
+  /** Отключённые группы свечения (id из легенды текущего режима). */
+  glowOff: Set<string>
+  sel: Selection | null
+  expandedZones: Set<string>
+  /** Раскрытые группы локаций в списке «Спотов» (по умолчанию свёрнуты). */
+  expandedSpots: Set<string>
+  leftOpen: boolean
+  rightOpen: boolean
+  /** Блок «Детали» закрыт полностью (кнопка ×), без плашки повторного открытия. */
+  detailsClosed: boolean
+}
+
+export const LIST_LIMIT = 120
+
+export const TONE_RGB: Record<string, string> = {
+  xp: '99,179,255',
+  drop: '240,210,100',
+  spoil: '183,156,255',
+  total: '95,224,164',
+  zone: '112,187,255',
+}
+
+export const BANDS: Record<ZoneBand, [number, number] | null> = {
+  all: null,
+  '1-19': [1, 19],
+  '20-39': [20, 39],
+  '40-51': [40, 51],
+  '52-63': [52, 63],
+  '64-69': [64, 69],
+  '70+': [70, 999],
+}
+
+export const ITEM_FILTERS: { id: ItemFilter; label: string }[] = [
+  { id: 'all', label: 'Все' },
+  { id: 'priced', label: 'С ценой' },
+  { id: 'drop', label: 'Дроп' },
+  { id: 'spoil', label: 'Спойл' },
+]
+
+export const ZONE_BANDS: { id: ZoneBand; label: string }[] = [
+  { id: 'all', label: 'Все уровни' },
+  ...LEVEL_TONES.map((t) => ({ id: t.id as ZoneBand, label: t.label })),
+]
+
+export function clampLevel(value: number, levels: { min: number; max: number }): number {
+  if (!Number.isFinite(value)) return levels.max
+  return Math.max(levels.min, Math.min(levels.max, Math.round(value)))
+}
+
+/** Эффективные значения всех монстров при уровне персонажа (для «Спотов»). */
+export function effectiveMap(
+  model: FarmModel,
+  playerLvl: number,
+): Map<number, EffectiveSpot> {
+  const out = new Map<number, EffectiveSpot>()
+  for (const m of model.monsters) out.set(m.id, effectiveSpot(m, playerLvl))
+  return out
+}
+
+export function metricFromEff(eff: EffectiveSpot, metric: MetricKey): number {
+  switch (metric) {
+    case 'xp':
+      return eff.xp
+    case 'drop':
+      return eff.drop
+    case 'spoil':
+      return eff.spoil
+    default:
+      return eff.total
+  }
+}
+
+export function filterSpots(
+  model: FarmModel,
+  query: string,
+  zone: string,
+  metric: MetricKey,
+  playerLvl: number,
+  effMap?: Map<number, EffectiveSpot>,
+): FarmMonsterModel[] {
+  const q = query.trim().toLowerCase()
+  const out = model.monsters.filter((m) => {
+    if (zone && m.zone !== zone) return false
+    if (!q) return true
+    const z = model.zoneById.get(m.zone)
+    return `${m.name} ${m.id} ${m.race} ${z?.name || ''} ${z?.hint || ''}`
+      .toLowerCase()
+      .includes(q)
+  })
+  const eff = effMap ?? effectiveMap(model, playerLvl)
+  const valueOf = (m: FarmMonsterModel): number => {
+    const e = eff.get(m.id)
+    return e ? metricFromEff(e, metric) : spotMetricValue(m, metric, playerLvl)
+  }
+  const values = new Map<number, number>()
+  for (const m of out) values.set(m.id, valueOf(m))
+  out.sort(
+    (a, b) =>
+      (values.get(b.id) ?? 0) - (values.get(a.id) ?? 0) ||
+      b.xp - a.xp ||
+      a.lvl - b.lvl,
+  )
+  return out
+}
+
+export function filterItems(
+  model: FarmModel,
+  itemQuery: string,
+  itemFilter: ItemFilter,
+): FarmItemModel[] {
+  const iq = itemQuery.trim().toLowerCase()
+  const key = itemFilter === 'drop' ? 'drop' : itemFilter === 'spoil' ? 'spoil' : 'total'
+  const out = model.items.filter((it) => {
+    if (itemFilter === 'priced' && it.price == null) return false
+    if (itemFilter === 'drop' && !it.drop) return false
+    if (itemFilter === 'spoil' && !it.spoil) return false
+    if (!iq) return true
+    return it.name.toLowerCase().includes(iq) || String(it.id) === iq
+  })
+  out.sort((a, b) => {
+    const ea = model.ev.get(a.id)?.[key] || 0
+    const eb = model.ev.get(b.id)?.[key] || 0
+    if (eb !== ea) return eb - ea
+    const pa = a.price ?? -1
+    const pb = b.price ?? -1
+    if (pb !== pa) return pb - pa
+    return a.name.localeCompare(b.name, 'ru')
+  })
+  return out
+}
+
+export function filterZones(
+  model: FarmModel,
+  zoneQuery: string,
+  zoneBand: ZoneBand,
+): FarmZone[] {
+  const zq = zoneQuery.trim().toLowerCase()
+  const band = BANDS[zoneBand] || null
+  return model.data.zones.filter((z) => {
+    if (band && (z.levelMin > band[1] || z.levelMax < band[0])) return false
+    if (!zq) return true
+    return `${z.name} ${z.hint} ${z.id}`.toLowerCase().includes(zq)
+  })
+}
+
+export function selectionKey(sel: Selection | null | undefined): string {
+  if (!sel) return ''
+  if (sel.type === 'monster') {
+    return `m:${sel.id}:${sel.fromItem ?? ''}:${sel.fromZone ?? ''}`
+  }
+  if (sel.type === 'item') {
+    return `i:${sel.id}:${sel.fromMonster ?? ''}:${sel.fromMode ?? ''}:${sel.fromZone ?? ''}:${sel.fromItem ?? ''}`
+  }
+  return `z:${sel.id}`
+}
+
+/** Подходящий выбор для текущего режима и списков (как ensureSelection мокапа). */
+export function resolveSelection(
+  sel: Selection | null,
+  mode: Mode,
+  spotList: FarmMonsterModel[],
+  itemList: FarmItemModel[],
+  zoneList: FarmZone[],
+  model: FarmModel,
+): Selection | null {
+  if (mode === 'spots') {
+    if (
+      sel?.type === 'monster' &&
+      model.monsterById.has(sel.id) &&
+      spotList.some((m) => m.id === sel.id)
+    ) {
+      return sel
+    }
+    return null
+  }
+  if (mode === 'items') {
+    if (
+      sel?.type === 'monster' &&
+      sel.fromItem != null &&
+      model.itemById.has(sel.fromItem) &&
+      model.monsterById.has(sel.id)
+    ) {
+      return sel
+    }
+    if (sel?.type === 'item') {
+      if (sel.fromMonster != null && model.itemById.has(sel.id)) return sel
+      if (itemList.some((it) => it.id === sel.id)) return sel
+    }
+    return null
+  }
+  if (
+    sel?.type === 'monster' &&
+    sel.fromZone != null &&
+    model.zoneById.has(sel.fromZone) &&
+    model.monsterById.has(sel.id)
+  ) {
+    return sel
+  }
+  if (sel?.type === 'zone' && zoneList.some((z) => z.id === sel.id)) return sel
+  return null
+}

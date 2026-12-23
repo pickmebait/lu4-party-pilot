@@ -425,7 +425,7 @@ export function ScreensaverSceneB({
       <div className="sb-content">
         <div className="sb-head">
           <p className="sb-kicker">Снежный шар</p>
-          <h1 className="sb-title">С наступающим новым годом</h1>
+          <h1 className="sb-title">С наступающим Новым Годом!</h1>
           <p className="sb-sub">до Нового года осталось</p>
         </div>
 

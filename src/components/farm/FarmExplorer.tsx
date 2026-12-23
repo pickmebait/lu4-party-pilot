@@ -1,0 +1,1264 @@
+/*
+ * «Фарм» — карта фарма (вариант C): полноэкранная карта спавнов с плавающими
+ * списком и карточкой. Перенесено из design-mockups/farm-c-explorer.js на
+ * React: статика берётся из public/farm.json, а цены и EV считаются из
+ * db.market.prices текущей пати (см. lib/farm.ts).
+ */
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
+import {
+  CANVAS_TONES,
+  LEVEL_TONES,
+  METRIC_KEYS,
+  buildFarmModel,
+  fmt,
+  fmtDate,
+  loadFarmData,
+  metricOf,
+  plural,
+  type FarmData,
+  type FarmModel,
+  type MetricKey,
+} from '@/lib/farm'
+import { FarmMap } from '@/lib/farmMap'
+import { assetUrl } from '@/lib/market'
+import { useDb } from '@/lib/store'
+import { buildDetailView, type DetailActions, type DetailContext } from './detailView'
+import { FarmList } from './FarmList'
+import {
+  ITEM_FILTERS,
+  ZONE_BANDS,
+  clampLevel,
+  effectiveMap,
+  filterItems,
+  filterSpots,
+  filterZones,
+  resolveSelection,
+  selectionKey,
+  type ExplorerState,
+  type ItemFilter,
+  type Mode,
+  type ZoneBand,
+} from './logic'
+import { buildMapView, type FarmMapActions } from './mapView'
+import { PillView } from './parts'
+
+const MODES: { id: Mode; icon: string; label: string; sub: string }[] = [
+  { id: 'spots', icon: '⚔', label: 'Споты', sub: 'опыт и выручка' },
+  { id: 'items', icon: '◈', label: 'Предметы', sub: 'где добыть' },
+  { id: 'zones', icon: '✦', label: 'Локации', sub: 'зоны карты' },
+]
+
+interface LegendGlowGroup {
+  id: string
+  label: string
+  color: string
+}
+
+const ITEM_GLOW_GROUPS: LegendGlowGroup[] = [
+  { id: 'drop', label: 'дроп', color: CANVAS_TONES.drop },
+  { id: 'spoil', label: 'спойл', color: CANVAS_TONES.spoil },
+  { id: 'both', label: 'дроп + спойл', color: CANVAS_TONES.both },
+]
+
+function levelGlowGroups(mode: Mode): LegendGlowGroup[] {
+  return [
+    ...LEVEL_TONES.map((t) => ({ id: t.id as string, label: t.label, color: t.color })),
+    {
+      id: 'selected',
+      label: mode === 'zones' ? 'выбранная зона' : 'выбранный спот',
+      color: CANVAS_TONES.selected,
+    },
+  ]
+}
+
+function legendGlowGroups(mode: Mode): LegendGlowGroup[] {
+  return mode === 'items' ? ITEM_GLOW_GROUPS : levelGlowGroups(mode)
+}
+
+/** Все группы свечения режима (включая скрытую группу выбранной цели). */
+function allGlowIds(mode: Mode): string[] {
+  return mode === 'items'
+    ? [...ITEM_GLOW_GROUPS.map((g) => g.id), 'selected']
+    : levelGlowGroups(mode).map((g) => g.id)
+}
+
+/** Ввод уровня персонажа: число со стрелками −/+ (ползунок — рядом). */
+function LevelInput({
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  value: number
+  min: number
+  max: number
+  onChange: (v: number) => void
+}) {
+  const [draft, setDraft] = useState(String(value))
+  useEffect(() => {
+    setDraft(String(value))
+  }, [value])
+  const commit = (raw: string) => {
+    if (raw.trim() === '') {
+      setDraft('')
+      return
+    }
+    const n = Number(raw.replace(',', '.'))
+    if (!Number.isFinite(n)) {
+      setDraft(raw)
+      return
+    }
+    const next = Math.max(min, Math.min(max, Math.round(n)))
+    setDraft(String(next))
+    if (next !== value) onChange(next)
+  }
+  const step = (delta: number) => {
+    const next = Math.max(min, Math.min(max, value + delta))
+    if (next !== value) onChange(next)
+  }
+  return (
+    <span className="ex-lvl-ctl">
+      <button
+        type="button"
+        className="ex-step"
+        onClick={() => step(-1)}
+        disabled={value <= min}
+        aria-label="Уровень на 1 ниже"
+      >
+        −
+      </button>
+      <input
+        id="player-lvl"
+        className="ex-lvl-input"
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        step={1}
+        value={draft}
+        onChange={(e) => commit(e.target.value)}
+        onBlur={() => setDraft(String(value))}
+        aria-label="Уровень персонажа"
+      />
+      <button
+        type="button"
+        className="ex-step"
+        onClick={() => step(1)}
+        disabled={value >= max}
+        aria-label="Уровень на 1 выше"
+      >
+        +
+      </button>
+    </span>
+  )
+}
+
+/* ------------------------------------------------------------------ загрузка */
+
+export function FarmView() {
+  const [data, setData] = useState<FarmData | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let alive = true
+    setError(null)
+    setData(null)
+    loadFarmData(attempt > 0)
+      .then((next) => {
+        if (alive) setData(next)
+      })
+      .catch((cause: unknown) => {
+        if (!alive) return
+        setError(
+          cause instanceof Error
+            ? `Данные фарма не загрузились (${cause.message}).`
+            : 'Данные фарма не загрузились.',
+        )
+      })
+    return () => {
+      alive = false
+    }
+  }, [attempt])
+
+  if (!data && !error) {
+    return (
+      <section className="view farm-view" aria-label="Фарм">
+        <div className="empty farm-state">
+          <b>Загружаю карту фарма…</b>
+          Монстры, точки спавна и предметы подтягиваются из данных приложения.
+        </div>
+      </section>
+    )
+  }
+
+  if (error || !data) {
+    return (
+      <section className="view farm-view" aria-label="Фарм">
+        <div className="empty farm-state">
+          <b>Фарм не открылся</b>
+          {error}
+          <br />
+          <button
+            className="btn accent"
+            type="button"
+            style={{ marginTop: 12 }}
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            Повторить
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  return <FarmBody data={data} />
+}
+
+/* -------------------------------------------------------------------- модель */
+
+function FarmBody({ data }: { data: FarmData }) {
+  const db = useDb()
+  const model = useMemo(() => buildFarmModel(data, db.market.prices), [data, db.market.prices])
+  const lv = data.counts.levels
+  const initialLevel = clampLevel(db.chars[0]?.level ?? lv.max, lv)
+  return <FarmExplorer model={model} initialLevel={initialLevel} />
+}
+
+/* ------------------------------------------------------------------ обозреватель */
+
+function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel: number }) {
+  const [state, setState] = useState<ExplorerState>(() => ({
+    mode: 'spots',
+    metric: 'total',
+    query: '',
+    playerLvl: initialLevel,
+    zone: '',
+    itemQuery: '',
+    itemFilter: 'all',
+    zoneQuery: '',
+    zoneBand: 'all',
+    glowOff: new Set<string>(),
+    sel: null,
+    expandedZones: new Set<string>(),
+    expandedSpots: new Set<string>(),
+    leftOpen: true,
+    rightOpen: true,
+    detailsClosed: false,
+  }))
+
+  const levels = model.data.counts.levels
+  const counts = model.data.counts
+
+  /* --------------------------------------------------------------- выборки */
+
+  const effMap = useMemo(() => effectiveMap(model, state.playerLvl), [model, state.playerLvl])
+  const spotList = useMemo(
+    () => filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap),
+    [model, state.query, state.zone, state.metric, state.playerLvl, effMap],
+  )
+  const itemList = useMemo(
+    () => filterItems(model, state.itemQuery, state.itemFilter),
+    [model, state.itemQuery, state.itemFilter],
+  )
+  const zoneList = useMemo(
+    () => filterZones(model, state.zoneQuery, state.zoneBand),
+    [model, state.zoneQuery, state.zoneBand],
+  )
+  const sel = useMemo(
+    () => resolveSelection(state.sel, state.mode, spotList, itemList, zoneList, model),
+    [state.sel, state.mode, spotList, itemList, zoneList, model],
+  )
+  const selKey = selectionKey(sel)
+
+  /* ---------------------------------------------------------------- ссылки */
+
+  const mapRootRef = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<FarmMap | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
+  const modelRef = useRef(model)
+  modelRef.current = model
+
+  const prevScrollRef = useRef(0)
+  const resetListScrollRef = useRef(false)
+  const revealSelRef = useRef(false)
+  const lastListSigRef = useRef('')
+  const lastDetailKeyRef = useRef('')
+  const skipFitRef = useRef(true)
+  const skipRevealRef = useRef(false)
+  const lastMapKeyRef = useRef('')
+
+  const mapPickRef = useRef<(id: number) => void>(() => {})
+  const actionsRef = useRef<FarmMapActions>({
+    pickMonster: () => {},
+    selectZone: () => {},
+  })
+  const mapActions = useMemo<FarmMapActions>(
+    () => ({
+      pickMonster: (id) => actionsRef.current.pickMonster(id),
+      selectZone: (id) => actionsRef.current.selectZone(id),
+    }),
+    [],
+  )
+
+  /* --------------------------------------------------------- производные вида */
+
+  const minLvl = levels.min
+  const maxLvl = levels.max
+  const priceDate = model.pricesUpdatedAt != null ? fmtDate(model.pricesUpdatedAt) : null
+
+  const mapView = useMemo(
+    () =>
+      buildMapView(
+        model,
+        state.mode,
+        state.metric,
+        state.playerLvl,
+        sel,
+        spotList,
+        itemList,
+        zoneList,
+        mapActions,
+        state.glowOff,
+      ),
+    [model, state.mode, state.metric, state.playerLvl, sel, spotList, itemList, zoneList, mapActions, state.glowOff],
+  )
+
+  const listSig = [
+    state.mode,
+    state.query,
+    state.playerLvl,
+    state.zone,
+    state.itemQuery,
+    state.itemFilter,
+    state.zoneQuery,
+    state.zoneBand,
+    state.metric,
+  ].join('|')
+
+  const leftMeta = useMemo(() => {
+    if (state.mode === 'spots') {
+      const metric = metricOf(state.metric)
+      return {
+        title: 'Споты фарма',
+        sub:
+          spotList.length === model.monsters.length
+            ? `все ${fmt(model.monsters.length)} монстров`
+            : `${fmt(spotList.length)} из ${fmt(model.monsters.length)} монстров`,
+        count: `сортировка: ${metric.label.toLowerCase()}`,
+      }
+    }
+    if (state.mode === 'items') {
+      const pricedN = itemList.filter((it) => it.price != null).length
+      return {
+        title: 'Предметы в луте',
+        sub: `${fmt(itemList.length)} из ${fmt(model.items.length)} · ${fmt(pricedN)} с ценой`,
+        count: 'рейтинг по вкладу в выручку (EV)',
+      }
+    }
+    const zonesTotal = model.data.zones.length
+    return {
+      title: 'Локации фарма',
+      sub:
+        zoneList.length === zonesTotal
+          ? `все ${zonesTotal} ${plural(zonesTotal, 'локация', 'локации', 'локаций')}`
+          : `${zoneList.length} из ${zonesTotal} локаций`,
+      count: 'клик по зоне — точки и топ споты',
+    }
+  }, [state.mode, state.metric, model, spotList, itemList, zoneList])
+
+  const hasActiveFilters =
+    state.mode === 'spots'
+      ? Boolean(state.query.trim() || state.zone)
+      : state.mode === 'items'
+        ? Boolean(state.itemQuery.trim() || state.itemFilter !== 'all')
+        : Boolean(state.zoneQuery.trim() || state.zoneBand !== 'all')
+
+  const searchValue =
+    state.mode === 'spots' ? state.query : state.mode === 'items' ? state.itemQuery : state.zoneQuery
+  const searchPlaceholder =
+    state.mode === 'spots'
+      ? 'Монстр, ID, раса или локация…'
+      : state.mode === 'items'
+        ? 'Название или ID: Scroll, Tallum, Oriharukon…'
+        : 'Локация или английское название: Aden, Giran, Swamp…'
+
+  /* ------------------------------------------------------------- действия */
+
+  function setMode(mode: Mode) {
+    if (state.mode === mode) return
+    resetListScrollRef.current = true
+    setState((s) => {
+      if (s.mode === mode) return s
+      return {
+        ...s,
+        mode,
+        sel: null,
+        expandedZones: new Set<string>(),
+        expandedSpots: new Set<string>(),
+        glowOff: new Set<string>(),
+        ...(mode === 'items' ? { itemQuery: '', itemFilter: 'all' as ItemFilter } : {}),
+        ...(mode === 'zones' ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
+      }
+    })
+  }
+
+  function handleMetric(metric: MetricKey) {
+    if (state.metric === metric) return
+    setState((s) => ({ ...s, metric }))
+  }
+
+  function handlePlayerLvl(value: number) {
+    const lvl = clampLevel(value, levels)
+    if (lvl === state.playerLvl) return
+    resetListScrollRef.current = true
+    setState((s) => ({ ...s, playerLvl: lvl }))
+  }
+
+  function handleZoneChange(zone: string) {
+    resetListScrollRef.current = true
+    setState((s) => ({ ...s, zone }))
+  }
+
+  function handleSearch(value: string) {
+    resetListScrollRef.current = true
+    setState((s) => {
+      const cur = s.sel
+      if (s.mode === 'spots') return { ...s, query: value }
+      if (s.mode === 'items') {
+        let nextSel = cur
+        if (cur?.type === 'monster' && cur.fromItem != null) nextSel = { type: 'item', id: cur.fromItem }
+        else if (cur?.type === 'item') nextSel = { type: 'item', id: cur.id }
+        return { ...s, itemQuery: value, sel: nextSel }
+      }
+      let nextSel = cur
+      if (cur?.type === 'monster' && cur.fromZone != null) nextSel = { type: 'zone', id: cur.fromZone }
+      else if (cur?.type === 'zone') nextSel = { type: 'zone', id: cur.id }
+      return { ...s, zoneQuery: value, sel: nextSel }
+    })
+  }
+
+  function handleItemFilter(itemFilter: ItemFilter) {
+    resetListScrollRef.current = true
+    setState((s) => {
+      const cur = s.sel
+      let nextSel = cur
+      if (cur?.type === 'monster' && cur.fromItem != null) nextSel = { type: 'item', id: cur.fromItem }
+      else if (cur?.type === 'item') nextSel = { type: 'item', id: cur.id }
+      return { ...s, itemFilter, sel: nextSel }
+    })
+  }
+
+  function handleZoneBand(zoneBand: ZoneBand) {
+    resetListScrollRef.current = true
+    setState((s) => {
+      const cur = s.sel
+      let nextSel = cur
+      if (cur?.type === 'monster' && cur.fromZone != null) nextSel = { type: 'zone', id: cur.fromZone }
+      else if (cur?.type === 'zone') nextSel = { type: 'zone', id: cur.id }
+      return { ...s, zoneBand, sel: nextSel }
+    })
+  }
+
+  function pickMonsterFromList(id: number) {
+    setState((s) => ({
+      ...s,
+      sel: { type: 'monster', id },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function pickItemFromList(id: number) {
+    setState((s) => ({
+      ...s,
+      expandedZones: new Set<string>(),
+      sel: { type: 'item', id },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function pickZoneFromList(id: string) {
+    setState((s) => ({
+      ...s,
+      sel: { type: 'zone', id },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function resetSpots() {
+    resetListScrollRef.current = true
+    setState((s) => ({ ...s, query: '', zone: '' }))
+  }
+
+  function resetItems() {
+    resetListScrollRef.current = true
+    setState((s) => ({ ...s, itemQuery: '', itemFilter: 'all' }))
+  }
+
+  function resetZones() {
+    resetListScrollRef.current = true
+    setState((s) => ({ ...s, zoneQuery: '', zoneBand: 'all' }))
+  }
+
+  function toggleGlowGroup(group: string) {
+    setState((s) => {
+      const next = new Set(s.glowOff)
+      if (next.has(group)) next.delete(group)
+      else next.add(group)
+      return { ...s, glowOff: next }
+    })
+  }
+
+  function toggleAllGlow() {
+    setState((s) => {
+      const ids = allGlowIds(s.mode)
+      const next = new Set(s.glowOff)
+      if (ids.some((id) => !next.has(id))) {
+        for (const id of ids) next.add(id)
+      } else {
+        next.clear()
+      }
+      return { ...s, glowOff: next }
+    })
+  }
+
+  function handleReset() {
+    if (state.mode === 'spots') resetSpots()
+    else if (state.mode === 'items') resetItems()
+    else resetZones()
+  }
+
+  function openItemFromMonster(itemId: number, ctx: DetailContext) {
+    if (!model.itemById.has(itemId)) return
+    revealSelRef.current = true
+    resetListScrollRef.current = true
+    setState((s) => ({
+      ...s,
+      mode: 'items',
+      itemQuery: '',
+      itemFilter: 'all',
+      expandedZones: new Set<string>(),
+      glowOff: new Set<string>(),
+      sel: {
+        type: 'item',
+        id: itemId,
+        fromMonster: ctx.monsterId,
+        fromMode: ctx.mode,
+        fromZone: ctx.fromZone,
+        fromItem: ctx.fromItem,
+      },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function openMonsterFromItem(monsterId: number): boolean {
+    const cur = sel
+    const itemId = cur?.type === 'item' ? cur.id : cur?.type === 'monster' ? cur.fromItem ?? null : null
+    if (itemId == null || !model.itemById.has(itemId) || !model.monsterById.has(monsterId)) return false
+    setState((s) => ({
+      ...s,
+      sel: { type: 'monster', id: monsterId, fromItem: itemId },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+    return true
+  }
+
+  function openMonsterFromZone(monsterId: number): boolean {
+    const cur = sel
+    const zoneId =
+      cur?.type === 'zone'
+        ? cur.id
+        : cur?.type === 'monster'
+          ? (cur.fromZone ?? model.monsterById.get(cur.id)?.zone ?? null)
+          : null
+    if (zoneId == null || !model.zoneById.has(zoneId) || !model.monsterById.has(monsterId)) return false
+    setState((s) => ({
+      ...s,
+      sel: { type: 'monster', id: monsterId, fromZone: zoneId },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+    return true
+  }
+
+  function selectZone(zoneId: string) {
+    if (!model.zoneById.has(zoneId)) return
+    revealSelRef.current = true
+    setState((s) => ({
+      ...s,
+      sel: { type: 'zone', id: zoneId },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function openZone(zoneId: string) {
+    if (!model.zoneById.has(zoneId)) return
+    const zones = filterZones(model, state.zoneQuery, state.zoneBand)
+    const clears = !zones.some((z) => z.id === zoneId)
+    revealSelRef.current = true
+    resetListScrollRef.current = true
+    setState((s) => ({
+      ...s,
+      mode: 'zones',
+      ...(clears ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
+      glowOff: new Set<string>(),
+      sel: { type: 'zone', id: zoneId },
+      expandedZones: new Set<string>(),
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function enterZoneSpots(zoneId: string) {
+    if (!model.zoneById.has(zoneId)) return
+    resetListScrollRef.current = true
+    setState((s) => ({
+      ...s,
+      mode: 'spots',
+      zone: zoneId,
+      query: '',
+      expandedZones: new Set<string>(),
+      expandedSpots: new Set<string>([zoneId]),
+      glowOff: new Set<string>(),
+      sel: null,
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function backToItem(itemId: number) {
+    if (!model.itemById.has(itemId)) return
+    setState((s) => ({
+      ...s,
+      expandedZones: new Set<string>(),
+      sel: { type: 'item', id: itemId },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function backToZone(zoneId: string) {
+    if (!model.zoneById.has(zoneId)) return
+    revealSelRef.current = true
+    setState((s) => ({
+      ...s,
+      sel: { type: 'zone', id: zoneId },
+      rightOpen: true,
+      detailsClosed: false,
+    }))
+  }
+
+  function toggleZone(zoneId: string) {
+    setState((s) => {
+      const next = new Set(s.expandedZones)
+      if (next.has(zoneId)) next.delete(zoneId)
+      else next.add(zoneId)
+      return { ...s, expandedZones: next }
+    })
+  }
+
+  function toggleSpotZone(zoneId: string) {
+    setState((s) => {
+      const next = new Set(s.expandedSpots)
+      if (next.has(zoneId)) next.delete(zoneId)
+      else next.add(zoneId)
+      return { ...s, expandedSpots: next }
+    })
+  }
+
+  function expandSpotZone(zoneId: string) {
+    setState((s) => {
+      if (s.expandedSpots.has(zoneId)) return s
+      const next = new Set(s.expandedSpots)
+      next.add(zoneId)
+      return { ...s, expandedSpots: next }
+    })
+  }
+
+  function backToMonster() {
+    const cur = sel
+    if (!cur || cur.type !== 'item' || cur.fromMonster == null) return
+    const m = model.monsterById.get(cur.fromMonster)
+    if (!m) return
+    const fromMode: Mode =
+      cur.fromMode === 'zones' ? 'zones' : cur.fromMode === 'items' ? 'items' : 'spots'
+    const fromZone = cur.fromZone
+    const fromItem = cur.fromItem
+    if (fromMode === 'spots') {
+      const spots = filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap)
+      const hidden = !spots.some((x) => x.id === m.id)
+      revealSelRef.current = true
+      setState((s) => {
+        const expandedSpots = new Set(s.expandedSpots)
+        expandedSpots.add(m.zone)
+        return {
+          ...s,
+          mode: 'spots',
+          ...(hidden ? { query: '', zone: '' } : {}),
+          expandedSpots,
+          glowOff: new Set<string>(),
+          sel: { type: 'monster', id: m.id },
+          rightOpen: true,
+          detailsClosed: false,
+        }
+      })
+    } else if (fromMode === 'zones') {
+      revealSelRef.current = true
+      setState((s) => ({
+        ...s,
+        mode: 'zones',
+        glowOff: new Set<string>(),
+        sel: { type: 'monster', id: m.id, fromZone: fromZone ?? m.zone },
+        rightOpen: true,
+        detailsClosed: false,
+      }))
+    } else {
+      setState((s) => ({
+        ...s,
+        mode: 'items',
+        glowOff: new Set<string>(),
+        sel: { type: 'monster', id: m.id, fromItem: fromItem ?? undefined },
+        rightOpen: true,
+        detailsClosed: false,
+      }))
+    }
+  }
+
+  function closePanel(which: 'left' | 'right') {
+    setState((s) =>
+      which === 'left'
+        ? { ...s, leftOpen: false }
+        : { ...s, rightOpen: false, detailsClosed: false },
+    )
+  }
+
+  function closeDetails() {
+    setState((s) => ({ ...s, sel: null, rightOpen: false, detailsClosed: true }))
+  }
+
+  function openPanel(which: 'left' | 'right') {
+    setState((s) =>
+      which === 'left'
+        ? { ...s, leftOpen: true }
+        : { ...s, rightOpen: true, detailsClosed: false },
+    )
+  }
+
+  /* ---------------------------------------------------------------- эффекты */
+
+  // Карта создаётся один раз; выборки и цены приходят через setPoints/setLayers.
+  useEffect(() => {
+    const root = mapRootRef.current
+    if (!root) return
+    const m = new FarmMap(root, {
+      mapUrl: assetUrl('raids/map-labels.webp'),
+      allPoints: modelRef.current.allPoints,
+      pointsByMon: modelRef.current.pointsByMon,
+      onPickMonster: (id) => mapPickRef.current(id),
+      onPickBackground: () => {},
+    })
+    mapRef.current = m
+    return () => {
+      m.destroy()
+      mapRef.current = null
+    }
+  }, [])
+
+  // Модель пересобралась (например, обновились цены пати) — обновляем точки.
+  useEffect(() => {
+    mapRef.current?.setPoints(model.allPoints, model.pointsByMon)
+  }, [model])
+
+  // Слои карты, пины, пилюли и центрирование выбранного без смены масштаба.
+  useEffect(() => {
+    const m = mapRef.current
+    if (!m) return
+    m.setPickScope(mapView.pickIds)
+    m.setLayers(mapView.clusters, mapView.highlights)
+    m.setPins(mapView.pins)
+    const keyChanged = mapView.fitKey !== lastMapKeyRef.current
+    lastMapKeyRef.current = mapView.fitKey
+    const skipReveal = skipRevealRef.current
+    skipRevealRef.current = false
+    const first = skipFitRef.current
+    skipFitRef.current = false
+    if (!first && !skipReveal && keyChanged && mapView.fitPoints && mapView.fitPoints.length) {
+      m.centerOn(mapView.fitPoints)
+    }
+  }, [mapView])
+
+  // Свежие обработчики для карты (она создана один раз и держит замыкание).
+  useEffect(() => {
+    actionsRef.current = {
+      pickMonster: (id) => mapPickRef.current(id),
+      selectZone: (id) => {
+        skipRevealRef.current = true
+        selectZone(id)
+      },
+    }
+    mapPickRef.current = (id: number) => {
+      if (state.mode === 'spots') {
+        if (!spotList.some((m) => m.id === id)) return
+        revealSelRef.current = true
+        skipRevealRef.current = true
+        const zoneId = model.monsterById.get(id)?.zone
+        setState((s) => {
+          let expanded = s.expandedSpots
+          if (zoneId && !expanded.has(zoneId)) {
+            const next = new Set(expanded)
+            next.add(zoneId)
+            expanded = next
+          }
+          return {
+            ...s,
+            expandedSpots: expanded,
+            sel: { type: 'monster', id },
+            rightOpen: true,
+            detailsClosed: false,
+          }
+        })
+      } else if (state.mode === 'items') {
+        if (openMonsterFromItem(id)) skipRevealRef.current = true
+      } else {
+        if (openMonsterFromZone(id)) skipRevealRef.current = true
+      }
+    }
+  })
+
+  // Запоминаем позицию прокрутки списка до его обновления.
+  useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const onScroll = () => {
+      prevScrollRef.current = el.scrollTop
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useLayoutEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    const keep = listSig === lastListSigRef.current
+    lastListSigRef.current = listSig
+    const reset = resetListScrollRef.current
+    resetListScrollRef.current = false
+    if (revealSelRef.current) {
+      revealSelRef.current = false
+      const on = el.querySelector<HTMLElement>('.ex-row.on')
+      if (on) {
+        const top = on.offsetTop
+        const h = on.offsetHeight
+        if (top < el.scrollTop + 4 || top + h > el.scrollTop + el.clientHeight - 4) {
+          el.scrollTop = Math.max(0, top - el.clientHeight / 2 + h / 2)
+        }
+        prevScrollRef.current = el.scrollTop
+        return
+      }
+    }
+    const empty =
+      state.mode === 'spots' ? !spotList.length : state.mode === 'items' ? !itemList.length : !zoneList.length
+    el.scrollTop = reset || empty ? 0 : keep ? prevScrollRef.current : 0
+    prevScrollRef.current = el.scrollTop
+  }, [listSig, selKey, model, spotList, itemList, zoneList, state.mode])
+
+  /* -------------------------------------------------------------- карточка */
+
+  const detailActions: DetailActions = {
+    openItemFromMonster,
+    openMonsterFromItem,
+    openMonsterFromZone,
+    backToItem,
+    backToZone,
+    backToMonster,
+    toggleZone,
+    openZone,
+    enterZoneSpots,
+  }
+  const detail = buildDetailView(
+    model,
+    state.mode,
+    state.metric,
+    state.playerLvl,
+    state.expandedZones,
+    sel,
+    spotList,
+    itemList,
+    zoneList,
+    detailActions,
+  )
+
+  useLayoutEffect(() => {
+    const el = detailRef.current
+    if (!el) return
+    if (detail.key !== lastDetailKeyRef.current) {
+      lastDetailKeyRef.current = detail.key
+      el.scrollTop = 0
+    }
+  }, [detail.key])
+
+  /* ------------------------------------------------------------------- вид */
+
+  const legendGroups = legendGlowGroups(state.mode)
+  const glowIds = allGlowIds(state.mode)
+  const allGlowOn = glowIds.every((id) => !state.glowOff.has(id))
+  const someGlowOn = glowIds.some((id) => !state.glowOff.has(id))
+  const glowStatus = allGlowOn ? 'включено' : someGlowOn ? 'включено частично' : 'выключено'
+
+  return (
+    <section className="view farm-view farm-root" aria-label="Фарм">
+      <div
+        className={`ex-stage${state.leftOpen ? '' : ' left-closed'}${state.rightOpen ? '' : ' right-closed'}`}
+      >
+        <div className="ex-map-wrap">
+          <div id="map" className="ex-map" ref={mapRootRef} />
+          <div className="ex-mapinfo" id="map-info">
+            {mapView.pills.map((p, i) => (
+              <PillView key={`${p.label}:${i}`} p={p} />
+            ))}
+          </div>
+          <div className="ex-legend glass" id="map-legend" role="group" aria-label="Легенда свечения карты">
+            <button
+              type="button"
+              className={`ex-glow-all${allGlowOn ? ' on' : someGlowOn ? ' part' : ''}`}
+              data-glow-all
+              aria-pressed={allGlowOn}
+              aria-label={`Всё свечение: ${glowStatus}`}
+              title={
+                allGlowOn
+                  ? 'Всё свечение включено — нажмите, чтобы выключить'
+                  : someGlowOn
+                    ? 'Часть свечения включена — нажмите, чтобы выключить всё'
+                    : 'Свечение выключено — нажмите, чтобы включить всё'
+              }
+              onClick={toggleAllGlow}
+            >
+              <i aria-hidden="true" />
+              Свечение
+              <b>{allGlowOn ? 'вкл' : someGlowOn ? 'часть' : 'выкл'}</b>
+            </button>
+            <span className="ex-legend-sep" aria-hidden="true" />
+            {legendGroups.map((g) => {
+              const on = !state.glowOff.has(g.id)
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  className={`lg${on ? '' : ' off'}`}
+                  data-glow-group={g.id}
+                  aria-pressed={on}
+                  title={`${g.label}: свечение ${on ? 'включено' : 'выключено'} — клик, чтобы ${on ? 'выключить' : 'включить'}`}
+                  onClick={() => toggleGlowGroup(g.id)}
+                >
+                  <i style={{ '--c': g.color } as CSSProperties} />
+                  {g.label}
+                </button>
+              )
+            })}
+            {state.mode === 'items' ? (
+              <span className="lg static" title="Точки остальных монстров приглушены">
+                <i style={{ '--c': 'var(--muted)' } as CSSProperties} />
+                прочие точки приглушены
+              </span>
+            ) : null}
+            <span className="ex-note">
+              {state.mode === 'items'
+                ? 'свечение — где выгоднее добывать; клик по группе скрывает её'
+                : state.mode === 'zones'
+                  ? 'свечение — плотность точек в зоне; клик по группе скрывает её'
+                  : 'свечение — плотность и выгода монстров; клик по группе скрывает её'}
+            </span>
+          </div>
+        </div>
+
+        <header className="ex-top glass">
+          <div className="ex-modes" role="tablist" aria-label="Режим раздела">
+            {MODES.map((mm) => (
+              <button
+                key={mm.id}
+                type="button"
+                className={`ex-mode${state.mode === mm.id ? ' on' : ''}`}
+                data-mode={mm.id}
+                role="tab"
+                aria-selected={state.mode === mm.id}
+                onClick={() => setMode(mm.id)}
+              >
+                <i aria-hidden="true">{mm.icon}</i>
+                <span>
+                  <b>{mm.label}</b>
+                  <small>
+                    {mm.id === 'zones'
+                      ? `${counts.zones} ${plural(counts.zones, 'зона', 'зоны', 'зон')} карты`
+                      : mm.sub}
+                  </small>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="ex-top-stats" aria-label="Сводка данных">
+            <span>
+              <b>{fmt(counts.monsters)}</b> монстров
+            </span>
+            <span>
+              <b>{fmt(counts.zones)}</b> локаций
+            </span>
+            <span>
+              <b>{fmt(counts.points)}</b> точек спавна
+            </span>
+            <span className="accent">
+              <b>{fmt(model.priceCount)}</b>{' '}
+              {plural(model.priceCount, 'предмет', 'предмета', 'предметов')} с ценой
+            </span>
+          </div>
+        </header>
+
+        <aside
+          className="ex-panel ex-left glass"
+          id="left"
+          aria-label="Список и фильтры"
+          hidden={!state.leftOpen}
+        >
+          <div className="ex-p-head">
+            <div>
+              <h3 id="left-title">{leftMeta.title}</h3>
+              <small id="left-sub">{leftMeta.sub}</small>
+            </div>
+            <button
+              type="button"
+              className="ex-x"
+              onClick={() => closePanel('left')}
+              title="Свернуть список"
+              aria-label="Свернуть список"
+            >
+              ‹
+            </button>
+          </div>
+
+          <div className="ex-filters">
+            <div className="field ex-search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M16 16l4.2 4.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              <input
+                id="search"
+                type="search"
+                placeholder={searchPlaceholder}
+                autoComplete="off"
+                aria-label="Поиск"
+                value={searchValue}
+                onChange={(e) => handleSearch(e.target.value)}
+              />
+            </div>
+
+            <div className="ex-fset" id="spots-filters" hidden={state.mode !== 'spots'}>
+              <div className="seg ex-metric" id="metric-seg" role="group" aria-label="Метрика рейтинга">
+                {METRIC_KEYS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    data-metric={key}
+                    className={state.metric === key ? 'on' : undefined}
+                    aria-pressed={state.metric === key}
+                    onClick={() => handleMetric(key)}
+                  >
+                    {metricOf(key).label}
+                  </button>
+                ))}
+              </div>
+              <div className="ex-range-row">
+                <div className="ex-mini ex-lvl-mini">
+                  <span>Уровень персонажа</span>
+                  <LevelInput
+                    value={state.playerLvl}
+                    min={minLvl}
+                    max={maxLvl}
+                    onChange={handlePlayerLvl}
+                  />
+                </div>
+                <label className="ex-mini ex-zone-sel">
+                  Локация
+                  <select
+                    className="select"
+                    id="zone-sel"
+                    aria-label="Локация"
+                    value={state.zone}
+                    onChange={(e) => handleZoneChange(e.target.value)}
+                  >
+                    <option value="">Все локации · {counts.zones}</option>
+                    {model.data.zones.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.name} · {z.monsters}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <span className="ex-hint ex-lvl-hint">
+                Штрафы уровней — по разнице «ур. монстра − ур. игрока»: опыт и дроп/спойл
+                снижаются, подробности в карточке.
+              </span>
+            </div>
+
+            <div className="ex-fset" id="items-filters" hidden={state.mode !== 'items'}>
+              <div className="chips" id="item-chips" role="group" aria-label="Фильтр предметов">
+                {ITEM_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={`chip${state.itemFilter === f.id ? ' on' : ''}`}
+                    data-ifilter={f.id}
+                    aria-pressed={state.itemFilter === f.id}
+                    onClick={() => handleItemFilter(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              <span className="ex-hint">
+                рейтинг по вкладу в выручку (EV) · цены на {priceDate ?? '—'}
+              </span>
+            </div>
+
+            <div className="ex-fset" id="zones-filters" hidden={state.mode !== 'zones'}>
+              <div className="chips" id="zone-bands" role="group" aria-label="Полоса уровней">
+                {ZONE_BANDS.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={`chip${state.zoneBand === b.id ? ' on' : ''}`}
+                    data-band={b.id}
+                    aria-pressed={state.zoneBand === b.id}
+                    onClick={() => handleZoneBand(b.id)}
+                  >
+                    {b.label}
+                  </button>
+                ))}
+              </div>
+              <span className="ex-hint">
+                свечение на карте — плотность точек спавна в зоне; группы уровней — в легенде
+              </span>
+            </div>
+          </div>
+
+          <FarmList
+            model={model}
+            mode={state.mode}
+            metricKey={state.metric}
+            playerLvl={state.playerLvl}
+            spotList={spotList}
+            itemList={itemList}
+            zoneList={zoneList}
+            effMap={effMap}
+            sel={sel}
+            listRef={listRef}
+            onPickMonster={pickMonsterFromList}
+            onPickItem={pickItemFromList}
+            onPickZone={pickZoneFromList}
+            onResetSpots={resetSpots}
+            onResetItems={resetItems}
+            onResetZones={resetZones}
+            expandedSpots={state.expandedSpots}
+            onToggleSpotZone={toggleSpotZone}
+            onExpandSpotZone={expandSpotZone}
+          />
+
+          <div className="ex-p-foot">
+            <span id="left-count">{leftMeta.count}</span>
+            <button
+              type="button"
+              className="wb-link"
+              id="left-reset"
+              hidden={!hasActiveFilters}
+              onClick={handleReset}
+            >
+              Сбросить
+            </button>
+          </div>
+        </aside>
+
+        <button
+          type="button"
+          className="ex-reopen ex-reopen-left glass"
+          data-panel-open="left"
+          hidden={state.leftOpen}
+          onClick={() => openPanel('left')}
+        >
+          <span aria-hidden="true">›</span> Список
+        </button>
+
+        <aside
+          className="ex-panel ex-right glass"
+          id="right"
+          aria-label="Карточка"
+          hidden={!state.rightOpen}
+        >
+          <div className="ex-p-head">
+            <div>
+              <h3 id="detail-title">{detail.title}</h3>
+              <small id="detail-sub">{detail.sub}</small>
+            </div>
+            <div className="ex-p-actions">
+              <button
+                type="button"
+                className="ex-x"
+                onClick={() => closePanel('right')}
+                title="Свернуть карточку"
+                aria-label="Свернуть карточку"
+              >
+                ›
+              </button>
+              <button
+                type="button"
+                className="ex-x ex-x-close"
+                onClick={closeDetails}
+                title="Закрыть детали"
+                aria-label="Закрыть детали"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <div className="ex-detail" id="detail" ref={detailRef}>
+            {detail.content}
+          </div>
+        </aside>
+
+        <button
+          type="button"
+          className="ex-reopen ex-reopen-right glass"
+          data-panel-open="right"
+          hidden={state.rightOpen || state.detailsClosed}
+          onClick={() => openPanel('right')}
+        >
+          <span aria-hidden="true">‹</span> Детали
+        </button>
+      </div>
+
+      <footer className="ex-foot">
+        <span>
+          Данные карты фарма · {fmt(counts.monsters)} монстров и {fmt(counts.points)} точек
+          спавна · цены из базы этой пати
+        </span>
+        <span>
+          Выручка — ожидание за одно убийство: шанс × количество × цена · Adena по 1 адене ·
+          непокрытые цены учтены как 0
+        </span>
+      </footer>
+    </section>
+  )
+}

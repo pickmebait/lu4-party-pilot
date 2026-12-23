@@ -1,7 +1,8 @@
 // Verifies the loot database and the character catalog it reuses.
 //
-// The main invariant is that all 1734 item ids from monster drop/spoil are
-// present exactly once, every main icon is a local PNG, and the character
+// The main invariant is that the item list matches the set of item ids that
+// occur in monster drop/spoil, every item is present exactly once with at
+// least one source, every main icon is a local PNG, and the character
 // catalog built from public/market.json still contains the same 769
 // equipment items used by the character section.
 
@@ -66,7 +67,20 @@ const actualIds = new Set(lootById.keys())
 for (const id of expectedIds) if (!actualIds.has(id)) fail(`в items-loot.json нет предмета ${id}`)
 for (const id of actualIds) if (!expectedIds.has(id)) fail(`лишний предмет в items-loot.json: ${id}`)
 
-if (list.length !== 1734) fail(`ожидалось 1734 предмета в списке, получено ${list.length}`)
+const monsterItemIds = new Set()
+for (const monster of monsters) {
+  for (const groups of [monster.drops ?? [], monster.spoil ?? []]) {
+    for (const group of groups) {
+      for (const item of group.items ?? []) monsterItemIds.add(Number(item.id))
+    }
+  }
+}
+if (list.length !== monsterItemIds.size) {
+  fail(`в списке предметов ${list.length}, а в дропе/спойле монстров ${monsterItemIds.size} уникальных id`)
+}
+for (const id of monsterItemIds) {
+  if (!listById.has(id)) fail(`в списке нет предмета ${id} из дропа/спойла`)
+}
 if (loot.items.length !== list.length) {
   fail(`в items-loot.json ${loot.items.length} предметов, в списке ${list.length}`)
 }

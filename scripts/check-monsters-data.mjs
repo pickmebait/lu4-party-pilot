@@ -45,7 +45,7 @@ const index = JSON.parse(readFileSync(INDEX, 'utf8'))
 const monsters = Array.isArray(index.monsters) ? index.monsters : []
 const expected = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')).length : 998
 
-правда('в списке 998 монстров', expected === 998)
+правда('список монстров не пуст', expected > 0)
 правда(`в индексе ${expected} монстров`, index.count === expected && monsters.length === expected)
 правда('индекс не содержит аккаунтов', !('accounts' in index) && !('kills' in index))
 

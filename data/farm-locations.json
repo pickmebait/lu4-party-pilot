@@ -1,0 +1,2444 @@
+{
+  "source": "https://lu4db.ru/en/hunt",
+  "generatedAt": "2026-12-22T20:43:17.747Z",
+  "zones": [
+    {
+      "id": "silent-valley",
+      "name": "Silent Valley",
+      "hint": "Party",
+      "order": 0,
+      "monsterIds": [
+        5095,
+        5089,
+        5090,
+        5091,
+        5093,
+        5092
+      ]
+    },
+    {
+      "id": "ancient-battleground-necromancers",
+      "name": "Ancient Battleground: Necromancers",
+      "hint": "Ancient Battleground · Party",
+      "order": 1,
+      "monsterIds": [
+        5046,
+        5047,
+        5043,
+        5042,
+        5044,
+        5045
+      ]
+    },
+    {
+      "id": "blazing-swamp",
+      "name": "Blazing Swamp",
+      "hint": "Solo · Mini",
+      "order": 2,
+      "monsterIds": [
+        21116,
+        5059,
+        5058,
+        21115,
+        5056,
+        21112,
+        5055,
+        5057,
+        5054,
+        21109,
+        21113,
+        20773,
+        20774,
+        21111,
+        20677
+      ]
+    },
+    {
+      "id": "tower-of-insolence-12th-floor",
+      "name": "Tower of Insolence: 12th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 3,
+      "monsterIds": [
+        5078,
+        5079,
+        5077
+      ]
+    },
+    {
+      "id": "tower-of-insolence-13th-floor",
+      "name": "Tower of Insolence: 13th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 4,
+      "monsterIds": [
+        5080,
+        5081,
+        5082
+      ]
+    },
+    {
+      "id": "tower-of-insolence-11th-floor",
+      "name": "Tower of Insolence: 11th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 5,
+      "monsterIds": [
+        5075,
+        5076,
+        5074,
+        21081,
+        21082,
+        21083,
+        21068,
+        21072,
+        5073
+      ]
+    },
+    {
+      "id": "ancient-battleground-swamp",
+      "name": "Ancient Battleground: Swamp",
+      "hint": "Ancient Battleground · Party",
+      "order": 6,
+      "monsterIds": [
+        5039,
+        5041,
+        5040,
+        5037,
+        5038,
+        5036
+      ]
+    },
+    {
+      "id": "tower-of-insolence-9th-floor",
+      "name": "Tower of Insolence: 9th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 7,
+      "monsterIds": [
+        5072,
+        20860,
+        21071,
+        20983,
+        20985,
+        21074,
+        20984,
+        5094,
+        21069,
+        21066
+      ]
+    },
+    {
+      "id": "tower-of-insolence-8th-floor",
+      "name": "Tower of Insolence: 8th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 8,
+      "monsterIds": [
+        5069,
+        5070,
+        5071
+      ]
+    },
+    {
+      "id": "tower-of-insolence-7th-floor",
+      "name": "Tower of Insolence: 7th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 9,
+      "monsterIds": [
+        21063,
+        21064,
+        21065,
+        20859,
+        21078,
+        21079,
+        21080,
+        20829,
+        20828
+      ]
+    },
+    {
+      "id": "giants-cave-lower",
+      "name": "Giant's Cave: Lower",
+      "hint": "Giant's Cave · Party",
+      "order": 10,
+      "monsterIds": [
+        5053,
+        5048,
+        20771,
+        20772,
+        5049,
+        5050,
+        5052,
+        5051
+      ]
+    },
+    {
+      "id": "ancient-battleground-blackbanner-camp",
+      "name": "Ancient Battleground: Blackbanner Camp",
+      "hint": "Ancient Battleground",
+      "order": 11,
+      "monsterIds": [
+        5143,
+        5138,
+        5154,
+        5137,
+        5156,
+        5139,
+        5155,
+        5157,
+        5141,
+        5144,
+        5133,
+        5134,
+        5149,
+        5135,
+        5136,
+        5153,
+        5152,
+        5140,
+        5142,
+        5130,
+        5151,
+        5132,
+        5131,
+        5129,
+        5150,
+        5128
+      ]
+    },
+    {
+      "id": "vanor-silenos-camp",
+      "name": "Vanor Silenos Camp",
+      "hint": "Plains of Glory",
+      "order": 12,
+      "monsterIds": [
+        5164,
+        5165,
+        5163,
+        5162,
+        5161,
+        5160
+      ]
+    },
+    {
+      "id": "tower-of-insolence-5th-floor",
+      "name": "Tower of Insolence: 5th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 13,
+      "monsterIds": [
+        20826,
+        20823,
+        20827,
+        20824,
+        20980,
+        20982,
+        20981,
+        21061,
+        20825
+      ]
+    },
+    {
+      "id": "antharas-lair-lower",
+      "name": "Antharas' Lair: Lower",
+      "hint": "Antharas' Lair · Party",
+      "order": 14,
+      "monsterIds": [
+        21090,
+        21092,
+        21091,
+        21089,
+        21088,
+        21087,
+        21086,
+        21085
+      ]
+    },
+    {
+      "id": "the-forbidden-gateway",
+      "name": "The Forbidden Gateway",
+      "hint": "Solo",
+      "order": 15,
+      "monsterIds": [
+        5035,
+        5034,
+        5032,
+        5033,
+        20670,
+        20671,
+        5031
+      ]
+    },
+    {
+      "id": "fields-of-massacre",
+      "name": "Fields of Massacre",
+      "hint": "Solo · Mini",
+      "order": 16,
+      "monsterIds": [
+        21010,
+        21009,
+        20674,
+        20974,
+        20976,
+        20975,
+        21003,
+        21004,
+        21007,
+        21002,
+        21008,
+        21006,
+        21005,
+        21001
+      ]
+    },
+    {
+      "id": "tower-of-insolence-4th-floor",
+      "name": "Tower of Insolence: 4th Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 17,
+      "monsterIds": [
+        20819,
+        5065,
+        5067,
+        5068,
+        5066,
+        20821,
+        20818,
+        5064
+      ]
+    },
+    {
+      "id": "tower-of-insolence-3rd-floor",
+      "name": "Tower of Insolence: 3rd Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 18,
+      "monsterIds": [
+        20817,
+        20977,
+        20978,
+        20979,
+        21073,
+        20820,
+        20822,
+        20816
+      ]
+    },
+    {
+      "id": "antharas-lair-kariks",
+      "name": "Antharas' Lair: Kariks",
+      "hint": "Antharas' Lair · Party",
+      "order": 19,
+      "monsterIds": [
+        20629,
+        20628
+      ]
+    },
+    {
+      "id": "cemetery-south",
+      "name": "Cemetery: South",
+      "hint": "Cemetery · Solo · Mini",
+      "order": 20,
+      "monsterIds": [
+        5030,
+        5029,
+        5028,
+        5026,
+        5027
+      ]
+    },
+    {
+      "id": "aden-territory",
+      "name": "Aden Territory",
+      "hint": "lu4db hunt",
+      "order": 21,
+      "monsterIds": [
+        5115,
+        5114,
+        5117,
+        5116,
+        5112,
+        5113,
+        5122
+      ]
+    },
+    {
+      "id": "tower-of-insolence-2nd-floor",
+      "name": "Tower of Insolence: 2nd Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 22,
+      "monsterIds": [
+        20812,
+        20813,
+        5063,
+        20815,
+        21075,
+        21076,
+        21077
+      ]
+    },
+    {
+      "id": "antharas-lair-upper",
+      "name": "Antharas' Lair: Upper",
+      "hint": "Antharas' Lair · Party",
+      "order": 23,
+      "monsterIds": [
+        20761,
+        20762,
+        20626,
+        20627,
+        20624,
+        20625,
+        20622,
+        20623
+      ]
+    },
+    {
+      "id": "tower-of-insolence-1st-floor",
+      "name": "Tower of Insolence: 1st Floor",
+      "hint": "Tower of Insolence · Party",
+      "order": 24,
+      "monsterIds": [
+        20814,
+        20811,
+        20809,
+        20810
+      ]
+    },
+    {
+      "id": "tower-of-insolence-outskirts",
+      "name": "Tower of Insolence: Outskirts",
+      "hint": "Tower of Insolence · Solo · Mini",
+      "order": 25,
+      "monsterIds": [
+        5062,
+        5061,
+        5060
+      ]
+    },
+    {
+      "id": "cemetery-upper",
+      "name": "Cemetery: Upper",
+      "hint": "Cemetery · Solo · Mini",
+      "order": 26,
+      "monsterIds": [
+        5025,
+        5024,
+        5022,
+        5023,
+        5020,
+        5021
+      ]
+    },
+    {
+      "id": "cemetery",
+      "name": "Cemetery",
+      "hint": "Solo · Mini",
+      "order": 27,
+      "monsterIds": [
+        5111,
+        5110,
+        5108,
+        5109,
+        5106,
+        5107
+      ]
+    },
+    {
+      "id": "giants-cave-upper",
+      "name": "Giant's Cave: Upper",
+      "hint": "Giant's Cave · Mini · Party",
+      "order": 28,
+      "monsterIds": [
+        20652,
+        20651,
+        20649,
+        20650
+      ]
+    },
+    {
+      "id": "antharas-lair-entrance",
+      "name": "Antharas' Lair: Entrance",
+      "hint": "Antharas' Lair · Party",
+      "order": 29,
+      "monsterIds": [
+        21084,
+        20620,
+        20621
+      ]
+    },
+    {
+      "id": "dragon-valley-succubi",
+      "name": "Dragon Valley: Succubi",
+      "hint": "Dragon Valley · Mini · Party",
+      "order": 30,
+      "monsterIds": [
+        20245,
+        20244
+      ]
+    },
+    {
+      "id": "forsaken-plains-pit",
+      "name": "Forsaken Plains: Pit",
+      "hint": "Forsaken Plains · Solo · Mini",
+      "order": 31,
+      "monsterIds": [
+        21022,
+        21259,
+        21020,
+        21021
+      ]
+    },
+    {
+      "id": "schuttgart-high-levels",
+      "name": "Schuttgart: High Levels",
+      "hint": "Schuttgart · Solo · Mini",
+      "order": 32,
+      "monsterIds": [
+        20950,
+        20948,
+        20949
+      ]
+    },
+    {
+      "id": "the-enchanted-valley-butterfly",
+      "name": "The Enchanted Valley: Butterfly",
+      "hint": "The Enchanted Valley · Solo · Mini · Party",
+      "order": 33,
+      "monsterIds": [
+        36605,
+        21797
+      ]
+    },
+    {
+      "id": "giants-cave-entrance",
+      "name": "Giant's Cave: Entrance",
+      "hint": "Giant's Cave · Solo · Mini · Party",
+      "order": 34,
+      "monsterIds": [
+        20648,
+        20646,
+        20647
+      ]
+    },
+    {
+      "id": "dragon-valley-loa-entrance",
+      "name": "Dragon Valley: LOA Entrance",
+      "hint": "Dragon Valley · Mini · Party",
+      "order": 35,
+      "monsterIds": [
+        20134,
+        20246,
+        20137
+      ]
+    },
+    {
+      "id": "forsaken-plains-hill-from-tp",
+      "name": "Forsaken Plains: Hill from TP",
+      "hint": "Forsaken Plains · Solo · Mini",
+      "order": 36,
+      "monsterIds": [
+        21017,
+        20680,
+        20679
+      ]
+    },
+    {
+      "id": "forsaken-plains-north-road",
+      "name": "Forsaken Plains: North — Road",
+      "hint": "Forsaken Plains · Solo · Mini",
+      "order": 37,
+      "monsterIds": [
+        21019,
+        21018
+      ]
+    },
+    {
+      "id": "cemetery-entrance",
+      "name": "Cemetery: Entrance",
+      "hint": "Cemetery · Solo",
+      "order": 38,
+      "monsterIds": [
+        5019,
+        5018,
+        5017,
+        5016,
+        5015
+      ]
+    },
+    {
+      "id": "war-torn-plains",
+      "name": "War-Torn Plains",
+      "hint": "Solo",
+      "order": 39,
+      "monsterIds": [
+        5105,
+        5104,
+        5103,
+        5102,
+        5101
+      ]
+    },
+    {
+      "id": "outlaw-forest-mahums",
+      "name": "Outlaw Forest: Mahums",
+      "hint": "Outlaw Forest · Solo · Mini",
+      "order": 40,
+      "monsterIds": [
+        21264,
+        20576,
+        21263,
+        20575,
+        20161,
+        21262,
+        21261
+      ]
+    },
+    {
+      "id": "narsell-lakeside",
+      "name": "Narsell Lakeside",
+      "hint": "Solo",
+      "order": 41,
+      "monsterIds": [
+        5088,
+        5087,
+        5086,
+        5085,
+        5084,
+        5083
+      ]
+    },
+    {
+      "id": "schuttgart-pobby",
+      "name": "Schuttgart: Pobby",
+      "hint": "Schuttgart · Solo",
+      "order": 42,
+      "monsterIds": [
+        20953,
+        20951,
+        20952
+      ]
+    },
+    {
+      "id": "dragon-valley-wyvern",
+      "name": "Dragon Valley: Wyvern",
+      "hint": "Dragon Valley · Mini · Party",
+      "order": 43,
+      "monsterIds": [
+        20243
+      ]
+    },
+    {
+      "id": "cemetery-tarik-left",
+      "name": "Cemetery: Tarik — Left",
+      "hint": "Cemetery · Solo · Mini",
+      "order": 44,
+      "monsterIds": [
+        20666,
+        20669
+      ]
+    },
+    {
+      "id": "the-enchanted-valley-center",
+      "name": "The Enchanted Valley: Center",
+      "hint": "The Enchanted Valley · Solo · Mini · Party",
+      "order": 45,
+      "monsterIds": [
+        20599,
+        20598,
+        20597
+      ]
+    },
+    {
+      "id": "forest-of-mirrors-lizardmen-tree-waterfall",
+      "name": "Forest of Mirrors: Lizardmen Tree/Waterfall",
+      "hint": "Forest of Mirrors · Mini · Party",
+      "order": 46,
+      "monsterIds": [
+        20645,
+        20644,
+        20643
+      ]
+    },
+    {
+      "id": "dragon-valley-gargoyles",
+      "name": "Dragon Valley: Gargoyles",
+      "hint": "Dragon Valley · Mini · Party",
+      "order": 47,
+      "monsterIds": [
+        20242,
+        20241
+      ]
+    },
+    {
+      "id": "cave-of-trials",
+      "name": "Cave of Trials",
+      "hint": "Mini · Party",
+      "order": 48,
+      "monsterIds": [
+        20947,
+        20945,
+        20946
+      ]
+    },
+    {
+      "id": "devils-isle-upper-floor",
+      "name": "Devil's Isle: Upper Floor",
+      "hint": "Devil's Isle · Mini · Party",
+      "order": 49,
+      "monsterIds": [
+        21637,
+        20986,
+        20987,
+        20988,
+        20847,
+        21634,
+        20846,
+        20845,
+        21631,
+        20844,
+        21628,
+        21625,
+        20843
+      ]
+    },
+    {
+      "id": "enchanted-valley-after-the-climb",
+      "name": "Enchanted Valley: After the Climb",
+      "hint": "Enchanted Valley · Solo · Mini · Party",
+      "order": 50,
+      "monsterIds": [
+        20596,
+        20595,
+        20594
+      ]
+    },
+    {
+      "id": "forest-of-mirrors-lizardmen",
+      "name": "Forest of Mirrors: Lizardmen",
+      "hint": "Forest of Mirrors · Solo · Mini",
+      "order": 51,
+      "monsterIds": [
+        20642,
+        20641,
+        20640
+      ]
+    },
+    {
+      "id": "outlaw-forest-lower",
+      "name": "Outlaw Forest: Lower",
+      "hint": "Outlaw Forest · Solo · Mini",
+      "order": 52,
+      "monsterIds": [
+        34659,
+        20574,
+        20573
+      ]
+    },
+    {
+      "id": "dragon-valley-bridge",
+      "name": "Dragon Valley: Bridge",
+      "hint": "Dragon Valley · Solo · Mini · Party",
+      "order": 53,
+      "monsterIds": [
+        20240,
+        20146,
+        20239,
+        20758,
+        20760,
+        20759,
+        20238,
+        20237
+      ]
+    },
+    {
+      "id": "plains-of-glory-beyond-the-bridge",
+      "name": "Plains of Glory: Beyond the Bridge",
+      "hint": "Plains of Glory · Solo",
+      "order": 54,
+      "monsterIds": [
+        5013,
+        5011,
+        5012,
+        5010
+      ]
+    },
+    {
+      "id": "garden-of-eva-center",
+      "name": "Garden of Eva: Center",
+      "hint": "Garden of Eva · Mini · Party",
+      "order": 55,
+      "monsterIds": [
+        20803,
+        20994,
+        20995,
+        20802
+      ]
+    },
+    {
+      "id": "cruma-tower-2nd-floor",
+      "name": "Cruma Tower: 2nd Floor",
+      "hint": "Cruma Tower · Mini · Party",
+      "order": 56,
+      "monsterIds": [
+        20753,
+        20754,
+        21040,
+        20136,
+        21038,
+        20222,
+        20221,
+        20220,
+        21037,
+        20219
+      ]
+    },
+    {
+      "id": "plains-of-glory",
+      "name": "Plains of Glory",
+      "hint": "Solo · Mini",
+      "order": 57,
+      "monsterIds": [
+        20686,
+        20685,
+        20684,
+        20683,
+        20682,
+        20681
+      ]
+    },
+    {
+      "id": "tanor-canyon",
+      "name": "Tanor Canyon",
+      "hint": "Solo · Mini",
+      "order": 58,
+      "monsterIds": [
+        20941,
+        20940,
+        20944,
+        20942,
+        20943,
+        20939,
+        20936,
+        20937,
+        20938
+      ]
+    },
+    {
+      "id": "devils-isle-middle",
+      "name": "Devil's Isle: Middle",
+      "hint": "Devil's Isle · Mini · Party",
+      "order": 59,
+      "monsterIds": [
+        21622,
+        20842,
+        20841,
+        21619,
+        20840,
+        21616
+      ]
+    },
+    {
+      "id": "forest-of-mirrors-mirrors",
+      "name": "Forest of Mirrors: Mirrors",
+      "hint": "Forest of Mirrors · Solo · Mini · Party",
+      "order": 60,
+      "monsterIds": [
+        20639,
+        20638,
+        20637,
+        20636
+      ]
+    },
+    {
+      "id": "the-enchanted-valley-lower",
+      "name": "The Enchanted Valley: Lower",
+      "hint": "The Enchanted Valley · Solo · Mini",
+      "order": 61,
+      "monsterIds": [
+        20593,
+        20592,
+        20591,
+        20590,
+        20589
+      ]
+    },
+    {
+      "id": "forest-of-evil-spirit",
+      "name": "Forest of Evil Spirit",
+      "hint": "Solo",
+      "order": 62,
+      "monsterIds": [
+        20572,
+        20571,
+        20570,
+        20569,
+        20568
+      ]
+    },
+    {
+      "id": "garden-of-eva-circle-3",
+      "name": "Garden of Eva: Circle 3",
+      "hint": "Garden of Eva · Mini · Party",
+      "order": 63,
+      "monsterIds": [
+        20801,
+        20800,
+        20799
+      ]
+    },
+    {
+      "id": "plains-of-glory-before-the-bridge",
+      "name": "Plains of Glory: Before the Bridge",
+      "hint": "Plains of Glory · Solo",
+      "order": 64,
+      "monsterIds": [
+        5009,
+        5008,
+        5006,
+        5007
+      ]
+    },
+    {
+      "id": "sea-of-spores-center",
+      "name": "Sea of Spores: Center",
+      "hint": "Sea of Spores · Solo · Mini",
+      "order": 65,
+      "monsterIds": [
+        20562,
+        20561,
+        20560,
+        20559,
+        20558
+      ]
+    },
+    {
+      "id": "dragon-valley-entrance",
+      "name": "Dragon Valley: Entrance",
+      "hint": "Dragon Valley · Solo · Mini",
+      "order": 66,
+      "monsterIds": [
+        20236,
+        20235
+      ]
+    },
+    {
+      "id": "devils-isle-lower-floor",
+      "name": "Devil's Isle: Lower Floor",
+      "hint": "Devil's Isle · Mini · Party",
+      "order": 67,
+      "monsterIds": [
+        20848,
+        20839,
+        21613,
+        21610,
+        20835
+      ]
+    },
+    {
+      "id": "hunters-valley-far-side",
+      "name": "Hunter's Valley: Far Side",
+      "hint": "Hunter's Valley · Solo",
+      "order": 68,
+      "monsterIds": [
+        20605,
+        20604,
+        20603
+      ]
+    },
+    {
+      "id": "garden-of-eva-circle-2",
+      "name": "Garden of Eva: Circle 2",
+      "hint": "Garden of Eva · Mini · Party",
+      "order": 69,
+      "monsterIds": [
+        20798,
+        20797,
+        20796
+      ]
+    },
+    {
+      "id": "alligator-island",
+      "name": "Alligator Island",
+      "hint": "Solo · Mini",
+      "order": 70,
+      "monsterIds": [
+        20808,
+        20991,
+        20992,
+        20993,
+        20807,
+        20806,
+        20805,
+        20804
+      ]
+    },
+    {
+      "id": "cruma-tower-1st-floor",
+      "name": "Cruma Tower: 1st Floor",
+      "hint": "Cruma Tower · Mini · Party",
+      "order": 71,
+      "monsterIds": [
+        20218,
+        20217,
+        21036,
+        20751,
+        20752,
+        21039,
+        20216,
+        21035,
+        20215,
+        20214,
+        20213
+      ]
+    },
+    {
+      "id": "timak-outpost",
+      "name": "Timak Outpost",
+      "hint": "Solo",
+      "order": 72,
+      "monsterIds": [
+        20588,
+        20767,
+        20770,
+        20769,
+        20768,
+        20587,
+        20586,
+        20585,
+        20584,
+        20583
+      ]
+    },
+    {
+      "id": "forest-of-mirrors-orcs",
+      "name": "Forest of Mirrors: Orcs",
+      "hint": "Forest of Mirrors · Solo · Mini · Party",
+      "order": 73,
+      "monsterIds": [
+        20635,
+        20634,
+        20633,
+        20632,
+        20631,
+        20630
+      ]
+    },
+    {
+      "id": "devils-isle-start-area",
+      "name": "Devil's Isle: Start Area",
+      "hint": "Devil's Isle · Solo · Mini · Party",
+      "order": 74,
+      "monsterIds": [
+        20836,
+        20833,
+        21607,
+        21604,
+        20832
+      ]
+    },
+    {
+      "id": "ivory-tower-crater",
+      "name": "Ivory Tower Crater",
+      "hint": "Solo",
+      "order": 75,
+      "monsterIds": [
+        20567,
+        20566,
+        20565,
+        20564,
+        20563
+      ]
+    },
+    {
+      "id": "garden-of-eva-circle-1",
+      "name": "Garden of Eva: Circle 1",
+      "hint": "Garden of Eva · Mini · Party",
+      "order": 76,
+      "monsterIds": [
+        20795,
+        20794
+      ]
+    },
+    {
+      "id": "garden-of-eva-underwater",
+      "name": "Garden of Eva: Underwater",
+      "hint": "Garden of Eva · Solo",
+      "order": 77,
+      "monsterIds": [
+        20314,
+        20849
+      ]
+    },
+    {
+      "id": "hunters-valley",
+      "name": "Hunter's Valley",
+      "hint": "Solo",
+      "order": 78,
+      "monsterIds": [
+        20602,
+        20601,
+        20600
+      ]
+    },
+    {
+      "id": "sea-of-spores-entrance",
+      "name": "Sea of Spores: Entrance",
+      "hint": "Sea of Spores · Solo · Mini",
+      "order": 79,
+      "monsterIds": [
+        20557,
+        20556,
+        20555
+      ]
+    },
+    {
+      "id": "death-pass-hardin-academy",
+      "name": "Death Pass: Hardin Academy",
+      "hint": "Death Pass · Solo",
+      "order": 80,
+      "monsterIds": [
+        20554,
+        20553,
+        20552
+      ]
+    },
+    {
+      "id": "alligator-island-alligator-beach",
+      "name": "Alligator Island: Alligator Beach",
+      "hint": "Alligator Island · Solo · Mini",
+      "order": 81,
+      "monsterIds": [
+        20135,
+        20792,
+        20791
+      ]
+    },
+    {
+      "id": "plains-of-the-lizardmen",
+      "name": "Plains of the Lizardmen",
+      "hint": "Solo",
+      "order": 82,
+      "monsterIds": [
+        20582,
+        20763,
+        20766,
+        20765,
+        20764,
+        20581,
+        20580,
+        20579,
+        20578,
+        20780,
+        20577
+      ]
+    },
+    {
+      "id": "field-of-silence",
+      "name": "Field of Silence",
+      "hint": "Solo",
+      "order": 83,
+      "monsterIds": [
+        20787,
+        21645,
+        20786,
+        21644,
+        21642,
+        21643,
+        21034,
+        21641,
+        20785,
+        21640,
+        20784,
+        21639,
+        20783,
+        21638
+      ]
+    },
+    {
+      "id": "field-of-whispers",
+      "name": "Field of Whispers",
+      "hint": "Solo",
+      "order": 84,
+      "monsterIds": [
+        20793,
+        20989,
+        20990,
+        20789,
+        20788
+      ]
+    },
+    {
+      "id": "bee-hive",
+      "name": "Bee Hive",
+      "hint": "Mini · Party",
+      "order": 85,
+      "monsterIds": [
+        20933,
+        20932,
+        20935,
+        20931,
+        20934,
+        20930,
+        20929,
+        20928
+      ]
+    },
+    {
+      "id": "windy-hill",
+      "name": "Windy Hill",
+      "hint": "Solo",
+      "order": 86,
+      "monsterIds": [
+        21026,
+        21025,
+        21024,
+        21023
+      ]
+    },
+    {
+      "id": "immortal-plateau",
+      "name": "Immortal Plateau",
+      "hint": "Solo",
+      "order": 87,
+      "monsterIds": [
+        20778,
+        20779,
+        20374,
+        20329,
+        20375,
+        20543,
+        21117,
+        20542,
+        20341,
+        21257,
+        20478,
+        20476,
+        20491,
+        20479,
+        20474,
+        20428,
+        20364,
+        20333,
+        20320,
+        20143,
+        20340,
+        20316,
+        20426,
+        20427,
+        20313,
+        20363,
+        20365
+      ]
+    },
+    {
+      "id": "the-ant-nest",
+      "name": "The Ant Nest",
+      "hint": "Solo · Mini",
+      "order": 88,
+      "monsterIds": [
+        20090,
+        20089,
+        20088,
+        20086,
+        20087,
+        20084,
+        20082,
+        20081,
+        20080,
+        20079,
+        20075
+      ]
+    },
+    {
+      "id": "death-pass",
+      "name": "Death Pass",
+      "hint": "Solo",
+      "order": 89,
+      "monsterIds": [
+        20551,
+        20550
+      ]
+    },
+    {
+      "id": "ant-nest-incubator",
+      "name": "Ant Nest: Incubator",
+      "hint": "Ant Nest · Solo · Mini",
+      "order": 90,
+      "monsterIds": [
+        21265,
+        21266,
+        21267,
+        21268
+      ]
+    },
+    {
+      "id": "wasteland",
+      "name": "Wasteland",
+      "hint": "Solo · Mini",
+      "order": 91,
+      "monsterIds": [
+        20193,
+        20745,
+        20746,
+        20192,
+        20085,
+        20083,
+        20077,
+        20191,
+        20074,
+        20190,
+        20072,
+        20070,
+        20068,
+        20067
+      ]
+    },
+    {
+      "id": "execution-grounds-center",
+      "name": "Execution Grounds: Center",
+      "hint": "Execution Grounds · Solo · Mini",
+      "order": 92,
+      "monsterIds": [
+        20144,
+        20202,
+        20201,
+        20200
+      ]
+    },
+    {
+      "id": "gorgons-flower-garden",
+      "name": "Gorgon's Flower Garden",
+      "hint": "Solo",
+      "order": 93,
+      "monsterIds": [
+        20176,
+        20158,
+        20249,
+        20145,
+        20248
+      ]
+    },
+    {
+      "id": "cruma-marshlands-northeast",
+      "name": "Cruma Marshlands: Northeast",
+      "hint": "Cruma Marshlands · Solo",
+      "order": 94,
+      "monsterIds": [
+        20234,
+        20233,
+        20232,
+        20230
+      ]
+    },
+    {
+      "id": "floran-agricultural-area",
+      "name": "Floran Agricultural Area",
+      "hint": "Solo",
+      "order": 95,
+      "monsterIds": [
+        21107,
+        20781,
+        21106,
+        21105,
+        20078,
+        21104,
+        21103,
+        21102
+      ]
+    },
+    {
+      "id": "brekas-stronghold",
+      "name": "Breka's Stronghold",
+      "hint": "Solo",
+      "order": 96,
+      "monsterIds": [
+        20270,
+        20269,
+        20271,
+        20268,
+        20267,
+        20199
+      ]
+    },
+    {
+      "id": "mountain-foothills",
+      "name": "Mountain Foothills",
+      "hint": "Solo",
+      "order": 97,
+      "monsterIds": [
+        21016,
+        21015,
+        21014,
+        21013,
+        21012,
+        21011,
+        20548,
+        20059,
+        20055
+      ]
+    },
+    {
+      "id": "dion-hills-partisans-hideaway",
+      "name": "Dion Hills: Partisans Hideaway",
+      "hint": "Dion Hills · Solo",
+      "order": 98,
+      "monsterIds": [
+        20549,
+        20211,
+        20755,
+        20757,
+        20756,
+        20210,
+        20209,
+        20208,
+        20207,
+        20547
+      ]
+    },
+    {
+      "id": "forgotten-temple-fire-middle",
+      "name": "Forgotten Temple: Fire — Middle",
+      "hint": "Forgotten Temple · Mini · Party",
+      "order": 99,
+      "monsterIds": [
+        20612,
+        20611,
+        20617,
+        20609
+      ]
+    },
+    {
+      "id": "forgotten-temple-water-bridge",
+      "name": "Forgotten Temple: Water — Bridge",
+      "hint": "Forgotten Temple · Mini · Party",
+      "order": 100,
+      "monsterIds": [
+        20619,
+        20618,
+        20747,
+        20748
+      ]
+    },
+    {
+      "id": "forgotten-temple-fire-bridge",
+      "name": "Forgotten Temple: Fire — Bridge",
+      "hint": "Forgotten Temple · Mini · Party",
+      "order": 101,
+      "monsterIds": [
+        20749,
+        20750,
+        20610
+      ]
+    },
+    {
+      "id": "orc-barracks-inside-camps",
+      "name": "Orc Barracks: Inside Camps",
+      "hint": "Orc Barracks · Mini · Party",
+      "order": 102,
+      "monsterIds": [
+        20546,
+        20495,
+        20501
+      ]
+    },
+    {
+      "id": "evil-hunting-grounds",
+      "name": "Evil Hunting Grounds",
+      "hint": "Solo",
+      "order": 103,
+      "monsterIds": [
+        20231,
+        21094,
+        21093,
+        20775,
+        20032,
+        20360
+      ]
+    },
+    {
+      "id": "gludio-town-lands",
+      "name": "Gludio Town Lands",
+      "hint": "Solo",
+      "order": 104,
+      "monsterIds": [
+        34657,
+        34654,
+        34653
+      ]
+    },
+    {
+      "id": "forgotten-temple-water-middle",
+      "name": "Forgotten Temple: Water — Middle",
+      "hint": "Forgotten Temple · Solo · Mini · Party",
+      "order": 105,
+      "monsterIds": [
+        20616,
+        20608,
+        20615
+      ]
+    },
+    {
+      "id": "plains-of-dion",
+      "name": "Plains of Dion",
+      "hint": "Solo",
+      "order": 106,
+      "monsterIds": [
+        20168,
+        20252,
+        20251,
+        20254,
+        20250,
+        20206
+      ]
+    },
+    {
+      "id": "cruma-marshlands-southwest",
+      "name": "Cruma Marshlands: Southwest",
+      "hint": "Cruma Marshlands · Solo",
+      "order": 107,
+      "monsterIds": [
+        20229,
+        20157,
+        20228,
+        20227,
+        20226,
+        20225
+      ]
+    },
+    {
+      "id": "maille-lizardman-barracks",
+      "name": "Maille Lizardman Barracks",
+      "hint": "Solo · Mini",
+      "order": 108,
+      "monsterIds": [
+        34656,
+        34655,
+        34652,
+        20927,
+        20924,
+        20923,
+        20922,
+        20926,
+        20925,
+        20921,
+        20920,
+        20919
+      ]
+    },
+    {
+      "id": "mithril-mines",
+      "name": "Mithril Mines",
+      "hint": "Mini · Party",
+      "order": 109,
+      "monsterIds": [
+        21138,
+        21137,
+        21136,
+        21135,
+        21134,
+        21133,
+        21132,
+        21256,
+        20421,
+        20420,
+        20338,
+        20424
+      ]
+    },
+    {
+      "id": "execution-grounds-neers",
+      "name": "Execution Grounds: Neers",
+      "hint": "Execution Grounds · Solo · Mini",
+      "order": 110,
+      "monsterIds": [
+        20198,
+        20160
+      ]
+    },
+    {
+      "id": "forgotten-temple-water-entrance",
+      "name": "Forgotten Temple: Water — Entrance",
+      "hint": "Forgotten Temple · Solo · Mini",
+      "order": 111,
+      "monsterIds": [
+        20614,
+        20613
+      ]
+    },
+    {
+      "id": "forgotten-temple-fire-entrance",
+      "name": "Forgotten Temple: Fire — Entrance",
+      "hint": "Forgotten Temple · Solo · Mini · Party",
+      "order": 112,
+      "monsterIds": [
+        20607,
+        20606
+      ]
+    },
+    {
+      "id": "orc-barracks-around-the-camp",
+      "name": "Orc Barracks: Around the Camp",
+      "hint": "Orc Barracks · Solo",
+      "order": 113,
+      "monsterIds": [
+        20497,
+        20496,
+        20498,
+        20499,
+        20500,
+        20494
+      ]
+    },
+    {
+      "id": "execution-grounds-upper",
+      "name": "Execution Grounds: Upper",
+      "hint": "Execution Grounds · Solo · Mini",
+      "order": 114,
+      "monsterIds": [
+        20197,
+        20171
+      ]
+    },
+    {
+      "id": "abandoned-camp",
+      "name": "Abandoned Camp",
+      "hint": "Mini",
+      "order": 115,
+      "monsterIds": [
+        20076,
+        20438,
+        20066,
+        20439,
+        20063,
+        20061,
+        20436,
+        20058,
+        20053,
+        20437,
+        20782
+      ]
+    },
+    {
+      "id": "langk-lizardmen-barracks-circles",
+      "name": "Langk Lizardmen Barracks: Circles",
+      "hint": "Langk Lizardmen Barracks · Solo · Mini",
+      "order": 116,
+      "monsterIds": [
+        20356,
+        21101
+      ]
+    },
+    {
+      "id": "execution-grounds-mandragoras",
+      "name": "Execution Grounds: Mandragoras",
+      "hint": "Execution Grounds · Solo · Mini",
+      "order": 117,
+      "monsterIds": [
+        20156,
+        20155,
+        20154,
+        20223
+      ]
+    },
+    {
+      "id": "immortal-plateau-south",
+      "name": "Immortal Plateau, South",
+      "hint": "Solo · Mini",
+      "order": 118,
+      "monsterIds": [
+        21123,
+        21122,
+        21121,
+        21120,
+        21119,
+        21118
+      ]
+    },
+    {
+      "id": "dion-hills-under-the-town",
+      "name": "Dion Hills: Under the Town",
+      "hint": "Dion Hills · Solo",
+      "order": 119,
+      "monsterIds": [
+        20266,
+        20205,
+        20204,
+        20265,
+        20224,
+        20291,
+        20147,
+        20203,
+        20292,
+        20359
+      ]
+    },
+    {
+      "id": "eastern-mining-zone",
+      "name": "Eastern Mining Zone",
+      "hint": "Solo",
+      "order": 120,
+      "monsterIds": [
+        21131,
+        21130,
+        21129,
+        21128,
+        21127,
+        21126,
+        21125,
+        21124
+      ]
+    },
+    {
+      "id": "fellmere-harvest-grounds",
+      "name": "Fellmere Harvest Grounds",
+      "hint": "Solo",
+      "order": 121,
+      "monsterIds": [
+        21099,
+        21098,
+        21097,
+        21096,
+        21095,
+        20358,
+        20014,
+        20012,
+        20010,
+        20008,
+        20021
+      ]
+    },
+    {
+      "id": "ruins-of-despair",
+      "name": "Ruins of Despair",
+      "hint": "Solo",
+      "order": 122,
+      "monsterIds": [
+        20402,
+        20401,
+        20458,
+        20507,
+        20505,
+        20457,
+        20411,
+        20506,
+        20515,
+        20514
+      ]
+    },
+    {
+      "id": "ruins-of-agony",
+      "name": "Ruins of Agony",
+      "hint": "Solo",
+      "order": 123,
+      "monsterIds": [
+        20064,
+        20062,
+        20060,
+        20054,
+        20051,
+        20035,
+        20029,
+        20026
+      ]
+    },
+    {
+      "id": "school-of-dark-arts-succubi",
+      "name": "School of Dark Arts: Succubi",
+      "hint": "School of Dark Arts · Solo · Mini",
+      "order": 124,
+      "monsterIds": [
+        20057,
+        20052
+      ]
+    },
+    {
+      "id": "langk-lizardman-dwellings",
+      "name": "Langk Lizardman Dwellings",
+      "hint": "Solo · Mini",
+      "order": 125,
+      "monsterIds": [
+        20357,
+        21100,
+        20027,
+        20024
+      ]
+    },
+    {
+      "id": "elven-ruins",
+      "name": "Elven Ruins",
+      "hint": "Mini · Party",
+      "order": 126,
+      "monsterIds": [
+        20056,
+        20118,
+        20117,
+        20114,
+        20115,
+        20112,
+        20113,
+        20462,
+        20109,
+        20110,
+        20404,
+        20107,
+        20104,
+        20022,
+        20102,
+        20100,
+        20378,
+        20099,
+        20362,
+        20097,
+        20092,
+        20361,
+        20095,
+        20450
+      ]
+    },
+    {
+      "id": "elven-fortress",
+      "name": "Elven Fortress",
+      "hint": "Mini · Party",
+      "order": 127,
+      "monsterIds": [
+        20353,
+        20351
+      ]
+    },
+    {
+      "id": "elven-fortress-middle",
+      "name": "Elven Fortress: Middle",
+      "hint": "Elven Fortress · Solo · Mini",
+      "order": 128,
+      "monsterIds": [
+        20492,
+        20033,
+        20345,
+        20371,
+        20504
+      ]
+    },
+    {
+      "id": "the-dark-forest",
+      "name": "The Dark Forest",
+      "hint": "Solo",
+      "order": 129,
+      "monsterIds": [
+        34641,
+        34642,
+        34643,
+        20776,
+        20043,
+        34644,
+        20418,
+        20038,
+        20410,
+        20387,
+        20400,
+        20388,
+        20386,
+        20321,
+        20007,
+        20385,
+        20328
+      ]
+    },
+    {
+      "id": "elven-forest",
+      "name": "Elven Forest",
+      "hint": "Solo",
+      "order": 130,
+      "monsterIds": [
+        34647,
+        34648,
+        34646,
+        20044,
+        20036,
+        20335,
+        20369,
+        20466,
+        20034,
+        20308,
+        20393,
+        20380,
+        20460,
+        20019,
+        20379,
+        20013,
+        20472,
+        20473,
+        20471,
+        20509,
+        20469
+      ]
+    },
+    {
+      "id": "black-rock-hill",
+      "name": "Black Rock Hill",
+      "hint": "Solo · Mini",
+      "order": 131,
+      "monsterIds": [
+        20049
+      ]
+    },
+    {
+      "id": "school-of-dark-arts-center",
+      "name": "School of Dark Arts: Center",
+      "hint": "School of Dark Arts · Mini · Party",
+      "order": 132,
+      "monsterIds": [
+        20048,
+        20367,
+        20046,
+        20041,
+        20031
+      ]
+    },
+    {
+      "id": "windmill-hill",
+      "name": "Windmill Hill",
+      "hint": "Solo",
+      "order": 133,
+      "monsterIds": [
+        20050,
+        20017,
+        20310,
+        20030
+      ]
+    },
+    {
+      "id": "spine-mountains",
+      "name": "Spine Mountains",
+      "hint": "Solo",
+      "order": 134,
+      "monsterIds": [
+        20511,
+        20390
+      ]
+    },
+    {
+      "id": "fellmere-lake",
+      "name": "Fellmere Lake",
+      "hint": "Solo",
+      "order": 135,
+      "monsterIds": [
+        20045,
+        20042
+      ]
+    },
+    {
+      "id": "elven-fortress-rats",
+      "name": "Elven Fortress: Rats",
+      "hint": "Elven Fortress · Solo · Mini",
+      "order": 136,
+      "monsterIds": [
+        20047,
+        20040
+      ]
+    },
+    {
+      "id": "talking-island-north",
+      "name": "Talking Island: North",
+      "hint": "Talking Island · Solo",
+      "order": 137,
+      "monsterIds": [
+        34639,
+        34640,
+        20108,
+        20106,
+        20103,
+        20101,
+        20016,
+        20098,
+        20342,
+        20096,
+        20093,
+        20343,
+        20132,
+        20326,
+        20006
+      ]
+    },
+    {
+      "id": "neutral-zone",
+      "name": "Neutral Zone",
+      "hint": "Solo",
+      "order": 138,
+      "monsterIds": [
+        20039
+      ]
+    },
+    {
+      "id": "iris-lake",
+      "name": "Iris Lake",
+      "hint": "Solo · Mini",
+      "order": 139,
+      "monsterIds": [
+        20416,
+        20488,
+        20415,
+        20487,
+        20489,
+        20429,
+        20368
+      ]
+    },
+    {
+      "id": "abandoned-coal-mines",
+      "name": "Abandoned Coal Mines",
+      "hint": "Solo · Mini",
+      "order": 140,
+      "monsterIds": [
+        20422,
+        20483,
+        20541,
+        20389,
+        20435,
+        20449,
+        20423,
+        20346,
+        20425,
+        20540,
+        20330,
+        20331
+      ]
+    },
+    {
+      "id": "western-mining-zone",
+      "name": "Western Mining Zone",
+      "hint": "Solo",
+      "order": 141,
+      "monsterIds": [
+        20508,
+        20403,
+        20526,
+        20502,
+        20323,
+        20777,
+        20521,
+        20528,
+        20370,
+        20510,
+        20307,
+        20322,
+        20447
+      ]
+    },
+    {
+      "id": "bloody-swamp",
+      "name": "Bloody Swamp",
+      "hint": "Solo · Mini",
+      "order": 142,
+      "monsterIds": [
+        20105,
+        20025,
+        20392,
+        20020,
+        20433,
+        20015
+      ]
+    },
+    {
+      "id": "school-of-dark-arts-entrance",
+      "name": "School of Dark Arts: Entrance",
+      "hint": "School of Dark Arts · Mini · Party",
+      "order": 143,
+      "monsterIds": [
+        20350,
+        20348,
+        20455,
+        20349,
+        20518,
+        20517,
+        20382,
+        20381
+      ]
+    },
+    {
+      "id": "gludio-territory",
+      "name": "Gludio Territory",
+      "hint": "lu4db hunt",
+      "order": 144,
+      "monsterIds": [
+        20011,
+        34650,
+        20009,
+        34649,
+        34651
+      ]
+    },
+    {
+      "id": "elven-fortress-room-2",
+      "name": "Elven Fortress: Room 2",
+      "hint": "Elven Fortress · Solo · Mini",
+      "order": 145,
+      "monsterIds": [
+        20463,
+        20464,
+        20373
+      ]
+    },
+    {
+      "id": "swampland",
+      "name": "Swampland",
+      "hint": "Solo",
+      "order": 146,
+      "monsterIds": [
+        20153,
+        20480,
+        20324
+      ]
+    },
+    {
+      "id": "elven-fortress-entrance",
+      "name": "Elven Fortress: Entrance",
+      "hint": "Elven Fortress · Solo · Mini",
+      "order": 147,
+      "monsterIds": [
+        20372
+      ]
+    },
+    {
+      "id": "shadow-of-the-mother-tree",
+      "name": "Shadow of the Mother Tree",
+      "hint": "Solo",
+      "order": 148,
+      "monsterIds": [
+        20336,
+        20470,
+        20468,
+        20325,
+        20525,
+        20537,
+        20534,
+        20530
+      ]
+    },
+    {
+      "id": "frozen-valley",
+      "name": "Frozen Valley",
+      "hint": "Solo",
+      "order": 149,
+      "monsterIds": [
+        20448,
+        20318,
+        20446,
+        20327,
+        20317,
+        20539,
+        20533
+      ]
+    },
+    {
+      "id": "talking-island-east",
+      "name": "Talking Island: East",
+      "hint": "Talking Island · Solo · Mini",
+      "order": 150,
+      "monsterIds": [
+        20131,
+        20130,
+        20442,
+        20121,
+        20120,
+        20544,
+        20545
+      ]
+    },
+    {
+      "id": "valley-of-heroes",
+      "name": "Valley of Heroes",
+      "hint": "Solo",
+      "order": 151,
+      "monsterIds": [
+        20312,
+        20477,
+        20311,
+        20319,
+        20475,
+        20538,
+        20535,
+        20531
+      ]
+    },
+    {
+      "id": "shilens-garden",
+      "name": "Shilen's Garden",
+      "hint": "Solo",
+      "order": 152,
+      "monsterIds": [
+        20005,
+        20004,
+        20003,
+        20456,
+        20536,
+        20532,
+        20529
+      ]
+    },
+    {
+      "id": "cedrics-training-hall",
+      "name": "Cedric's Training Hall",
+      "hint": "Solo",
+      "order": 153,
+      "monsterIds": [
+        20481,
+        20432,
+        18342
+      ]
+    }
+  ],
+  "unassigned": [
+    {
+      "id": 27017,
+      "name": "Plague Zombie",
+      "level": 14
+    },
+    {
+      "id": 27021,
+      "name": "Kirunak",
+      "level": 22
+    },
+    {
+      "id": 27036,
+      "name": "Calpico",
+      "level": 13
+    },
+    {
+      "id": 27037,
+      "name": "Calpico's Goons",
+      "level": 10
+    },
+    {
+      "id": 27059,
+      "name": "Uoph",
+      "level": 11
+    },
+    {
+      "id": 27060,
+      "name": "Kracha",
+      "level": 11
+    },
+    {
+      "id": 27061,
+      "name": "Batoh",
+      "level": 11
+    },
+    {
+      "id": 27062,
+      "name": "Tanukia",
+      "level": 8
+    },
+    {
+      "id": 27063,
+      "name": "Tanukia's Warhound",
+      "level": 4
+    },
+    {
+      "id": 27064,
+      "name": "Turel",
+      "level": 11
+    },
+    {
+      "id": 27065,
+      "name": "Roko",
+      "level": 8
+    },
+    {
+      "id": 27066,
+      "name": "Roko's Warhound",
+      "level": 4
+    },
+    {
+      "id": 27067,
+      "name": "Kamut",
+      "level": 11
+    },
+    {
+      "id": 27068,
+      "name": "Murtika",
+      "level": 8
+    },
+    {
+      "id": 27069,
+      "name": "Murtika's Warhound",
+      "level": 4
+    },
+    {
+      "id": 27070,
+      "name": "Tumran Orc Brigand",
+      "level": 11
+    },
+    {
+      "id": 34645,
+      "name": "Green Dryad",
+      "level": 19
+    },
+    {
+      "id": 34662,
+      "name": "Lightwarden",
+      "level": 54
+    }
+  ],
+  "excludedQuest": [
+    {
+      "id": 20253,
+      "name": "Delu Lizardman Warrior",
+      "level": 30
+    },
+    {
+      "id": 27020,
+      "name": "Varool Foulclaw",
+      "level": 20
+    },
+    {
+      "id": 27022,
+      "name": "Merkenis",
+      "level": 22
+    },
+    {
+      "id": 27054,
+      "name": "Umbar Orc",
+      "level": 20
+    },
+    {
+      "id": 27077,
+      "name": "Unicorn Of Eva",
+      "level": 30
+    },
+    {
+      "id": 27079,
+      "name": "Black Willow Lurker",
+      "level": 39
+    },
+    {
+      "id": 27093,
+      "name": "Delu Chief Kalkis",
+      "level": 37
+    },
+    {
+      "id": 27095,
+      "name": "Singing Flower of Phantasm",
+      "level": 44
+    },
+    {
+      "id": 27096,
+      "name": "Singing Flower of Nightmare",
+      "level": 44
+    },
+    {
+      "id": 27097,
+      "name": "Singing Flower of Darkness",
+      "level": 44
+    },
+    {
+      "id": 27098,
+      "name": "Ghost Fire",
+      "level": 42
+    },
+    {
+      "id": 27099,
+      "name": "Nameless Revenant",
+      "level": 38
+    },
+    {
+      "id": 27100,
+      "name": "Skeletal Mercenary",
+      "level": 39
+    },
+    {
+      "id": 27103,
+      "name": "Racer the Unicorn",
+      "level": 38
+    },
+    {
+      "id": 27104,
+      "name": "Shadow Turen",
+      "level": 39
+    },
+    {
+      "id": 27106,
+      "name": "Unicorn Phantasm",
+      "level": 40
+    },
+    {
+      "id": 27107,
+      "name": "Silhouette Tilfo",
+      "level": 40
+    },
+    {
+      "id": 27108,
+      "name": "Stenoa Gorgon Queen",
+      "level": 37
+    },
+    {
+      "id": 27109,
+      "name": "Handmaiden of Stenoa",
+      "level": 33
+    },
+    {
+      "id": 27110,
+      "name": "Shyslassys",
+      "level": 36
+    },
+    {
+      "id": 27111,
+      "name": "Cave Basilisk",
+      "level": 30
+    },
+    {
+      "id": 27112,
+      "name": "Gorr",
+      "level": 36
+    },
+    {
+      "id": 27113,
+      "name": "Baraham",
+      "level": 36
+    },
+    {
+      "id": 27114,
+      "name": "Succubus Queen",
+      "level": 34
+    },
+    {
+      "id": 27115,
+      "name": "Claw Of Succubus",
+      "level": 28
+    },
+    {
+      "id": 27116,
+      "name": "Lava Salamander",
+      "level": 35
+    },
+    {
+      "id": 27118,
+      "name": "Black Willow",
+      "level": 30
+    },
+    {
+      "id": 27133,
+      "name": "Evil Eye Lord",
+      "level": 37
+    },
+    {
+      "id": 27139,
+      "name": "Secret Keeper Tree",
+      "level": 47
+    },
+    {
+      "id": 27166,
+      "name": "Abyssal Jewel 2",
+      "level": 60
+    },
+    {
+      "id": 27185,
+      "name": "Fairy Tree of Wind",
+      "level": 55
+    },
+    {
+      "id": 27188,
+      "name": "Fairy Tree of Abyss",
+      "level": 55
+    },
+    {
+      "id": 27200,
+      "name": "Krudel Lizardman",
+      "level": 36
+    }
+  ]
+}

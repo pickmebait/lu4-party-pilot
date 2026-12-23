@@ -1,0 +1,346 @@
+/*
+ * Слой карты для раздела «Фарм»: кластеры, подсветка, пины и пилюли над
+ * картой. Перенесено из design-mockups/farm-c-explorer.js с учётом того, что
+ * в «Спотах» метрики считаются по уровню персонажа и штрафам.
+ *
+ * Метки на карте группируются по монстрам: у каждого монстра может быть
+ * несколько гнёзд спавна, и при выборе любого его пина подсвечиваются все
+ * остальные пины этого же монстра.
+ */
+import {
+  buildZoneClusters,
+  CANVAS_TONES,
+  fmt,
+  fmtChance,
+  fmtCompact,
+  itemClustersFor,
+  itemHighlight,
+  levelBand,
+  levelColor,
+  metricOf,
+  monsterHighlight,
+  spotClustersFor,
+  zoneHighlight,
+  type FarmCluster,
+  type FarmHighlight,
+  type FarmItemModel,
+  type FarmModel,
+  type FarmMonsterModel,
+  type FarmZone,
+  type MetricKey,
+} from '@/lib/farm'
+import type { FarmMapPin } from '@/lib/farmMap'
+import type { Mode, Selection } from './logic'
+import { pill, type PillSpec } from './parts'
+
+export interface FarmMapActions {
+  /** Выбрать монстра так же, как при клике по его точке на карте. */
+  pickMonster: (monsterId: number) => void
+  /** Выбрать локацию по клику на её маркер. */
+  selectZone: (zoneId: string) => void
+}
+
+export interface FarmMapView {
+  clusters: FarmCluster[] | null
+  highlights: FarmHighlight[] | null
+  pins: FarmMapPin[]
+  pickIds: number[]
+  fitPoints: FarmHighlight[] | null
+  fitKey: string
+  pills: PillSpec[]
+}
+
+/** Монстр в одной локации: один пин на локацию, даже если гнёзд спавна несколько. */
+export interface MonsterZoneGroup {
+  zone: FarmZone | null
+  /** Центроид всех точек монстра в этой локации (проценты карты). */
+  x: number
+  y: number
+  /** Сколько точек спавна монстра попало в локацию. */
+  n: number
+  /** Точки спавна монстра в этой локации — пин не должен их перекрывать. */
+  pts: [number, number][]
+}
+
+const zoneCache = new WeakMap<FarmMonsterModel, MonsterZoneGroup[]>()
+
+/** Одна локация монстра из справочника lu4db: все его точки спавна. */
+export function monsterZoneGroups(
+  model: FarmModel,
+  m: FarmMonsterModel,
+): MonsterZoneGroup[] {
+  const cached = zoneCache.get(m)
+  if (cached) return cached
+  const pts = m.pts.map(([x, y]) => [x, y] as [number, number])
+  const sx = pts.reduce((sum, p) => sum + p[0], 0)
+  const sy = pts.reduce((sum, p) => sum + p[1], 0)
+  const result: MonsterZoneGroup[] = [
+    {
+      zone: model.zoneById.get(m.zone) ?? null,
+      x: pts.length ? sx / pts.length : 50,
+      y: pts.length ? sy / pts.length : 50,
+      n: pts.length,
+      pts,
+    },
+  ]
+  zoneCache.set(m, result)
+  return result
+}
+
+function addMonsterPins(
+  pins: FarmMapPin[],
+  model: FarmModel,
+  m: FarmMonsterModel,
+  color: string,
+  tone: string,
+  active: boolean,
+  sub: (g: MonsterZoneGroup, multi: boolean) => string,
+  onClick: () => void,
+) {
+  const groups = monsterZoneGroups(model, m)
+  groups.forEach((g) => {
+    pins.push({
+      x: g.x,
+      y: g.y,
+      tone,
+      color,
+      label: m.name,
+      sub: sub(g, groups.length > 1),
+      active,
+      monsterId: m.id,
+      zoneId: g.zone?.id,
+      avoid: g.pts,
+      onClick,
+    })
+  })
+}
+
+export function buildMapView(
+  model: FarmModel,
+  mode: Mode,
+  metricKey: MetricKey,
+  playerLvl: number,
+  sel: Selection | null,
+  spotList: FarmMonsterModel[],
+  itemList: FarmItemModel[],
+  zoneList: FarmZone[],
+  actions: FarmMapActions,
+  glowOff?: ReadonlySet<string>,
+): FarmMapView {
+  let clusters: FarmCluster[] | null = null
+  let highlights: FarmHighlight[] = []
+  let fitPoints: FarmHighlight[] | null = null
+  let pickIds: number[] = []
+  let fitKey = `${mode}:none`
+  const pins: FarmMapPin[] = []
+  const pills: PillSpec[] = []
+
+  if (mode === 'spots') {
+    clusters = spotClustersFor(model, metricKey, playerLvl)
+    pickIds = spotList.map((m) => m.id)
+    const metric = metricOf(metricKey)
+    const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined
+
+    // Метки: все монстры текущего списка «Спотов» цветом полосы уровней,
+    // по одному пину на локацию, где у монстра есть точки спавна.
+    for (const mm of spotList) {
+      const active = m != null && mm.id === m.id
+      const band = levelBand(mm.lvl)
+      addMonsterPins(
+        pins,
+        model,
+        mm,
+        band.color,
+        band.id,
+        active,
+        (g) => `L${mm.lvl} · ${g.n} т.${g.zone ? ` · ${g.zone.name}` : ''}`,
+        () => actions.pickMonster(mm.id),
+      )
+    }
+
+    if (m) {
+      const zone = model.zoneById.get(m.zone)
+      highlights = monsterHighlight(m, 'selected', levelColor(m.lvl))
+      fitPoints = highlights
+      pills.push(pill(`${metric.short} за убийство`, metric.fmt(metric.get(m)), metric.tone))
+      pills.push(pill('Опыт', fmtCompact(m.xp), 'xp'))
+      pills.push(pill('Точек спавна', `${m.pts.length}${zone ? ` · ${zone.name}` : ''}`))
+      fitKey = `sp:${m.id}`
+    } else {
+      fitKey = 'sp:none'
+      if (!spotList.length) pills.push(pill('Ничего не найдено', 'сбросьте фильтры'))
+    }
+  } else if (mode === 'items') {
+    let item: FarmItemModel | undefined
+    let monster: FarmMonsterModel | undefined
+    if (sel?.type === 'item') item = model.itemById.get(sel.id)
+    else if (sel?.type === 'monster') {
+      monster = model.monsterById.get(sel.id)
+      if (sel.fromItem != null) item = model.itemById.get(sel.fromItem)
+    }
+    const info = item ? model.itemInfo.get(item.id) : undefined
+    if (item && info) {
+      clusters = itemClustersFor(model, item.id)
+      pickIds = info.rows.map((r) => r.monster.id)
+      const metric = metricOf(metricKey)
+      if (monster) {
+        highlights = monsterHighlight(monster, 'selected', levelColor(monster.lvl))
+        fitPoints = highlights
+      } else {
+        highlights = itemHighlight(info)
+        fitPoints = highlights
+      }
+      const activeMonster = monster
+      // Метки: только монстры выбранного предмета (все строки его добычи),
+      // цвет — как в легенде предметов, по одному пину на локацию.
+      for (const row of info.rows) {
+        const mm = row.monster
+        const tone = row.both ? 'both' : row.drop ? 'drop' : 'spoil'
+        const chanceText = [
+          row.drop ? `дроп ${fmtChance(row.drop.chance)}` : '',
+          row.spoil ? `спойл ${fmtChance(row.spoil.chance)}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        const active = activeMonster != null && mm.id === activeMonster.id
+        addMonsterPins(
+          pins,
+          model,
+          mm,
+          CANVAS_TONES[tone],
+          tone,
+          active,
+          (g) =>
+            `L${mm.lvl} · ${chanceText}${g.zone ? ` · ${g.zone.name}` : ''}`,
+          () => actions.pickMonster(mm.id),
+        )
+      }
+      const totalPts = info.rows.reduce((acc, r) => acc + r.monster.pts.length, 0)
+      if (monster) {
+        pills.push(pill(item.name, item.price != null ? fmtCompact(item.price) : '', 'drop'))
+        pills.push(
+          pill(`${metric.short} за убийство`, metric.fmt(metric.get(monster)), metric.tone),
+        )
+        pills.push(pill('Опыт', fmtCompact(monster.xp), 'xp'))
+        pills.push(pill('Точек', monster.pts.length))
+        fitKey = `itm:${monster.id}:${item.id}`
+      } else {
+        pills.push(
+          pill('Цена рынка', item.price != null ? `${fmtCompact(item.price)} адены` : 'нет цены', 'drop'),
+        )
+        pills.push(pill('Дроп', info.dropN, 'drop'))
+        pills.push(pill('Спойл', info.spoilN, 'spoil'))
+        pills.push(pill('Локаций', info.zones.length, 'zone'))
+        pills.push(pill('Точек', totalPts, 'total'))
+        fitKey = `it:${item.id}:${sel?.type === 'item' ? (sel.fromMonster ?? '') : ''}`
+      }
+    } else if (!itemList.length) {
+      fitKey = 'it:none'
+      pills.push(pill('Предметы не найдены', 'измените запрос'))
+    } else {
+      fitKey = 'it:none'
+    }
+  } else {
+    clusters = buildZoneClusters(model)
+    const z = sel?.type === 'zone' ? model.zoneById.get(sel.id) : undefined
+    const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined
+    const metric = metricOf(metricKey)
+    const selZoneId = sel?.type === 'monster' ? sel.fromZone : undefined
+    const activeZoneId = z ? z.id : m ? (selZoneId ?? m.zone) : null
+    const zone = activeZoneId != null ? model.zoneById.get(activeZoneId) : undefined
+    if (activeZoneId) pickIds = [...(model.zonePointIds.get(activeZoneId) ?? [])]
+
+    if (zone) {
+      const activeMonster = m && activeZoneId === zone.id ? m : undefined
+      const zoneHighlights = zoneHighlight(model, zone.id)
+      const zonePointsRaw = model.zonePts.get(zone.id) ?? []
+      const zonePts = zonePointsRaw.map((p) => [p.x, p.y] as [number, number])
+      const zoneAnchor =
+        zonePointsRaw.length > 0
+          ? {
+              x: zonePointsRaw.reduce((sum, p) => sum + p.x, 0) / zonePointsRaw.length,
+              y: zonePointsRaw.reduce((sum, p) => sum + p.y, 0) / zonePointsRaw.length,
+            }
+          : { x: zone.x, y: zone.y }
+      pins.push({
+        x: zoneAnchor.x,
+        y: zoneAnchor.y,
+        tone: 'zone',
+        color: CANVAS_TONES.selected,
+        shape: 'hex',
+        big: true,
+        label: zone.name,
+        sub: `${fmt(zone.pts)} т. · L${zone.levelMin}${zone.levelMax !== zone.levelMin ? `–${zone.levelMax}` : ''}`,
+        active: z != null && zone.id === z.id,
+        zoneId: zone.id,
+        avoid: zonePts,
+        onClick: () => actions.selectZone(zone.id),
+      })
+      const zoneMons = (model.zoneMonsters.get(zone.id) ?? [])
+        .slice()
+        .sort((a, b) => metric.get(b) - metric.get(a) || b.xp - a.xp)
+      // Метки: все монстры выбранной локации, цвет — полоса уровней.
+      for (const mm of zoneMons) {
+        const active = activeMonster != null && mm.id === activeMonster.id
+        const band = levelBand(mm.lvl)
+        addMonsterPins(
+          pins,
+          model,
+          mm,
+          band.color,
+          band.id,
+          active,
+          (g) =>
+            `L${mm.lvl} · ${metric.fmt(metric.get(mm))}${g.zone && g.n > 1 ? ` · ${g.n} т.` : ''}`,
+          () => actions.pickMonster(mm.id),
+        )
+      }
+
+      if (z) {
+        highlights = zoneHighlights
+        fitPoints = highlights
+        const zoneTop = model.zoneTop.get(z.id) ?? { xpTop: 0, revTop: 0 }
+        pills.push(pill('Точек в зоне', fmt(z.pts), 'zone'))
+        pills.push(pill('Основных монстров', z.primary))
+        pills.push(pill('Топ опыта', fmtCompact(zoneTop.xpTop), 'xp'))
+        pills.push(pill('Топ выручки', fmtCompact(zoneTop.revTop), 'total'))
+        fitKey = `zn:${z.id}`
+      } else if (m) {
+        clusters = (clusters ?? []).map((c) => ({ ...c, intensity: c.intensity * 0.3 }))
+        highlights = monsterHighlight(m, 'selected', levelColor(m.lvl))
+        fitPoints = highlights
+        pills.push(pill(zone.name, `L${zone.levelMin}${zone.levelMax !== zone.levelMin ? `–${zone.levelMax}` : ''}`, 'zone'))
+        pills.push(pill(`${metric.short} за убийство`, metric.fmt(metric.get(m)), metric.tone))
+        pills.push(pill('Опыт', fmtCompact(m.xp), 'xp'))
+        pills.push(pill('Точек', m.pts.length))
+        fitKey = `znm:${m.id}:${zone.id}`
+      } else {
+        fitKey = 'zn:none'
+        if (!zoneList.length) pills.push(pill('Локации не найдены', 'сбросьте фильтры'))
+      }
+    } else {
+      fitKey = 'zn:none'
+      if (!zoneList.length) pills.push(pill('Локации не найдены', 'сбросьте фильтры'))
+    }
+  }
+
+  // Отключённые в легенде группы свечения не рисуются (метки и выбор остаются).
+  if (glowOff && glowOff.size) {
+    const hidden = (group: string | undefined) => Boolean(group && glowOff.has(group))
+    if (clusters) {
+      const visible = clusters.filter((c) => !hidden(c.group))
+      clusters = visible.length ? visible : null
+    }
+    if (highlights.length) highlights = highlights.filter((p) => !hidden(p.group))
+  }
+
+  return {
+    clusters,
+    highlights: highlights.length ? highlights : null,
+    pins,
+    pickIds,
+    fitPoints,
+    fitKey,
+    pills,
+  }
+}

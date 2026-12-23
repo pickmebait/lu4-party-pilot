@@ -481,7 +481,7 @@ export function ScreensaverSceneA({
         </div>
 
         <p className="sa-kicker">Полярная ночь</p>
-        <h1 className="sa-title">С наступающим новым годом</h1>
+        <h1 className="sa-title">С наступающим Новым Годом!</h1>
         <p className="sa-sub">до Нового года осталось</p>
 
         <div className="sa-count">

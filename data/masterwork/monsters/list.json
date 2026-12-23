@@ -948,7 +948,7 @@
     "npcId": 5117,
     "slug": "doom-marshal",
     "name": "Doom Marshal",
-    "level": null,
+    "level": 64,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5117-doom-marshal",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5117-doom-marshal",
     "icon": "https://masterwork.wiki/i64/t_ic_undead_big.png"
@@ -1128,7 +1128,7 @@
     "npcId": 5150,
     "slug": "blackbanner-ironside",
     "name": "Blackbanner Ironside",
-    "level": null,
+    "level": 67,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5150-blackbanner-ironside",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5150-blackbanner-ironside",
     "icon": "https://masterwork.wiki/i64/t_ic_dwarf_big.png"
@@ -1137,7 +1137,7 @@
     "npcId": 5151,
     "slug": "blackbanner-gallowglass",
     "name": "Blackbanner Gallowglass",
-    "level": null,
+    "level": 68,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5151-blackbanner-gallowglass",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5151-blackbanner-gallowglass",
     "icon": "https://masterwork.wiki/i64/t_ic_orcs_big.png"
@@ -1146,7 +1146,7 @@
     "npcId": 5152,
     "slug": "blackbanner-turncoat",
     "name": "Blackbanner Turncoat",
-    "level": null,
+    "level": 69,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5152-blackbanner-turncoat",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5152-blackbanner-turncoat",
     "icon": "https://masterwork.wiki/i64/t_ic_humans_big.png"
@@ -1155,7 +1155,7 @@
     "npcId": 5153,
     "slug": "blackbanner-nightshade",
     "name": "Blackbanner Nightshade",
-    "level": null,
+    "level": 69,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5153-blackbanner-nightshade",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5153-blackbanner-nightshade",
     "icon": "https://masterwork.wiki/i64/t_ic_elves_big.png"
@@ -1164,7 +1164,7 @@
     "npcId": 5154,
     "slug": "blackbanner-praetorian",
     "name": "Blackbanner Praetorian",
-    "level": null,
+    "level": 70,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5154-blackbanner-praetorian",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5154-blackbanner-praetorian",
     "icon": "https://masterwork.wiki/i64/t_ic_humans_big.png"
@@ -1173,7 +1173,7 @@
     "npcId": 5155,
     "slug": "blackbanner-strongbow",
     "name": "Blackbanner Strongbow",
-    "level": null,
+    "level": 70,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5155-blackbanner-strongbow",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5155-blackbanner-strongbow",
     "icon": "https://masterwork.wiki/i64/t_ic_humans_big.png"
@@ -1182,7 +1182,7 @@
     "npcId": 5156,
     "slug": "blackbanner-soothsayer",
     "name": "Blackbanner Soothsayer",
-    "level": null,
+    "level": 70,
     "href": "https://masterwork.wiki/lu4-gamma/npc/5156-blackbanner-soothsayer",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/5156-blackbanner-soothsayer",
     "icon": "https://masterwork.wiki/i64/t_ic_humans_big.png"
@@ -8355,7 +8355,7 @@
     "npcId": 27017,
     "slug": "plague-zombie",
     "name": "Plague Zombie",
-    "level": null,
+    "level": 14,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27017-plague-zombie",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27017-plague-zombie",
     "icon": "https://masterwork.wiki/i64/t_ic_undead_big.png"
@@ -8364,7 +8364,7 @@
     "npcId": 27020,
     "slug": "varool-foulclaw",
     "name": "Varool Foulclaw",
-    "level": null,
+    "level": 20,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27020-varool-foulclaw",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27020-varool-foulclaw",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8373,7 +8373,7 @@
     "npcId": 27021,
     "slug": "kirunak",
     "name": "Kirunak",
-    "level": null,
+    "level": 22,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27021-kirunak",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27021-kirunak",
     "icon": "https://masterwork.wiki/i64/t_ic_demonic_big.png"
@@ -8382,7 +8382,7 @@
     "npcId": 27022,
     "slug": "merkenis",
     "name": "Merkenis",
-    "level": null,
+    "level": 22,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27022-merkenis",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27022-merkenis",
     "icon": "https://masterwork.wiki/i64/t_ic_demonic_big.png"
@@ -8391,7 +8391,7 @@
     "npcId": 27036,
     "slug": "calpico",
     "name": "Calpico",
-    "level": null,
+    "level": 13,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27036-calpico",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27036-calpico",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8400,7 +8400,7 @@
     "npcId": 27037,
     "slug": "calpicos-goons",
     "name": "Calpico's Goons",
-    "level": null,
+    "level": 10,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27037-calpicos-goons",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27037-calpicos-goons",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8409,7 +8409,7 @@
     "npcId": 27054,
     "slug": "umbar-orc",
     "name": "Umbar Orc",
-    "level": null,
+    "level": 20,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27054-umbar-orc",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27054-umbar-orc",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8418,7 +8418,7 @@
     "npcId": 27059,
     "slug": "uoph",
     "name": "Uoph",
-    "level": null,
+    "level": 11,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27059-uoph",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27059-uoph",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8427,7 +8427,7 @@
     "npcId": 27060,
     "slug": "kracha",
     "name": "Kracha",
-    "level": null,
+    "level": 11,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27060-kracha",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27060-kracha",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8436,7 +8436,7 @@
     "npcId": 27061,
     "slug": "batoh",
     "name": "Batoh",
-    "level": null,
+    "level": 11,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27061-batoh",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27061-batoh",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8445,7 +8445,7 @@
     "npcId": 27062,
     "slug": "tanukia",
     "name": "Tanukia",
-    "level": null,
+    "level": 8,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27062-tanukia",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27062-tanukia",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8454,7 +8454,7 @@
     "npcId": 27063,
     "slug": "tanukias-warhound",
     "name": "Tanukia's Warhound",
-    "level": null,
+    "level": 4,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27063-tanukias-warhound",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27063-tanukias-warhound",
     "icon": "https://masterwork.wiki/i64/t_ic_animal_big.png"
@@ -8463,7 +8463,7 @@
     "npcId": 27064,
     "slug": "turel",
     "name": "Turel",
-    "level": null,
+    "level": 11,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27064-turel",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27064-turel",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8472,7 +8472,7 @@
     "npcId": 27065,
     "slug": "roko",
     "name": "Roko",
-    "level": null,
+    "level": 8,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27065-roko",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27065-roko",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8481,7 +8481,7 @@
     "npcId": 27066,
     "slug": "rokos-warhound",
     "name": "Roko's Warhound",
-    "level": null,
+    "level": 4,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27066-rokos-warhound",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27066-rokos-warhound",
     "icon": "https://masterwork.wiki/i64/t_ic_animal_big.png"
@@ -8490,7 +8490,7 @@
     "npcId": 27067,
     "slug": "kamut",
     "name": "Kamut",
-    "level": null,
+    "level": 11,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27067-kamut",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27067-kamut",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8499,7 +8499,7 @@
     "npcId": 27068,
     "slug": "murtika",
     "name": "Murtika",
-    "level": null,
+    "level": 8,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27068-murtika",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27068-murtika",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8508,7 +8508,7 @@
     "npcId": 27069,
     "slug": "murtikas-warhound",
     "name": "Murtika's Warhound",
-    "level": null,
+    "level": 4,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27069-murtikas-warhound",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27069-murtikas-warhound",
     "icon": "https://masterwork.wiki/i64/t_ic_animal_big.png"
@@ -8517,7 +8517,7 @@
     "npcId": 27070,
     "slug": "tumran-orc-brigand",
     "name": "Tumran Orc Brigand",
-    "level": null,
+    "level": 11,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27070-tumran-orc-brigand",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27070-tumran-orc-brigand",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8526,7 +8526,7 @@
     "npcId": 27077,
     "slug": "unicorn-of-eva",
     "name": "Unicorn Of Eva",
-    "level": null,
+    "level": 30,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27077-unicorn-of-eva",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27077-unicorn-of-eva",
     "icon": "https://masterwork.wiki/i64/t_ic_elemental_big.png"
@@ -8535,7 +8535,7 @@
     "npcId": 27079,
     "slug": "black-willow-lurker",
     "name": "Black Willow Lurker",
-    "level": null,
+    "level": 39,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27079-black-willow-lurker",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27079-black-willow-lurker",
     "icon": "https://masterwork.wiki/i64/t_ic_plants_big.png"
@@ -8544,7 +8544,7 @@
     "npcId": 27093,
     "slug": "delu-chief-kalkis",
     "name": "Delu Chief Kalkis",
-    "level": null,
+    "level": 37,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27093-delu-chief-kalkis",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27093-delu-chief-kalkis",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8553,7 +8553,7 @@
     "npcId": 27095,
     "slug": "singing-flower-of-phantasm",
     "name": "Singing Flower of Phantasm",
-    "level": null,
+    "level": 44,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27095-singing-flower-of-phantasm",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27095-singing-flower-of-phantasm",
     "icon": "https://masterwork.wiki/i64/t_ic_plants_big.png"
@@ -8562,7 +8562,7 @@
     "npcId": 27096,
     "slug": "singing-flower-of-nightmare",
     "name": "Singing Flower of Nightmare",
-    "level": null,
+    "level": 44,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27096-singing-flower-of-nightmare",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27096-singing-flower-of-nightmare",
     "icon": "https://masterwork.wiki/i64/t_ic_plants_big.png"
@@ -8571,7 +8571,7 @@
     "npcId": 27097,
     "slug": "singing-flower-of-darkness",
     "name": "Singing Flower of Darkness",
-    "level": null,
+    "level": 44,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27097-singing-flower-of-darkness",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27097-singing-flower-of-darkness",
     "icon": "https://masterwork.wiki/i64/t_ic_plants_big.png"
@@ -8580,7 +8580,7 @@
     "npcId": 27098,
     "slug": "ghost-fire",
     "name": "Ghost Fire",
-    "level": null,
+    "level": 42,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27098-ghost-fire",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27098-ghost-fire",
     "icon": "https://masterwork.wiki/i64/t_ic_construct_big.png"
@@ -8589,7 +8589,7 @@
     "npcId": 27099,
     "slug": "nameless-revenant",
     "name": "Nameless Revenant",
-    "level": null,
+    "level": 38,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27099-nameless-revenant",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27099-nameless-revenant",
     "icon": "https://masterwork.wiki/i64/t_ic_undead_big.png"
@@ -8598,7 +8598,7 @@
     "npcId": 27100,
     "slug": "skeletal-mercenary",
     "name": "Skeletal Mercenary",
-    "level": null,
+    "level": 39,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27100-skeletal-mercenary",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27100-skeletal-mercenary",
     "icon": "https://masterwork.wiki/i64/t_ic_undead_big.png"
@@ -8607,7 +8607,7 @@
     "npcId": 27103,
     "slug": "racer-the-unicorn",
     "name": "Racer the Unicorn",
-    "level": null,
+    "level": 38,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27103-racer-the-unicorn",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27103-racer-the-unicorn",
     "icon": "https://masterwork.wiki/i64/t_ic_elemental_big.png"
@@ -8616,7 +8616,7 @@
     "npcId": 27104,
     "slug": "shadow-turen",
     "name": "Shadow Turen",
-    "level": null,
+    "level": 39,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27104-shadow-turen",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27104-shadow-turen",
     "icon": "https://masterwork.wiki/i64/t_ic_demonic_big.png"
@@ -8625,7 +8625,7 @@
     "npcId": 27106,
     "slug": "unicorn-phantasm",
     "name": "Unicorn Phantasm",
-    "level": null,
+    "level": 40,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27106-unicorn-phantasm",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27106-unicorn-phantasm",
     "icon": "https://masterwork.wiki/i64/t_ic_elemental_big.png"
@@ -8634,7 +8634,7 @@
     "npcId": 27107,
     "slug": "silhouette-tilfo",
     "name": "Silhouette Tilfo",
-    "level": null,
+    "level": 40,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27107-silhouette-tilfo",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27107-silhouette-tilfo",
     "icon": "https://masterwork.wiki/i64/t_ic_demonic_big.png"
@@ -8643,7 +8643,7 @@
     "npcId": 27108,
     "slug": "stenoa-gorgon-queen",
     "name": "Stenoa Gorgon Queen",
-    "level": null,
+    "level": 37,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27108-stenoa-gorgon-queen",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27108-stenoa-gorgon-queen",
     "icon": "https://masterwork.wiki/i64/t_ic_beast_big.png"
@@ -8652,7 +8652,7 @@
     "npcId": 27109,
     "slug": "handmaiden-of-stenoa",
     "name": "Handmaiden of Stenoa",
-    "level": null,
+    "level": 33,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27109-handmaiden-of-stenoa",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27109-handmaiden-of-stenoa",
     "icon": "https://masterwork.wiki/i64/t_ic_beast_big.png"
@@ -8661,7 +8661,7 @@
     "npcId": 27110,
     "slug": "shyslassys",
     "name": "Shyslassys",
-    "level": null,
+    "level": 36,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27110-shyslassys",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27110-shyslassys",
     "icon": "https://masterwork.wiki/i64/t_ic_beast_big.png"
@@ -8670,7 +8670,7 @@
     "npcId": 27111,
     "slug": "cave-basilisk",
     "name": "Cave Basilisk",
-    "level": null,
+    "level": 30,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27111-cave-basilisk",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27111-cave-basilisk",
     "icon": "https://masterwork.wiki/i64/t_ic_beast_big.png"
@@ -8679,7 +8679,7 @@
     "npcId": 27112,
     "slug": "gorr",
     "name": "Gorr",
-    "level": null,
+    "level": 36,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27112-gorr",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27112-gorr",
     "icon": "https://masterwork.wiki/i64/t_ic_beast_big.png"
@@ -8688,7 +8688,7 @@
     "npcId": 27113,
     "slug": "baraham",
     "name": "Baraham",
-    "level": null,
+    "level": 36,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27113-baraham",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27113-baraham",
     "icon": "https://masterwork.wiki/i64/t_ic_beast_big.png"
@@ -8697,7 +8697,7 @@
     "npcId": 27114,
     "slug": "succubus-queen",
     "name": "Succubus Queen",
-    "level": null,
+    "level": 34,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27114-succubus-queen",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27114-succubus-queen",
     "icon": "https://masterwork.wiki/i64/t_ic_demonic_big.png"
@@ -8706,7 +8706,7 @@
     "npcId": 27115,
     "slug": "claw-of-succubus",
     "name": "Claw Of Succubus",
-    "level": null,
+    "level": 28,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27115-claw-of-succubus",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27115-claw-of-succubus",
     "icon": "https://masterwork.wiki/i64/t_ic_demonic_big.png"
@@ -8715,7 +8715,7 @@
     "npcId": 27116,
     "slug": "lava-salamander",
     "name": "Lava Salamander",
-    "level": null,
+    "level": 35,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27116-lava-salamander",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27116-lava-salamander",
     "icon": "https://masterwork.wiki/i64/t_ic_elemental_big.png"
@@ -8724,7 +8724,7 @@
     "npcId": 27118,
     "slug": "black-willow",
     "name": "Black Willow",
-    "level": null,
+    "level": 30,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27118-black-willow",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27118-black-willow",
     "icon": "https://masterwork.wiki/i64/t_ic_plants_big.png"
@@ -8733,7 +8733,7 @@
     "npcId": 27133,
     "slug": "evil-eye-lord",
     "name": "Evil Eye Lord",
-    "level": null,
+    "level": 37,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27133-evil-eye-lord",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27133-evil-eye-lord",
     "icon": "https://masterwork.wiki/i64/t_ic_construct_big.png"
@@ -8742,7 +8742,7 @@
     "npcId": 27139,
     "slug": "secret-keeper-tree",
     "name": "Secret Keeper Tree",
-    "level": null,
+    "level": 47,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27139-secret-keeper-tree",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27139-secret-keeper-tree",
     "icon": "https://masterwork.wiki/i64/t_ic_elemental_big.png"
@@ -8751,7 +8751,7 @@
     "npcId": 27166,
     "slug": "abyssal-jewel-2",
     "name": "Abyssal Jewel 2",
-    "level": null,
+    "level": 60,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27166-abyssal-jewel-2",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27166-abyssal-jewel-2",
     "icon": "https://masterwork.wiki/i64/t_ic_fairy_big.png"
@@ -8760,7 +8760,7 @@
     "npcId": 27185,
     "slug": "fairy-tree-of-wind",
     "name": "Fairy Tree of Wind",
-    "level": null,
+    "level": 55,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27185-fairy-tree-of-wind",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27185-fairy-tree-of-wind",
     "icon": "https://masterwork.wiki/i64/t_ic_plants_big.png"
@@ -8769,7 +8769,7 @@
     "npcId": 27188,
     "slug": "fairy-tree-of-abyss",
     "name": "Fairy Tree of Abyss",
-    "level": null,
+    "level": 55,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27188-fairy-tree-of-abyss",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27188-fairy-tree-of-abyss",
     "icon": "https://masterwork.wiki/i64/t_ic_plants_big.png"
@@ -8778,7 +8778,7 @@
     "npcId": 27200,
     "slug": "krudel-lizardman",
     "name": "Krudel Lizardman",
-    "level": null,
+    "level": 36,
     "href": "https://masterwork.wiki/lu4-gamma/npc/27200-krudel-lizardman",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/27200-krudel-lizardman",
     "icon": "https://masterwork.wiki/i64/t_ic_humanoid_big.png"
@@ -8967,7 +8967,7 @@
     "npcId": 34662,
     "slug": "lightwarden",
     "name": "Lightwarden",
-    "level": null,
+    "level": 54,
     "href": "https://masterwork.wiki/lu4-gamma/npc/34662-lightwarden",
     "spawnUrl": "https://masterwork.wiki/lu4-gamma/npc/spawn/34662-lightwarden",
     "icon": "https://masterwork.wiki/i64/t_ic_divine_big.png"

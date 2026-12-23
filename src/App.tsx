@@ -10,6 +10,7 @@ import { GoalsView } from './components/Goals'
 import { ScheduleView } from './components/Schedule'
 import { RaidsView } from './components/Raids'
 import { MarketView } from './components/Market'
+import { FarmView } from './components/farm/FarmExplorer'
 import { SummaryView } from './components/Summary'
 import { AppTitle } from './components/AppTitle'
 import { NewYearLogo } from './components/NewYearLogo'
@@ -30,7 +31,7 @@ startCatalogLoad()
 // Палитру ставим до первой отрисовки, иначе на тёмном фоне мелькнёт светлый.
 applyPalette(loadPalette())
 
-type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'market' | 'warehouse' | 'wishes'
+type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'market' | 'farm' | 'warehouse' | 'wishes'
 
 const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] = [
   { key: 'summary', label: 'Сводка', short: 'Сводка' },
@@ -38,6 +39,7 @@ const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] 
   { key: 'schedule', label: 'Расписание', short: 'Расписание' },
   { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
   { key: 'market', label: 'Рынок', short: 'Рынок', badge: 'wip' },
+  { key: 'farm', label: 'Фарм', short: 'Фарм', badge: 'wip' },
   { key: 'warehouse', label: 'Общая казна', short: 'Казна', badge: 'wip' },
   { key: 'wishes', label: 'Цели', short: 'Цели', badge: 'wip' },
 ]
@@ -134,6 +136,15 @@ function TabIcon({ name }: { name: Tab }) {
             <path d="M8 6.8h8" />
           </>
         )}
+        {name === 'farm' && (
+          <>
+            <path d="M3.5 6.5 9 4.5v13l-5.5 2z" />
+            <path d="M9 4.5l6 2v13l-6-2z" />
+            <path d="M15 6.5l5.5-2v13l-5.5 2z" />
+            <circle cx="12" cy="11.4" r="1.3" />
+            <path d="M12 12.7v2.6" />
+          </>
+        )}
         {name === 'warehouse' && (
           <>
             <path d="M3.5 8.5 12 4l8.5 4.5v8.8L12 21l-8.5-3.7z" />
@@ -186,6 +197,8 @@ function заметка(ключ: Tab, s: Summary, db: Db): string {
     }
     case 'market':
       return 'цены в Adena'
+    case 'farm':
+      return 'карта · цены пати'
     case 'wishes':
       return `${s.goalsOpen} ${plural(s.goalsOpen, 'активная', 'активные', 'активных')}`
   }
@@ -339,7 +352,7 @@ export default function App() {
   if (!session) return <Landing />
 
   return (
-    <div className={`app${tab === 'schedule' ? ' app-schedule' : ''}`}>
+    <div className={`app${tab === 'schedule' ? ' app-schedule' : ''}${tab === 'farm' ? ' app-farm' : ''}`}>
       {/*
         «Тихий пульт»: одна строка, разделы по центру, инструменты справа.
         Ссылка на Telegram стоит в строке названия, палитра ужата до одного
@@ -467,6 +480,7 @@ export default function App() {
         {tab === 'schedule' && <ScheduleView />}
         {tab === 'raids' && <RaidsView />}
         {tab === 'market' && <MarketView />}
+        {tab === 'farm' && <FarmView />}
         {tab === 'warehouse' && <WarehouseView catalog={catalog} />}
         {tab === 'wishes' && <GoalsView catalog={catalog} />}
       </main>

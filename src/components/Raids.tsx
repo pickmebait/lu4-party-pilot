@@ -117,10 +117,10 @@ const MAP_URL = `${import.meta.env.BASE_URL}raids/map-labels.webp`
 /*
  * Масштаб карты. По умолчанию открываем 300%: на таком увеличении подписи
  * посёлков и развилки читаются, а не превращаются в мелкую сетку. Дальше
- * колесо мыши ведёт плавно от 100% до 500%.
+ * колесо мыши ведёт плавно от 100% до 700%.
  */
 const MAP_ZOOM_MIN = 1
-const MAP_ZOOM_MAX = 5
+const MAP_ZOOM_MAX = 7
 const MAP_ZOOM_DEFAULT = 3
 const MAP_ZOOM_STEP = 0.5
 

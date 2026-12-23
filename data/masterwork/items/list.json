@@ -3762,9 +3762,9 @@
     "icon": "https://masterwork.wiki/i64/etc_scroll_of_enchant_weapon_i04.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/729-scroll-enchant-weapon-a-grade",
-    "dropRecords": 15,
+    "dropRecords": 9,
     "spoilRecords": 13,
-    "dropMonsters": 15,
+    "dropMonsters": 9,
     "spoilMonsters": 13
   },
   {
@@ -3774,9 +3774,9 @@
     "icon": "https://masterwork.wiki/i64/etc_scroll_of_enchant_armor_i04.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/730-scroll-enchant-armor-a-grade",
-    "dropRecords": 22,
+    "dropRecords": 17,
     "spoilRecords": 11,
-    "dropMonsters": 22,
+    "dropMonsters": 17,
     "spoilMonsters": 11
   },
   {
@@ -4686,9 +4686,9 @@
     "icon": "https://masterwork.wiki/i64/etc_mithril_quiver_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/1344-mithril-arrow",
-    "dropRecords": 10,
+    "dropRecords": 6,
     "spoilRecords": 0,
-    "dropMonsters": 10,
+    "dropMonsters": 6,
     "spoilMonsters": 0
   },
   {
@@ -5178,9 +5178,9 @@
     "icon": "https://masterwork.wiki/i64/etc_branch_gold_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1864-stem",
-    "dropRecords": 182,
+    "dropRecords": 188,
     "spoilRecords": 48,
-    "dropMonsters": 182,
+    "dropMonsters": 188,
     "spoilMonsters": 48
   },
   {
@@ -5190,9 +5190,9 @@
     "icon": "https://masterwork.wiki/i64/etc_ancient_treasure_sack_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1865-varnish",
-    "dropRecords": 180,
+    "dropRecords": 186,
     "spoilRecords": 37,
-    "dropMonsters": 180,
+    "dropMonsters": 186,
     "spoilMonsters": 37
   },
   {
@@ -5202,9 +5202,9 @@
     "icon": "https://masterwork.wiki/i64/etc_suede_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1866-suede",
-    "dropRecords": 160,
+    "dropRecords": 157,
     "spoilRecords": 47,
-    "dropMonsters": 160,
+    "dropMonsters": 157,
     "spoilMonsters": 47
   },
   {
@@ -5214,9 +5214,9 @@
     "icon": "https://masterwork.wiki/i64/etc_leather_brown_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1867-animal-skin",
-    "dropRecords": 187,
+    "dropRecords": 192,
     "spoilRecords": 33,
-    "dropMonsters": 187,
+    "dropMonsters": 192,
     "spoilMonsters": 33
   },
   {
@@ -5226,9 +5226,9 @@
     "icon": "https://masterwork.wiki/i64/etc_skein_white_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1868-thread",
-    "dropRecords": 214,
+    "dropRecords": 208,
     "spoilRecords": 36,
-    "dropMonsters": 214,
+    "dropMonsters": 208,
     "spoilMonsters": 36
   },
   {
@@ -5238,9 +5238,9 @@
     "icon": "https://masterwork.wiki/i64/etc_lump_gray_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1869-iron-ore",
-    "dropRecords": 203,
+    "dropRecords": 206,
     "spoilRecords": 49,
-    "dropMonsters": 203,
+    "dropMonsters": 206,
     "spoilMonsters": 49
   },
   {
@@ -5250,9 +5250,9 @@
     "icon": "https://masterwork.wiki/i64/etc_coal_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1870-coal",
-    "dropRecords": 157,
+    "dropRecords": 167,
     "spoilRecords": 33,
-    "dropMonsters": 157,
+    "dropMonsters": 167,
     "spoilMonsters": 33
   },
   {
@@ -5262,9 +5262,9 @@
     "icon": "https://masterwork.wiki/i64/etc_charcoal_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1871-charcoal",
-    "dropRecords": 153,
+    "dropRecords": 162,
     "spoilRecords": 29,
-    "dropMonsters": 153,
+    "dropMonsters": 162,
     "spoilMonsters": 29
   },
   {
@@ -5274,9 +5274,9 @@
     "icon": "https://masterwork.wiki/i64/etc_piece_bone_white_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1872-animal-bone",
-    "dropRecords": 200,
+    "dropRecords": 207,
     "spoilRecords": 38,
-    "dropMonsters": 200,
+    "dropMonsters": 207,
     "spoilMonsters": 38
   },
   {
@@ -5286,9 +5286,9 @@
     "icon": "https://masterwork.wiki/i64/etc_silver_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1873-silver-nugget",
-    "dropRecords": 174,
+    "dropRecords": 181,
     "spoilRecords": 39,
-    "dropMonsters": 174,
+    "dropMonsters": 181,
     "spoilMonsters": 38
   },
   {
@@ -5298,9 +5298,9 @@
     "icon": "https://masterwork.wiki/i64/etc_oriharukon_ore_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1874-oriharukon-ore",
-    "dropRecords": 77,
+    "dropRecords": 85,
     "spoilRecords": 25,
-    "dropMonsters": 77,
+    "dropMonsters": 85,
     "spoilMonsters": 25
   },
   {
@@ -5310,9 +5310,9 @@
     "icon": "https://masterwork.wiki/i64/etc_crystal_ball_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1875-stone-of-purity",
-    "dropRecords": 145,
+    "dropRecords": 154,
     "spoilRecords": 25,
-    "dropMonsters": 145,
+    "dropMonsters": 154,
     "spoilMonsters": 25
   },
   {
@@ -5322,9 +5322,9 @@
     "icon": "https://masterwork.wiki/i64/etc_mithril_ore_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1876-mithril-ore",
-    "dropRecords": 84,
+    "dropRecords": 92,
     "spoilRecords": 15,
-    "dropMonsters": 84,
+    "dropMonsters": 92,
     "spoilMonsters": 15
   },
   {
@@ -5334,9 +5334,9 @@
     "icon": "https://masterwork.wiki/i64/etc_adamantite_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1877-adamantite-nugget",
-    "dropRecords": 60,
+    "dropRecords": 68,
     "spoilRecords": 13,
-    "dropMonsters": 60,
+    "dropMonsters": 68,
     "spoilMonsters": 13
   },
   {
@@ -5346,9 +5346,9 @@
     "icon": "https://masterwork.wiki/i64/etc_braided_hemp_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1878-braided-hemp",
-    "dropRecords": 69,
+    "dropRecords": 67,
     "spoilRecords": 9,
-    "dropMonsters": 69,
+    "dropMonsters": 67,
     "spoilMonsters": 8
   },
   {
@@ -5358,9 +5358,9 @@
     "icon": "https://masterwork.wiki/i64/etc_oil_pot_black_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1879-cokes",
-    "dropRecords": 103,
+    "dropRecords": 107,
     "spoilRecords": 13,
-    "dropMonsters": 103,
+    "dropMonsters": 107,
     "spoilMonsters": 13
   },
   {
@@ -5370,9 +5370,9 @@
     "icon": "https://masterwork.wiki/i64/etc_lump_black_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1880-steel",
-    "dropRecords": 104,
+    "dropRecords": 112,
     "spoilRecords": 26,
-    "dropMonsters": 104,
+    "dropMonsters": 112,
     "spoilMonsters": 26
   },
   {
@@ -5382,9 +5382,9 @@
     "icon": "https://masterwork.wiki/i64/etc_powder_white_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1881-coarse-bone-powder",
-    "dropRecords": 111,
+    "dropRecords": 117,
     "spoilRecords": 10,
-    "dropMonsters": 111,
+    "dropMonsters": 117,
     "spoilMonsters": 10
   },
   {
@@ -5394,9 +5394,9 @@
     "icon": "https://masterwork.wiki/i64/etc_leather_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1882-leather",
-    "dropRecords": 78,
+    "dropRecords": 84,
     "spoilRecords": 16,
-    "dropMonsters": 78,
+    "dropMonsters": 84,
     "spoilMonsters": 16
   },
   {
@@ -5406,9 +5406,9 @@
     "icon": "https://masterwork.wiki/i64/etc_mold_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1883-steel-mold",
-    "dropRecords": 8,
+    "dropRecords": 11,
     "spoilRecords": 0,
-    "dropMonsters": 8,
+    "dropMonsters": 11,
     "spoilMonsters": 0
   },
   {
@@ -5418,9 +5418,9 @@
     "icon": "https://masterwork.wiki/i64/etc_skein_gray_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1884-cord",
-    "dropRecords": 47,
+    "dropRecords": 58,
     "spoilRecords": 14,
-    "dropMonsters": 47,
+    "dropMonsters": 58,
     "spoilMonsters": 14
   },
   {
@@ -5430,9 +5430,9 @@
     "icon": "https://masterwork.wiki/i64/etc_pouch_yellow_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1885-high-grade-suede",
-    "dropRecords": 61,
+    "dropRecords": 59,
     "spoilRecords": 10,
-    "dropMonsters": 61,
+    "dropMonsters": 59,
     "spoilMonsters": 10
   },
   {
@@ -5442,9 +5442,9 @@
     "icon": "https://masterwork.wiki/i64/etc_silver_mold_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1886-silver-mold",
-    "dropRecords": 5,
+    "dropRecords": 9,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 9,
     "spoilMonsters": 0
   },
   {
@@ -5454,9 +5454,9 @@
     "icon": "https://masterwork.wiki/i64/etc_potion_clear_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1887-varnish-of-purity",
-    "dropRecords": 5,
+    "dropRecords": 11,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 11,
     "spoilMonsters": 0
   },
   {
@@ -5466,9 +5466,9 @@
     "icon": "https://masterwork.wiki/i64/etc_synthetic_cokes_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1888-synthetic-cokes",
-    "dropRecords": 7,
+    "dropRecords": 12,
     "spoilRecords": 0,
-    "dropMonsters": 7,
+    "dropMonsters": 12,
     "spoilMonsters": 0
   },
   {
@@ -5478,9 +5478,9 @@
     "icon": "https://masterwork.wiki/i64/etc_compound_braid_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1889-compound-braid",
-    "dropRecords": 74,
+    "dropRecords": 80,
     "spoilRecords": 7,
-    "dropMonsters": 74,
+    "dropMonsters": 80,
     "spoilMonsters": 7
   },
   {
@@ -5490,9 +5490,9 @@
     "icon": "https://masterwork.wiki/i64/etc_lump_white_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1890-mithril-alloy",
-    "dropRecords": 8,
+    "dropRecords": 15,
     "spoilRecords": 0,
-    "dropMonsters": 8,
+    "dropMonsters": 15,
     "spoilMonsters": 0
   },
   {
@@ -5502,9 +5502,9 @@
     "icon": "https://masterwork.wiki/i64/etc_artisans_frame_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1891-artisans-frame",
-    "dropRecords": 5,
+    "dropRecords": 7,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 7,
     "spoilMonsters": 0
   },
   {
@@ -5514,9 +5514,9 @@
     "icon": "https://masterwork.wiki/i64/etc_blacksmiths_frame_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1892-blacksmiths-frame",
-    "dropRecords": 7,
+    "dropRecords": 11,
     "spoilRecords": 0,
-    "dropMonsters": 7,
+    "dropMonsters": 11,
     "spoilMonsters": 0
   },
   {
@@ -5526,9 +5526,9 @@
     "icon": "https://masterwork.wiki/i64/etc_oriharukon_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1893-oriharukon",
-    "dropRecords": 7,
+    "dropRecords": 11,
     "spoilRecords": 0,
-    "dropMonsters": 7,
+    "dropMonsters": 11,
     "spoilMonsters": 0
   },
   {
@@ -5538,9 +5538,9 @@
     "icon": "https://masterwork.wiki/i64/etc_crafted_leather_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1894-crafted-leather",
-    "dropRecords": 70,
+    "dropRecords": 75,
     "spoilRecords": 9,
-    "dropMonsters": 70,
+    "dropMonsters": 75,
     "spoilMonsters": 9
   },
   {
@@ -5550,9 +5550,9 @@
     "icon": "https://masterwork.wiki/i64/etc_metallic_fiber_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/1895-metallic-fiber",
-    "dropRecords": 45,
+    "dropRecords": 42,
     "spoilRecords": 12,
-    "dropMonsters": 45,
+    "dropMonsters": 42,
     "spoilMonsters": 12
   },
   {
@@ -13098,9 +13098,9 @@
     "icon": "https://masterwork.wiki/i64/etc_reagent_red_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/4039-mold-glue",
-    "dropRecords": 75,
+    "dropRecords": 79,
     "spoilRecords": 8,
-    "dropMonsters": 75,
+    "dropMonsters": 79,
     "spoilMonsters": 8
   },
   {
@@ -13110,9 +13110,9 @@
     "icon": "https://masterwork.wiki/i64/etc_reagent_gold_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/4040-mold-lubricant",
-    "dropRecords": 84,
+    "dropRecords": 89,
     "spoilRecords": 6,
-    "dropMonsters": 84,
+    "dropMonsters": 89,
     "spoilMonsters": 6
   },
   {
@@ -13122,9 +13122,9 @@
     "icon": "https://masterwork.wiki/i64/etc_reagent_blue_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/4041-mold-hardener",
-    "dropRecords": 128,
+    "dropRecords": 125,
     "spoilRecords": 12,
-    "dropMonsters": 128,
+    "dropMonsters": 125,
     "spoilMonsters": 12
   },
   {
@@ -13134,9 +13134,9 @@
     "icon": "https://masterwork.wiki/i64/etc_gem_red_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/4042-enria",
-    "dropRecords": 84,
+    "dropRecords": 90,
     "spoilRecords": 13,
-    "dropMonsters": 84,
+    "dropMonsters": 90,
     "spoilMonsters": 13
   },
   {
@@ -13158,9 +13158,9 @@
     "icon": "https://masterwork.wiki/i64/etc_gem_clear_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/4044-thons",
-    "dropRecords": 54,
+    "dropRecords": 62,
     "spoilRecords": 5,
-    "dropMonsters": 54,
+    "dropMonsters": 62,
     "spoilMonsters": 5
   },
   {
@@ -13206,9 +13206,9 @@
     "icon": "https://masterwork.wiki/i64/etc_silver_mold_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/4048-maestro-mold",
-    "dropRecords": 2,
+    "dropRecords": 5,
     "spoilRecords": 0,
-    "dropMonsters": 2,
+    "dropMonsters": 5,
     "spoilMonsters": 0
   },
   {
@@ -15282,9 +15282,9 @@
     "icon": "https://masterwork.wiki/i64/etc_plate_blue_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5220-metal-hardener",
-    "dropRecords": 59,
+    "dropRecords": 61,
     "spoilRecords": 8,
-    "dropMonsters": 59,
+    "dropMonsters": 61,
     "spoilMonsters": 8
   },
   {
@@ -15558,9 +15558,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_armor.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5352-recipe-sealed-majestic-robe60",
-    "dropRecords": 2,
+    "dropRecords": 1,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 1,
     "spoilMonsters": 2
   },
   {
@@ -15642,9 +15642,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_armor.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5382-recipe-sealed-majestic-boots60",
-    "dropRecords": 2,
+    "dropRecords": 0,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 0,
     "spoilMonsters": 2
   },
   {
@@ -15678,9 +15678,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_armor.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5404-recipe-sealed-gauntlets-of-nightmare60",
-    "dropRecords": 2,
+    "dropRecords": 1,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 1,
     "spoilMonsters": 2
   },
   {
@@ -15906,9 +15906,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_weapon.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5448-recipe-soul-separator60",
-    "dropRecords": 2,
+    "dropRecords": 1,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 1,
     "spoilMonsters": 2
   },
   {
@@ -15942,9 +15942,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_weapon.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5456-recipe-tallum-glaive60",
-    "dropRecords": 2,
+    "dropRecords": 0,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 0,
     "spoilMonsters": 2
   },
   {
@@ -15978,9 +15978,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_weapon.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5462-recipe-branch-of-the-mother-tree60",
-    "dropRecords": 2,
+    "dropRecords": 1,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 1,
     "spoilMonsters": 2
   },
   {
@@ -16002,9 +16002,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_weapon.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5466-recipe-sword-of-miracles60",
-    "dropRecords": 2,
+    "dropRecords": 1,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 1,
     "spoilMonsters": 2
   },
   {
@@ -16230,9 +16230,9 @@
     "icon": "https://masterwork.wiki/i64/etc_piece_of_cloth_black_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5502-sealed-boots-of-nightmare-lining",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 3
   },
   {
@@ -16290,9 +16290,9 @@
     "icon": "https://masterwork.wiki/i64/etc_pouch_brown_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5515-sealed-majestic-gauntlets-design",
-    "dropRecords": 5,
+    "dropRecords": 3,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 3,
     "spoilMonsters": 3
   },
   {
@@ -16326,9 +16326,9 @@
     "icon": "https://masterwork.wiki/i64/etc_letter_red_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5522-sealed-armor-of-nightmare-pattern",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 3
   },
   {
@@ -16386,9 +16386,9 @@
     "icon": "https://masterwork.wiki/i64/etc_pouch_brown_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5527-sealed-helm-of-nightmare-design",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 3
   },
   {
@@ -16398,9 +16398,9 @@
     "icon": "https://masterwork.wiki/i64/etc_pouch_brown_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5528-sealed-majestic-circlet-design",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 3
   },
   {
@@ -16470,9 +16470,9 @@
     "icon": "https://masterwork.wiki/i64/etc_branch_gold_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5534-soul-bow-stave",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 3
   },
   {
@@ -16578,9 +16578,9 @@
     "icon": "https://masterwork.wiki/i64/etc_squares_silver_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5544-branch-of-the-mother-tree-head",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 3
   },
   {
@@ -16602,9 +16602,9 @@
     "icon": "https://masterwork.wiki/i64/etc_sword_body_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/5546-sword-of-miracles-edge",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 3,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 3
   },
   {
@@ -16638,9 +16638,9 @@
     "icon": "https://masterwork.wiki/i64/etc_skein_gray_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5549-metallic-thread",
-    "dropRecords": 111,
+    "dropRecords": 114,
     "spoilRecords": 12,
-    "dropMonsters": 111,
+    "dropMonsters": 114,
     "spoilMonsters": 12
   },
   {
@@ -16650,9 +16650,9 @@
     "icon": "https://masterwork.wiki/i64/etc_squares_wood_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5550-durable-metal-plate",
-    "dropRecords": 107,
+    "dropRecords": 116,
     "spoilRecords": 9,
-    "dropMonsters": 107,
+    "dropMonsters": 116,
     "spoilMonsters": 9
   },
   {
@@ -16662,9 +16662,9 @@
     "icon": "https://masterwork.wiki/i64/etc_blacksmiths_frame_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5551-reorins-mold",
-    "dropRecords": 3,
+    "dropRecords": 5,
     "spoilRecords": 0,
-    "dropMonsters": 3,
+    "dropMonsters": 5,
     "spoilMonsters": 0
   },
   {
@@ -16686,9 +16686,9 @@
     "icon": "https://masterwork.wiki/i64/etc_blacksmiths_frame_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/claft1.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/5553-arcsmiths-anvil",
-    "dropRecords": 2,
+    "dropRecords": 5,
     "spoilRecords": 0,
-    "dropMonsters": 2,
+    "dropMonsters": 5,
     "spoilMonsters": 0
   },
   {
@@ -16830,9 +16830,9 @@
     "icon": "https://masterwork.wiki/i64/etc_piece_of_paper_white_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/6037-waking-scroll",
-    "dropRecords": 18,
+    "dropRecords": 15,
     "spoilRecords": 0,
-    "dropMonsters": 18,
+    "dropMonsters": 15,
     "spoilMonsters": 0
   },
   {
@@ -16878,9 +16878,9 @@
     "icon": "https://masterwork.wiki/i64/accessary_inferno_necklace_i02.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/6326-sealed-majestic-necklace",
-    "dropRecords": 4,
+    "dropRecords": 3,
     "spoilRecords": 0,
-    "dropMonsters": 4,
+    "dropMonsters": 3,
     "spoilMonsters": 0
   },
   {
@@ -16962,9 +16962,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/hz_frame.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/6337-recipe-sealed-majestic-earring70",
-    "dropRecords": 2,
+    "dropRecords": 1,
     "spoilRecords": 2,
-    "dropMonsters": 2,
+    "dropMonsters": 1,
     "spoilMonsters": 2
   },
   {
@@ -17022,9 +17022,9 @@
     "icon": "https://masterwork.wiki/i64/etc_broken_crystal_silver_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/6344-sealed-majestic-necklace-beads",
-    "dropRecords": 4,
+    "dropRecords": 3,
     "spoilRecords": 3,
-    "dropMonsters": 4,
+    "dropMonsters": 3,
     "spoilMonsters": 3
   },
   {
@@ -17106,9 +17106,9 @@
     "icon": "https://masterwork.wiki/i64/etc_blessed_scrl_of_ench_wp_a_i04.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/6569-blessed-scroll-enchant-weapon-a-grade",
-    "dropRecords": 8,
+    "dropRecords": 5,
     "spoilRecords": 6,
-    "dropMonsters": 8,
+    "dropMonsters": 5,
     "spoilMonsters": 6
   },
   {
@@ -17118,9 +17118,9 @@
     "icon": "https://masterwork.wiki/i64/etc_blessed_scrl_of_ench_am_a_i04.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/6570-blessed-scroll-enchant-armor-a-grade",
-    "dropRecords": 12,
+    "dropRecords": 10,
     "spoilRecords": 7,
-    "dropMonsters": 12,
+    "dropMonsters": 10,
     "spoilMonsters": 7
   },
   {
@@ -17232,84 +17232,12 @@
     "spoilMonsters": 0
   },
   {
-    "id": 7645,
-    "name": "Spellbook: Balance Life",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_white_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7645-spellbook-balance-life",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7646,
-    "name": "Spellbook: Curse of Doom",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_black_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7646-spellbook-curse-of-doom",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
     "id": 7647,
     "name": "Spellbook: Curse of Abyss",
     "grade": "NG",
     "icon": "https://masterwork.wiki/i64/etc_spell_books_black_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/7647-spellbook-curse-of-abyss",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7648,
-    "name": "Spellbook: Arcane Chaos",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_element_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7648-spellbook-arcane-chaos",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7649,
-    "name": "Spellbook: Fire Vortex",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_element_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7649-spellbook-fire-vortex",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7650,
-    "name": "Spellbook: Ice Vortex",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_element_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7650-spellbook-ice-vortex",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7651,
-    "name": "Spellbook: Wind Vortex",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_element_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7651-spellbook-wind-vortex",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -17376,72 +17304,12 @@
     "spoilMonsters": 0
   },
   {
-    "id": 7665,
-    "name": "Spellbook: Revelation of Water",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7665-spellbook-revelation-of-water",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7666,
-    "name": "Spellbook: Revelation of Fire",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7666-spellbook-revelation-of-fire",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7667,
-    "name": "Spellbook: Revelation of Wind",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7667-spellbook-revelation-of-wind",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7673,
-    "name": "Amulet: Chant of Victory",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_orcish_talisman_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7673-amulet-chant-of-victory",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
     "id": 7676,
     "name": "Amulet: Seal of Despair",
     "grade": "NG",
     "icon": "https://masterwork.wiki/i64/etc_orcish_talisman_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/7676-amulet-seal-of-despair",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 7835,
-    "name": "Amulet: Seal of Disease",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_orcish_talisman_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/7835-amulet-seal-of-disease",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -17850,9 +17718,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_violet_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_weapon.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/8326-recipe-doom-crusher-60",
-    "dropRecords": 2,
+    "dropRecords": 1,
     "spoilRecords": 1,
-    "dropMonsters": 2,
+    "dropMonsters": 1,
     "spoilMonsters": 1
   },
   {
@@ -18342,9 +18210,9 @@
     "icon": "https://masterwork.wiki/i64/etc_mineral_general_i03.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/8732-life-stone",
-    "dropRecords": 10,
+    "dropRecords": 5,
     "spoilRecords": 0,
-    "dropMonsters": 10,
+    "dropMonsters": 5,
     "spoilMonsters": 0
   },
   {
@@ -18369,54 +18237,6 @@
     "dropRecords": 5,
     "spoilRecords": 0,
     "dropMonsters": 5,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 8877,
-    "name": "Spellbook: Soul of the Phoenix",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_element_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/8877-spellbook-soul-of-the-phoenix",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 8878,
-    "name": "Spellbook: Summon Feline King",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_summon_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/8878-spellbook-summon-feline-king",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 8879,
-    "name": "Spellbook: Summon Magnus the Unicorn",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_summon_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/8879-spellbook-summon-magnus-the-unicorn",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 8880,
-    "name": "Spellbook: Summon Spectral Lord",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_summon_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/8880-spellbook-summon-spectral-lord",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
     "spoilMonsters": 0
   },
   {
@@ -18462,18 +18282,6 @@
     "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/8884-spellbook-spell-turning",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 8886,
-    "name": "Amulet: Victory of Paagrio",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_orcish_talisman_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/8886-amulet-victory-of-paagrio",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -18720,60 +18528,12 @@
     "spoilMonsters": 0
   },
   {
-    "id": 10590,
-    "name": "Spellbook: Summon Smart Cubic",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/10590-spellbook-summon-smart-cubic",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
     "id": 14207,
     "name": "Spellbook: Deflect Magic",
     "grade": "NG",
     "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/14207-spellbook-deflect-magic",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 14208,
-    "name": "Spellbook: Final Secret",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/14208-spellbook-final-secret",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 14212,
-    "name": "Spellbook: Enlightenment",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/14212-spellbook-enlightenment",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 14213,
-    "name": "Spellbook: Enlightenment",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_spell_books_assistance_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/14213-spellbook-enlightenment",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -19578,9 +19338,9 @@
     "icon": "https://masterwork.wiki/i64/armor_leather_helmet_i02.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_unconfirmed.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/32386-unidentified-sealed-helm-of-nightmare",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 0
   },
   {
@@ -19602,9 +19362,9 @@
     "icon": "https://masterwork.wiki/i64/armor_t80_b_i02.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_unconfirmed.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/32388-unidentified-sealed-boots-of-nightmare",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 0
   },
   {
@@ -19638,9 +19398,9 @@
     "icon": "https://masterwork.wiki/i64/armor_leather_helmet_i02.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_unconfirmed.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/32391-unidentified-sealed-majestic-circlet",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 0
   },
   {
@@ -19650,9 +19410,9 @@
     "icon": "https://masterwork.wiki/i64/armor_t83_g_i02.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_unconfirmed.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/32392-unidentified-sealed-majestic-gauntlets",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 0
   },
   {
@@ -19674,9 +19434,9 @@
     "icon": "https://masterwork.wiki/i64/armor_t81_ul_i02.png",
     "panelIcon": "https://masterwork.wiki/i64/pannel_unconfirmed.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/32394-unidentified-sealed-leather-armor-of-nightmare",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 0
   },
   {
@@ -19986,9 +19746,9 @@
     "icon": "https://masterwork.wiki/i64/weapon_worldtrees_branch_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/32536-unidentified-branch-of-the-mother-tree",
-    "dropRecords": 5,
+    "dropRecords": 4,
     "spoilRecords": 0,
-    "dropMonsters": 5,
+    "dropMonsters": 4,
     "spoilMonsters": 0
   },
   {
@@ -20118,9 +19878,9 @@
     "icon": "https://masterwork.wiki/i64/etc_gem_black_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/39290-black-dimensional-stone",
-    "dropRecords": 26,
+    "dropRecords": 30,
     "spoilRecords": 0,
-    "dropMonsters": 26,
+    "dropMonsters": 30,
     "spoilMonsters": 0
   },
   {
@@ -20130,9 +19890,9 @@
     "icon": "https://masterwork.wiki/i64/etc_chaser_stone_piece.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/39295-mana-crystal",
-    "dropRecords": 310,
+    "dropRecords": 302,
     "spoilRecords": 0,
-    "dropMonsters": 310,
+    "dropMonsters": 302,
     "spoilMonsters": 0
   },
   {
@@ -20142,9 +19902,9 @@
     "icon": "https://masterwork.wiki/i64/etc_chaser_stone_piece.png",
     "panelIcon": "https://masterwork.wiki/i64/flame_panel_i00.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/39296-saturated-mana-crystal",
-    "dropRecords": 301,
+    "dropRecords": 291,
     "spoilRecords": 0,
-    "dropMonsters": 301,
+    "dropMonsters": 291,
     "spoilMonsters": 0
   },
   {
@@ -20154,9 +19914,9 @@
     "icon": "https://masterwork.wiki/i64/etc_chaser_stone_piece.png",
     "panelIcon": "https://masterwork.wiki/i64/flame_panel_i01.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/39297-pure-mana-crystal",
-    "dropRecords": 286,
+    "dropRecords": 279,
     "spoilRecords": 0,
-    "dropMonsters": 286,
+    "dropMonsters": 279,
     "spoilMonsters": 0
   },
   {
@@ -20166,9 +19926,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_black_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/39298-key-imprint",
-    "dropRecords": 182,
+    "dropRecords": 179,
     "spoilRecords": 0,
-    "dropMonsters": 182,
+    "dropMonsters": 179,
     "spoilMonsters": 0
   },
   {
@@ -20178,9 +19938,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_black_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/flame_panel_i00.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/39299-key-imprint",
-    "dropRecords": 173,
+    "dropRecords": 171,
     "spoilRecords": 0,
-    "dropMonsters": 173,
+    "dropMonsters": 171,
     "spoilMonsters": 0
   },
   {
@@ -20190,9 +19950,9 @@
     "icon": "https://masterwork.wiki/i64/etc_recipe_black_i00.png",
     "panelIcon": "https://masterwork.wiki/i64/flame_panel_i01.png",
     "url": "https://masterwork.wiki/lu4-gamma/item/39300-key-imprint",
-    "dropRecords": 160,
+    "dropRecords": 157,
     "spoilRecords": 0,
-    "dropMonsters": 160,
+    "dropMonsters": 157,
     "spoilMonsters": 0
   },
   {
@@ -20214,18 +19974,6 @@
     "icon": "https://masterwork.wiki/i64/etc_magic_book_black_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/39357-spellbook-arcane-power",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 39358,
-    "name": "Spellbook: Arcane Wisdom",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_magic_book_white_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39358-spellbook-arcane-wisdom",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -20364,18 +20112,6 @@
     "spoilMonsters": 0
   },
   {
-    "id": 39375,
-    "name": "Spellbook: Eclipse",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_magic_book_black_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39375-spellbook-eclipse",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
     "id": 39376,
     "name": "Spellbook: Elder Rune Bolt",
     "grade": "NG",
@@ -20388,72 +20124,12 @@
     "spoilMonsters": 0
   },
   {
-    "id": 39377,
-    "name": "Spellbook: Focus Skill Mastery",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/high_skill_book_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39377-spellbook-focus-skill-mastery",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 39378,
-    "name": "Spellbook: Fortitude",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/g_storage_expan_book.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39378-spellbook-fortitude",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 39379,
-    "name": "Spellbook: Hailstorm",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/etc_magic_book_black_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39379-spellbook-hailstorm",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
     "id": 39381,
     "name": "Spellbook: Magnetize",
     "grade": "NG",
     "icon": "https://masterwork.wiki/i64/etc_spell_books_element_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/39381-spellbook-magnetize",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 39383,
-    "name": "Spellbook: Revelation of Earth",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/guardian_skill_book_green.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39383-spellbook-revelation-of-earth",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 39384,
-    "name": "Blueprint: Mechanist Spirit",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/high_dwarf_skill_book_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39384-blueprint-mechanist-spirit",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -20484,18 +20160,6 @@
     "spoilMonsters": 0
   },
   {
-    "id": 39388,
-    "name": "Spellbook: Parry Stance",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/high_skill_book_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39388-spellbook-parry-stance",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
     "id": 39389,
     "name": "Amulet: Legacy of Paagrio",
     "grade": "NG",
@@ -20514,18 +20178,6 @@
     "icon": "https://masterwork.wiki/i64/etc_magic_book_black_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/39390-spellbook-poisoned-dust",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 39393,
-    "name": "Spellbook: Riposte Stance",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/high_skill_book_i00.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39393-spellbook-riposte-stance",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -20562,18 +20214,6 @@
     "icon": "https://masterwork.wiki/i64/etc_magic_book_black_i00.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/39401-spellbook-stone-gaze",
-    "dropRecords": 1,
-    "spoilRecords": 0,
-    "dropMonsters": 1,
-    "spoilMonsters": 0
-  },
-  {
-    "id": 39402,
-    "name": "Spellbook: Terra Armor",
-    "grade": "NG",
-    "icon": "https://masterwork.wiki/i64/guardian_skill_book_orange.png",
-    "panelIcon": null,
-    "url": "https://masterwork.wiki/lu4-gamma/item/39402-spellbook-terra-armor",
     "dropRecords": 1,
     "spoilRecords": 0,
     "dropMonsters": 1,
@@ -20802,9 +20442,9 @@
     "icon": "https://masterwork.wiki/i64/chest_of_dark_soul.png",
     "panelIcon": null,
     "url": "https://masterwork.wiki/lu4-gamma/item/49800-chest-with-life-stone",
-    "dropRecords": 167,
+    "dropRecords": 156,
     "spoilRecords": 1,
-    "dropMonsters": 166,
+    "dropMonsters": 155,
     "spoilMonsters": 1
   }
 ]

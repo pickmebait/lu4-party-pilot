@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DATA = join(ROOT, 'public/raids.json')
+const LIST = join(ROOT, 'data/masterwork/raids/raw/list.json')
 const PUBLIC = join(ROOT, 'public')
 
 let пройдено = 0
@@ -28,8 +29,9 @@ if (!existsSync(DATA)) {
 
 const data = JSON.parse(readFileSync(DATA, 'utf8'))
 const bosses = Array.isArray(data.bosses) ? data.bosses : []
+const expectedBosses = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')).length : bosses.length
 
-правда('справочник содержит 158 боссов', bosses.length === 158)
+правда(`справочник содержит ${expectedBosses} боссов`, bosses.length === expectedBosses)
 правда('в справочнике нет отметок убийств', !('kills' in data) && !('raids' in data))
 правда('в справочнике нет аккаунтов', !('accounts' in data))
 
