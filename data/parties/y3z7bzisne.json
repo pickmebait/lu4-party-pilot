@@ -102,8 +102,8 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-23T16:29:20.878Z",
-    "updatedBy": "aequus",
+    "updatedAt": "2026-12-23T18:08:25.413Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -16165,6 +16165,14 @@
             "id": "hmxhxezl7ko1ha",
             "price": 25000000,
             "at": 1796929478827,
+            "side": "sale"
+          }
+        ],
+        "11393": [
+          {
+            "id": "mpmy0g4o921nj53z",
+            "price": 30000000,
+            "at": 1798049301446,
             "side": "sale"
           }
         ],
