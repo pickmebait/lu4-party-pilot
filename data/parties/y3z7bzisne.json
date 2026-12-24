@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-24T08:19:18.094Z",
+    "updatedAt": "2026-12-24T08:19:22.063Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -770,50 +770,53 @@
       {
         "id": "cmvjp83fc32841q",
         "name": "DaintyWilder",
-        "cls": "Gladiator",
-        "level": 55,
+        "cls": "Swordsinger",
+        "level": 75,
         "affil": "roster",
         "slots": {
           "rhand": [
             {
-              "itemId": 34903,
+              "itemId": 34934,
               "mod": 4
             }
           ],
           "lhand": [
             {
-              "itemId": 34903,
+              "itemId": 34934,
               "mod": 4,
               "spans": true
             }
           ],
           "head": [
             {
-              "itemId": 2416
+              "itemId": 547
             }
           ],
           "chest": [
             {
-              "itemId": 358
+              "itemId": 2382
             }
           ],
           "legs": [
             {
-              "itemId": 2380
+              "itemId": 2382,
+              "spans": true
             }
           ],
           "gloves": [
             {
-              "itemId": 5718
+              "itemId": 5768
             }
           ],
           "feet": [
             {
-              "itemId": 5734
+              "itemId": 5780
             }
           ],
           "neck": [
-            null
+            {
+              "itemId": 924
+            }
           ],
           "ear": [
             {
@@ -840,17 +843,15 @@
           {
             "rhand": [
               {
-                "itemId": 70,
-                "mod": 4,
-                "sa": "Focus"
+                "itemId": 127,
+                "mod": 5,
+                "sa": "Health"
               }
             ],
             "lhand": [
               {
-                "itemId": 70,
-                "mod": 4,
-                "spans": true,
-                "sa": "Focus"
+                "itemId": 110,
+                "mod": 3
               }
             ]
           }
@@ -887,52 +888,49 @@
         "subs": [
           {
             "id": "smvk1047y1mv177",
-            "cls": "Swordsinger",
-            "level": 75,
+            "cls": "Gladiator",
+            "level": 55,
             "slots": {
               "rhand": [
                 {
-                  "itemId": 34934,
+                  "itemId": 34903,
                   "mod": 4
                 }
               ],
               "lhand": [
                 {
-                  "itemId": 34934,
+                  "itemId": 34903,
                   "mod": 4,
                   "spans": true
                 }
               ],
               "head": [
                 {
-                  "itemId": 547
+                  "itemId": 2416
                 }
               ],
               "chest": [
                 {
-                  "itemId": 2382
+                  "itemId": 358
                 }
               ],
               "legs": [
                 {
-                  "itemId": 2382,
-                  "spans": true
+                  "itemId": 2380
                 }
               ],
               "gloves": [
                 {
-                  "itemId": 5768
+                  "itemId": 5718
                 }
               ],
               "feet": [
                 {
-                  "itemId": 5780
+                  "itemId": 5734
                 }
               ],
               "neck": [
-                {
-                  "itemId": 924
-                }
+                null
               ],
               "ear": [
                 {
@@ -959,15 +957,17 @@
               {
                 "rhand": [
                   {
-                    "itemId": 127,
-                    "mod": 5,
-                    "sa": "Health"
+                    "itemId": 70,
+                    "mod": 4,
+                    "sa": "Focus"
                   }
                 ],
                 "lhand": [
                   {
-                    "itemId": 110,
-                    "mod": 3
+                    "itemId": 70,
+                    "mod": 4,
+                    "spans": true,
+                    "sa": "Focus"
                   }
                 ]
               }
@@ -1020,7 +1020,7 @@
           "from": "2026-09-24",
           "days": 100
         },
-        "updatedAt": "2026-12-03T20:01:44.816Z"
+        "updatedAt": "2026-12-24T08:19:19.155Z"
       },
       {
         "id": "cmvjpcbwzbar5dm",
