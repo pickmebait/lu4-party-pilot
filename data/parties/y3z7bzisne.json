@@ -52,14 +52,6 @@
       "lastUsedAt": "2026-12-10T18:39:48.337Z"
     },
     {
-      "id": "4xxhbu3ug2",
-      "hash": "a108bb89e9cf5caf95ba22e7956a96b18c6b50d60da2a591c89bf5f2c7237716",
-      "charId": "cmwq67vwh5tkd9a",
-      "charName": "MrQxq",
-      "createdAt": "2026-11-21T08:59:39.170Z",
-      "lastUsedAt": "2026-12-21T13:05:23.413Z"
-    },
-    {
       "id": "qzmywfatwi",
       "hash": "b6f900e8db1e844e4ce41b5b1d4a1331281ef4c66596cf50918b94c70534501d",
       "charId": "cmvjobl1z1pc1lm",
@@ -70,7 +62,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-24T08:18:59.621Z",
+    "updatedAt": "2026-12-24T08:19:06.455Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -2708,165 +2700,6 @@
         "subs": [],
         "away": {},
         "updatedAt": "2026-12-06T17:12:46.847Z"
-      },
-      {
-        "id": "cmwq67vwh5tkd9a",
-        "name": "MrQxq",
-        "cls": "Paladin",
-        "level": 70,
-        "affil": "decade",
-        "slots": {
-          "rhand": [
-            {
-              "itemId": 79,
-              "sa": "Health"
-            }
-          ],
-          "lhand": [
-            {
-              "itemId": 110
-            }
-          ],
-          "head": [
-            {
-              "itemId": 2418
-            }
-          ],
-          "chest": [
-            {
-              "itemId": 374
-            }
-          ],
-          "legs": [
-            {
-              "itemId": 374,
-              "spans": true
-            }
-          ],
-          "gloves": [
-            {
-              "itemId": 5771
-            }
-          ],
-          "feet": [
-            {
-              "itemId": 5783
-            }
-          ],
-          "neck": [
-            {
-              "itemId": 926
-            }
-          ],
-          "ear": [
-            {
-              "itemId": 864
-            },
-            {
-              "itemId": 864
-            }
-          ],
-          "ring": [
-            {
-              "itemId": 895,
-              "mod": 3
-            },
-            {
-              "itemId": 895,
-              "mod": 3
-            }
-          ]
-        },
-        "talents": [
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          }
-        ],
-        "tattoos": [
-          null,
-          null,
-          null
-        ],
-        "subUnlocked": true,
-        "subs": [
-          {
-            "id": "smwqj68nv167lgd",
-            "cls": "Gladiator",
-            "level": 0,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          }
-        ],
-        "away": {},
-        "updatedAt": "2026-12-21T13:05:19.055Z"
       }
     ],
     "warehouse": {
