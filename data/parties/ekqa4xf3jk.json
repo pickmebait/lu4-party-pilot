@@ -21,49 +21,140 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-23T16:30:05.230Z",
+    "updatedAt": "2026-12-24T05:43:54.796Z",
     "updatedBy": "Мастер",
     "chars": [
       {
-        "id": "cmy0clm1q1pwc7k",
-        "name": "aequus",
-        "cls": "Bounty Hunter",
-        "level": 0,
+        "id": "cmwq61oy41h41b9",
+        "name": "Murzyaka",
+        "cls": "Shillien Elder",
+        "level": 72,
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 316,
+              "sa": "Acumen"
+            }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 641
+            }
           ],
           "head": [
-            null
+            {
+              "itemId": 2416,
+              "mod": 3
+            }
           ],
           "chest": [
-            null
+            {
+              "itemId": 2398,
+              "mod": 3,
+              "rare": true
+            }
           ],
           "legs": [
-            null
+            {
+              "itemId": 2403,
+              "mod": 3
+            }
           ],
           "gloves": [
-            null
+            {
+              "itemId": 5720,
+              "mod": 3
+            }
           ],
           "feet": [
-            null
+            {
+              "itemId": 5735,
+              "mod": 3,
+              "rare": true
+            }
           ],
           "neck": [
-            null
+            {
+              "itemId": 926
+            }
           ],
           "ear": [
-            null,
-            null
+            {
+              "itemId": 864,
+              "mod": 1,
+              "rare": true
+            },
+            {
+              "itemId": 864,
+              "mod": 1
+            }
           ],
           "ring": [
-            null,
-            null
+            {
+              "itemId": 895
+            },
+            {
+              "itemId": 895
+            }
           ]
         },
+        "extraWeaponSets": [
+          {
+            "rhand": [
+              {
+                "itemId": 317,
+                "sa": "Conversion"
+              }
+            ],
+            "lhand": [
+              null
+            ]
+          },
+          {
+            "rhand": [
+              {
+                "itemId": 7888,
+                "mod": 3,
+                "sa": "Acumen"
+              }
+            ],
+            "lhand": [
+              {
+                "itemId": 641
+              }
+            ]
+          }
+        ],
+        "extraArmorSets": [
+          {
+            "head": [
+              {
+                "itemId": 547
+              }
+            ],
+            "chest": [
+              {
+                "itemId": 2400
+              }
+            ],
+            "legs": [
+              {
+                "itemId": 2405
+              }
+            ],
+            "gloves": [
+              {
+                "itemId": 5770
+              }
+            ],
+            "feet": [
+              {
+                "itemId": 5782
+              }
+            ]
+          }
+        ],
         "talents": [
           {
             "name": "",
@@ -87,49 +178,266 @@
           null,
           null
         ],
-        "subUnlocked": false,
-        "subs": [],
-        "away": {},
-        "updatedAt": "2026-12-23T16:29:33.278Z"
+        "contacts": {
+          "realName": "Настя"
+        },
+        "subUnlocked": true,
+        "subs": [
+          {
+            "id": "smwrv65yp1cs5w4",
+            "cls": "Bounty Hunter",
+            "level": 58,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 34932,
+                  "mod": 4
+                }
+              ],
+              "lhand": [
+                {
+                  "itemId": 34932,
+                  "mod": 4,
+                  "spans": true
+                }
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                {
+                  "itemId": 399
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 419
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 2458
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 2434
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 914
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 855
+                },
+                {
+                  "itemId": 855
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 882
+                },
+                {
+                  "itemId": 882
+                }
+              ]
+            },
+            "extraWeaponSets": [
+              {
+                "rhand": [
+                  {
+                    "itemId": 297
+                  }
+                ],
+                "lhand": [
+                  {
+                    "itemId": 297,
+                    "spans": true
+                  }
+                ]
+              },
+              {
+                "rhand": [
+                  {
+                    "itemId": 34901,
+                    "mod": 3
+                  }
+                ],
+                "lhand": [
+                  {
+                    "itemId": 34901,
+                    "mod": 3,
+                    "spans": true
+                  }
+                ]
+              }
+            ],
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "smx4gdl9z1pdofs",
+            "cls": "Elven Elder",
+            "level": 20,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "away": {
+          "2026-12-11": true,
+          "2026-12-12": true,
+          "2026-12-16": true
+        },
+        "pa": {
+          "from": "2026-10-21",
+          "days": 100
+        },
+        "updatedAt": "2026-12-21T07:00:39.399Z"
       },
       {
         "id": "cmy0cma8t3relac",
         "name": "MGR",
-        "cls": "",
-        "level": 0,
+        "cls": "Plainswalker",
+        "level": 64,
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 231,
+              "sa": "Focus"
+            }
           ],
           "lhand": [
             null
           ],
           "head": [
-            null
+            {
+              "itemId": 2417
+            }
           ],
           "chest": [
-            null
+            {
+              "itemId": 2392,
+              "rare": true
+            }
           ],
           "legs": [
-            null
+            {
+              "itemId": 2392,
+              "spans": true,
+              "rare": true
+            }
           ],
           "gloves": [
-            null
+            {
+              "itemId": 5723
+            }
           ],
           "feet": [
-            null
+            {
+              "itemId": 5739
+            }
           ],
           "neck": [
-            null
+            {
+              "itemId": 926
+            }
           ],
           "ear": [
-            null,
-            null
+            {
+              "itemId": 864
+            },
+            {
+              "itemId": 864
+            }
           ],
           "ring": [
-            null,
-            null
+            {
+              "itemId": 895
+            },
+            {
+              "itemId": 895
+            }
           ]
         },
         "talents": [
@@ -155,10 +463,1048 @@
           null,
           null
         ],
-        "subUnlocked": false,
-        "subs": [],
+        "subUnlocked": true,
+        "subs": [
+          {
+            "id": "smwt6sbd41jf9su",
+            "cls": "Swordsinger",
+            "level": 62,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 231,
+                  "sa": "Focus"
+                }
+              ],
+              "lhand": [
+                {
+                  "itemId": 2497
+                }
+              ],
+              "head": [
+                {
+                  "itemId": 2416
+                }
+              ],
+              "chest": [
+                {
+                  "itemId": 358
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 2380
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 5718
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 5734
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 926
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 864
+                },
+                {
+                  "itemId": 864
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 895
+                },
+                {
+                  "itemId": 895
+                }
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "smwt6w6s7246f7f",
+            "cls": "Warlord",
+            "level": 72,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 97,
+                  "mod": 1,
+                  "sa": "Health"
+                }
+              ],
+              "lhand": [
+                {
+                  "itemId": 97,
+                  "mod": 1,
+                  "spans": true,
+                  "sa": "Health"
+                }
+              ],
+              "head": [
+                {
+                  "itemId": 2416
+                }
+              ],
+              "chest": [
+                {
+                  "itemId": 358
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 2380
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 5718
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 5734
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 926
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 864
+                },
+                {
+                  "itemId": 864
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 895
+                },
+                {
+                  "itemId": 895
+                }
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "smwt731ae5nb3bb",
+            "cls": "Phantom Ranger",
+            "level": 56,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 287,
+                  "rare": true
+                }
+              ],
+              "lhand": [
+                {
+                  "itemId": 287,
+                  "spans": true,
+                  "rare": true
+                }
+              ],
+              "head": [
+                {
+                  "itemId": 2417
+                }
+              ],
+              "chest": [
+                {
+                  "itemId": 2392,
+                  "rare": true
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 2392,
+                  "spans": true,
+                  "rare": true
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 5723
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 5739
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 926
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 864
+                },
+                {
+                  "itemId": 864
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 895
+                },
+                {
+                  "itemId": 895
+                }
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
         "away": {},
-        "updatedAt": "2026-12-23T16:30:04.637Z"
+        "updatedAt": "2026-12-22T07:54:09.251Z"
+      },
+      {
+        "id": "cmy0clm1q1pwc7k",
+        "name": "aequus",
+        "cls": "Bounty Hunter",
+        "level": 71,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            {
+              "itemId": 34903,
+              "mod": 3
+            }
+          ],
+          "lhand": [
+            {
+              "itemId": 34903,
+              "mod": 3,
+              "spans": true
+            }
+          ],
+          "head": [
+            {
+              "itemId": 2416,
+              "mod": 3
+            }
+          ],
+          "chest": [
+            {
+              "itemId": 358,
+              "mod": 3
+            }
+          ],
+          "legs": [
+            {
+              "itemId": 2380,
+              "mod": 3
+            }
+          ],
+          "gloves": [
+            {
+              "itemId": 5718,
+              "mod": 3
+            }
+          ],
+          "feet": [
+            {
+              "itemId": 5734,
+              "mod": 3
+            }
+          ],
+          "neck": [
+            {
+              "itemId": 926
+            }
+          ],
+          "ear": [
+            {
+              "itemId": 864,
+              "mod": 1,
+              "rare": true
+            },
+            {
+              "itemId": 864
+            }
+          ],
+          "ring": [
+            {
+              "itemId": 895,
+              "mod": 2
+            },
+            {
+              "itemId": 895
+            }
+          ]
+        },
+        "extraWeaponSets": [
+          {
+            "rhand": [
+              {
+                "itemId": 97,
+                "sa": "Towering Blow"
+              }
+            ],
+            "lhand": [
+              {
+                "itemId": 97,
+                "spans": true,
+                "sa": "Towering Blow"
+              }
+            ]
+          },
+          {
+            "rhand": [
+              {
+                "itemId": 34934
+              }
+            ],
+            "lhand": [
+              {
+                "itemId": 34934,
+                "spans": true
+              }
+            ]
+          }
+        ],
+        "extraArmorSets": [
+          {
+            "head": [
+              {
+                "itemId": 2418
+              }
+            ],
+            "chest": [
+              {
+                "itemId": 2394
+              }
+            ],
+            "legs": [
+              {
+                "itemId": 2394,
+                "spans": true
+              }
+            ],
+            "gloves": [
+              {
+                "itemId": 5772
+              }
+            ],
+            "feet": [
+              {
+                "itemId": 5784
+              }
+            ]
+          }
+        ],
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": true,
+        "subs": [
+          {
+            "id": "smx03yq5l19g1l5",
+            "cls": "Warsmith",
+            "level": 54,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 34903,
+                  "mod": 3
+                }
+              ],
+              "lhand": [
+                {
+                  "itemId": 34903,
+                  "mod": 3,
+                  "spans": true
+                }
+              ],
+              "head": [
+                {
+                  "itemId": 2416,
+                  "mod": 3
+                }
+              ],
+              "chest": [
+                {
+                  "itemId": 358,
+                  "mod": 3
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 2380,
+                  "mod": 3
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 5718,
+                  "mod": 3
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 5734,
+                  "mod": 3
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 926
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 864,
+                  "mod": 1,
+                  "rare": true
+                },
+                {
+                  "itemId": 864
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 895,
+                  "mod": 2
+                },
+                {
+                  "itemId": 895
+                }
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "smx0429t51bhc1s",
+            "cls": "Destroyer",
+            "level": 53,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "away": {},
+        "updatedAt": "2026-12-11T03:57:36.415Z"
+      },
+      {
+        "id": "cmwq67vwh5tkd9a",
+        "name": "MrQxq",
+        "cls": "Paladin",
+        "level": 70,
+        "affil": "decade",
+        "slots": {
+          "rhand": [
+            {
+              "itemId": 79,
+              "sa": "Health"
+            }
+          ],
+          "lhand": [
+            {
+              "itemId": 110
+            }
+          ],
+          "head": [
+            {
+              "itemId": 2418
+            }
+          ],
+          "chest": [
+            {
+              "itemId": 374
+            }
+          ],
+          "legs": [
+            {
+              "itemId": 374,
+              "spans": true
+            }
+          ],
+          "gloves": [
+            {
+              "itemId": 5771
+            }
+          ],
+          "feet": [
+            {
+              "itemId": 5783
+            }
+          ],
+          "neck": [
+            {
+              "itemId": 926
+            }
+          ],
+          "ear": [
+            {
+              "itemId": 864
+            },
+            {
+              "itemId": 864
+            }
+          ],
+          "ring": [
+            {
+              "itemId": 895,
+              "mod": 3
+            },
+            {
+              "itemId": 895,
+              "mod": 3
+            }
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": true,
+        "subs": [
+          {
+            "id": "smwqj68nv167lgd",
+            "cls": "Gladiator",
+            "level": 0,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "away": {},
+        "updatedAt": "2026-12-21T13:05:19.055Z"
+      },
+      {
+        "id": "cmwq69mfp768etk",
+        "name": "VanillaRaf",
+        "cls": "Swordsinger",
+        "level": 75,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            {
+              "itemId": 234,
+              "mod": 1,
+              "sa": "Focus",
+              "rare": true
+            }
+          ],
+          "lhand": [
+            {
+              "itemId": 110
+            }
+          ],
+          "head": [
+            {
+              "itemId": 2416
+            }
+          ],
+          "chest": [
+            {
+              "itemId": 358
+            }
+          ],
+          "legs": [
+            {
+              "itemId": 2380
+            }
+          ],
+          "gloves": [
+            {
+              "itemId": 5718
+            }
+          ],
+          "feet": [
+            {
+              "itemId": 5734
+            }
+          ],
+          "neck": [
+            {
+              "itemId": 926
+            }
+          ],
+          "ear": [
+            {
+              "itemId": 864
+            },
+            {
+              "itemId": 864
+            }
+          ],
+          "ring": [
+            {
+              "itemId": 895
+            },
+            {
+              "itemId": 895
+            }
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {
+              "24924": 3,
+              "24925": 3,
+              "24926": 2,
+              "24928": 3,
+              "24961": 1,
+              "25162": 3,
+              "25171": 1
+            }
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          4624,
+          null,
+          null
+        ],
+        "contacts": {
+          "realName": "Максим"
+        },
+        "subUnlocked": true,
+        "subs": [
+          {
+            "id": "smwt199pd1742qz",
+            "cls": "Plainswalker",
+            "level": 60,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 234,
+                  "mod": 1,
+                  "sa": "Focus",
+                  "rare": true
+                }
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                {
+                  "itemId": 503
+                }
+              ],
+              "chest": [
+                {
+                  "itemId": 2384
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 2388
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 5711
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 5727
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 926
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 864
+                },
+                {
+                  "itemId": 864
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 895
+                },
+                {
+                  "itemId": 895
+                }
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "smxwmqikn17bkd9",
+            "cls": "Silver Ranger",
+            "level": 52,
+            "slots": {
+              "rhand": [
+                {
+                  "itemId": 281
+                }
+              ],
+              "lhand": [
+                {
+                  "itemId": 281,
+                  "spans": true
+                }
+              ],
+              "head": [
+                {
+                  "itemId": 503
+                }
+              ],
+              "chest": [
+                {
+                  "itemId": 2384
+                }
+              ],
+              "legs": [
+                {
+                  "itemId": 2388
+                }
+              ],
+              "gloves": [
+                {
+                  "itemId": 5711
+                }
+              ],
+              "feet": [
+                {
+                  "itemId": 5727
+                }
+              ],
+              "neck": [
+                {
+                  "itemId": 926
+                }
+              ],
+              "ear": [
+                {
+                  "itemId": 864
+                },
+                {
+                  "itemId": 864
+                }
+              ],
+              "ring": [
+                {
+                  "itemId": 895
+                },
+                {
+                  "itemId": 895
+                }
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
+        "away": {},
+        "pa": {
+          "from": "2026-10-10",
+          "days": 100
+        },
+        "updatedAt": "2026-12-21T02:13:48.468Z"
       }
     ],
     "warehouse": {
