@@ -4,6 +4,7 @@ import {
   absencesByDay,
   formatDayRange,
   formatMonth,
+  latesByDay,
   primeHoursOn,
   primeOf,
   primeThemeOf,
@@ -16,7 +17,7 @@ import {
   eventsByDay,
 } from '@/lib/l2events'
 import { browserTimeZone, userTimeZone, zoneLabel } from '@/lib/timezone'
-import { clearAway, setAway, useDb } from '@/lib/store'
+import { clearAway, clearLate, setAway, setLate, useDb } from '@/lib/store'
 import { useAccess, useOwnCharName } from '@/lib/access'
 import { useКалендарь, type Режим } from '@/lib/useScheduleCalendar'
 import { РедакторДней } from './ScheduleEditor'
@@ -165,34 +166,45 @@ export function ScheduleView() {
     : ''
 
   /*
-   * Своё отсутствие персонаж отмечает одним нажатием в клетке дня: повторное
-   * нажатие возвращает отметку. В редактор за этим ходить не нужно — он
-   * мастерский и общий для всей пати.
+   * Своё отсутствие и опоздание персонаж отмечает одним нажатием в клетке
+   * дня: повторное нажатие возвращает отметку. В редактор за этим ходить не
+   * нужно — он мастерский и общий для всей пати.
    */
   const переключитьСвоё = (день: string) => {
     if (!свой) return
     if (свой.away?.[день]) clearAway(свой.id, [день])
     else setAway(свой.id, [день])
   }
+  const переключитьОпоздание = (день: string) => {
+    if (!свой) return
+    if (свой.late?.[день]) clearLate(свой.id, [день])
+    else setLate(свой.id, [день])
+  }
 
   /*
-   * Кто отсутствует в дни показанного месяца — для метки в клетке.
+   * Кто отсутствует и кто опоздает в дни показанного месяца — для метки в
+   * клетке.
    *
    * «Окно» — запасные: их отсутствие не влияет на явку состава, поэтому в
    * списках и подсказках календаря они не показываются. Имена — по алфавиту,
    * чтобы подсказка не зависела от порядка персонажей в базе.
    */
-  const отсутствия = useMemo(
+  const основныеДляКалендаря = useMemo(
     () =>
-      absencesByDay(
-        [...db.chars]
-          .filter((c) => c.affil !== 'window')
-          .sort((a, b) =>
-            (a.name || 'Без имени').localeCompare(b.name || 'Без имени', 'ru'),
-          ),
-        клетки.map((к) => к.key),
-      ),
-    [db.chars, клетки],
+      [...db.chars]
+        .filter((c) => c.affil !== 'window')
+        .sort((a, b) =>
+          (a.name || 'Без имени').localeCompare(b.name || 'Без имени', 'ru'),
+        ),
+    [db.chars],
+  )
+  const отсутствия = useMemo(
+    () => absencesByDay(основныеДляКалендаря, клетки.map((к) => к.key)),
+    [основныеДляКалендаря, клетки],
+  )
+  const опоздания = useMemo(
+    () => latesByDay(основныеДляКалендаря, клетки.map((к) => к.key)),
+    [основныеДляКалендаря, клетки],
   )
 
   // Осады и эпические боссы в клетках: общее расписание сервера, не база пати.
@@ -312,6 +324,7 @@ export function ScheduleView() {
                   прайм={primeOf(db.schedule, клетка.key)}
                   тема={primeThemeOf(db.schedule, клетка.key)}
                   отсутствуют={отсутствия.get(клетка.key) ?? []}
+                  опаздывают={опоздания.get(клетка.key) ?? []}
                   события={события.get(клетка.key) ?? []}
                   timeZone={пояс}
                   взят={выбрано.has(клетка.key)}
@@ -319,11 +332,13 @@ export function ScheduleView() {
                   режим={режим}
                   свой={!!свой}
                   отсутствует={!!свой?.away?.[клетка.key]}
+                  опоздаю={!!свой?.late?.[клетка.key]}
                   пойдут={пойдутПоДням.get(клетка.key) ?? 0}
                   состав={составПати.length}
                   onStart={начать}
                   onEnter={выделитьДо}
                   onОтметить={() => переключитьСвоё(клетка.key)}
+                  onОпоздать={() => переключитьОпоздание(клетка.key)}
                 />
               ))}
             </div>
@@ -357,6 +372,7 @@ export function ScheduleView() {
               <span className="legend weekend">выходной</span>
               <span className="legend off">выходной пати</span>
               <span className="legend away">кто-то отсутствует</span>
+              <span className="legend late">кто-то опоздает</span>
             </div>
           </div>
 

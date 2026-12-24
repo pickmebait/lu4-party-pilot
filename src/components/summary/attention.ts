@@ -77,6 +77,7 @@ const ПОРЯДОК_ЛИЧНЫХ = [
   'P-AL-MISSING',
   'P-PROFILE-EMPTY',
   'P-AWAY-NEXT',
+  'P-LATE-NEXT',
   'P-GOALS',
   'P-GEAR-INCOMPLETE',
   'P-LEVEL-MISSING',
@@ -102,6 +103,7 @@ const ПОРЯДОК_ПАТИ = [
   'T-ROLE-MISSING',
   'T-PRIME-MISSING',
   'T-ABSENCE-NEXT',
+  'T-LATE-NEXT',
   'T-DATA-STALE',
   'T-SUBS-EMPTY',
   'T-ATTENDANCE-LOW',
@@ -342,6 +344,17 @@ export function собратьВнимание(вход: ВходВнимани�
         title: 'Вы не сможете прийти на прайм',
         count: свои.length,
         note: `Отмечены отсутствующим ${датаСледующего}, в день прайма ${окноСловами}.${свои.length > 1 ? ` Ещё ${свои.length - 1} ${plural(свои.length - 1, 'день', 'дня', 'дней')} в ближайшие 14 дней.` : ''}`,
+      })
+    } else if (следующий && own.late?.[следующий.день]) {
+      const свои = праймы14.filter((д) => own.late?.[д] && !own.away?.[д])
+      личные.push({
+        id: 'P-LATE-NEXT',
+        scope: 'me',
+        tone: 'warn',
+        tag: 'О',
+        title: 'Вы опоздаете на прайм',
+        count: свои.length,
+        note: `Отмечено опоздание на ${датаСледующего}, в день прайма ${окноСловами}.${свои.length > 1 ? ` Ещё ${свои.length - 1} ${plural(свои.length - 1, 'день', 'дня', 'дней')} в ближайшие 14 дней.` : ''}`,
       })
     }
 
@@ -763,6 +776,23 @@ export function собратьВнимание(вход: ВходВнимани�
       title: 'Не придут на ближайший прайм',
       count: отсутствуют.length,
       note: `${перечислить(отсутствуют.map(имя))} — ${датаСледующего}, ${окноСловами}.`,
+    })
+  }
+
+  const опаздывают = следующий
+    ? db.chars.filter(
+        (c) => неСвои(c) && !c.away?.[следующий.день] && c.late?.[следующий.день],
+      )
+    : []
+  if (опаздывают.length > 0) {
+    пати.push({
+      id: 'T-LATE-NEXT',
+      scope: 'party',
+      tone: 'warn',
+      tag: 'О',
+      title: 'Опоздают на ближайший прайм',
+      count: опаздывают.length,
+      note: `${перечислить(опаздывают.map(имя))} — ${датаСледующего}, ${окноСловами}.`,
     })
   }
 

@@ -52,6 +52,15 @@ export function DaySummary({
     .sort((a, b) =>
       (a.name || 'Без имени').localeCompare(b.name || 'Без имени', 'ru'),
     )
+  /*
+   * Опоздавшие считаются пришедшими: в «пойдут» они уже входят, а здесь
+   * собираются отдельным списком, чтобы карточка назвала их поимённо.
+   */
+  const опаздывают = chars
+    .filter((c) => c.affil !== 'window' && !c.away?.[день] && c.late?.[день])
+    .sort((a, b) =>
+      (a.name || 'Без имени').localeCompare(b.name || 'Без имени', 'ru'),
+    )
   const пойдут = состав.filter((c) => !c.away?.[день])
   const процент = состав.length ? Math.round((пойдут.length / состав.length) * 100) : 0
   const неПридут = Math.max(0, состав.length - пойдут.length)
@@ -113,19 +122,25 @@ export function DaySummary({
 
       <div
         className="sum-attend"
-        title={`Придут ${пойдут.length} из ${состав.length} состава${неПридут ? ` · не смогут ${неПридут}` : ''}`}
+        title={`Придут ${пойдут.length} из ${состав.length} состава${неПридут ? ` · не смогут ${неПридут}` : ''}${
+          опаздывают.length ? ` · опоздают ${опаздывают.length}` : ''
+        }`}
       >
         <span className="sum-attend-num">{пойдут.length}</span>
         <span className="sum-attend-cap">
           придут из <b>{состав.length}</b>
           <br />
-          {уходят.length ? `${уходят.length} не смогут` : 'все на месте'}
+          {уходят.length
+            ? `${уходят.length} не смогут${опаздывают.length ? ` · ${опаздывают.length} ${опаздывают.length === 1 ? 'опоздает' : 'опоздают'}` : ''}`
+            : опаздывают.length
+              ? `${опаздывают.length} ${опаздывают.length === 1 ? 'опоздает' : 'опоздают'}`
+              : 'все на месте'}
         </span>
         <span
           className="sum-attend-bar"
           aria-label={`Придут ${пойдут.length} из ${состав.length} состава${
             неПридут ? `, не смогут ${неПридут}` : ''
-          }`}
+          }${опаздывают.length ? `, опоздают ${опаздывают.length}` : ''}`}
         >
           <span className="attend-ok" style={{ width: `${процент}%` }} />
           {неПридут > 0 && (
@@ -150,6 +165,20 @@ export function DaySummary({
         )}
       </div>
 
+      {опаздывают.length > 0 && (
+        <div className="sum-block sum-block-warn">
+          <div className="sum-title">
+            <span>Опоздают</span>
+            <span className="sum-count">{опаздывают.length}</span>
+          </div>
+          <ul className="sum-list">
+            {опаздывают.map((c) => (
+              <СтрокаСводки key={c.id} имя={c.name} cls={c.cls} level={c.level} />
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="sum-block sum-block-ok">
         <div className="sum-title">
           <span>Придут</span>
@@ -161,18 +190,21 @@ export function DaySummary({
           <p className="hint">в составе никого не осталось</p>
         ) : (
           <div className="sum-chips">
-            {пойдут.map((c) => (
-              <span
-                key={c.id}
-                className="sum-chip"
-                title={`${c.name || 'Без имени'} · ${c.cls || 'профессия не указана'}${
-                  c.level ? ` · ур. ${c.level}` : ''
-                }`}
-              >
-                <b>{c.name || 'Без имени'}</b>
-                {c.cls && <span className="sum-chip-char">{c.cls}</span>}
-              </span>
-            ))}
+            {пойдут.map((c) => {
+              const опаздывает = !c.away?.[день] && c.late?.[день]
+              return (
+                <span
+                  key={c.id}
+                  className={`sum-chip${опаздывает ? ' late' : ''}`}
+                  title={`${c.name || 'Без имени'} · ${c.cls || 'профессия не указана'}${
+                    c.level ? ` · ур. ${c.level}` : ''
+                  }${опаздывает ? ' · опоздает' : ''}`}
+                >
+                  <b>{c.name || 'Без имени'}</b>
+                  {c.cls && <span className="sum-chip-char">{c.cls}</span>}
+                </span>
+              )
+            })}
           </div>
         )}
       </div>

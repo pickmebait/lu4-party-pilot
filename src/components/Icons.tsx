@@ -82,6 +82,22 @@ export function IconCheck({ size = 11 }: Props) {
   )
 }
 
+/** Часы: отметка «опоздаю» — в отличие от крестика отсутствия. */
+export function IconClock({ size = 11 }: Props) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <circle cx="6" cy="6" r="4.6" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M6 3.2V6l1.9 1.2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 /**
  * Значок «показать подробности» рядом с сообщением.
  *

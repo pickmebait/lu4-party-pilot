@@ -405,6 +405,27 @@ export function absencesByDay(
 }
 
 /**
+ * Опоздания по дням: кто придёт, но не к началу.
+ *
+ * Отдельный свод, а не примесь к отсутствиям: опоздавшие считаются
+ * пришедшими, и в клетке дня их строка другого цвета и смысла.
+ */
+export function latesByDay(
+  chars: { id: string; name: string; late?: Record<string, true> }[],
+  keys: string[],
+): Map<string, DayAbsent[]> {
+  const out = new Map<string, DayAbsent[]>()
+  for (const key of keys) {
+    const список: DayAbsent[] = []
+    for (const c of chars) {
+      if (c.late?.[key]) список.push({ charId: c.id, имя: c.name || 'Без имени' })
+    }
+    if (список.length) out.set(key, список)
+  }
+  return out
+}
+
+/**
  * Дни между двумя датами включительно.
  *
  * Сравнение строк YYYY-MM-DD равносильно сравнению хронологическому,

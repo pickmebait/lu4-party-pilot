@@ -1520,21 +1520,26 @@
     height: 6px;
   }
 
-  .schedule-main .cal-away {
+  .schedule-main .cal-away,
+  .schedule-main .cal-late {
     font-size: 8px;
     line-height: 1.1;
   }
 
-  .schedule-main .cal-away-flow {
+  .schedule-main .cal-away-flow,
+  .schedule-main .cal-late-flow {
     gap: 2px;
   }
 
   .schedule-main .cal-away-name,
-  .schedule-main .cal-away-more {
+  .schedule-main .cal-away-more,
+  .schedule-main .cal-late-name,
+  .schedule-main .cal-late-more {
     display: none;
   }
 
-  .schedule-main .cal-away-badge {
+  .schedule-main .cal-away-badge,
+  .schedule-main .cal-late-badge {
     padding: 0 3px;
     font-size: 7.5px;
   }
@@ -1581,14 +1586,16 @@
    * В крупных карточках это пилюля под палец, в месячной сетке — круглая
    * кнопка: восемнадцать пикселей плюс прозрачное поле вокруг для нажатия.
    */
-  .cal-big .cal-away-toggle {
+  .cal-big .cal-away-toggle,
+  .cal-big .cal-late-toggle {
     min-width: 80px;
     padding: 2px 9px;
     font-size: 10.5px;
     line-height: 18px;
   }
 
-  .schedule-main .cal-away-toggle.month {
+  .schedule-main .cal-away-toggle.month,
+  .schedule-main .cal-late-toggle.month {
     position: relative;
     width: 18px;
     height: 18px;
@@ -1610,6 +1617,10 @@
     gap: 2px;
   }
 
+  .schedule-main .cal:not(.cal-big) .cal-own {
+    gap: 2px;
+  }
+
   .schedule-main .cal:not(.cal-big) .cal-num {
     font-size: 13px;
   }
@@ -1618,7 +1629,8 @@
     display: none;
   }
 
-  .schedule-main .cal-away-toggle.month::after {
+  .schedule-main .cal-away-toggle.month::after,
+  .schedule-main .cal-late-toggle.month::after {
     content: '';
     position: absolute;
     inset: -2px;
@@ -1698,16 +1710,20 @@
     line-height: 13px;
   }
 
-  .cal-big .cal-away {
+  .cal-big .cal-away,
+  .cal-big .cal-late {
     font-size: 9px;
   }
 
   .cal-big .cal-away-name,
-  .cal-big .cal-away-more {
+  .cal-big .cal-away-more,
+  .cal-big .cal-late-name,
+  .cal-big .cal-late-more {
     display: inline;
   }
 
-  .cal-big .cal-away-head {
+  .cal-big .cal-away-head,
+  .cal-big .cal-late-head {
     font-size: 10px;
   }
 
@@ -2482,7 +2498,8 @@
     font-size: 12px;
   }
 
-  .schedule-main .cal-away-toggle.month {
+  .schedule-main .cal-away-toggle.month,
+  .schedule-main .cal-late-toggle.month {
     width: 16px;
     height: 16px;
     min-width: 16px;

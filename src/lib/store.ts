@@ -750,9 +750,26 @@ function normalizeAway(сырое: unknown): Record<string, true> {
   return out
 }
 
+/** Опоздания персонажа: только даты и только `true`, как и отсутствия. */
+function normalizeLate(сырое: unknown): Record<string, true> {
+  if (!сырое || typeof сырое !== 'object' || Array.isArray(сырое)) return {}
+  const out: Record<string, true> = {}
+  for (const [key, value] of Object.entries(сырое as Record<string, unknown>)) {
+    if (isDateKey(key) && value === true) out[key] = true
+  }
+  return out
+}
+
 function normalizeChar(c: Partial<Char>): Char {
   const сабы = Array.isArray(c.subs) ? c.subs : []
   const subUnlocked = c.subUnlocked === true || сабы.length > 0
+  const away = normalizeAway(c.away)
+  const late = normalizeLate(c.late)
+  /*
+   * В старых или битых базах день мог оказаться отмечен и отсутствием, и
+   * опозданием. Отсутствие важнее: человек именно не придёт, а не опоздает.
+   */
+  for (const день of Object.keys(away)) delete late[день]
   return {
     id: c.id || uid('c'),
     name: привестиНик(c.name),
@@ -774,7 +791,8 @@ function normalizeChar(c: Partial<Char>): Char {
     // Больше MAX_SUBS в игре не бывает, лишнее отбрасываем — иначе в
     // переключателе появились бы вкладки, которые нельзя увидеть.
     subs: (subUnlocked ? сабы : []).slice(0, MAX_SUBS).map(normalizeSub),
-    away: normalizeAway(c.away),
+    away,
+    ...(Object.keys(late).length ? { late } : {}),
     pa: paOf(c.pa),
     autoloot: autolootOf(c.autoloot),
     // Дату правки не придумываем при чтении: иначе каждый запуск делал бы
@@ -2222,41 +2240,92 @@ export function unmarkOffs(days: string[]): void {
  * Отсутствие персонажа на выбранные дни.
  *
  * Отмечается только весь день: «не выйду после десяти» больше не отдельное
- * состояние, и хранить для него окно незачем.
+ * состояние, и хранить для него окно незачем. Опоздание на тот же день
+ * снимается: человек либо не придёт, либо придёт позже.
  */
 export function setAway(charId: string, days: string[]): void {
   const char = findChar(charId)
   if (!char || !days.length) return
-  const away = { ...char.away }
-  for (const d of days) away[d] = true
-  commitChar(charId, { ...char, away })
+  const away = { ...(char.away ?? {}) }
+  const late = { ...(char.late ?? {}) }
+  for (const d of days) {
+    away[d] = true
+    delete late[d]
+  }
+  const next: Char = { ...char, away }
+  if (Object.keys(late).length) next.late = late
+  else delete next.late
+  commitChar(charId, next)
 }
 
 /** Снимает отметки об отсутствии с выбранных дней. */
 export function clearAway(charId: string, days: string[]): void {
   const char = findChar(charId)
   if (!char || !days.length) return
-  const away = { ...char.away }
+  const away = { ...(char.away ?? {}) }
   for (const d of days) delete away[d]
   commitChar(charId, { ...char, away })
 }
 
 /**
- * Снимает отметки об отсутствии со всех, кого они есть на этих днях.
+ * Опоздание персонажа на выбранные дни.
  *
- * Отдельное действие от clearAway: снять своё легко, а разобрать диапазон
- * на праздник, где отметились четверо, приходилось вручную по каждому.
- * Пустой список дней означает, что снимать нечего, и база не трогается.
+ * Отдельное от отсутствия поле: опоздавший считается пришедшим и не создаёт
+ * дефицита роли. На тот же день снимается отсутствие — два взаимоисключающих
+ * состояния на одну дату только путали бы, кто же всё-таки придёт.
  */
-export function clearAwayAll(days: string[]): void {
+export function setLate(charId: string, days: string[]): void {
+  const char = findChar(charId)
+  if (!char || !days.length) return
+  const late = { ...(char.late ?? {}) }
+  const away = { ...(char.away ?? {}) }
+  for (const d of days) {
+    late[d] = true
+    delete away[d]
+  }
+  commitChar(charId, { ...char, late, away })
+}
+
+/** Снимает отметки об опоздании с выбранных дней. */
+export function clearLate(charId: string, days: string[]): void {
+  const char = findChar(charId)
+  if (!char || !days.length) return
+  const late = { ...(char.late ?? {}) }
+  for (const d of days) delete late[d]
+  const next: Char = { ...char }
+  if (Object.keys(late).length) next.late = late
+  else delete next.late
+  commitChar(charId, next)
+}
+
+/**
+ * Снимает отметки отсутствия и опоздания со всех на выбранных днях.
+ *
+ * Отдельное действие от clearAway/clearLate: снять своё легко, а разобрать
+ * диапазон на праздник, где отметились четверо, приходилось вручную по
+ * каждому. Пустой список дней означает, что снимать нечего, и база не
+ * трогается.
+ */
+export function clearMarksAll(days: string[]): void {
   if (!days.length) return
   const убрать = new Set(days)
   let затронуто = 0
   const chars = db.chars.map((c) => {
-    const away = Object.fromEntries(Object.entries(c.away ?? {}).filter(([d]) => !убрать.has(d)))
-    if (Object.keys(away).length === Object.keys(c.away ?? {}).length) return c
+    const былоAway = c.away ?? {}
+    const былоLate = c.late ?? {}
+    const away = Object.fromEntries(Object.entries(былоAway).filter(([d]) => !убрать.has(d)))
+    const late = Object.fromEntries(Object.entries(былоLate).filter(([d]) => !убрать.has(d)))
+    if (
+      Object.keys(away).length === Object.keys(былоAway).length &&
+      Object.keys(late).length === Object.keys(былоLate).length
+    ) {
+      return c
+    }
     затронуто++
-    return { ...c, away }
+    const next: Char = { ...c, away }
+    if (Object.keys(late).length) next.late = late
+    else delete next.late
+    return next
   })
   if (!затронуто) return
   commit({ ...db, chars })

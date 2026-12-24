@@ -1816,6 +1816,17 @@ main {
   );
 }
 
+.btn.late {
+  border-color: color-mix(in srgb, var(--warn) 42%, var(--line));
+  color: var(--warn-text);
+}
+
+.btn.late:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--warn) 68%, var(--line));
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+
 .btn.danger {
   border-color: var(--err-line);
   color: var(--err-text);
@@ -2298,6 +2309,7 @@ main {
 .cal-top {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
@@ -2329,6 +2341,34 @@ main {
   gap: 3px;
   min-width: 0;
   margin-left: auto;
+}
+
+/*
+ * Свои отметки — «Не приду» и «Опоздаю» — отдельной строкой под номером:
+ * две подписи не помещаются в одну строку с числом и днём недели, а в
+ * месячной клетке на узком телефоне тем более. В крупной клетке кнопки
+ * делят строку поровну, в месячной остаются круглыми значками справа.
+ */
+.cal-own {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cal-big .cal-own {
+  gap: 4px;
+  margin-top: 1px;
+}
+
+.cal-big .cal-own .cal-away-toggle,
+.cal-big .cal-own .cal-late-toggle {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-right: 4px;
+  padding-left: 4px;
 }
 
 .cal-num {
@@ -7941,17 +7981,19 @@ a.mx-link:hover {
 }
 
 /*
- * Отметка своего отсутствия в клетке дня.
+ * Отметки своего отсутствия и опоздания в клетке дня.
  *
- * Живёт только у токена персонажа и стоит в шапке, на месте прежней плашки
- * «сегодня». Высота тела и число событий на неё больше не влияют, поэтому
- * кнопка не уезжает под прайм. Ширина закреплена: «Не приду» и «Приду»
- * занимают одно место и не дёргают шапку при переключении.
+ * Живут только у токена персонажа и стоят в шапке. Высота тела и число
+ * событий на них больше не влияют, поэтому кнопки не уезжают под прайм.
+ * Ширина закреплена: «Не приду»/«Приду» и «Опоздаю»/«Вовремя» занимают
+ * одно место и не дёргают шапку при переключении.
  *
- * Красный — тот же, что у строки отсутствующих: пока человек не отметился,
- * кнопка предупреждает. После отметки она зеленеет и предлагает вернуться.
+ * Красный — тот же, что у строки отсутствующих, янтарный — у опоздавших:
+ * пока человек не отметился, кнопка предупреждает. После отметки она
+ * зеленеет и предлагает вернуться.
  */
-.cal-away-toggle {
+.cal-away-toggle,
+.cal-late-toggle {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -7974,38 +8016,55 @@ a.mx-link:hover {
   transition: color 0.12s, border-color 0.12s, background 0.12s;
 }
 
+.cal-late-toggle {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  color: var(--warn-text);
+}
+
 .cal-away-toggle:hover {
   border-color: color-mix(in srgb, var(--err-text) 70%, transparent);
   background: color-mix(in srgb, var(--err-text) 14%, transparent);
   color: var(--err-text);
 }
 
-.cal-away-toggle:focus-visible {
+.cal-late-toggle:hover {
+  border-color: color-mix(in srgb, var(--warn) 78%, transparent);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn-text);
+}
+
+.cal-away-toggle:focus-visible,
+.cal-late-toggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-.cal-away-toggle-icon {
+.cal-away-toggle-icon,
+.cal-late-toggle-icon {
   display: inline-flex;
   flex: none;
   opacity: 0.85;
 }
 
 /* Отмечен: кнопка предлагает вернуться, поэтому и цвет спокойный зелёный. */
-.cal-away-toggle.on {
+.cal-away-toggle.on,
+.cal-late-toggle.on {
   border-color: color-mix(in srgb, var(--ok) 42%, transparent);
   background: color-mix(in srgb, var(--ok) 9%, transparent);
   color: var(--ok);
 }
 
-/* Наведение на «Приду» подсвечивает кнопку так же, как на «Не приду». */
-.cal-away-toggle.on:hover {
+/* Наведение на «Приду»/«Вовремя» подсвечивает кнопку так же, как обычную. */
+.cal-away-toggle.on:hover,
+.cal-late-toggle.on:hover {
   border-color: color-mix(in srgb, var(--ok) 70%, transparent);
   background: color-mix(in srgb, var(--ok) 16%, transparent);
   color: var(--ok);
 }
 
-.cal-away-toggle.on .cal-away-toggle-icon {
+.cal-away-toggle.on .cal-away-toggle-icon,
+.cal-late-toggle.on .cal-late-toggle-icon {
   opacity: 1;
 }
 
@@ -8014,7 +8073,8 @@ a.mx-link:hover {
  * Она стоит в той же шапке, что и у крупных карточек, поэтому не наезжает
  * на точки событий и не требует отдельного места в теле клетки.
  */
-.cal-away-toggle.month {
+.cal-away-toggle.month,
+.cal-late-toggle.month {
   width: 18px;
   height: 18px;
   min-width: 18px;
@@ -8030,27 +8090,36 @@ a.mx-link:hover {
   background: color-mix(in srgb, var(--err-text) 16%, transparent);
 }
 
-.cal-away-toggle.month.on:hover {
+.cal-late-toggle.month:hover {
+  border-color: color-mix(in srgb, var(--warn) 82%, transparent);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.cal-away-toggle.month.on:hover,
+.cal-late-toggle.month.on:hover {
   border-color: color-mix(in srgb, var(--ok) 68%, transparent);
   background: color-mix(in srgb, var(--ok) 16%, transparent);
 }
 
-.cal-away-toggle.month .cal-away-toggle-text {
+.cal-away-toggle.month .cal-away-toggle-text,
+.cal-late-toggle.month .cal-late-toggle-text {
   display: none;
 }
 
-.cal-big .cal-away {
+.cal-big .cal-away,
+.cal-big .cal-late {
   gap: 3px;
   font-size: 9px;
 }
 
 /*
- * Подпись «Отсутствуют» — тем же стилем, что «придут из» у явки: обычный
- * регистр, спокойный цвет и тот же размер. Раньше это была красная
- * капитель, и она читалась как отдельная тревожная строка, а не как
+ * Подписи «Отсутствуют» и «Опоздают» — тем же стилем, что «придут из» у
+ * явки: обычный регистр, спокойный цвет и тот же размер. Раньше это была
+ * красная капитель, и она читалась как отдельная тревожная строка, а не как
  * пояснение к счётчику.
  */
-.cal-big .cal-away-head {
+.cal-big .cal-away-head,
+.cal-big .cal-late-head {
   color: var(--muted);
   font-size: 10px;
   font-weight: 400;
@@ -8058,16 +8127,19 @@ a.mx-link:hover {
   text-transform: none;
 }
 
-.cal-big .cal-away-flow {
+.cal-big .cal-away-flow,
+.cal-big .cal-late-flow {
   gap: 3px 4px;
 }
 
-.cal-big .cal-away-badge {
+.cal-big .cal-away-badge,
+.cal-big .cal-late-badge {
   padding: 2px 5px;
   font-size: 9px;
 }
 
-.cal-big .cal-away-more {
+.cal-big .cal-away-more,
+.cal-big .cal-late-more {
   padding: 2px 5px;
   font-size: 9px;
 }
@@ -8713,6 +8785,11 @@ a.mx-link:hover {
   white-space: nowrap;
 }
 
+.sum-chip.late {
+  border-color: color-mix(in srgb, var(--warn) 42%, var(--line));
+  background: color-mix(in srgb, var(--warn) 8%, var(--bg-2));
+}
+
 /* Полоса явки: доля состава, который придёт. */
 .sum-bar,
 .checklist-bar {
@@ -8755,6 +8832,10 @@ a.mx-link:hover {
   border-color: color-mix(in srgb, var(--ok) 24%, var(--line));
 }
 
+.sum-block-warn {
+  border-color: color-mix(in srgb, var(--warn) 32%, var(--line));
+}
+
 .sum-title {
   display: flex;
   align-items: center;
@@ -8782,6 +8863,10 @@ a.mx-link:hover {
   background: var(--ok);
 }
 
+.sum-block-warn .sum-title::before {
+  background: var(--warn);
+}
+
 .sum-count {
   min-width: 20px;
   margin-left: auto;
@@ -8806,6 +8891,11 @@ a.mx-link:hover {
   color: var(--ok);
 }
 
+.sum-block-warn .sum-count {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  color: var(--warn-text);
+}
+
 .sum-list {
   list-style: none;
   margin: 0;
@@ -8828,6 +8918,10 @@ a.mx-link:hover {
 
 .sum-block-bad .sum-who > span:first-child {
   color: var(--err-text);
+}
+
+.sum-block-warn .sum-who > span:first-child {
+  color: var(--warn-text);
 }
 
 /* Ник и подпись под ним одной группой: без группы «профессия · уровень»
@@ -9217,6 +9311,134 @@ a.mx-link:hover {
   color: var(--err-text);
 }
 
+.cal-away-tip.late li {
+  color: var(--warn-text);
+}
+
+/*
+ * Опоздавшие в клетке дня — те же поток и замер, что и у отсутствующих, но
+ * янтарные и с бейджем «~N». Опоздавшие считаются пришедшими, поэтому их
+ * строка стоит рядом с отсутствующими, а не вместо явки.
+ */
+.cal-late {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  margin-top: auto;
+  overflow: hidden;
+  color: var(--warn-text);
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.cal-away + .cal-late,
+.cal-foot .cal-late {
+  margin-top: 0;
+}
+
+.cal-late-head {
+  color: var(--warn-text);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cal-late-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: baseline;
+  gap: 2px 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.cal-late-flow.one,
+.cal-late-flow.cut {
+  flex-wrap: nowrap;
+}
+
+.cal-late-badge {
+  flex: none;
+  align-self: center;
+  padding: 1px 4px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+
+.cal-late-name {
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-late-name::after {
+  content: ',';
+  color: var(--warn-text);
+  opacity: 0.7;
+}
+
+.cal-late-flow > .cal-late-name:last-child::after {
+  content: none;
+}
+
+.cal-late-name.cut {
+  flex: 1 1 auto;
+}
+
+.cal-late-more {
+  flex: none;
+  align-self: center;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn-text);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cal-late-flow.one .cal-late-more,
+.cal-late-flow.cut .cal-late-more {
+  margin-left: auto;
+}
+
+.cal-late-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cal-late-probe .cal-late-name {
+  flex: none;
+  max-width: none;
+  overflow: visible;
+}
+
 .cal-legend .off::before {
   background: repeating-linear-gradient(
     135deg,
@@ -9229,6 +9451,11 @@ a.mx-link:hover {
 .cal-legend .away::before {
   background: var(--err-line);
   border-color: var(--err-line);
+}
+
+.cal-legend .late::before {
+  background: var(--warn);
+  border-color: var(--warn);
 }
 
 
@@ -9989,6 +10216,12 @@ a.mx-link:hover {
 
 .dash-free-names {
   color: var(--muted);
+}
+
+.dash-free.late,
+.dash-free.late b,
+.dash-free.late .dash-free-names {
+  color: var(--warn-text);
 }
 
 /*
@@ -13632,6 +13865,30 @@ a.mx-link:hover {
       opacity: 1;
       transform: none;
     }
+  }
+}
+
+/*
+ * В крупной клетке с своими кнопками на широком экране высота ограничена
+ * сеткой (минимум 260 px). Своя строка кнопок отнимает у тела карточки
+ * около двадцати пикселей, поэтому шапка и списки в таких клетках чуть
+ * плотнее: имена в одну строку, бейджи компактнее, зазоры меньше. Иначе
+ * нижняя строка явки упиралась бы в план вечера.
+ */
+@media (min-width: 761px) {
+  .cal-big .has-own .cal-top {
+    row-gap: 1px;
+    padding: 4px 7px 5px;
+  }
+
+  .cal-big .has-own .cal-foot {
+    gap: 2px;
+  }
+
+  .cal-big .has-own .cal-away-badge,
+  .cal-big .has-own .cal-late-badge {
+    padding: 1px 4px;
+    font-size: 8.5px;
   }
 }
 

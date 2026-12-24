@@ -70,6 +70,9 @@ export function Ритм({
     const окно = db.schedule.prime[key]
     const естьПрайм = Boolean(окно) && !выходной
     const ушли = естьПрайм ? основные.filter((c) => c.away?.[key]) : []
+    const опоздали = естьПрайм
+      ? основные.filter((c) => !c.away?.[key] && c.late?.[key])
+      : []
     const пришло = всего - ушли.length
     let класс = 'dash-cal-cell'
     if (!вПериоде(key)) класс += ' out'
@@ -89,7 +92,7 @@ export function Ритм({
       : выходной
         ? `${formatDay(key, true)} · выходной пати`
         : естьПрайм
-          ? `${formatDay(key, true)} · ${пришло} из ${всего}${ушли.length ? ` · нет: ${ушли.map((c) => c.name || 'Без имени').join(', ')}` : ' · все были'}`
+          ? `${formatDay(key, true)} · ${пришло} из ${всего}${ушли.length ? ` · нет: ${ушли.map((c) => c.name || 'Без имени').join(', ')}` : ' · все были'}${опоздали.length ? ` · опоздают: ${опоздали.map((c) => c.name || 'Без имени').join(', ')}` : ''}`
           : `${formatDay(key, true)} · прайм не назначен`
     return { key, класс, подсказка, выходной, естьПрайм, пришло, ушли }
   }
