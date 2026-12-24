@@ -3,15 +3,7 @@
   "name": "DARAMs",
   "createdAt": "2026-12-04T07:53:18.250Z",
   "masterHash": "2bab989fd06aff9944f24ec836617263e3dfa96cb28613165cde5b9164d64d2a",
-  "tokens": [
-    {
-      "id": "n8vcwyzac6",
-      "hash": "c112b2779d21685e51b8af3ec4fd3a583a736763e3d12e94ebac4d2834ecc443",
-      "charId": "cmy0cma8t3relac",
-      "charName": "MGR",
-      "createdAt": "2026-12-23T16:36:06.459Z"
-    }
-  ],
+  "tokens": [],
   "db": {
     "version": 16,
     "updatedAt": "2026-12-24T05:43:54.796Z",
