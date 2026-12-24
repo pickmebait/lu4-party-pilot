@@ -27,10 +27,13 @@ import {
 import {
   ROW_COLORS,
   SPOT_DEFAULT_HORIZON_H,
+  SPOT_DEFAULT_WINDOW_SEC,
   SPOT_GROUP_MAX,
   SPOT_HORIZON_MAX_H,
   SPOT_HORIZON_MIN_H,
+  SPOT_OVERHIT_MAX,
   SPOT_REV_MODES,
+  SPOT_WINDOWS,
   defaultSpotState,
   demoRowsForZone,
   fmtMath,
@@ -40,6 +43,7 @@ import {
   searchZoneMonsters,
   simulateSpot,
   spotGroupBonus,
+  spotOverhitMult,
   spotRevPerEff,
   spotTimeline,
   spotXpMult,
@@ -59,6 +63,8 @@ interface SpotCalcProps {
   playerLvl: number
   defaultLevel: number
   onPlayerLvl: (level: number) => void
+  windowSec: number
+  onWindowSec: (sec: number) => void
 }
 
 interface NumFieldProps {
@@ -123,13 +129,6 @@ function NumField({
 }
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v))
-
-const WINDOWS: { sec: number; label: string; tickN: number }[] = [
-  { sec: 300, label: '5 мин', tickN: 5 },
-  { sec: 600, label: '10 мин', tickN: 5 },
-  { sec: 1200, label: '20 мин', tickN: 4 },
-]
-const DEFAULT_WINDOW_SEC = 300
 
 function windowWord(sec: number): string {
   const mins = Math.round(sec / 60)
@@ -205,8 +204,9 @@ export function SpotCalc({
   playerLvl,
   defaultLevel,
   onPlayerLvl,
+  windowSec,
+  onWindowSec,
 }: SpotCalcProps) {
-  const [windowSec, setWindowSec] = useState(DEFAULT_WINDOW_SEC)
   const [trayOpen, setTrayOpen] = useState(false)
   const [trayQuery, setTrayQuery] = useState('')
   const trayInputRef = useRef<HTMLInputElement>(null)
@@ -229,7 +229,9 @@ export function SpotCalc({
       : 'both'
   const group = clamp(Math.round(Number(state.group) || 1), 1, SPOT_GROUP_MAX)
   const premium = Boolean(state.premium)
-  const xpMult = spotXpMult(group, premium)
+  const overhitPct = clamp(Math.round(Number(state.overhitPct) || 0), 0, SPOT_OVERHIT_MAX)
+  const overhitMult = spotOverhitMult(overhitPct)
+  const groupXpMult = spotXpMult(group, premium)
   const groupBonus = spotGroupBonus(group)
   const revLabel = SPOT_REV_MODES.find((m) => m.key === revMode)?.label ?? 'Дроп + спойл'
   const zone = useMemo(() => spotZoneInfo(model, state.zoneId), [model, state.zoneId])
@@ -239,12 +241,16 @@ export function SpotCalc({
         revMode,
         group,
         premium,
+        overhitPct,
       }),
-    [model, state.rows, playerLvl, horizonSec, revMode, group, premium],
+    [model, state.rows, playerLvl, horizonSec, revMode, group, premium, overhitPct],
   )
+  const windowSecCurrent = SPOT_WINDOWS.some((w) => w.sec === windowSec)
+    ? windowSec
+    : SPOT_DEFAULT_WINDOW_SEC
   const timeline = useMemo(
-    () => spotTimeline(model, state.rows, Math.min(windowSec, horizonSec)),
-    [model, state.rows, windowSec, horizonSec],
+    () => spotTimeline(model, state.rows, Math.min(windowSecCurrent, horizonSec)),
+    [model, state.rows, windowSecCurrent, horizonSec],
   )
   const trayList = useMemo(
     () => searchZoneMonsters(model, state.zoneId, trayQuery),
@@ -275,6 +281,12 @@ export function SpotCalc({
 
   function setPremium(value: boolean) {
     setState((prev) => (prev.premium === value ? prev : { ...prev, premium: value }))
+  }
+
+  function setOverhit(value: number) {
+    const next = clamp(Math.round(Number(value) || 0), 0, SPOT_OVERHIT_MAX)
+    if (!Number.isFinite(next)) return
+    setState((prev) => (prev.overhitPct === next ? prev : { ...prev, overhitPct: next }))
   }
 
   function patchRow(index: number, make: (row: SpotRow) => SpotRow) {
@@ -352,14 +364,13 @@ export function SpotCalc({
   function handleReset() {
     setState(defaultSpotState(model, defaultLevel))
     onPlayerLvl(defaultLevel)
-    setWindowSec(DEFAULT_WINDOW_SEC)
+    onWindowSec(SPOT_DEFAULT_WINDOW_SEC)
     setTrayOpen(false)
     setTrayQuery('')
   }
 
   /* --------------------------------------------------------------- монитор */
 
-  const windowSecCurrent = windowSec
   const tl = timeline
   const waitSec = tl.events
     .filter((e) => e.type === 'wait')
@@ -399,7 +410,7 @@ export function SpotCalc({
     timelineSegs.length = 0
   }
 
-  const tickN = WINDOWS.find((w) => w.sec === windowSecCurrent)?.tickN ?? 4
+  const tickN = SPOT_WINDOWS.find((w) => w.sec === windowSecCurrent)?.tickN ?? 4
   const ticks = Array.from({ length: tickN + 1 }, (_, i) => (
     <span key={i}>{fmtTick((windowSecCurrent * i) / tickN, windowSecCurrent)}</span>
   ))
@@ -417,6 +428,10 @@ export function SpotCalc({
     group === 1
       ? `Соло: 100% опыта${premium ? ' · премиум ×1,5' : ''}`
       : `Группа ${group}: бонус ${Math.round(groupBonus * 100)}% делится на ${group} участников — каждому ${fmtMath((groupBonus / group) * 100, 1)}%${premium ? ' · премиум ×1,5' : ''}`
+  const overhitTitle =
+    overhitPct > 0
+      ? `Оверхит ${overhitPct}% мобов: +25% опыта за каждого, множитель опыта ×${fmtMath(overhitMult, 3)}`
+      : 'Оверхит выключен: 0% мобов. Укажите долю мобов, убиваемых оверхитом (+25% опыта за каждого)'
 
   return (
     <div className="sc-wrap">
@@ -501,7 +516,7 @@ export function SpotCalc({
                   className="sc-mod-val"
                   title={xpMultTitle}
                 >
-                  ×{fmtMath(xpMult, 2)} XP
+                  ×{fmtMath(groupXpMult, 2)} XP
                 </output>
               </span>
               <select
@@ -537,6 +552,53 @@ export function SpotCalc({
                 <span>{premium ? 'включён' : 'выключен'}</span>
                 <b>×1,5</b>
               </button>
+            </div>
+
+            <div className="sc-param sc-param-overhit">
+              <span className="sc-cap sc-param-cap" title={overhitTitle}>
+                <span>Оверхит</span>
+                <output
+                  htmlFor="sc-overhit"
+                  data-out="overhit-mult"
+                  id="sc-overhit-mult"
+                  className="sc-mod-val"
+                  title={overhitTitle}
+                >
+                  ×{fmtMath(overhitMult, 3)} XP
+                </output>
+              </span>
+              <div className="sc-slider sc-overhit">
+                <input
+                  id="sc-overhit"
+                  type="range"
+                  className="range"
+                  min={0}
+                  max={SPOT_OVERHIT_MAX}
+                  step={1}
+                  value={overhitPct}
+                  style={
+                    {
+                      '--pct': `${pctFor(overhitPct, 0, SPOT_OVERHIT_MAX).toFixed(1)}%`,
+                    } as CSSProperties
+                  }
+                  aria-label="Оверхит: доля оверхиченных мобов, процентов"
+                  aria-valuetext={`${overhitPct}% мобов`}
+                  title={overhitTitle}
+                  onChange={(e) => setOverhit(Number(e.target.value))}
+                />
+                <label className="sc-num sc-overhit-num" title={overhitTitle}>
+                  <NumField
+                    field="overhit"
+                    value={overhitPct}
+                    min={0}
+                    max={SPOT_OVERHIT_MAX}
+                    parseMode="int"
+                    onCommit={setOverhit}
+                    ariaLabel="Оверхит: доля оверхиченных мобов, процентов"
+                  />
+                  <span>%</span>
+                </label>
+              </div>
             </div>
 
             <div className="sc-param sc-param-rev">
@@ -614,11 +676,14 @@ export function SpotCalc({
               <p className="sc-mon-kicker">
                 {verdict.label}: игрок в бою <b>{fmtMath(sim.busyPct, 1)}%</b> времени, ждёт респаун{' '}
                 <b>{fmtMath(sim.waitPct, 1)}%</b>. Лента ниже показывает первые{' '}
-                {windowWord(windowSec)} этого цикла.
+                {windowWord(windowSecCurrent)} этого цикла.
               </p>
             </div>
             <div className="sc-readouts">
-              <div className="sc-ro xp" title={`${fmt(xpPerHour)} XP в час`}>
+              <div
+                className="sc-ro xp"
+                title={`${fmt(xpPerHour)} XP в час${overhitPct > 0 ? ` · оверхит ${overhitPct}% (×${fmtMath(overhitMult, 3)})` : ''}`}
+              >
                 <div className="sc-ro-cap">
                   <span className="sc-xp-badge">XP</span> опыт в час
                 </div>
@@ -660,18 +725,18 @@ export function SpotCalc({
               <div className="sc-time-title">
                 <span className="eyebrow">Лента времени</span>
                 <span className="sc-time-sub">
-                  окно {windowWord(windowSec)} после старта · все точки готовы · цвет = канал
+                  окно {windowWord(windowSecCurrent)} после старта · все точки готовы · цвет = канал
                 </span>
               </div>
               <div className="sc-windows" role="group" aria-label="Длительность окна ленты">
-                {WINDOWS.map((w) => (
+                {SPOT_WINDOWS.map((w) => (
                   <button
                     key={w.sec}
                     type="button"
                     data-window={w.sec}
-                    className={w.sec === windowSec ? 'on' : undefined}
-                    aria-pressed={w.sec === windowSec}
-                    onClick={() => setWindowSec(w.sec)}
+                    className={w.sec === windowSecCurrent ? 'on' : undefined}
+                    aria-pressed={w.sec === windowSecCurrent}
+                    onClick={() => onWindowSec(w.sec)}
                   >
                     {w.label}
                   </button>
@@ -707,7 +772,8 @@ export function SpotCalc({
               </span>
               <span className="sc-tl-sum">
                 за окно: <b>{timelineKills}</b> {plural(timelineKills, 'убийство', 'убийства', 'убийств')} ·
-                простой <b>{fmtMath(waitSec, 1)} с</b>
+                простой <b>{fmtMath(waitSec, 1)} с</b> · оверхит <b>{overhitPct}%</b> (×
+                {fmtMath(overhitMult, 3)})
               </span>
             </div>
           </div>
@@ -830,7 +896,7 @@ export function SpotCalc({
                 const respMax = rangeMaxFor(row, 'resp')
                 const killMax = rangeMaxFor(row, 'kill')
                 const est = m.respSec == null && row.est
-                const xpKill = res?.xpPerKill ?? eff.xp * xpMult
+                const xpKill = res?.xpPerKill ?? eff.xp * groupXpMult * overhitMult
                 const revKill = res?.revPerKill ?? spotRevPerEff(eff, revMode)
                 const respTitle = est
                   ? 'Респаун не указан в данных — используется оценка 30 с. Измените значение вручную.'
@@ -1173,6 +1239,9 @@ export function SpotCalc({
             <div className="sc-diag-foot">
               <span>
                 горизонт <b>{horizonH} ч</b>
+              </span>
+              <span title="Оверхит: доля мобов с +25% опыта; средний множитель опыта 1 + 0,25 × доля">
+                оверхит <b>{overhitPct}%</b> → ×{fmtMath(overhitMult, 3)} XP
               </span>
               <span>
                 цены рынка <b>{priceDate}</b>

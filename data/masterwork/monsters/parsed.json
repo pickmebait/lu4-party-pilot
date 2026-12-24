@@ -13132,7 +13132,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 30 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 210,
       "varianceSeconds": 20
     },
     "skills": [
@@ -13610,7 +13610,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 30 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 210,
       "varianceSeconds": 20
     },
     "skills": [
@@ -14120,7 +14120,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 30 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 210,
       "varianceSeconds": 20
     },
     "skills": [
@@ -14677,7 +14677,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 30 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 210,
       "varianceSeconds": 20
     },
     "skills": [
@@ -15298,7 +15298,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 30 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 210,
       "varianceSeconds": 20
     },
     "skills": [
@@ -19853,7 +19853,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -20690,7 +20690,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -21467,7 +21467,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -22311,7 +22311,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -23157,7 +23157,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -23973,7 +23973,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -24782,7 +24782,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -25633,7 +25633,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -26477,7 +26477,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -27356,7 +27356,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -28244,7 +28244,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -29146,7 +29146,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 5 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 5
     },
     "skills": [
@@ -30097,7 +30097,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 20 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 200,
       "varianceSeconds": 20
     },
     "skills": [
@@ -30665,7 +30665,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 20 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 200,
       "varianceSeconds": 20
     },
     "skills": [
@@ -31385,7 +31385,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 20 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 200,
       "varianceSeconds": 20
     },
     "skills": [
@@ -31992,7 +31992,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 20 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 200,
       "varianceSeconds": 20
     },
     "skills": [
@@ -32603,7 +32603,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 20 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 200,
       "varianceSeconds": 20
     },
     "skills": [
@@ -33187,7 +33187,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 20 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 200,
       "varianceSeconds": 20
     },
     "skills": [
@@ -40343,7 +40343,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 5 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 185,
       "varianceSeconds": 20
     },
     "skills": [
@@ -40966,7 +40966,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 13 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 193,
       "varianceSeconds": 20
     },
     "skills": [
@@ -41458,7 +41458,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -42972,7 +42972,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -44174,7 +44174,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 43 секунды ± 20 секунд",
-      "seconds": 180,
+      "seconds": 223,
       "varianceSeconds": 20
     },
     "skills": [
@@ -44721,7 +44721,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 25 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 205,
       "varianceSeconds": 20
     },
     "skills": [
@@ -45417,7 +45417,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 30 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 210,
       "varianceSeconds": 20
     },
     "skills": [
@@ -46084,7 +46084,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 32 секунды ± 20 секунд",
-      "seconds": 180,
+      "seconds": 212,
       "varianceSeconds": 20
     },
     "skills": [
@@ -46721,7 +46721,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 30 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 210,
       "varianceSeconds": 20
     },
     "skills": [
@@ -47370,7 +47370,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 35 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 215,
       "varianceSeconds": 20
     },
     "skills": [
@@ -48045,7 +48045,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 37 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 217,
       "varianceSeconds": 20
     },
     "skills": [
@@ -48739,7 +48739,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 37 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 217,
       "varianceSeconds": 20
     },
     "skills": [
@@ -49481,7 +49481,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -55517,7 +55517,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 25
     },
     "skills": [
@@ -56399,7 +56399,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 25
     },
     "skills": [
@@ -57248,7 +57248,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 25
     },
     "skills": [
@@ -58160,7 +58160,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 25
     },
     "skills": [
@@ -58978,7 +58978,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 25
     },
     "skills": [
@@ -59850,7 +59850,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 37 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 217,
       "varianceSeconds": 20
     },
     "skills": [
@@ -60445,7 +60445,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 25
     },
     "skills": [
@@ -70450,7 +70450,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -71105,7 +71105,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -71694,7 +71694,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -72281,7 +72281,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -72863,7 +72863,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -81255,7 +81255,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -82607,7 +82607,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -84012,7 +84012,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -85234,7 +85234,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -86568,7 +86568,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 30 секунд",
-      "seconds": 120,
+      "seconds": 150,
       "varianceSeconds": null
     },
     "skills": [
@@ -87594,7 +87594,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 час, 50 минут ± 10 минут",
-      "seconds": 3600,
+      "seconds": 6600,
       "varianceSeconds": 600
     },
     "skills": [
@@ -88276,7 +88276,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 час, 50 минут ± 10 минут",
-      "seconds": 3600,
+      "seconds": 6600,
       "varianceSeconds": 600
     },
     "skills": [
@@ -88887,7 +88887,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 час, 50 минут ± 10 минут",
-      "seconds": 3600,
+      "seconds": 6600,
       "varianceSeconds": 600
     },
     "skills": [
@@ -89569,7 +89569,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 час, 50 минут ± 10 минут",
-      "seconds": 3600,
+      "seconds": 6600,
       "varianceSeconds": 600
     },
     "skills": [
@@ -90220,7 +90220,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 час, 50 минут ± 10 минут",
-      "seconds": 3600,
+      "seconds": 6600,
       "varianceSeconds": 600
     },
     "skills": [
@@ -90912,7 +90912,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 40 секунд ± 10 секунд",
-      "seconds": 180,
+      "seconds": 220,
       "varianceSeconds": 10
     },
     "skills": [
@@ -91497,7 +91497,7 @@
     "respawn": {
       "type": "interval",
       "text": "5 минут, 50 секунд ± 50 секунд",
-      "seconds": 300,
+      "seconds": 350,
       "varianceSeconds": 50
     },
     "skills": [
@@ -92667,8 +92667,8 @@
     "respawn": {
       "type": "interval",
       "text": "16 минут, 40 секунд ± 1 минута, 40 секунд",
-      "seconds": 960,
-      "varianceSeconds": 60
+      "seconds": 1000,
+      "varianceSeconds": 100
     },
     "skills": [
       {
@@ -95384,7 +95384,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 час, 35 минут",
-      "seconds": 3600,
+      "seconds": 5700,
       "varianceSeconds": null
     },
     "skills": [
@@ -152912,7 +152912,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 15 секунд",
-      "seconds": 60,
+      "seconds": 75,
       "varianceSeconds": null
     },
     "skills": [
@@ -154999,7 +154999,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 25 секунд",
-      "seconds": 60,
+      "seconds": 85,
       "varianceSeconds": null
     },
     "skills": [
@@ -157046,7 +157046,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -177452,7 +177452,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": 5
     },
     "skills": [
@@ -178536,7 +178536,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": 5
     },
     "skills": [
@@ -180055,7 +180055,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": 5
     },
     "skills": [
@@ -190499,7 +190499,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -191179,7 +191179,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 15 секунд",
-      "seconds": 60,
+      "seconds": 75,
       "varianceSeconds": null
     },
     "skills": [
@@ -191898,7 +191898,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 25 секунд",
-      "seconds": 60,
+      "seconds": 85,
       "varianceSeconds": null
     },
     "skills": [
@@ -192486,7 +192486,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -193187,7 +193187,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 15 секунд",
-      "seconds": 60,
+      "seconds": 75,
       "varianceSeconds": null
     },
     "skills": [
@@ -193744,7 +193744,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 30 секунд",
-      "seconds": 60,
+      "seconds": 90,
       "varianceSeconds": null
     },
     "skills": [
@@ -194461,7 +194461,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -310743,7 +310743,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": 5
     },
     "skills": [
@@ -311382,7 +311382,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": 5
     },
     "skills": [
@@ -311949,7 +311949,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": 5
     },
     "skills": [
@@ -323657,7 +323657,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 15 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 15
     },
     "skills": [
@@ -324259,7 +324259,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 15 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 15
     },
     "skills": [
@@ -324978,7 +324978,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 8 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 188,
       "varianceSeconds": 20
     },
     "skills": [
@@ -325524,7 +325524,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 7 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 187,
       "varianceSeconds": 20
     },
     "skills": [
@@ -326100,7 +326100,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 52 секунды ± 25 секунд",
-      "seconds": 180,
+      "seconds": 232,
       "varianceSeconds": 25
     },
     "skills": [
@@ -326722,7 +326722,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 53 секунды ± 20 секунд",
-      "seconds": 180,
+      "seconds": 233,
       "varianceSeconds": 20
     },
     "skills": [
@@ -327266,7 +327266,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 20
     },
     "skills": [
@@ -327790,7 +327790,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 37 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 217,
       "varianceSeconds": 25
     },
     "skills": [
@@ -328353,7 +328353,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 7 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 187,
       "varianceSeconds": 20
     },
     "skills": [
@@ -328969,7 +328969,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 27 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 207,
       "varianceSeconds": 20
     },
     "skills": [
@@ -339003,7 +339003,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -341569,7 +341569,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": 5
     },
     "skills": [
@@ -342240,7 +342240,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": 5
     },
     "skills": [
@@ -342910,7 +342910,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": 5
     },
     "skills": [
@@ -343392,7 +343392,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": 5
     },
     "skills": [
@@ -357592,7 +357592,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд ± 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": 10
     },
     "skills": [
@@ -360755,7 +360755,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 30 секунд ± 10 секунд",
-      "seconds": 60,
+      "seconds": 90,
       "varianceSeconds": 10
     },
     "skills": [
@@ -362443,7 +362443,7 @@
     "respawn": {
       "type": "interval",
       "text": "4 минуты, 17 секунд ± 20 секунд",
-      "seconds": 240,
+      "seconds": 257,
       "varianceSeconds": 20
     },
     "skills": [
@@ -368754,7 +368754,7 @@
     "respawn": {
       "type": "interval",
       "text": "13 минут, 20 секунд ± 1 минута",
-      "seconds": 780,
+      "seconds": 800,
       "varianceSeconds": 60
     },
     "skills": [
@@ -382871,7 +382871,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 6 секунд",
-      "seconds": 60,
+      "seconds": 66,
       "varianceSeconds": null
     },
     "skills": [
@@ -385129,7 +385129,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -385651,7 +385651,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 15 секунд",
-      "seconds": 60,
+      "seconds": 75,
       "varianceSeconds": null
     },
     "skills": [
@@ -386119,7 +386119,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -386892,7 +386892,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 15 секунд",
-      "seconds": 60,
+      "seconds": 75,
       "varianceSeconds": null
     },
     "skills": [
@@ -390625,7 +390625,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 35 секунд ± 20 секунд",
-      "seconds": 120,
+      "seconds": 155,
       "varianceSeconds": 20
     },
     "skills": [
@@ -391215,7 +391215,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 35 секунд ± 20 секунд",
-      "seconds": 120,
+      "seconds": 155,
       "varianceSeconds": 20
     },
     "skills": [
@@ -391789,7 +391789,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 35 секунд ± 20 секунд",
-      "seconds": 120,
+      "seconds": 155,
       "varianceSeconds": 20
     },
     "skills": [
@@ -392459,7 +392459,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 5 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 185,
       "varianceSeconds": 20
     },
     "skills": [
@@ -392974,7 +392974,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 35 секунд ± 20 секунд",
-      "seconds": 120,
+      "seconds": 155,
       "varianceSeconds": 20
     },
     "skills": [
@@ -393613,7 +393613,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 35 секунд ± 20 секунд",
-      "seconds": 120,
+      "seconds": 155,
       "varianceSeconds": 20
     },
     "skills": [
@@ -394171,7 +394171,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 5 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 185,
       "varianceSeconds": 20
     },
     "skills": [
@@ -394766,7 +394766,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 25 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 205,
       "varianceSeconds": 20
     },
     "skills": [
@@ -395390,7 +395390,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 25 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 205,
       "varianceSeconds": 20
     },
     "skills": [
@@ -395966,7 +395966,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 13 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 193,
       "varianceSeconds": 20
     },
     "skills": [
@@ -396555,7 +396555,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 13 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 193,
       "varianceSeconds": 20
     },
     "skills": [
@@ -397173,7 +397173,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 25 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 205,
       "varianceSeconds": 20
     },
     "skills": [
@@ -397710,7 +397710,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 15 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 195,
       "varianceSeconds": 20
     },
     "skills": [
@@ -398304,7 +398304,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 55 секунд ± 20 секунд",
-      "seconds": 120,
+      "seconds": 175,
       "varianceSeconds": 20
     },
     "skills": [
@@ -398889,7 +398889,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 20
     },
     "skills": [
@@ -399348,7 +399348,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 20
     },
     "skills": [
@@ -399963,7 +399963,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 20
     },
     "skills": [
@@ -400517,7 +400517,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 20
     },
     "skills": [
@@ -401038,7 +401038,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 20
     },
     "skills": [
@@ -401626,7 +401626,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 35 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 215,
       "varianceSeconds": 20
     },
     "skills": [
@@ -402161,7 +402161,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 33 секунды ± 20 секунд",
-      "seconds": 180,
+      "seconds": 213,
       "varianceSeconds": 20
     },
     "skills": [
@@ -404629,7 +404629,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -405157,7 +405157,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -409861,7 +409861,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -410537,7 +410537,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 20 секунд",
-      "seconds": 60,
+      "seconds": 80,
       "varianceSeconds": null
     },
     "skills": [
@@ -412487,7 +412487,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 35 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 215,
       "varianceSeconds": 20
     },
     "skills": [
@@ -413038,7 +413038,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 45 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 225,
       "varianceSeconds": 20
     },
     "skills": [
@@ -420704,7 +420704,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -421336,7 +421336,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 5 секунд",
-      "seconds": 60,
+      "seconds": 65,
       "varianceSeconds": null
     },
     "skills": [
@@ -435653,7 +435653,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 30 секунд ± 10 секунд",
-      "seconds": 60,
+      "seconds": 90,
       "varianceSeconds": 10
     },
     "skills": [
@@ -438211,7 +438211,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -439596,7 +439596,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -440768,7 +440768,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -446976,7 +446976,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 30 секунд",
-      "seconds": 60,
+      "seconds": 90,
       "varianceSeconds": null
     },
     "skills": [
@@ -468668,7 +468668,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 26 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 206,
       "varianceSeconds": 20
     },
     "skills": [
@@ -469178,7 +469178,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 20
     },
     "skills": [
@@ -469728,7 +469728,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 48 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 228,
       "varianceSeconds": 20
     },
     "skills": [
@@ -470242,7 +470242,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 50 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 230,
       "varianceSeconds": 20
     },
     "skills": [
@@ -470764,7 +470764,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 35 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 215,
       "varianceSeconds": 20
     },
     "skills": [
@@ -471381,7 +471381,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 27 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 207,
       "varianceSeconds": 20
     },
     "skills": [
@@ -472077,7 +472077,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 37 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 217,
       "varianceSeconds": 20
     },
     "skills": [
@@ -472672,7 +472672,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 43 секунды ± 20 секунд",
-      "seconds": 180,
+      "seconds": 223,
       "varianceSeconds": 20
     },
     "skills": [
@@ -473242,7 +473242,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 25 секунд ± 20 секунд",
-      "seconds": 180,
+      "seconds": 205,
       "varianceSeconds": 20
     },
     "skills": [
@@ -476116,7 +476116,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -477369,7 +477369,7 @@
     "respawn": {
       "type": "interval",
       "text": "8 минут, 20 секунд ± 1 минута",
-      "seconds": 480,
+      "seconds": 500,
       "varianceSeconds": 60
     },
     "skills": [
@@ -478712,7 +478712,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 28 секунд ± 15 секунд",
-      "seconds": 180,
+      "seconds": 208,
       "varianceSeconds": 15
     },
     "skills": [
@@ -479436,7 +479436,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 37 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 217,
       "varianceSeconds": 25
     },
     "skills": [
@@ -479958,7 +479958,7 @@
     "respawn": {
       "type": "interval",
       "text": "3 минуты, 38 секунд ± 25 секунд",
-      "seconds": 180,
+      "seconds": 218,
       "varianceSeconds": 25
     },
     "skills": [
@@ -480499,7 +480499,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 27 секунд",
-      "seconds": 120,
+      "seconds": 147,
       "varianceSeconds": null
     },
     "skills": [
@@ -481149,7 +481149,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 28 секунд",
-      "seconds": 120,
+      "seconds": 148,
       "varianceSeconds": null
     },
     "skills": [
@@ -481742,7 +481742,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 28 секунд",
-      "seconds": 120,
+      "seconds": 148,
       "varianceSeconds": null
     },
     "skills": [
@@ -482342,7 +482342,7 @@
     "respawn": {
       "type": "interval",
       "text": "4 минуты, 17 секунд ± 20 секунд",
-      "seconds": 240,
+      "seconds": 257,
       "varianceSeconds": 20
     },
     "skills": [
@@ -514426,7 +514426,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -515101,7 +515101,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -515556,7 +515556,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -516074,7 +516074,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -516613,7 +516613,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -517194,7 +517194,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -517808,7 +517808,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -518497,7 +518497,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -519245,7 +519245,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": null
     },
     "skills": [
@@ -519898,7 +519898,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 20 секунд",
-      "seconds": 60,
+      "seconds": 80,
       "varianceSeconds": null
     },
     "skills": [
@@ -520429,7 +520429,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 20 секунд",
-      "seconds": 60,
+      "seconds": 80,
       "varianceSeconds": null
     },
     "skills": [
@@ -521002,7 +521002,7 @@
     "respawn": {
       "type": "interval",
       "text": "2 минуты, 5 секунд",
-      "seconds": 120,
+      "seconds": 125,
       "varianceSeconds": null
     },
     "skills": [
@@ -526330,7 +526330,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": 5
     },
     "skills": [
@@ -546942,7 +546942,7 @@
     "respawn": {
       "type": "interval",
       "text": "1 минута, 10 секунд ± 5 секунд",
-      "seconds": 60,
+      "seconds": 70,
       "varianceSeconds": 5
     },
     "skills": [

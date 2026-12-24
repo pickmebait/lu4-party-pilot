@@ -49,6 +49,56 @@ export function parsePercent(value) {
   return number === null ? null : Number(number.toFixed(4))
 }
 
+const RESPAWN_UNIT_TOKEN =
+  '(сек[а-яё]*\\.?|с\\.|мин[а-яё]*\\.?|час[а-яё]*|ч\\.|сут[а-яё]*|дн[а-яё]*|день)'
+
+function respawnUnitMultiplier(unit) {
+  const value = String(unit || '').toLowerCase()
+  if (/^сек/.test(value) || /^с\.?$/.test(value)) return { kind: 'sec', seconds: 1 }
+  if (/^мин/.test(value)) return { kind: 'min', seconds: 60 }
+  if (/^час/.test(value) || /^ч\.?$/.test(value)) return { kind: 'hour', seconds: 3600 }
+  if (/^сут/.test(value) || /^дн/.test(value) || /^день$/.test(value)) return { kind: 'day', seconds: 86400 }
+  return null
+}
+
+/**
+ * Сумма всех пар «число + единица» в куске текста: «1 час, 50 минут» = 6600 с.
+ * Если единицы нет («± 10»), берётся единица основной части.
+ */
+function parseRespawnSpan(span, fallbackUnit = null) {
+  const text = clean(span)
+  if (!text) return null
+  const token = new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*${RESPAWN_UNIT_TOKEN}`, 'gi')
+  let total = 0
+  let count = 0
+  let firstUnit = null
+  let lastUnit = null
+  let match
+  while ((match = token.exec(text))) {
+    const amount = Number(match[1].replace(',', '.'))
+    const unit = respawnUnitMultiplier(match[2])
+    if (!Number.isFinite(amount) || !unit) continue
+    total += amount * unit.seconds
+    if (!firstUnit) firstUnit = unit
+    lastUnit = unit
+    count += 1
+  }
+  if (!count && fallbackUnit) {
+    const bare = text.match(/(\d+(?:[.,]\d+)?)/)
+    if (bare) {
+      const amount = Number(bare[1].replace(',', '.'))
+      if (Number.isFinite(amount)) {
+        total = amount * fallbackUnit.seconds
+        firstUnit = fallbackUnit
+        lastUnit = fallbackUnit
+        count = 1
+      }
+    }
+  }
+  if (!count) return null
+  return { seconds: total, firstUnit, lastUnit, count }
+}
+
 export function parseRespawn(raw) {
   const text = clean(raw)
   if (!text) return { type: 'unknown', text: '', seconds: null, varianceSeconds: null }
@@ -56,39 +106,21 @@ export function parseRespawn(raw) {
   // так вики помечает призванных и квестовых NPC.
   if (/^нет$/i.test(text)) return { type: 'none', text, seconds: null, varianceSeconds: null }
   if (/фиксир/i.test(text)) return { type: 'fixed', text, seconds: null, varianceSeconds: null }
-  const unitPattern = 'секунд|сек|час|ч\\.|мин|дн|сут|с\\.'
-  const match = text.match(new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(${unitPattern})`, 'i'))
-  if (!match) return { type: 'unknown', text, seconds: null, varianceSeconds: null }
-  const amount = Number(match[1].replace(',', '.'))
-  const unit = match[2].toLowerCase()
-  const seconds = /сек|^с\./.test(unit)
-    ? amount
-    : /мин/.test(unit)
-      ? amount * 60
-      : /час|ч\./.test(unit)
-        ? amount * 3600
-        : amount * 86400
-  const varianceMatch = text.match(
-    new RegExp(`±\\s*(\\d+(?:[.,]\\d+)?)\\s*(${unitPattern})?`, 'i'),
-  )
-  let varianceSeconds = null
-  if (varianceMatch) {
-    const value = Number(varianceMatch[1].replace(',', '.'))
-    const varianceUnit = (varianceMatch[2] || unit).toLowerCase()
-    const multiplier = /сек|^с\./.test(varianceUnit)
-      ? 1
-      : /мин/.test(varianceUnit)
-        ? 60
-        : /час|ч\./.test(varianceUnit)
-          ? 3600
-          : 86400
-    varianceSeconds = value * multiplier
-  }
+  // Вики пишет составные интервалы: «1 минута, 15 секунд»,
+  // «16 минут, 40 секунд ± 1 минута, 40 секунд». Суммируем все пары,
+  // иначе из первой «1 минуты» получалось 60 с вместо 75.
+  const [basePart, ...varianceParts] = text.split('±')
+  const base = parseRespawnSpan(basePart)
+  if (!base) return { type: 'unknown', text, seconds: null, varianceSeconds: null }
+  const variancePart = varianceParts.join('±')
+  const variance = varianceParts.length
+    ? parseRespawnSpan(variancePart, base.lastUnit ?? base.firstUnit)
+    : null
   return {
     type: 'interval',
     text,
-    seconds: Math.round(seconds),
-    varianceSeconds: varianceSeconds === null ? null : Math.round(varianceSeconds),
+    seconds: Math.round(base.seconds),
+    varianceSeconds: variance ? Math.round(variance.seconds) : null,
   }
 }
 

@@ -72,6 +72,13 @@ export interface FarmMonster {
   sp: number
   hp: number
   mp: number
+  /** Боевые параметры монстра из справочника (для физ./маг. соответствия). */
+  pAtk: number
+  mAtk: number
+  pDef: number
+  mDef: number
+  accuracy: number
+  evasion: number
   resp: string
   respSec: number | null
   /** Ожидаемое количество Adena за убийство (Adena всегда по 1 адене). */
@@ -111,6 +118,14 @@ export interface FarmMonsterModel extends FarmMonster {
   lootN: number
   pricedN: number
   top: FarmTopItem[]
+  /** Сглаженная по соседним уровням средняя pDef — база для физ. коэффициента. */
+  pDefBase: number
+  /** Сглаженная по соседним уровням средняя mDef — база для маг. коэффициента. */
+  mDefBase: number
+  /** Коэффициент соответствия физ. урону: 1 — норма, <1 — сильная защита. */
+  physK: number
+  /** Коэффициент соответствия маг. урону: 1 — норма, <1 — сильная защита. */
+  magK: number
 }
 
 export interface FarmEv {
@@ -425,6 +440,8 @@ export interface EffectiveSpot {
   lootPct: number
   xpMult: number
   lootMult: number
+  /** Множитель выбранного типа урона (физ./маг. коэффициент, 1 для «Все»). */
+  damageMult: number
   xp: number
   /** Дроп предметов по рынку с учётом штрафа (без Adena). */
   dropM: number
@@ -436,23 +453,133 @@ export interface EffectiveSpot {
   total: number
 }
 
-/** Эффективные опыт и выручка за убийство для уровня персонажа. */
-export function effectiveSpot(m: FarmMonsterModel, playerLvl: number): EffectiveSpot {
+export type SpotDamageMode = 'all' | 'phys' | 'magic'
+
+export const SPOT_DAMAGE_MODES: {
+  key: SpotDamageMode
+  label: string
+  hint: string
+}[] = [
+  {
+    key: 'all',
+    label: 'Все',
+    hint: 'Без модификатора: монстры сравниваются по базовым параметрам',
+  },
+  {
+    key: 'phys',
+    label: 'Физ',
+    hint: 'Коэффициент по физ. защите: слабая pDef повышает ценность, сильная — понижает',
+  },
+  {
+    key: 'magic',
+    label: 'Маг',
+    hint: 'Коэффициент по маг. защите: слабая mDef повышает ценность, сильная — понижает',
+  },
+]
+
+export const SPOT_DAMAGE_COEFF_MIN = 0.6
+export const SPOT_DAMAGE_COEFF_MAX = 1.4
+
+/** Медиана набора чисел; пустой набор — 0. */
+export function median(values: readonly number[]): number {
+  const sorted = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b)
+  if (!sorted.length) return 0
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2
+}
+
+/**
+ * Сглаженная база защиты по уровням: медиана pDef/mDef уровня и соседей.
+ *
+ * Сначала берётся медиана своего уровня, затем сглаживается по соседним
+ * уровням весами 1 : 2 : 1 (соседи добавляются, если на них есть монстры).
+ * Это убирает случайные выбросы на уровнях с малым числом монстров и
+ * отделяет нормальный рост защиты с уровнем от реально сильной/слабой.
+ */
+export function smoothDefenseBase(
+  monsters: readonly { lvl: number; pDef: number; mDef: number }[],
+): Map<number, { pDef: number; mDef: number }> {
+  const pByLevel = new Map<number, number[]>()
+  const mByLevel = new Map<number, number[]>()
+  for (const m of monsters) {
+    if (Number.isFinite(m.lvl)) {
+      if (m.pDef > 0) {
+        const list = pByLevel.get(m.lvl) ?? []
+        list.push(m.pDef)
+        pByLevel.set(m.lvl, list)
+      }
+      if (m.mDef > 0) {
+        const list = mByLevel.get(m.lvl) ?? []
+        list.push(m.mDef)
+        mByLevel.set(m.lvl, list)
+      }
+    }
+  }
+  const pMed = new Map<number, number>()
+  const mMed = new Map<number, number>()
+  for (const [lvl, list] of pByLevel) pMed.set(lvl, median(list))
+  for (const [lvl, list] of mByLevel) mMed.set(lvl, median(list))
+  const smooth = (med: Map<number, number>, lvl: number): number => {
+    const cur = med.get(lvl)
+    if (cur == null) return 0
+    let sum = cur * 2
+    let weight = 2
+    const prev = med.get(lvl - 1)
+    if (prev != null) {
+      sum += prev
+      weight += 1
+    }
+    const next = med.get(lvl + 1)
+    if (next != null) {
+      sum += next
+      weight += 1
+    }
+    return sum / weight
+  }
+  const levels = new Set([...pMed.keys(), ...mMed.keys()])
+  const out = new Map<number, { pDef: number; mDef: number }>()
+  for (const lvl of levels) {
+    out.set(lvl, { pDef: smooth(pMed, lvl), mDef: smooth(mMed, lvl) })
+  }
+  return out
+}
+
+/** Коэффициент соответствия: слабая защита повышает, сильная понижает (0.6–1.4). */
+export function spotDamageCoeff(def: number, base: number): number {
+  if (!(def > 0) || !(base > 0)) return 1
+  return Math.min(SPOT_DAMAGE_COEFF_MAX, Math.max(SPOT_DAMAGE_COEFF_MIN, base / def))
+}
+
+/** Итоговый множитель выбранного режима урона для монстра. */
+export function spotDamageMult(m: Pick<FarmMonsterModel, 'physK' | 'magK'>, mode: SpotDamageMode): number {
+  if (mode === 'phys') return m.physK ?? 1
+  if (mode === 'magic') return m.magK ?? 1
+  return 1
+}
+
+/** Эффективные опыт и выручка за убийство для уровня персонажа и типа урона. */
+export function effectiveSpot(
+  m: FarmMonsterModel,
+  playerLvl: number,
+  damage: SpotDamageMode = 'all',
+): EffectiveSpot {
   const diff = m.lvl - Math.round(playerLvl)
   const xpPct = penaltyPct(XP_PENALTY_RULES, diff)
   const lootPct = penaltyPct(LOOT_PENALTY_RULES, diff)
   const xpMult = (100 - xpPct) / 100
   const lootMult = (100 - lootPct) / 100
-  const adena = m.adena * lootMult
-  const dropM = m.dropM * lootMult
-  const spoil = m.spoil * lootMult
+  const damageMult = spotDamageMult(m, damage)
+  const adena = m.adena * lootMult * damageMult
+  const dropM = m.dropM * lootMult * damageMult
+  const spoil = m.spoil * lootMult * damageMult
   return {
     diff,
     xpPct,
     lootPct,
     xpMult,
     lootMult,
-    xp: m.xp * xpMult,
+    damageMult,
+    xp: m.xp * xpMult * damageMult,
     dropM,
     adena,
     drop: dropM + adena,
@@ -539,6 +666,7 @@ export function buildFarmModel(
 
   const ev = new Map<number, FarmEv>()
   const byItem = new Map<number, { monsterId: number; src: 1 | 2; chance: number; qty: number }[]>()
+  const defenseBase = smoothDefenseBase(data.monsters)
 
   const monsters: FarmMonsterModel[] = data.monsters.map((raw) => {
     let dropM = 0
@@ -591,6 +719,9 @@ export function buildFarmModel(
       }))
 
     const lootN = raw.loot.length
+    const base = defenseBase.get(raw.lvl)
+    const pDefBase = base?.pDef ?? 0
+    const mDefBase = base?.mDef ?? 0
     return {
       ...raw,
       dropM,
@@ -601,6 +732,10 @@ export function buildFarmModel(
       lootN,
       pricedN,
       top,
+      pDefBase: round(pDefBase, 1),
+      mDefBase: round(mDefBase, 1),
+      physK: round(spotDamageCoeff(raw.pDef, pDefBase), 4),
+      magK: round(spotDamageCoeff(raw.mDef, mDefBase), 4),
     }
   })
 
@@ -898,10 +1033,11 @@ export function spotClustersFor(
   model: FarmModel,
   metric: MetricKey,
   playerLvl: number,
+  damage: SpotDamageMode = 'all',
 ): FarmCluster[] {
   const entries: { pts: [number, number][]; weight: number; color: string; group: string }[] = []
   for (const m of model.monsters) {
-    const eff = effectiveSpot(m, playerLvl)
+    const eff = effectiveSpot(m, playerLvl, damage)
     if (!isSpotSuitable(eff)) continue
     const band = levelBand(m.lvl)
     entries.push({

@@ -12,6 +12,7 @@ import {
   type FarmMonsterModel,
   type FarmZone,
   type MetricKey,
+  type SpotDamageMode,
 } from '@/lib/farm'
 import { ItemDetail, MonsterDetail, ZoneDetail } from './FarmDetail'
 import type { Mode, Selection } from './logic'
@@ -53,6 +54,7 @@ export function buildDetailView(
   itemList: FarmItemModel[],
   zoneList: FarmZone[],
   actions: DetailActions,
+  damage: SpotDamageMode = 'all',
 ): DetailView {
   let title = 'Карточка'
   let sub = ''
@@ -74,6 +76,7 @@ export function buildDetailView(
           monster={m}
           metricKey={metricKey}
           playerLvl={playerLvl}
+          damage={damage}
           onOpenItem={(itemId) =>
             actions.openItemFromMonster(itemId, {
               mode: 'spots',

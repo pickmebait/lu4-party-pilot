@@ -8,11 +8,13 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseRespawn } from './lib/monsters-parse.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const INDEX = join(ROOT, 'public/monsters/index.json')
 const DIR = join(ROOT, 'public/monsters')
 const PUBLIC = join(ROOT, 'public')
+const FARM = join(PUBLIC, 'farm.json')
 const LIST = join(ROOT, 'data/masterwork/monsters/list.json')
 
 /*
@@ -44,10 +46,39 @@ if (!existsSync(INDEX)) {
 const index = JSON.parse(readFileSync(INDEX, 'utf8'))
 const monsters = Array.isArray(index.monsters) ? index.monsters : []
 const expected = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')).length : 998
+const farmMonsters = existsSync(FARM) ? JSON.parse(readFileSync(FARM, 'utf8')).monsters ?? [] : []
+const farmById = new Map(farmMonsters.map((m) => [Number(m.id), m]))
 
 правда('список монстров не пуст', expected > 0)
 правда(`в индексе ${expected} монстров`, index.count === expected && monsters.length === expected)
 правда('индекс не содержит аккаунтов', !('accounts' in index) && !('kills' in index))
+
+// Разбор респауна: вики пишет составные интервалы, их нужно суммировать,
+// а не брать только первую пару «число + единица».
+const respawnCases = [
+  ['1 минута, 15 секунд', 'interval', 75, null],
+  ['3 минуты, 50 секунд ± 5 секунд', 'interval', 230, 5],
+  ['16 минут, 40 секунд ± 1 минута, 40 секунд', 'interval', 1000, 100],
+  ['1 час, 50 минут ± 10 минут', 'interval', 6600, 600],
+  ['8 минут, 20 секунд ± 1 минута', 'interval', 500, 60],
+  ['20 минут ± 5 минут', 'interval', 1200, 300],
+  ['10 секунд', 'interval', 10, null],
+  ['1,5 минуты ± 30 секунд', 'interval', 90, 30],
+  ['Нет', 'none', null, null],
+]
+for (const [text, type, seconds, varianceSeconds] of respawnCases) {
+  const parsed = parseRespawn(text)
+  правда(
+    `респаун «${text}» разобран как ${seconds ?? '—'} с`,
+    parsed.type === type &&
+      parsed.seconds === seconds &&
+      parsed.varianceSeconds === varianceSeconds,
+  )
+}
+
+const respawnDiffsFarm = []
+let respawnKnown = 0
+let respawnNone = 0
 
 const ids = new Set()
 const assets = new Set()
@@ -85,6 +116,36 @@ for (const entry of monsters) {
   правда(`карточка ${entry.id} совпадает по id`, card.id === entry.id)
   правда(`карточка ${entry.id} совпадает по имени`, card.name === entry.name)
   правда(`у карточки ${entry.id} есть статы`, !!card.stats && Number.isFinite(card.stats.hp))
+
+  // Респаун: пересчитываем текст с вики тем же парсером и сверяем карточку,
+  // индекс и farm.json. Так «1 минута, 15 секунд» не превратится в 60 с.
+  const respawn = card.respawn ?? {}
+  const respawnParsed = parseRespawn(respawn.text || '')
+  if (respawnParsed.type === 'none') respawnNone += 1
+  if (respawnParsed.seconds != null) respawnKnown += 1
+  правда(
+    `у карточки ${entry.id} тип респауна «${respawnParsed.type}»`,
+    respawn.type === respawnParsed.type,
+  )
+  правда(
+    `у карточки ${entry.id} секунды респауна ${respawnParsed.seconds ?? '—'} совпадают с текстом «${respawn.text ?? ''}»`,
+    respawn.seconds === respawnParsed.seconds &&
+      (respawn.varianceSeconds ?? null) === respawnParsed.varianceSeconds,
+  )
+  правда(
+    `в индексе у ${entry.id} respawnSeconds ${respawnParsed.seconds ?? '—'}`,
+    (entry.respawnSeconds ?? null) === respawnParsed.seconds,
+  )
+  const farmEntry = farmById.get(entry.id)
+  if (farmEntry) {
+    if (
+      (farmEntry.respSec ?? null) !== respawnParsed.seconds ||
+      (farmEntry.resp ?? null) !== (respawn.text ?? null)
+    ) {
+      respawnDiffsFarm.push(entry.id)
+    }
+  }
+
   const безДропа = БЕЗ_ДРОПА.has(entry.id)
   if (безДропа) безДропаНеНайдены.delete(entry.id)
   правда(
@@ -139,6 +200,24 @@ for (const path of assets) {
 правда('все карточки без дропа на месте', безДропаНеНайдены.size === 0)
 правда('есть монстры со спойлом', withSpoil > 0)
 правда('у всех монстров есть точки спавна', missingSpawn.length === 0)
+правда('есть монстры с известным респауном', respawnKnown > 0)
+правда('есть монстры без респауна («Нет»)', respawnNone > 0)
+правда(
+  `в farm.json респаун совпадает с карточками${respawnDiffsFarm.length ? `: расходятся ${respawnDiffsFarm.slice(0, 8).join(', ')}` : ''}`,
+  respawnDiffsFarm.length === 0,
+)
+const caveMaiden = monsters.find((m) => m.id === 20134)
+правда(
+  'Cave Maiden (20134): 1 минута, 15 секунд = 75 с',
+  caveMaiden?.respawnSeconds === 75 && farmById.get(20134)?.respSec === 75,
+)
+const giantRemnant = monsters.find((m) => m.id === 5052)
+правда(
+  'Giant Remnant (5052): 3 минуты, 20 секунд ± 20 секунд = 200 с, допуск ±20 с остаётся в тексте',
+  giantRemnant?.respawnSeconds === 200 &&
+    farmById.get(5052)?.respSec === 200 &&
+    farmById.get(5052)?.resp === '3 минуты, 20 секунд ± 20 секунд',
+)
 
 const remote = [...assets].filter((path) => /^(?:[a-z]+:)?\/\//i.test(path))
 правда('среди картинок нет адресов вики', remote.length === 0)

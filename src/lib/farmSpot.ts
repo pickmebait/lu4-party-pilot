@@ -35,6 +35,8 @@ export interface SpotState {
   group: number
   /** Премиум-аккаунт: опыт ×1,5. */
   premium: boolean
+  /** Доля оверхиченных мобов, % (0–100): каждому +25% опыта. */
+  overhitPct: number
 }
 
 export const SPOT_REV_MODES: { key: SpotRevMode; label: string; hint: string }[] = [
@@ -57,6 +59,17 @@ export const SPOT_GROUP_BONUS: Record<number, number> = {
   9: 2.7,
 }
 export const SPOT_PREMIUM_MULT = 1.5
+export const SPOT_OVERHIT_MAX = 100
+/** Бонус опыта за оверхиченного моба: +25%. */
+export const SPOT_OVERHIT_BONUS = 0.25
+
+/** Окна ленты времени: 5, 10 и 20 минут. */
+export const SPOT_WINDOWS: { sec: number; label: string; tickN: number }[] = [
+  { sec: 300, label: '5 мин', tickN: 5 },
+  { sec: 600, label: '10 мин', tickN: 5 },
+  { sec: 1200, label: '20 мин', tickN: 4 },
+]
+export const SPOT_DEFAULT_WINDOW_SEC = 300
 
 export function spotGroupBonus(group: number): number {
   const g = clamp(Math.round(Number(group) || 1), 1, SPOT_GROUP_MAX)
@@ -64,12 +77,26 @@ export function spotGroupBonus(group: number): number {
 }
 
 /**
- * Множитель опыта игрока: общий бонус группы делится поровну на всех
- * участников, затем применяется премиум ×1,5.
+ * Средний множитель опыта от оверхита: pct% убийств — оверхиченные мобы
+ * с +25% опыта, остальные дают базовый опыт.
+ * 1 + 0,25 × pct / 100 (при 100% — ×1,25).
  */
-export function spotXpMult(group: number, premium: boolean): number {
+export function spotOverhitMult(overhitPct: number): number {
+  const p = clamp(Number(overhitPct) || 0, 0, SPOT_OVERHIT_MAX)
+  return 1 + SPOT_OVERHIT_BONUS * (p / 100)
+}
+
+/**
+ * Множитель опыта игрока: общий бонус группы делится поровну на всех
+ * участников, затем применяется премиум ×1,5 и оверхит (если задан).
+ */
+export function spotXpMult(group: number, premium: boolean, overhitPct = 0): number {
   const g = clamp(Math.round(Number(group) || 1), 1, SPOT_GROUP_MAX)
-  return (spotGroupBonus(g) / g) * (premium ? SPOT_PREMIUM_MULT : 1)
+  return (
+    (spotGroupBonus(g) / g) *
+    (premium ? SPOT_PREMIUM_MULT : 1) *
+    spotOverhitMult(overhitPct)
+  )
 }
 
 /** Выручка за убийство под выбранный состав: дроп (с Adena), спойл или всё. */
@@ -108,8 +135,12 @@ export interface SpotSim {
   revPerHour: number
   xpPerKill: number
   revPerKill: number
-  /** Итоговый множитель опыта: бонус группы / размер группы × премиум. */
+  /** Итоговый множитель опыта: бонус группы / размер группы × премиум × оверхит. */
   xpMult: number
+  /** Доля оверхиченных мобов, % (0–100). */
+  overhitPct: number
+  /** Множитель опыта от оверхита: 1 + 0,25 × overhitPct / 100. */
+  overhitMult: number
   busyPct: number
   waitPct: number
   bottleneck: SpotBottleneck
@@ -121,6 +152,7 @@ export interface SpotSimOptions {
   revMode?: SpotRevMode
   group?: number
   premium?: boolean
+  overhitPct?: number
 }
 
 export interface SpotTimelineEvent {
@@ -310,6 +342,7 @@ export function defaultSpotState(model: FarmModel, playerLvl: number): SpotState
     revMode: 'both',
     group: 1,
     premium: false,
+    overhitPct: 0,
   }
 }
 
@@ -398,7 +431,8 @@ const nodeCmp = (a: SimNode, b: SimNode): number => a.readyAt - b.readyAt || a.s
  * kill секунд; если готовых нет — ждёт. Убийства на границе горизонта не
  * засчитываются, а показатели считаются в расчёте на час горизонта.
  * Выручка зависит от выбранного состава (дроп/спойл/оба), опыт — от размера
- * группы (бонус делится поровну) и премиума ×1,5.
+ * группы (бонус делится поровну), премиума ×1,5 и оверхита: overhitPct%
+ * мобов дают +25% опыта, средний множитель 1 + 0,25 × overhitPct / 100.
  */
 export function simulateSpot(
   model: FarmModel,
@@ -412,7 +446,9 @@ export function simulateSpot(
     opts.revMode === 'drop' || opts.revMode === 'spoil' || opts.revMode === 'both'
       ? opts.revMode
       : 'both'
-  const xpMult = spotXpMult(opts.group ?? 1, Boolean(opts.premium))
+  const overhitPct = clamp(Math.round(Number(opts.overhitPct) || 0), 0, SPOT_OVERHIT_MAX)
+  const overhitMult = spotOverhitMult(overhitPct)
+  const xpMult = spotXpMult(opts.group ?? 1, Boolean(opts.premium), overhitPct)
   const clean = cleanRows(model, rows, playerLvl)
   if (!clean.length) {
     return {
@@ -423,6 +459,8 @@ export function simulateSpot(
       xpPerKill: 0,
       revPerKill: 0,
       xpMult,
+      overhitPct,
+      overhitMult,
       busyPct: 0,
       waitPct: 0,
       bottleneck: 'none',
@@ -507,6 +545,8 @@ export function simulateSpot(
     xpPerKill: totalKills > 0 ? totalXp / totalKills : 0,
     revPerKill: totalKills > 0 ? totalRev / totalKills : 0,
     xpMult,
+    overhitPct,
+    overhitMult,
     busyPct,
     waitPct,
     bottleneck,

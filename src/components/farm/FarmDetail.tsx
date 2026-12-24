@@ -27,6 +27,7 @@ import {
   type FarmZone,
   type MetricKey,
   type MonsterLootRow,
+  type SpotDamageMode,
 } from '@/lib/farm'
 import { Icon, PenaltyBlock, Price } from './parts'
 
@@ -38,6 +39,8 @@ interface MonsterDetailProps {
   metricKey: MetricKey
   /** Задан только в «Спотах»: включает расчёт со штрафами уровней. */
   playerLvl?: number
+  /** Тип урона в «Спотах»: физ./маг. коэффициент соответствия. */
+  damage?: SpotDamageMode
   backItemId?: number | null
   backZoneId?: string | null
   onBackItem?: () => void
@@ -114,6 +117,7 @@ export function MonsterDetail({
   monster,
   metricKey,
   playerLvl,
+  damage = 'all',
   backItemId,
   backZoneId,
   onBackItem,
@@ -124,8 +128,10 @@ export function MonsterDetail({
   const zone = model.zoneById.get(monster.zone)
   const backItem = backItemId != null ? model.itemById.get(backItemId) : undefined
   const backZone = backZoneId != null ? model.zoneById.get(backZoneId) : undefined
-  const eff = playerLvl != null ? effectiveSpot(monster, playerLvl) : null
-  const lootMult = eff ? eff.lootMult : 1
+  const eff = playerLvl != null ? effectiveSpot(monster, playerLvl, damage) : null
+  const lootMult = eff ? eff.lootMult * eff.damageMult : 1
+  const dmgDef = damage === 'phys' ? monster.pDef : monster.mDef
+  const dmgBase = damage === 'phys' ? monster.pDefBase : monster.mDefBase
 
   const lootRows = useMemo(() => lootRowsOf(model, monster), [model, monster])
   const pricedRows = lootRows.filter((r) => r.item.price != null)
@@ -197,6 +203,14 @@ export function MonsterDetail({
         {monster.resp ? (
           <span className="chip" title="Время респауна">
             ⟳ {monster.resp}
+          </span>
+        ) : null}
+        {eff && damage !== 'all' ? (
+          <span
+            className={`chip chip-damage ${damage}`}
+            title={`${damage === 'phys' ? 'Физ. защита' : 'Маг. защита'} ${fmt(dmgDef)} против средней ${fmt(dmgBase)} по уровням ${monster.lvl - 1}–${monster.lvl + 1} (сглажено): коэффициент ×${eff.damageMult.toFixed(2).replace('.', ',')}`}
+          >
+            {damage === 'phys' ? 'Физ' : 'Маг'} ×{eff.damageMult.toFixed(2).replace('.', ',')}
           </span>
         ) : null}
         <span className="chip">

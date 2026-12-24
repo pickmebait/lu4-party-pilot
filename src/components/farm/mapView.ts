@@ -31,6 +31,7 @@ import {
   type FarmMonsterModel,
   type FarmZone,
   type MetricKey,
+  type SpotDamageMode,
 } from '@/lib/farm'
 import { fmtSec, ROW_COLORS, type SpotRow } from '@/lib/farmSpot'
 import type { FarmMapPin } from '@/lib/farmMap'
@@ -146,6 +147,7 @@ export function buildMapView(
   glowOff?: ReadonlySet<string>,
   glowMasterOff = false,
   calc?: CalcMapInput,
+  damage: SpotDamageMode = 'all',
 ): FarmMapView {
   let clusters: FarmCluster[] | null = null
   let highlights: FarmHighlight[] = []
@@ -193,7 +195,7 @@ export function buildMapView(
   }
 
   if (mode === 'spots') {
-    clusters = spotClustersFor(model, metricKey, playerLvl)
+    clusters = spotClustersFor(model, metricKey, playerLvl, damage)
     pickIds = spotList.map((m) => m.id)
     const metric = metricOf(metricKey)
     const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined
@@ -217,7 +219,7 @@ export function buildMapView(
 
     if (m) {
       const zone = model.zoneById.get(m.zone)
-      const eff = effectiveSpot(m, playerLvl)
+      const eff = effectiveSpot(m, playerLvl, damage)
       highlights = monsterHighlight(m, 'selected', levelColor(m.lvl))
       fitPoints = highlights
       pills.push(
@@ -230,7 +232,7 @@ export function buildMapView(
       )
       pills.push(pill('Опыт', fmtCompact(eff.xp), 'xp'))
       pills.push(pill('Точек спавна', `${m.pts.length}${zone ? ` · ${zone.name}` : ''}`))
-      fitKey = `sp:${m.id}`
+      fitKey = `sp:${damage}:${m.id}`
     } else if (spotList.length) {
       // Без выбора центрируем карту на подходящих по уровню монстрах,
       // чтобы их пины и свечение были видны между панелями сразу.
@@ -238,7 +240,7 @@ export function buildMapView(
         mm.pts.map(([x, y]) => ({ x, y, tone: 'gold' })),
       )
       const sig = spotList.reduce((acc, mm) => (Math.imul(acc, 31) + mm.id) >>> 0, 0)
-      fitKey = `sp:fit:${Math.round(playerLvl)}:${spotList.length}:${sig}`
+      fitKey = `sp:fit:${damage}:${Math.round(playerLvl)}:${spotList.length}:${sig}`
     } else {
       fitKey = 'sp:none'
       pills.push(pill('Ничего не найдено', 'сбросьте фильтры'))

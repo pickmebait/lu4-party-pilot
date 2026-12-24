@@ -7,6 +7,7 @@ import {
   effectiveSpot,
   isSpotSuitable,
   metricFromEff,
+  metricOf,
   type EffectiveSpot,
   type FarmItemModel,
   type FarmModel,
@@ -14,6 +15,7 @@ import {
   type FarmZone,
   type LevelBandId,
   type MetricKey,
+  type SpotDamageMode,
 } from '@/lib/farm'
 
 export type Mode = 'spots' | 'items' | 'zones' | 'calc'
@@ -35,6 +37,8 @@ export type Selection =
 export interface ExplorerState {
   mode: Mode
   metric: MetricKey
+  /** Тип урона для коэффициента соответствия в «Спотах»: все / физ / маг. */
+  damage: SpotDamageMode
   query: string
   playerLvl: number
   zone: string
@@ -97,9 +101,56 @@ export function clampLevel(value: number, levels: { min: number; max: number }):
 export function effectiveMap(
   model: FarmModel,
   playerLvl: number,
+  damage: SpotDamageMode = 'all',
 ): Map<number, EffectiveSpot> {
   const out = new Map<number, EffectiveSpot>()
-  for (const m of model.monsters) out.set(m.id, effectiveSpot(m, playerLvl))
+  for (const m of model.monsters) out.set(m.id, effectiveSpot(m, playerLvl, damage))
+  return out
+}
+
+export interface SpotZoneStat {
+  /** Сколько уникальных монстров локации попало в выборку. */
+  n: number
+  /** Сколько у них всего точек спавна. */
+  pts: number
+  /** Поток метрики в час со всех точек: Σ(точек × значение × 3600 / респаун). */
+  hourly: number
+  /** Средний поток метрики в час на одну точку спавна: hourly / pts. */
+  avg: number
+}
+
+/**
+ * Ценность точки спавна по локациям с учётом респауна.
+ *
+ * Сумма по уникальным монстрам зависит от числа названий в локации, а не
+ * от того, сколько там реально точек. Поэтому ценность считается на одну
+ * точку спавна: каждая точка даёт value / respSec убийств в секунду, или
+ * value × 3600 / respSec метрики в час. Чем дольше респаун, тем меньше
+ * вклад монстра; мобы с «Нет» респауна потока не дают (0). Штрафы уровня
+ * уже учтены в effMap.
+ */
+export function spotZoneStats(
+  spotList: FarmMonsterModel[],
+  metricKey: MetricKey,
+  effMap: Map<number, EffectiveSpot>,
+): Map<string, SpotZoneStat> {
+  const metric = metricOf(metricKey)
+  const out = new Map<string, SpotZoneStat>()
+  for (const m of spotList) {
+    const eff = effMap.get(m.id)
+    const value = eff ? metricFromEff(eff, metricKey) : metric.get(m)
+    const pts = m.pts?.length ?? 0
+    const resp = m.respSec
+    const ratePerPoint = resp != null && Number.isFinite(resp) && resp > 0 ? 3600 / resp : 0
+    const stat = out.get(m.zone) ?? { n: 0, pts: 0, hourly: 0, avg: 0 }
+    stat.n += 1
+    stat.pts += pts
+    stat.hourly += pts * value * ratePerPoint
+    out.set(m.zone, stat)
+  }
+  for (const stat of out.values()) {
+    stat.avg = stat.pts > 0 ? stat.hourly / stat.pts : 0
+  }
   return out
 }
 
@@ -110,12 +161,13 @@ export function filterSpots(
   metric: MetricKey,
   playerLvl: number,
   effMap?: Map<number, EffectiveSpot>,
+  damage: SpotDamageMode = 'all',
 ): FarmMonsterModel[] {
   const q = query.trim().toLowerCase()
-  const eff = effMap ?? effectiveMap(model, playerLvl)
+  const eff = effMap ?? effectiveMap(model, playerLvl, damage)
   const out = model.monsters.filter((m) => {
     if (zone && m.zone !== zone) return false
-    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
+    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl, damage)
     if (!isSpotSuitable(e)) return false
     if (!q) return true
     const z = model.zoneById.get(m.zone)
@@ -125,7 +177,7 @@ export function filterSpots(
   })
   const values = new Map<number, number>()
   for (const m of out) {
-    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
+    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl, damage)
     values.set(m.id, metricFromEff(e, metric))
   }
   out.sort(

@@ -16,6 +16,7 @@ import {
   CANVAS_TONES,
   LEVEL_TONES,
   METRIC_KEYS,
+  SPOT_DAMAGE_MODES,
   buildFarmModel,
   fmt,
   fmtDate,
@@ -25,11 +26,26 @@ import {
   type FarmData,
   type FarmModel,
   type MetricKey,
+  type SpotDamageMode,
 } from '@/lib/farm'
 import { FarmMap } from '@/lib/farmMap'
 import { assetUrl } from '@/lib/market'
 import { useDb } from '@/lib/store'
-import { defaultSpotState, type SpotState } from '@/lib/farmSpot'
+import {
+  SPOT_DEFAULT_KILL,
+  SPOT_DEFAULT_WINDOW_SEC,
+  SPOT_ESTIMATED_RESP,
+  SPOT_GROUP_MAX,
+  SPOT_HORIZON_MAX_H,
+  SPOT_HORIZON_MIN_H,
+  SPOT_OVERHIT_MAX,
+  SPOT_WINDOWS,
+  defaultSpotState,
+  demoRowsForZone,
+  type SpotRevMode,
+  type SpotRow,
+  type SpotState,
+} from '@/lib/farmSpot'
 import { buildDetailView, type DetailActions, type DetailContext } from './detailView'
 import { FarmList } from './FarmList'
 import { SpotCalc } from './SpotCalc'
@@ -57,6 +73,151 @@ const MODES: { id: Mode; icon: string; label: string; sub: string }[] = [
   { id: 'zones', icon: '✦', label: 'Локации', sub: 'зоны карты' },
   { id: 'calc', icon: '∑', label: 'Просчитать спот', sub: 'калькулятор часа' },
 ]
+
+/* ------------------------------------------- сохранение состояния в браузере */
+
+const FARM_STATE_KEY = 'pp:farm:calc'
+const FARM_STATE_VERSION = 2
+const FARM_MODES: Mode[] = ['spots', 'items', 'zones', 'calc']
+
+interface FarmSnapshot {
+  mode: Mode
+  spotState: SpotState
+  windowSec: number
+  damage: SpotDamageMode
+}
+
+const clampNum = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v))
+
+/**
+ * Проверяет и нормализует строки спота из localStorage под текущую модель.
+ *
+ * После пересчёта респаунов (минуты и секунды целиком в секунды) старые
+ * снимки могли хранить устаревшее число — например, 180 с вместо 200 у
+ * Giant Remnant. Для снимков прошлой версии респаун известных монстров
+ * берётся заново из данных, ручные правки Kill/Count сохраняются.
+ */
+function sanitizeSpotRows(
+  model: FarmModel,
+  raw: unknown,
+  zoneId: string,
+  refreshResp = false,
+): SpotRow[] | null {
+  if (!Array.isArray(raw)) return null
+  const rows: SpotRow[] = []
+  const seen = new Set<number>()
+  for (const item of raw) {
+    if (rows.length >= 50) break
+    if (!item || typeof item !== 'object') continue
+    const rec = item as Record<string, unknown>
+    const id = Number(rec.id)
+    const m = Number.isFinite(id) ? model.monsterById.get(id) : undefined
+    if (!m || m.zone !== zoneId || seen.has(id)) continue
+    seen.add(id)
+    const count = clampNum(Math.round(Number(rec.count) || 1), 1, 99)
+    const defaultResp = m.respSec ?? SPOT_ESTIMATED_RESP
+    const respRaw = Number(rec.resp)
+    const resp = refreshResp
+      ? defaultResp
+      : Number.isFinite(respRaw)
+        ? clampNum(Math.round(respRaw), 1, 7200)
+        : defaultResp
+    const killRaw = Number(rec.kill)
+    const kill = Number.isFinite(killRaw)
+      ? clampNum(Math.round(killRaw * 10) / 10, 1, 300)
+      : SPOT_DEFAULT_KILL
+    const est = refreshResp
+      ? m.respSec == null
+      : m.respSec == null && rec.est === true && Math.abs(resp - defaultResp) < 0.5
+    rows.push({ id: m.id, count, resp, kill, est })
+  }
+  return rows
+}
+
+/** Восстанавливает SpotState из снимка, отбрасывая чужие id и неверные значения. */
+function sanitizeSpotState(
+  model: FarmModel,
+  raw: unknown,
+  fallback: SpotState,
+  refreshResp = false,
+): SpotState {
+  if (!raw || typeof raw !== 'object') return fallback
+  const rec = raw as Record<string, unknown>
+  const levels = model.data.counts.levels
+  const zoneId =
+    typeof rec.zoneId === 'string' && model.zoneById.has(rec.zoneId)
+      ? rec.zoneId
+      : fallback.zoneId
+  const lvlRaw = Number(rec.playerLvl)
+  const playerLvl = Number.isFinite(lvlRaw)
+    ? clampNum(Math.round(lvlRaw), levels.min, levels.max)
+    : fallback.playerLvl
+  const horizonRaw = Number(rec.horizonH)
+  const horizonH = Number.isFinite(horizonRaw)
+    ? clampNum(Math.round(horizonRaw), SPOT_HORIZON_MIN_H, SPOT_HORIZON_MAX_H)
+    : fallback.horizonH
+  const revMode: SpotRevMode =
+    rec.revMode === 'drop' || rec.revMode === 'spoil' || rec.revMode === 'both'
+      ? rec.revMode
+      : 'both'
+  const groupRaw = Number(rec.group)
+  const group = Number.isFinite(groupRaw)
+    ? clampNum(Math.round(groupRaw), 1, SPOT_GROUP_MAX)
+    : 1
+  const premium = rec.premium === true
+  const overhitRaw = Number(rec.overhitPct)
+  const overhitPct = Number.isFinite(overhitRaw)
+    ? clampNum(Math.round(overhitRaw), 0, SPOT_OVERHIT_MAX)
+    : 0
+  const savedRows = sanitizeSpotRows(model, rec.rows, zoneId, refreshResp)
+  let rows: SpotRow[]
+  if (savedRows === null) rows = demoRowsForZone(model, zoneId)
+  else if (!savedRows.length && Array.isArray(rec.rows) && rec.rows.length > 0)
+    rows = demoRowsForZone(model, zoneId)
+  else rows = savedRows
+  return { zoneId, playerLvl, rows, horizonH, revMode, group, premium, overhitPct }
+}
+
+function loadFarmSnapshot(model: FarmModel, initialLevel: number): FarmSnapshot | null {
+  try {
+    if (typeof localStorage === 'undefined') return null
+    const raw = localStorage.getItem(FARM_STATE_KEY)
+    if (!raw) return null
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return null
+    const rec = parsed as Record<string, unknown>
+    const fallbackSpot = defaultSpotState(model, initialLevel)
+    const mode = FARM_MODES.includes(rec.mode as Mode) ? (rec.mode as Mode) : 'spots'
+    const windowSec = SPOT_WINDOWS.some((w) => w.sec === rec.windowSec)
+      ? Number(rec.windowSec)
+      : SPOT_DEFAULT_WINDOW_SEC
+    // Снимки до пересчёта респаунов получают секунды из актуальных данных.
+    const version = Number(rec.v) || 0
+    const refreshResp = version < FARM_STATE_VERSION
+    const damage: SpotDamageMode =
+      rec.damage === 'phys' || rec.damage === 'magic' ? rec.damage : 'all'
+    return {
+      mode,
+      spotState: sanitizeSpotState(model, rec.spotState, fallbackSpot, refreshResp),
+      windowSec,
+      damage,
+    }
+  } catch {
+    return null
+  }
+}
+
+function saveFarmSnapshot(snapshot: FarmSnapshot): void {
+  try {
+    if (typeof localStorage === 'undefined') return
+    localStorage.setItem(
+      FARM_STATE_KEY,
+      JSON.stringify({ v: FARM_STATE_VERSION, ...snapshot }),
+    )
+  } catch {
+    // Приватный режим или переполненное хранилище — просто не запоминаем.
+  }
+}
 
 interface LegendGlowGroup {
   id: string
@@ -233,11 +394,15 @@ function FarmBody({ data }: { data: FarmData }) {
 /* ------------------------------------------------------------------ обозреватель */
 
 function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel: number }) {
+  // Снимок читаем один раз при открытии раздела: режим, состояние калькулятора
+  // и выбранное окно ленты переживают перезагрузку и возврат на вкладку «Фарм».
+  const [restored] = useState(() => loadFarmSnapshot(model, initialLevel))
   const [state, setState] = useState<ExplorerState>(() => ({
-    mode: 'spots',
+    mode: restored?.mode ?? 'spots',
     metric: 'total',
+    damage: restored?.damage ?? 'all',
     query: '',
-    playerLvl: initialLevel,
+    playerLvl: restored?.spotState.playerLvl ?? initialLevel,
     zone: '',
     itemQuery: '',
     itemFilter: 'all',
@@ -256,16 +421,36 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   const counts = model.data.counts
   // Состояние 4-го режима «Просчитать спот» живёт, пока открыт раздел «Фарм».
   const [spotState, setSpotState] = useState<SpotState>(() =>
-    defaultSpotState(model, initialLevel),
+    restored?.spotState ?? defaultSpotState(model, initialLevel),
+  )
+  // Окно ленты времени поднято сюда, чтобы сохраняться вместе с состоянием спота.
+  const [windowSec, setWindowSec] = useState<number>(() =>
+    restored?.windowSec ?? SPOT_DEFAULT_WINDOW_SEC,
   )
   const isCalc = state.mode === 'calc'
 
+  useEffect(() => {
+    saveFarmSnapshot({ mode: state.mode, spotState, windowSec, damage: state.damage })
+  }, [state.mode, spotState, windowSec, state.damage])
+
   /* --------------------------------------------------------------- выборки */
 
-  const effMap = useMemo(() => effectiveMap(model, state.playerLvl), [model, state.playerLvl])
+  const effMap = useMemo(
+    () => effectiveMap(model, state.playerLvl, state.damage),
+    [model, state.playerLvl, state.damage],
+  )
   const spotList = useMemo(
-    () => filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap),
-    [model, state.query, state.zone, state.metric, state.playerLvl, effMap],
+    () =>
+      filterSpots(
+        model,
+        state.query,
+        state.zone,
+        state.metric,
+        state.playerLvl,
+        effMap,
+        state.damage,
+      ),
+    [model, state.query, state.zone, state.metric, state.playerLvl, effMap, state.damage],
   )
   const itemList = useMemo(
     () => filterItems(model, state.itemQuery, state.itemFilter),
@@ -333,6 +518,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         state.glowOff,
         state.glowMasterOff,
         isCalc ? { zoneId: spotState.zoneId, rows: spotState.rows } : undefined,
+        state.damage,
       ),
     [
       model,
@@ -349,6 +535,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       isCalc,
       spotState.zoneId,
       spotState.rows,
+      state.damage,
     ],
   )
 
@@ -362,6 +549,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     state.zoneQuery,
     state.zoneBand,
     state.metric,
+    state.damage,
   ].join('|')
 
   const leftMeta = useMemo(() => {
@@ -437,8 +625,15 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     setState((s) => ({ ...s, metric }))
   }
 
+  function handleDamage(damage: SpotDamageMode) {
+    if (state.damage === damage) return
+    setState((s) => ({ ...s, damage }))
+  }
+
   function handlePlayerLvl(value: number) {
     const lvl = clampLevel(value, levels)
+    // Уровень общий с «Просчитать спот»: держим SpotState синхронным.
+    setSpotState((s) => (s.playerLvl === lvl ? s : { ...s, playerLvl: lvl }))
     if (lvl === state.playerLvl) return
     resetListScrollRef.current = true
     setState((s) => ({ ...s, playerLvl: lvl }))
@@ -447,8 +642,6 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   // Уровень из «Просчитать спот»: общий с разделом и синхронный с SpotState.
   function handleCalcLvl(value: number) {
     handlePlayerLvl(value)
-    const lvl = clampLevel(value, levels)
-    setSpotState((s) => (s.playerLvl === lvl ? s : { ...s, playerLvl: lvl }))
   }
 
   function handleZoneChange(zone: string) {
@@ -723,7 +916,15 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     const fromZone = cur.fromZone
     const fromItem = cur.fromItem
     if (fromMode === 'spots') {
-      const spots = filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap)
+      const spots = filterSpots(
+        model,
+        state.query,
+        state.zone,
+        state.metric,
+        state.playerLvl,
+        effMap,
+        state.damage,
+      )
       const hidden = !spots.some((x) => x.id === m.id)
       revealSelRef.current = true
       setState((s) => {
@@ -927,6 +1128,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     itemList,
     zoneList,
     detailActions,
+    state.damage,
   )
 
   useLayoutEffect(() => {
@@ -1077,6 +1279,8 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
               playerLvl={state.playerLvl}
               defaultLevel={initialLevel}
               onPlayerLvl={handleCalcLvl}
+              windowSec={windowSec}
+              onWindowSec={setWindowSec}
             />
           </div>
         ) : (
@@ -1135,6 +1339,26 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
                   </button>
                 ))}
               </div>
+              <div
+                className="seg ex-metric ex-damage"
+                id="damage-seg"
+                role="group"
+                aria-label="Тип урона"
+              >
+                {SPOT_DAMAGE_MODES.map((mode) => (
+                  <button
+                    key={mode.key}
+                    type="button"
+                    data-damage={mode.key}
+                    className={state.damage === mode.key ? 'on' : undefined}
+                    aria-pressed={state.damage === mode.key}
+                    title={mode.hint}
+                    onClick={() => handleDamage(mode.key)}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
               <div className="ex-range-row">
                 <div className="ex-mini ex-lvl-mini">
                   <span>Уровень персонажа</span>
@@ -1168,6 +1392,13 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
                 снижаются; монстры со штрафом 50% и выше (по опыту или дропу/спойлу) не
                 показываются, подробности в карточке.
               </span>
+              {state.damage !== 'all' ? (
+                <span className="ex-hint ex-damage-hint">
+                  {state.damage === 'phys' ? 'Физ' : 'Маг'}: коэффициент по{' '}
+                  {state.damage === 'phys' ? 'физ.' : 'маг.'} защите относительно сглаженной
+                  средней соседних уровней (0,6–1,4); слабая защита повышает, сильная понижает.
+                </span>
+              ) : null}
             </div>
 
             <div className="ex-fset" id="items-filters" hidden={state.mode !== 'items'}>
@@ -1216,6 +1447,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
             mode={state.mode}
             metricKey={state.metric}
             playerLvl={state.playerLvl}
+            damage={state.damage}
             spotList={spotList}
             itemList={itemList}
             zoneList={zoneList}

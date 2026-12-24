@@ -776,6 +776,9 @@
 .farm-view .ex-fset { display: flex; flex-direction: column; gap: 6px; }
 .farm-view .ex-metric { display: flex; width: 100%; }
 .farm-view .ex-metric button { flex: 1; padding: 5px 3px; font-size: 10px; }
+.farm-view .ex-damage { display: flex; width: 100%; }
+.farm-view .ex-damage button { flex: 1; padding: 5px 3px; font-size: 10px; }
+.farm-view .chip-damage { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); color: var(--accent-2); }
 .farm-view .ex-range-row { display: flex; align-items: flex-end; gap: 8px; }
 .farm-view .ex-mini {
   display: flex;
@@ -1971,6 +1974,23 @@
   background: var(--accent-2);
 }
 .farm-view .sc-prem.on > b { color: var(--accent-2); }
+/* Оверхит: доля мобов с +25% опыта, ползунок 0–100% и поле ввода процента. */
+.farm-view .sc-param-overhit { min-width: 154px; }
+.farm-view .sc-param-overhit .sc-cap.sc-param-cap { gap: 6px; }
+.farm-view .sc-param-overhit .sc-overhit {
+  min-width: 0;
+  height: 38px;
+  gap: 8px;
+}
+.farm-view .sc-param-overhit .sc-overhit .range { min-width: 44px; }
+.farm-view .sc-param-overhit .sc-overhit .sc-num {
+  width: 50px;
+}
+.farm-view .sc-param-overhit .sc-overhit .sc-num input {
+  height: 38px;
+  padding-right: 17px;
+  border-radius: 9px;
+}
 .farm-view .sc-bar-loc { min-width: 0; }
 .farm-view .sc-cap {
   display: block;
@@ -3254,7 +3274,10 @@
     width: 100%;
   }
   .farm-view .sc-bar-controls .sc-param { min-width: 0; }
+  .farm-view .sc-bar-controls .sc-param-overhit { align-self: end; }
   .farm-view .sc-bar-controls .sc-param-rev { grid-column: 1 / -1; }
+  .farm-view .sc-param-overhit .sc-overhit .sc-num { width: 46px; }
+  .farm-view .sc-param-overhit .sc-overhit .range { min-width: 34px; }
   .farm-view .sc-bar-lvl { align-self: end; }
   .farm-view .sc-lvl { height: 38px; }
   .farm-view .sc-lvl button { width: 30px; }

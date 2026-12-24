@@ -19,8 +19,9 @@ import {
   type FarmMonsterModel,
   type FarmZone,
   type MetricKey,
+  type SpotDamageMode,
 } from '@/lib/farm'
-import { LIST_LIMIT, type Mode, type Selection } from './logic'
+import { LIST_LIMIT, spotZoneStats, type Mode, type Selection } from './logic'
 import { Icon, Price } from './parts'
 
 interface FarmListProps {
@@ -28,6 +29,7 @@ interface FarmListProps {
   mode: Mode
   metricKey: MetricKey
   playerLvl: number
+  damage: SpotDamageMode
   spotList: FarmMonsterModel[]
   itemList: FarmItemModel[]
   zoneList: FarmZone[]
@@ -67,6 +69,7 @@ function SpotRow({
   eff,
   metricKey,
   playerLvl,
+  damage,
   index,
   maxVal,
   active,
@@ -77,6 +80,7 @@ function SpotRow({
   eff: EffectiveSpot
   metricKey: MetricKey
   playerLvl: number
+  damage: SpotDamageMode
   index: number
   maxVal: number
   active: boolean
@@ -106,6 +110,9 @@ function SpotRow({
         </span>
         <span className="ex-row-meta">
           {zone?.name || '—'} · {m.race}
+          {damage !== 'all'
+            ? ` · ${damage === 'phys' ? 'физ' : 'маг'} ×${eff.damageMult.toFixed(2).replace('.', ',')}`
+            : ''}
         </span>
         <span className="ex-row-sub">
           <span className="t-xp">XP {fmtCompact(eff.xp)}</span>
@@ -275,6 +282,7 @@ function SpotGroups({
   model,
   metricKey,
   playerLvl,
+  damage,
   spotList,
   effMap,
   activeId,
@@ -286,6 +294,7 @@ function SpotGroups({
   model: FarmModel
   metricKey: MetricKey
   playerLvl: number
+  damage: SpotDamageMode
   spotList: FarmMonsterModel[]
   effMap: Map<number, EffectiveSpot>
   activeId: number | null
@@ -294,7 +303,12 @@ function SpotGroups({
   onToggleSpotZone: (zoneId: string) => void
   onExpandSpotZone: (zoneId: string) => void
 }) {
+  const metric = metricOf(metricKey)
   const shown = useMemo(() => spotList.slice(0, LIST_LIMIT), [spotList])
+  const zoneStats = useMemo(
+    () => spotZoneStats(spotList, metricKey, effMap),
+    [spotList, metricKey, effMap],
+  )
   const groups = useMemo(() => {
     const out: SpotGroup[] = []
     const byZone = new Map<string, SpotGroup>()
@@ -307,20 +321,14 @@ function SpotGroups({
       }
       g.rows.push({ m, index })
     })
-    return out
-  }, [shown])
-  const metric = metricOf(metricKey)
-  const zoneStats = useMemo(() => {
-    const out = new Map<string, { n: number; sum: number }>()
-    for (const m of spotList) {
-      const e = effMap.get(m.id)
-      const s = out.get(m.zone) ?? { n: 0, sum: 0 }
-      s.n += 1
-      s.sum += e ? metricFromEff(e, metricKey) : metric.get(m)
-      out.set(m.zone, s)
-    }
-    return out
-  }, [spotList, effMap, metricKey, metric])
+    const avgOf = (zoneId: string) => zoneStats.get(zoneId)?.avg ?? 0
+    const nameOf = (zoneId: string) => model.zoneById.get(zoneId)?.name || ''
+    return out.sort(
+      (a, b) =>
+        avgOf(b.zoneId) - avgOf(a.zoneId) ||
+        nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
+    )
+  }, [shown, zoneStats, model])
 
   const topEff = spotList.length ? effMap.get(spotList[0].id) : undefined
   const maxVal = topEff ? metricFromEff(topEff, metricKey) : 0
@@ -338,7 +346,8 @@ function SpotGroups({
         const zone = model.zoneById.get(g.zoneId)
         const stats = zoneStats.get(g.zoneId)
         const totalN = stats?.n ?? g.rows.length
-        const sum = stats?.sum ?? 0
+        const totalPts = stats?.pts ?? 0
+        const avg = stats?.avg ?? 0
         const money = metric.key !== 'xp'
         const open = expandedSpots.has(g.zoneId)
         const color = model.zoneColor.get(g.zoneId) || 'var(--accent-2)'
@@ -376,17 +385,17 @@ function SpotGroups({
               <span className="ex-spot-zone-stats">
                 <span
                   className="ex-spot-zone-sum"
-                  title={`${metric.label} по локации: ${metric.fmtFull(sum)}`}
+                  title={`${metric.label} на точку спавна в час: ${metric.fmtFull(avg)} · респаун учтён${damage === 'all' ? '' : ` · ${damage === 'phys' ? 'физ' : 'маг'}. коэффициент`} · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`}
                 >
                   <b className={`t-${metric.tone}`}>
-                    {money ? <Price>{metric.fmt(sum)}</Price> : metric.fmt(sum)}
+                    {money ? <Price>{metric.fmt(avg)}</Price> : metric.fmt(avg)}
                   </b>
                   <small>
                     {metric.key === 'xp'
-                      ? 'опыт'
+                      ? 'опыт / точка в час'
                       : metric.key === 'total'
-                        ? 'выручка'
-                        : metric.short.toLowerCase()}
+                        ? 'выручка / точка в час'
+                        : `${metric.short.toLowerCase()} / точка в час`}
                   </small>
                 </span>
                 <span
@@ -411,6 +420,7 @@ function SpotGroups({
                       eff={eff}
                       metricKey={metricKey}
                       playerLvl={playerLvl}
+                      damage={damage}
                       index={index}
                       maxVal={maxVal}
                       active={activeId === m.id}
@@ -437,6 +447,7 @@ export function FarmList({
   mode,
   metricKey,
   playerLvl,
+  damage,
   spotList,
   itemList,
   zoneList,
@@ -481,6 +492,7 @@ export function FarmList({
           model={model}
           metricKey={metricKey}
           playerLvl={playerLvl}
+          damage={damage}
           spotList={spotList}
           effMap={effMap}
           activeId={activeId}
