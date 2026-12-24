@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-24T08:19:10.901Z",
+    "updatedAt": "2026-12-24T08:19:18.094Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -1025,23 +1025,20 @@
       {
         "id": "cmvjpcbwzbar5dm",
         "name": "band1tos",
-        "cls": "Sorcerer",
-        "level": 64,
+        "cls": "Overlord",
+        "level": 75,
         "affil": "roster",
         "slots": {
           "rhand": [
             {
-              "itemId": 92,
-              "mod": 4,
+              "itemId": 7894,
+              "mod": 3,
               "sa": "Acumen"
             }
           ],
           "lhand": [
             {
-              "itemId": 92,
-              "mod": 4,
-              "spans": true,
-              "sa": "Acumen"
+              "itemId": 641
             }
           ],
           "head": [
@@ -1111,15 +1108,15 @@
           {
             "rhand": [
               {
-                "itemId": 195,
-                "sa": "Empower"
+                "itemId": 34933,
+                "mod": 4
               }
             ],
             "lhand": [
               {
-                "itemId": 195,
-                "spans": true,
-                "sa": "Empower"
+                "itemId": 34933,
+                "mod": 4,
+                "spans": true
               }
             ]
           }
@@ -1128,15 +1125,15 @@
           {
             "name": "",
             "talents": {
-              "24911": 3,
-              "24918": 3,
-              "24920": 2,
-              "24921": 3,
-              "24922": 3,
-              "24949": 1,
-              "25329": 1,
-              "25336": 3,
-              "25344": 1
+              "24923": 3,
+              "24924": 2,
+              "24925": 3,
+              "24931": 3,
+              "24942": 3,
+              "24963": 1,
+              "25184": 3,
+              "25187": 1,
+              "25191": 1
             }
           },
           {
@@ -1154,8 +1151,8 @@
         ],
         "tattoos": [
           4624,
-          4619,
-          4615
+          4615,
+          4617
         ],
         "contacts": {
           "realName": "Сергей",
@@ -1167,19 +1164,22 @@
         "subs": [
           {
             "id": "smvkssgkl1mttje",
-            "cls": "Overlord",
-            "level": 75,
+            "cls": "Sorcerer",
+            "level": 64,
             "slots": {
               "rhand": [
                 {
-                  "itemId": 7894,
-                  "mod": 3,
+                  "itemId": 92,
+                  "mod": 4,
                   "sa": "Acumen"
                 }
               ],
               "lhand": [
                 {
-                  "itemId": 641
+                  "itemId": 92,
+                  "mod": 4,
+                  "spans": true,
+                  "sa": "Acumen"
                 }
               ],
               "head": [
@@ -1249,15 +1249,15 @@
               {
                 "rhand": [
                   {
-                    "itemId": 34933,
-                    "mod": 4
+                    "itemId": 195,
+                    "sa": "Empower"
                   }
                 ],
                 "lhand": [
                   {
-                    "itemId": 34933,
-                    "mod": 4,
-                    "spans": true
+                    "itemId": 195,
+                    "spans": true,
+                    "sa": "Empower"
                   }
                 ]
               }
@@ -1266,15 +1266,15 @@
               {
                 "name": "",
                 "talents": {
-                  "24923": 3,
-                  "24924": 2,
-                  "24925": 3,
-                  "24931": 3,
-                  "24942": 3,
-                  "24963": 1,
-                  "25184": 3,
-                  "25187": 1,
-                  "25191": 1
+                  "24911": 3,
+                  "24918": 3,
+                  "24920": 2,
+                  "24921": 3,
+                  "24922": 3,
+                  "24949": 1,
+                  "25329": 1,
+                  "25336": 3,
+                  "25344": 1
                 }
               },
               {
@@ -1292,8 +1292,8 @@
             ],
             "tattoos": [
               4624,
-              4615,
-              4617
+              4619,
+              4615
             ]
           },
           {
@@ -1523,7 +1523,7 @@
           "from": "2026-11-13",
           "days": 100
         },
-        "updatedAt": "2026-12-20T18:43:08.850Z"
+        "updatedAt": "2026-12-24T08:19:16.237Z"
       },
       {
         "id": "cmvjpcx8wdx14b9",
