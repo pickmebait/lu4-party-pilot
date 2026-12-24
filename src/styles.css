@@ -9991,6 +9991,68 @@ a.mx-link:hover {
   color: var(--muted);
 }
 
+/*
+ * Замены на ближайший прайм: бирюзовая — из «Десятки», янтарная — из «Окна»,
+ * красная — замены нет, нужно искать. Отдельные пилюли, чтобы не сливаться
+ * с перечнем отсутствующих.
+ */
+.dash-free-reps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.dash-free-rep {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-3) 55%, transparent);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dash-free-rep b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.dash-free-rep.decade {
+  border-color: var(--ok-line);
+  background: var(--ok-soft);
+  color: var(--ok-text);
+}
+
+.dash-free-rep.decade b {
+  color: var(--ok-text);
+}
+
+.dash-free-rep.window {
+  border-color: color-mix(in srgb, var(--warn) 42%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn-text);
+}
+
+.dash-free-rep.window b {
+  color: var(--warn-text);
+}
+
+.dash-free-rep.none {
+  border-color: var(--err-line);
+  background: var(--err-deep);
+  color: var(--err-text);
+}
+
+.dash-free-rep.none b {
+  color: var(--err-text);
+}
+
 .dash-pulse {
   flex: none;
   width: 7px;
@@ -10902,186 +10964,1266 @@ a.mx-link:hover {
 }
 
 /* --------------------------------------------------------- кто в пати */
+/*
+ * «Паспорт пати»: пять равных плиток ролей и плотная ведомость.
+ *
+ * Токены объявлены на самой карточке: в общих палитрах приложения нет
+ * вторичного текста, четвёртого фона и цветов ролей/принадлежностей, а
+ * светлая палитра переопределяет только то, что иначе теряет контраст.
+ * Контейнерные запросы считают ширину именно карточки, а не окна: в
+ * дашборде она стоит в колонке 1.15fr и на телефоне занимает всю ширину.
+ */
+.dash-roles-card {
+  --text-2: color-mix(in srgb, var(--text) 82%, var(--muted));
+  --muted-2: color-mix(in srgb, var(--muted) 72%, var(--bg));
+  --bg-4: color-mix(in srgb, var(--bg-3) 93%, var(--text));
+  --panel: var(--bg-2);
+  --gs: var(--accent-2);
+  --aff-roster: var(--accent);
+  --aff-decade: var(--in);
+  --aff-window: var(--muted);
+  --aff-roster-soft: color-mix(in srgb, var(--aff-roster) 12%, transparent);
+  --aff-decade-soft: color-mix(in srgb, var(--aff-decade) 12%, transparent);
+  --aff-window-soft: color-mix(in srgb, var(--aff-window) 11%, transparent);
+  --role-tank: var(--in);
+  --role-heal: var(--ok);
+  --role-bard: #c08cff;
+  --role-buff: var(--accent);
+  --role-dd: #ff8f6b;
+  --role-none: var(--muted);
+  container-type: inline-size;
+  container-name: vc-card;
+}
 
-.dash-affil-bar {
+[data-palette='light'] .dash-roles-card {
+  --role-bard: #7c3aed;
+  --role-dd: #c2410c;
+  --role-none: #667085;
+}
+
+.dash-roles-card button,
+.dash-roles-card input {
+  font: inherit;
+  color: inherit;
+}
+
+.dash-roles-card button {
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------- шапка */
+
+.dash-roles-card .dr-head {
   display: flex;
-  height: 6px;
-  margin-bottom: 6px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--bg-3);
-}
-
-.dash-affil-bar i {
-  height: 100%;
-}
-
-.dash-affil-roster {
-  background: var(--accent);
-}
-
-.dash-affil-decade {
-  background: var(--in);
-}
-
-.dash-affil-window {
-  background: color-mix(in srgb, var(--muted) 55%, var(--bg));
-}
-
-.dash-affil-legend {
-  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
   flex-wrap: wrap;
-  gap: 10px;
-  font-size: 10.5px;
+  margin-bottom: 10px;
+}
+
+.dash-roles-card .dr-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.dash-roles-card .dr-title {
+  margin: 0;
+  font-family: 'Unbounded', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.dash-roles-card .dr-title em {
+  font-style: normal;
+  color: var(--accent-2);
+}
+
+.dash-roles-card .dr-sub {
+  margin: 4px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--muted);
 }
 
-.dash-affil-legend span {
+.dash-roles-card .dr-tail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Переключатель сортировки */
+
+.dash-roles-card .seg {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-}
-
-.dash-affil-legend i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-
-.dash-role-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.dash-role {
-  min-width: 0;
-  /*
-   * Строка сетки тянется по самому высокому соседу, но «Без роли» часто
-   * остаётся одна на последней строке — и тогда ячейка ниже остальных.
-   * Нижняя граница высоты держит её такого же размера, как роли выше.
-   */
-  min-height: 70px;
-  padding: 6px 8px;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--bg-3) 35%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 55%, var(--bg-2));
 }
 
-.dash-role b {
-  float: right;
-  font-size: 13px;
-  color: var(--text);
-}
-
-.dash-role > span {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.dash-role small {
-  display: block;
-  margin-top: 2px;
-  font-size: 10px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-  color: var(--text);
-}
-
-/*
- * Ники в ролях красятся по принадлежности — теми же цветами, что и полосы
- * уровней, только у «Окна» для текста берётся сам --muted: смешанный с фоном
- * цвет на мелком шрифте читался бы хуже. Счёт остаётся нейтральным, чтобы
- * акцентный цвет не спорил с цветом ника.
- */
-.dash-role small .dash-name-roster {
-  color: var(--accent);
-}
-
-.dash-role small .dash-name-decade {
-  color: var(--in);
-}
-
-.dash-role small .dash-name-window {
-  color: var(--muted);
-}
-
-/*
- * «Без роли» — такая же ячейка, как остальные.
- *
- * Класс когда-то назывался empty и попадал под общий стиль пустых состояний:
- * пунктирная рамка, большие отступы и собственный margin. Одна ячейка в сетке
- * раздувалась, и роли переставали быть одинаковыми. norole — только цвет.
- */
-.dash-role.norole b {
-  color: var(--muted);
-}
-
-/* Вкладки классов в «Кто в пати»: «Основы» и «Сабы» делят строку пополам,
-   чтобы переключатель не жался к левому краю карточки. */
-.dash-role-tabs {
-  margin-top: 10px;
-}
-
-.dash-role-tabs button {
-  flex: 1 1 0;
-  padding: 5px 8px;
-  font-size: 12px;
-}
-
-.dash-levels {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: 11px;
-  padding-top: 9px;
-  border-top: 1px solid var(--line);
-}
-
-.dash-level-line {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 22px;
+.dash-roles-card .seg button {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  font-size: 10px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
   color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
 }
 
-.dash-level-line > span:first-child {
-  text-align: right;
+.dash-roles-card .seg button:hover {
+  color: var(--text);
+}
+
+.dash-roles-card .seg button.on {
+  border-color: var(--accent-line);
+  background: var(--aff-roster-soft);
+  color: var(--accent-2);
+}
+
+.dash-roles-card .seg button:focus-visible,
+.dash-roles-card .vc-repmore:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Тумблер «Замены 75» */
+
+.dash-roles-card .switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-2);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.dash-roles-card .switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dash-roles-card .switch-track {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--bg-3);
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.dash-roles-card .switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.18s, background 0.18s;
+}
+
+.dash-roles-card .switch input:checked + .switch-track {
+  border-color: color-mix(in srgb, var(--accent) 58%, var(--line));
+  background: var(--aff-roster-soft);
+}
+
+.dash-roles-card .switch input:checked + .switch-track::after {
+  transform: translateX(14px);
+  background: var(--accent-2);
+}
+
+.dash-roles-card .switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Иконки и точки ролей, цвета принадлежностей */
+
+.dash-roles-card .role-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--rc) 38%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--rc) 13%, transparent);
+  color: var(--rc);
+}
+
+.dash-roles-card .role-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+.dash-roles-card .role-ico.sm {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+}
+
+.dash-roles-card .role-ico.sm svg {
+  width: 10px;
+  height: 10px;
+}
+
+.dash-roles-card .role-dot {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rc);
+}
+
+.dash-roles-card .r-tank {
+  --rc: var(--role-tank);
+}
+
+.dash-roles-card .r-heal {
+  --rc: var(--role-heal);
+}
+
+.dash-roles-card .r-bard {
+  --rc: var(--role-bard);
+}
+
+.dash-roles-card .r-buff {
+  --rc: var(--role-buff);
+}
+
+.dash-roles-card .r-dd {
+  --rc: var(--role-dd);
+}
+
+.dash-roles-card .r-none {
+  --rc: var(--role-none);
+}
+
+.dash-roles-card .af-roster {
+  --af: var(--aff-roster);
+  --af-soft: var(--aff-roster-soft);
+}
+
+.dash-roles-card .af-decade {
+  --af: var(--aff-decade);
+  --af-soft: var(--aff-decade-soft);
+}
+
+.dash-roles-card .af-window {
+  --af: var(--aff-window);
+  --af-soft: var(--aff-window-soft);
+}
+
+.dash-roles-card .num {
   font-variant-numeric: tabular-nums;
 }
 
-.dash-level-line b {
-  text-align: right;
+.dash-roles-card .quiet {
+  color: var(--muted-2);
+}
+
+/* ------------------------------------------------------------ плитки ролей */
+
+/* Все пять плиток ролей всегда в одну строку и равной ширины; длинный список основ переносится внутри */
+
+.dash-roles-card .vc-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dash-roles-card .vc-tile {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 7px 7px;
+  border: 1px solid color-mix(in srgb, var(--rc, var(--accent)) 20%, var(--line));
+  border-radius: 9px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--rc, var(--accent)) 8%, transparent),
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--bg-2) 58%, transparent);
+  overflow: hidden;
+}
+
+.dash-roles-card .vc-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--rc, var(--accent));
+  opacity: 0.85;
+}
+
+.dash-roles-card .vc-tile-cap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 17px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.dash-roles-card .vc-tile-cap .role-ico.sm {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+}
+
+.dash-roles-card .vc-tile-cap .role-ico.sm svg {
+  width: 10px;
+  height: 10px;
+}
+
+.dash-roles-card .vc-role-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.dash-roles-card .vc-role-cnt {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--rc, var(--accent)) 15%, transparent);
+  color: var(--rc, var(--accent));
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-roles-card .vc-role-names {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  column-gap: 4px;
+  font-size: 10px;
+  line-height: 1.35;
+  color: var(--muted-2);
+  overflow-wrap: anywhere;
+}
+
+.dash-roles-card .vc-role-name {
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.dash-roles-card .vc-role-name.af-roster {
+  color: var(--aff-roster);
+}
+
+.dash-roles-card .vc-role-name.af-decade {
+  color: var(--aff-decade);
+}
+
+.dash-roles-card .vc-role-name.af-window {
+  color: var(--aff-window);
+}
+
+.dash-roles-card .vc-role-sep {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--muted-2);
+}
+
+.dash-roles-card .vc-role-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.dash-roles-card .vc-role-stat b {
+  color: var(--text-2);
+  font-weight: 700;
+}
+
+.dash-roles-card .vc-role-rep:not(.is-zero) b {
+  color: var(--ok);
+}
+
+.dash-roles-card .vc-role-rep.is-zero b {
+  color: var(--warn);
+}
+
+.dash-roles-card .vc-role-max.is-on b {
+  color: var(--ok);
+}
+
+/* ------------------------------------------------------------- ведомость */
+
+/*
+ * Ведомость прокручивается внутри карточки: длинный состав не растягивает
+ * дашборд и страницу, а шапка колонок остаётся на месте при прокрутке.
+ */
+.dash-roles-card .vc-table {
+  max-height: clamp(280px, 50vh, 420px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-2) 40%, transparent);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dash-roles-card .vc-table:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.dash-roles-card .vc-cols,
+.dash-roles-card .vc-row {
+  display: grid;
+  grid-template-columns:
+    minmax(138px, 1.1fr)
+    minmax(168px, 0.95fr)
+    minmax(0, 1.45fr);
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.dash-roles-card .vc-cols {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  min-height: 27px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 42%, var(--bg-2));
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+.dash-roles-card .vc-cols > span:first-child {
+  padding-left: 27px;
+}
+
+.dash-roles-card .vc-cols-m {
+  display: grid;
+  grid-template-columns: 76px 84px;
+  gap: 8px;
+  font-style: normal;
+}
+
+.dash-roles-card .vc-cols-m i {
+  font-style: normal;
+}
+
+.dash-roles-card .vc-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--af-soft), transparent 72%);
+}
+
+.dash-roles-card .vc-group:first-of-type {
+  border-top: 0;
+}
+
+.dash-roles-card .vc-group-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.dash-roles-card .vc-group-name i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--af);
+  box-shadow: 0 0 0 3px var(--af-soft);
+}
+
+.dash-roles-card .vc-group-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--af-soft);
+  color: var(--af);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-roles-card .vc-group-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-roles-card .vc-group-stats b {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.dash-roles-card .vc-group-stats b.is-max-stat {
+  color: var(--ok);
+}
+
+.dash-roles-card .vc-row {
+  min-height: 42px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  row-gap: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+  transition: background 0.15s;
+}
+
+.dash-roles-card .vc-row:last-child {
+  border-bottom: 0;
+}
+
+.dash-roles-card .vc-row:hover {
+  background: color-mix(in srgb, var(--bg-3) 46%, transparent);
+}
+
+.dash-roles-card .vc-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dash-roles-card .vc-who .role-ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+}
+
+.dash-roles-card .vc-who .role-ico svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dash-roles-card .vc-who-t {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.dash-roles-card .vc-nick-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.dash-roles-card .vc-nick {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-roles-card .vc-role-tag {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--rc) 12%, transparent);
+  color: var(--rc);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dash-roles-card .vc-cls {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Метрики строки: компактные шкалы уровня и GS */
+
+.dash-roles-card .vc-metrics {
+  display: grid;
+  grid-template-columns: 76px 84px;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.dash-roles-card .vc-metric {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dash-roles-card .vc-metric > b {
+  flex: none;
+  min-width: 36px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-roles-card .vc-metric > b small {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--muted-2);
+  text-transform: uppercase;
+}
+
+/*
+ * У полосы бывает класс empty для нулевого значения. Он не должен попадать
+ * под общий .empty пустых состояний: иначе вместо полоски 6px получается
+ * заглушка с отступами 34px, рамкой и собственной высотой.
+ */
+.dash-roles-card .vc-metric .bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: 6px;
+  min-width: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg-4) 65%, transparent);
+  text-align: left;
+}
+
+.dash-roles-card .vc-metric .bar > i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--muted-2);
+  transition: width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dash-roles-card .vc-metric.lvl .bar > i {
+  background: var(--in);
+}
+
+.dash-roles-card .vc-metric.gs .bar > i {
+  background: var(--gs);
+}
+
+.dash-roles-card .vc-metric .bar.empty > i {
+  background: var(--muted-2);
+  opacity: 0.35;
+}
+
+.dash-roles-card .vc-metric .mob-cap {
+  display: none;
+  margin-right: 3px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+}
+
+/* Сабы */
+
+.dash-roles-card .vc-subs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dash-roles-card .vc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 5px 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg-3) 72%, transparent);
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dash-roles-card .vc-chip .role-dot {
+  width: 5px;
+  height: 5px;
+}
+
+.dash-roles-card .vc-chip-cls {
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+
+.dash-roles-card .vc-chip b {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.dash-roles-card .vc-chip em {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.dash-roles-card .vc-chip.is-zero {
+  border-style: dashed;
+  border-color: var(--line);
+  background: transparent;
+}
+
+.dash-roles-card .vc-chip.is-zero .vc-chip-cls {
+  color: var(--muted);
+}
+
+.dash-roles-card .vc-chip.is-zero b,
+.dash-roles-card .vc-chip.is-zero em {
+  color: var(--muted-2);
+  font-weight: 600;
+}
+
+/* Замены 75: чип показывает источник — принадлежность, основу или саб 75 */
+
+.dash-roles-card .vc-repchips .vc-rep-aff,
+.dash-roles-card .vc-repchips .vc-rep-kind {
+  display: inline-block;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--af, var(--muted)) 14%, transparent);
+  color: var(--af, var(--muted));
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.dash-roles-card .vc-repchips .vc-rep-kind {
+  background: color-mix(in srgb, var(--rc, var(--muted)) 14%, transparent);
+  color: var(--rc, var(--muted));
+}
+
+.dash-roles-card .vc-repchips .rep-chip.is-sub .vc-rep-kind {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+
+.dash-roles-card .vc-repchips .rep-chip[data-rep-affil='decade'] .vc-rep-aff {
+  background: color-mix(in srgb, var(--aff-decade) 16%, transparent);
+  color: var(--aff-decade);
+}
+
+.dash-roles-card .vc-repchips .rep-chip[data-rep-affil='window'] .vc-rep-aff {
+  background: color-mix(in srgb, var(--aff-window) 16%, transparent);
+  color: var(--aff-window);
+}
+
+.dash-roles-card .vc-table.only-rep75 .vc-reps {
+  border-top-color: color-mix(in srgb, var(--ok) 30%, var(--line-2));
+}
+
+.dash-roles-card .vc-nosubs {
+  font-size: 10px;
+  color: var(--muted-2);
+}
+
+/* Замены основы в строке ведомости */
+
+.dash-roles-card .vc-reps {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+  margin-top: -1px;
+  padding-top: 5px;
+  border-top: 1px dashed color-mix(in srgb, var(--line-2) 64%, transparent);
+}
+
+.dash-roles-card .vc-reps-cap {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 19px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  white-space: normal;
+}
+
+.dash-roles-card .vc-reps-cap > span {
+  white-space: nowrap;
+}
+
+.dash-roles-card .vc-reps-cap > i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  color: var(--ok);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-roles-card .vc-reps-cap > i.is-warn {
+  background: color-mix(in srgb, var(--warn) 13%, transparent);
+  color: var(--warn);
+}
+
+.dash-roles-card .vc-reps-cap small {
+  min-width: 0;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.dash-roles-card .vc-reps.is-empty .vc-reps-cap > i {
+  color: var(--warn);
+}
+
+.dash-roles-card .vc-repchips {
+  flex: 1 1 360px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* Общий чип замены: владелец → основа/саб · уровень */
+
+.dash-roles-card .rep-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  max-width: 100%;
+  padding: 2px 6px 2px 5px;
+  border: 1px solid color-mix(in srgb, var(--rc) 25%, var(--line));
+  border-left: 2px solid var(--rc);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--rc) 8%, var(--panel));
+  color: var(--text-2);
+  font-size: 10px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-roles-card .rep-chip .role-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+}
+
+.dash-roles-card .rep-who {
+  max-width: 125px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
   color: var(--text);
 }
 
-.dash-lv-bar {
-  display: flex;
-  gap: 1px;
-  height: 5px;
-  border-radius: 999px;
+.dash-roles-card .rep-arrow {
+  color: var(--muted-2);
+  font-size: 9px;
+  line-height: 1;
+}
+
+.dash-roles-card .rep-sub {
+  max-width: 132px;
   overflow: hidden;
-  background: var(--bg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--rc);
 }
 
-.dash-lv-bar i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
+.dash-roles-card .rep-lvl {
+  font-weight: 700;
+  color: var(--text);
 }
 
-.dash-roles-foot {
-  margin-top: 7px;
-  font-size: 10px;
-  line-height: 1.4;
+.dash-roles-card .rep-chip.is-low .rep-lvl {
+  color: var(--warn);
+}
+
+.dash-roles-card .rep-flag {
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.dash-roles-card .rep-flag-same {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+
+.dash-roles-card .rep-flag-zero {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+
+.dash-roles-card .rep-chip.is-zero {
+  border-style: dashed;
+  border-left-style: solid;
+  background: transparent;
+}
+
+.dash-roles-card .rep-chip.is-zero .rep-who,
+.dash-roles-card .rep-chip.is-zero .rep-sub,
+.dash-roles-card .rep-chip.is-zero .rep-lvl {
   color: var(--muted);
+}
+
+.dash-roles-card .rep-gs {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.dash-roles-card .vc-repchips .rep-chip {
+  font-size: 9px;
+  padding: 2px 5px 2px 4px;
+}
+
+.dash-roles-card .vc-repchips .rep-who {
+  max-width: 108px;
+}
+
+.dash-roles-card .vc-repchips .rep-sub {
+  max-width: 112px;
+}
+
+.dash-roles-card .vc-repmore {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.4;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.dash-roles-card .vc-repmore:hover {
+  border-color: var(--line-2);
+  background: var(--bg-3);
+  color: var(--text);
+}
+
+.dash-roles-card .vc-repnone {
+  font-size: 9.5px;
+  line-height: 20px;
+  color: var(--muted-2);
+}
+
+/* ------------------------------------------------- отклик по ширине ячейки */
+
+@container vc-card (max-width: 560px) {
+  .dash-roles-card .vc-tiles {
+    gap: 5px;
+  }
+
+  .dash-roles-card .vc-tile {
+    padding: 7px 6px 6px;
+    gap: 4px;
+  }
+
+  .dash-roles-card .vc-tile-cap {
+    gap: 3px;
+    font-size: 8.5px;
+    letter-spacing: 0.03em;
+  }
+
+  .dash-roles-card .vc-role-names {
+    font-size: 9.5px;
+    line-height: 1.32;
+  }
+
+  .dash-roles-card .vc-role-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .dash-roles-card .vc-role-foot {
+    gap: 1px 5px;
+    font-size: 8.5px;
+    white-space: normal;
+  }
+
+  .dash-roles-card .vc-role-stat {
+    white-space: nowrap;
+  }
+
+  .dash-roles-card .vc-cols {
+    display: none;
+  }
+
+  .dash-roles-card .vc-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 9px 10px 10px;
+  }
+
+  .dash-roles-card .vc-who .role-ico {
+    width: 27px;
+    height: 27px;
+    border-radius: 8px;
+  }
+
+  .dash-roles-card .vc-who .role-ico svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .dash-roles-card .vc-nick {
+    font-size: 13px;
+  }
+
+  .dash-roles-card .vc-metrics {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px;
+  }
+
+  .dash-roles-card .vc-metric .mob-cap {
+    display: inline;
+  }
+
+  .dash-roles-card .vc-metric > b {
+    min-width: 0;
+    font-size: 12.5px;
+  }
+
+  .dash-roles-card .vc-subs {
+    margin-top: 1px;
+  }
+
+  .dash-roles-card .vc-chip-cls {
+    max-width: none;
+  }
+
+  .dash-roles-card .vc-reps {
+    padding-top: 5px;
+  }
+
+  .dash-roles-card .vc-repchips {
+    flex-basis: 100%;
+  }
+}
+
+@container vc-card (max-width: 400px) {
+  .dash-roles-card .vc-tiles {
+    gap: 4px;
+  }
+
+  .dash-roles-card .vc-tile {
+    padding: 6px 5px;
+    gap: 4px;
+    border-radius: 8px;
+  }
+
+  .dash-roles-card .vc-tile-cap {
+    gap: 2px;
+    font-size: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .dash-roles-card .vc-tile-cap .role-ico.sm {
+    display: none;
+  }
+
+  .dash-roles-card .vc-role-cnt {
+    min-width: 14px;
+    height: 15px;
+    padding: 0 3px;
+    font-size: 9px;
+  }
+
+  .dash-roles-card .vc-role-names {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 1px;
+    column-gap: 0;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .dash-roles-card .vc-role-name {
+    max-width: 100%;
+  }
+
+  .dash-roles-card .vc-role-sep {
+    display: none;
+  }
+
+  .dash-roles-card .vc-role-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    font-size: 8px;
+  }
+}
+
+@container vc-card (max-width: 430px) {
+  .dash-roles-card .vc-group {
+    padding: 7px 10px;
+    gap: 4px 8px;
+  }
+
+  .dash-roles-card .vc-group-stats {
+    margin-left: 0;
+    flex-basis: 100%;
+    padding-left: 14px;
+    font-size: 9.5px;
+  }
+}
+
+@container vc-card (max-width: 340px) {
+  .dash-roles-card .vc-tiles {
+    gap: 4px;
+  }
+
+  .dash-roles-card .vc-tile {
+    padding: 5px 4px;
+    gap: 3px;
+    border-radius: 7px;
+  }
+
+  .dash-roles-card .vc-tile-cap {
+    font-size: 7.5px;
+    letter-spacing: 0;
+  }
+
+  .dash-roles-card .vc-role-cnt {
+    min-width: 13px;
+    height: 14px;
+    padding: 0 2px;
+    font-size: 8.5px;
+  }
+
+  .dash-roles-card .vc-role-names {
+    font-size: 8.5px;
+    line-height: 1.28;
+  }
+
+  .dash-roles-card .vc-role-foot {
+    font-size: 7.5px;
+  }
+
+  .dash-roles-card .vc-row {
+    padding: 8px 9px 9px;
+  }
+}
+
+@media (max-width: 680px) {
+  .dash-card.dash-roles-card {
+    padding: 12px 12px 10px;
+  }
 }
 
 /* -------------------------------------------------------- календарь явки */

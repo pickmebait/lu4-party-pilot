@@ -1,10 +1,10 @@
 import {
-  Fragment,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from 'react'
 import {
   основнаяГотовность,
@@ -31,7 +31,8 @@ import {
   type RaidBoss,
   type RaidStatus,
 } from '@/lib/raids'
-import { РОЛИ, РОЛЬ_ПОДПИСЬ, roleOfClass, rolesOfSubs } from '@/lib/roles'
+import { gearScoresForChar } from '@/lib/gear-score'
+import { РОЛИ, РОЛЬ_ПОДПИСЬ, СОСТАВ_ПО_РОЛЯМ, roleOfClass, type Роль } from '@/lib/roles'
 import {
   ДНИ_НЕДЕЛИ,
   addDays,
@@ -44,7 +45,7 @@ import {
   primeOf,
 } from '@/lib/schedule'
 import { dayShiftBetween, formatZoneWindow, instantOfWallTime, PARTY_TIME_ZONE, userWindow } from '@/lib/timezone'
-import { AFFILIATIONS, type Char, type Db } from '@/types'
+import { AFFILIATIONS, affiliationLabel, type Affiliation, type Char, type Db } from '@/types'
 import { plural } from '@/lib/util'
 import {
   деньСловами,
@@ -60,18 +61,6 @@ import { SegPill } from '../SegPill'
 import { ChecklistModal } from '../ChecklistModal'
 
 /* ------------------------------------------------------------- «Штаб» */
-
-/**
- * Показывать в «Кто в пати» сабы, а не основы.
- *
- * Сабы собраны в одну вкладку: у персонажа их до трёх, и раскладывать пати
- * по отдельным веткам значило бы прятать остальные его профессии. Здесь
- * сразу видно, какие роли пати может закрыть любым из своих сабов.
- *
- * Как и режим сводки, выбор живёт в модуле: иначе он сбрасывался бы при
- * каждом возврате на вкладку.
- */
-let выбранныеСабы = false
 
 /*
  * На сервере раскладка всё равно не считается, а useLayoutEffect в SSR только
@@ -369,6 +358,813 @@ function ЛентаРеспавнов({
   )
 }
 
+/* ---------------------------------------------------- «Паспорт пати» */
+
+/*
+ * Карточка «Кто в пати» повторяет мок-вариант C: пять равных плиток ролей,
+ * плотная ведомость по принадлежностям и блок «Заменит основу».
+ *
+ * Замены считаются по правилам варианта C:
+ *  - заменить можно только основу персонажа из «Состава»;
+ *  - «Состав» не может заменять другую основу;
+ *  - источник — только персонаж из «Десятки» или «Окна»: его основа
+ *    (любого уровня) или саб той же роли, но саб — только 75-го уровня;
+ *  - саб саба не заменяет, владелец сам себя не заменяет.
+ */
+
+const SUB_MIN_LEVEL = 75
+const REP_LIMIT = 2
+const LEVEL_SCALE = 75
+const GS_SCALE = 2000
+
+const МЕСТО_СОСТАВ = affiliationLabel('roster')
+const МЕСТО_ДЕСЯТКА = affiliationLabel('decade')
+const МЕСТО_ОКНО = affiliationLabel('window')
+const НАПРАВЛЕНИЕ_ЗАМЕН = `${МЕСТО_ДЕСЯТКА}/${МЕСТО_ОКНО} → ${МЕСТО_СОСТАВ}`
+const ИСТОЧНИКИ_РОД = 'Окна и Десятки'
+const ЗАМЕТКА_ИСТОЧНИК = `${НАПРАВЛЕНИЕ_ЗАМЕН}: основа или саб 75`
+const ЗАМЕТКА_75 = `только замены 75 · ${НАПРАВЛЕНИЕ_ЗАМЕН}`
+const ЗАМЕТКА_ПУСТО = 'кандидатов из Окна и Десятки нет'
+
+type КлючРоли = 'tank' | 'heal' | 'bard' | 'buff' | 'dd' | 'none'
+
+const КЛЮЧ_РОЛИ: Record<Роль, КлючРоли> = {
+  танк: 'tank',
+  хил: 'heal',
+  бард: 'bard',
+  баф: 'buff',
+  ДД: 'dd',
+  'без роли': 'none',
+}
+
+const РОЛИ_ПАСПОРТА: readonly Роль[] = РОЛИ.filter((р) => р !== 'без роли')
+
+const ИКОНКИ_РОЛЕЙ: Record<КлючРоли, ReactNode> = {
+  tank: (
+    <path
+      d="M8 1.8l4.4 1.6v4c0 2.8-1.8 5-4.4 6-2.6-1-4.4-3.2-4.4-6v-4L8 1.8z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinejoin="round"
+    />
+  ),
+  heal: <path d="M6.6 2.4h2.8v4.2h4.2v2.8H9.4v4.2H6.6V9.4H2.4V6.6h4.2V2.4z" fill="currentColor" />,
+  bard: (
+    <>
+      <path
+        d="M6.5 12V4.3l6.2-1.4v7.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <circle cx="4.6" cy="12.2" r="1.9" fill="currentColor" />
+      <circle cx="10.9" cy="10.5" r="1.9" fill="currentColor" />
+    </>
+  ),
+  buff: (
+    <>
+      <path
+        d="M7 1.6l1.4 3.5 3.5 1.4-3.5 1.4L7 11.4 5.6 7.9 2.1 6.5l3.5-1.4L7 1.6z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12.6 10.2l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5z"
+        fill="currentColor"
+      />
+    </>
+  ),
+  dd: (
+    <path
+      d="M13.4 2.6L6.1 9.9M13.4 2.6l-1.3.2-1.8.8M13.4 2.6l-.2 1.3-.8 1.8M4.9 8.3l2.8 2.8M3.5 9.7l2.8 2.8M4.8 14l2.9-2.9"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    />
+  ),
+  none: (
+    <>
+      <circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M5.5 8h5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+}
+
+interface ПаспортСаба {
+  id: string
+  cls: string
+  level: number
+  role: Роль
+  gs: number
+  setName: string | null
+  filled: number
+  totalSlots: number
+}
+
+interface ПаспортПерсонажа {
+  id: string
+  name: string
+  cls: string
+  level: number
+  role: Роль
+  affil: Affiliation
+  away: Record<string, true>
+  gs: number
+  setName: string | null
+  filled: number
+  totalSlots: number
+  subs: ПаспортСаба[]
+}
+
+interface ЕдиницаЗамены {
+  kind: 'main' | 'sub'
+  owner: ПаспортПерсонажа
+  cls: string
+  role: Роль
+  level: number
+  gs: number
+  setName: string | null
+  id: string
+  sameClass: boolean
+  viable: boolean
+}
+
+interface РольПаспорта {
+  role: Роль
+  label: string
+  mains: ПаспортПерсонажа[]
+  targets: ПаспортПерсонажа[]
+  subsCount: number
+  units: ЕдиницаЗамены[]
+  ready: ЕдиницаЗамены[]
+  zero: ЕдиницаЗамены[]
+  at75: ЕдиницаЗамены[]
+}
+
+interface СвязьЗамены {
+  target: ПаспортПерсонажа
+  unit: ЕдиницаЗамены
+}
+
+interface МодельПаспорта {
+  roles: РольПаспорта[]
+  allSubs: ПаспортСаба[]
+  rosterMains: ПаспортПерсонажа[]
+  targetEntries: Map<string, ЕдиницаЗамены[]>
+  links: СвязьЗамены[]
+  links75: СвязьЗамены[]
+  withMains: РольПаспорта[]
+  readyRoles: РольПаспорта[]
+  missingRoles: РольПаспорта[]
+  roles75: РольПаспорта[]
+  missing75Roles: РольПаспорта[]
+  targetsTotal: number
+  coveredCount: number
+  covered75Count: number
+  linksCount: number
+  links75Count: number
+  ownerCount: number
+  owner75Count: number
+  sourceCount: number
+  source75Count: number
+}
+
+type СортировкаПаспорта = 'role' | 'lvl' | 'gs'
+
+const ВАРИАНТЫ_СОРТИРОВКИ = [
+  { key: 'role', label: 'По роли', title: 'Сначала по ролям, затем по уровню' },
+  { key: 'lvl', label: 'По уровню', title: 'Сначала старшие по уровню' },
+  { key: 'gs', label: 'По GS', title: 'Сначала с лучшим GS' },
+] as const satisfies readonly {
+  key: СортировкаПаспорта
+  label: string
+  title: string
+}[]
+
+function ключРоли(role: Роль): КлючРоли {
+  return КЛЮЧ_РОЛИ[role] ?? 'none'
+}
+
+function классРоли(role: Роль): string {
+  return `r-${ключРоли(role)}`
+}
+
+function классМеста(affil: Affiliation): string {
+  return `af-${affil}`
+}
+
+function ИконкаРоли({ role, размер }: { role: Роль; размер?: 'sm' }) {
+  return (
+    <span
+      className={`role-ico${размер ? ` ${размер}` : ''} ${классРоли(role)}`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 16 16">{ИКОНКИ_РОЛЕЙ[ключРоли(role)]}</svg>
+    </span>
+  )
+}
+
+function ТочкаРоли({ role }: { role: Роль }) {
+  return <i className={`role-dot ${классРоли(role)}`} aria-hidden="true" />
+}
+
+function среднее(значения: number[]): number {
+  const список = значения.filter((v) => Number.isFinite(v) && v > 0)
+  if (!список.length) return 0
+  return список.reduce((сумма, v) => сумма + v, 0) / список.length
+}
+
+function дробь1(v: number): string {
+  return v ? v.toFixed(1).replace('.', ',') : '—'
+}
+
+function числоФормат(v: number): string {
+  return Math.round(v || 0).toLocaleString('ru-RU')
+}
+
+function форматGS(gs: number): string {
+  return gs > 0 ? числоФормат(gs) : '—'
+}
+
+function текстУровня(level: number): string {
+  return level > 0 ? String(level) : '—'
+}
+
+function процентУровня(level: number): number {
+  return Math.max(0, Math.min(100, ((Number(level) || 0) / LEVEL_SCALE) * 100))
+}
+
+function процентGS(gs: number): number {
+  return Math.max(0, Math.min(100, ((Number(gs) || 0) / GS_SCALE) * 100))
+}
+
+function варианты(n: number): string {
+  return `${n} ${plural(n, 'вариант', 'варианта', 'вариантов')}`
+}
+
+function владельцы(n: number): string {
+  return `${n} ${plural(n, 'персонажа', 'персонажей', 'персонажей')}`
+}
+
+function местоСостав(c: { affil: Affiliation }): boolean {
+  return c.affil === 'roster'
+}
+
+function местоИсточник(c: { affil: Affiliation }): boolean {
+  return c.affil === 'decade' || c.affil === 'window'
+}
+
+function тотЖеКласс(a: string, b: string): boolean {
+  return a.trim().toLowerCase() === b.trim().toLowerCase()
+}
+
+function единицаОсновы(owner: ПаспортПерсонажа): ЕдиницаЗамены {
+  return {
+    kind: 'main',
+    owner,
+    cls: owner.cls,
+    role: owner.role,
+    level: owner.level,
+    gs: owner.gs,
+    setName: owner.setName,
+    id: owner.id,
+    sameClass: false,
+    viable: owner.level > 0,
+  }
+}
+
+function единицаСаба(owner: ПаспортПерсонажа, sub: ПаспортСаба): ЕдиницаЗамены {
+  return {
+    kind: 'sub',
+    owner,
+    cls: sub.cls,
+    role: sub.role,
+    level: sub.level,
+    gs: sub.gs,
+    setName: sub.setName,
+    id: sub.id,
+    sameClass: false,
+    viable: sub.level > 0,
+  }
+}
+
+function кандидатыРоли(chars: ПаспортПерсонажа[], role: Роль): ЕдиницаЗамены[] {
+  const список: ЕдиницаЗамены[] = []
+  for (const owner of chars) {
+    if (!местоИсточник(owner)) continue
+    if (owner.role === role) список.push(единицаОсновы(owner))
+    for (const sub of owner.subs) {
+      if (sub.role === role && sub.level >= SUB_MIN_LEVEL) список.push(единицаСаба(owner, sub))
+    }
+  }
+  return список
+}
+
+function сравнитьЕдиницы(a: ЕдиницаЗамены, b: ЕдиницаЗамены): number {
+  const az = a.level <= 0 ? 1 : 0
+  const bz = b.level <= 0 ? 1 : 0
+  if (az !== bz) return az - bz
+  if (!!a.sameClass !== !!b.sameClass) return a.sameClass ? -1 : 1
+  if (b.level !== a.level) return b.level - a.level
+  if (b.gs !== a.gs) return b.gs - a.gs
+  return (
+    a.owner.name.localeCompare(b.owner.name, 'ru') ||
+    a.cls.localeCompare(b.cls, 'ru') ||
+    (a.kind === 'main' ? -1 : 1)
+  )
+}
+
+function заменыОсновы(chars: ПаспортПерсонажа[], target: ПаспортПерсонажа): ЕдиницаЗамены[] {
+  if (!местоСостав(target)) return []
+  const role = target.role
+  return кандидатыРоли(chars, role)
+    .filter((u) => u.owner.id !== target.id)
+    .map((u) => ({ ...u, sameClass: тотЖеКласс(u.cls, target.cls), viable: u.level > 0 }))
+    .sort(сравнитьЕдиницы)
+}
+
+/*
+ * Замены на ближайший прайм. Это не то же самое, что блок «Заменит основу»
+ * в паспорте: там кандидат есть у каждой основы, здесь — только когда
+ * отсутствует кто-то из «Состава» и после этого роль просела ниже нормы
+ * (танк 1, хил 2, баф 1, бард 1, ДД 4). Если роль и так закрыта с запасом
+ * (например, ДД больше четырёх), замену не ищем.
+ *
+ * Считается «Состав»: именно его роли должны закрывать норматив (танк 1,
+ * хил 2, баф 1, бард 1, ДД 4). «Десятка» и «Окно» — источник замен, а не
+ * часть норматива. Кандидаты — только «Десятка» и «Окно» по правилу
+ * паспорта: основа любого уровня или саб 75 той же роли, свободные в этот
+ * день. Сначала берём «Десятку», если её не хватает — «Окно». Замена из
+ * «Десятки» закрывает роль, а «Окно» — только подсказка: даже если окно
+ * нашлось, всё равно просим найти игрока. Если вариантов нет совсем,
+ * подсказываем, кого искать: «найдите ДД».
+ */
+interface ЗаменаНаПрайм {
+  role: Роль
+  tone: 'decade' | 'window' | 'none'
+  names: string[]
+  /** Сколько игроков роли ещё нужно найти: «найдите 2 ДД». */
+  сколько: number
+  /** Часть нехватки уже закрыта «Десяткой»: в подсказке будет «найдите ещё». */
+  ещё: boolean
+}
+
+function подобратьЗаменыНаПрайм(
+  все: ПаспортПерсонажа[],
+  основные: ПаспортПерсонажа[],
+  день: string,
+): ЗаменаНаПрайм[] {
+  // Замену ищем только тем, кто входит в «Состав» (roster), а не в «Десятку».
+  const состав = основные.filter((c) => c.affil === 'roster')
+  const отсутствуют = состав.filter((c) => c.away?.[день])
+  if (отсутствуют.length === 0) return []
+  const присутствуют = состав.filter((c) => !c.away?.[день])
+  const есть = new Map<Роль, number>()
+  for (const c of присутствуют) {
+    if (c.role === 'без роли') continue
+    есть.set(c.role, (есть.get(c.role) ?? 0) + 1)
+  }
+  const ролиОтсутствующих = new Set<Роль>()
+  for (const c of отсутствуют) {
+    if (c.role !== 'без роли') ролиОтсутствующих.add(c.role)
+  }
+  if (ролиОтсутствующих.size === 0) return []
+
+  const занятые = new Set<string>()
+  const итог: ЗаменаНаПрайм[] = []
+  for (const норма of СОСТАВ_ПО_РОЛЯМ) {
+    const роль: Роль = норма.role
+    if (!ролиОтсутствующих.has(роль)) continue
+    const дефицит = норма.need - (есть.get(роль) ?? 0)
+    if (дефицит <= 0) continue
+    const цели = отсутствуют.filter((c) => c.role === роль)
+    const кандидаты = кандидатыРоли(все, роль)
+      .filter((u) => u.viable && !u.owner.away?.[день])
+      .map((u) => ({
+        ...u,
+        sameClass: цели.some((t) => тотЖеКласс(u.cls, t.cls)),
+      }))
+      .sort(сравнитьЕдиницы)
+    const взять = (affil: Affiliation, сколько: number): ЕдиницаЗамены[] => {
+      const взятые: ЕдиницаЗамены[] = []
+      for (const u of кандидаты) {
+        if (взятые.length >= сколько) break
+        if (u.owner.affil !== affil) continue
+        if (занятые.has(u.owner.id)) continue
+        if (взятые.some((v) => v.owner.id === u.owner.id)) continue
+        взятые.push(u)
+      }
+      for (const u of взятые) занятые.add(u.owner.id)
+      return взятые
+    }
+    const изДесятки = взять('decade', дефицит)
+    const изОкна = взять('window', дефицит - изДесятки.length)
+    if (изДесятки.length > 0) {
+      итог.push({
+        role: роль,
+        tone: 'decade',
+        names: изДесятки.map((u) => u.owner.name),
+        сколько: 0,
+        ещё: false,
+      })
+    }
+    if (изОкна.length > 0) {
+      итог.push({
+        role: роль,
+        tone: 'window',
+        names: изОкна.map((u) => u.owner.name),
+        сколько: 0,
+        ещё: false,
+      })
+    }
+    /*
+     * «Окно» — подсказка, а не закрытая замена: показываем её, но роль всё
+     * равно просим найти. Число — сколько ещё не хватает после «Десятки»:
+     * окно его не уменьшает, «ещё» — когда часть уже закрыта «Десяткой».
+     */
+    const осталось = дефицит - изДесятки.length
+    if (осталось > 0) {
+      итог.push({
+        role: роль,
+        tone: 'none',
+        names: [],
+        сколько: осталось,
+        ещё: изДесятки.length > 0,
+      })
+    }
+  }
+  return итог
+}
+
+function найтиРоль(role: Роль): string {
+  return СОСТАВ_ПО_РОЛЯМ.find((н) => н.role === role)?.найти ?? 'игрока'
+}
+
+function построитьМодельПаспорта(chars: ПаспортПерсонажа[]): МодельПаспорта {
+  const allSubs = chars.flatMap((c) => c.subs)
+  const roles: РольПаспорта[] = РОЛИ_ПАСПОРТА.map((role) => {
+    const mains = chars.filter((c) => c.role === role)
+    const targets = mains.filter(местоСостав)
+    const units = targets.length
+      ? кандидатыРоли(chars, role)
+          .map((u) => ({ ...u, viable: u.level > 0 }))
+          .sort(сравнитьЕдиницы)
+      : []
+    return {
+      role,
+      label: РОЛЬ_ПОДПИСЬ[role],
+      mains,
+      targets,
+      subsCount: allSubs.filter((s) => s.role === role).length,
+      units,
+      ready: units.filter((u) => u.viable),
+      zero: units.filter((u) => !u.viable),
+      at75: units.filter((u) => u.level >= SUB_MIN_LEVEL),
+    }
+  })
+
+  const rosterMains = chars.filter(местоСостав)
+  const targetEntries = new Map<string, ЕдиницаЗамены[]>()
+  const links: СвязьЗамены[] = []
+  for (const target of rosterMains) {
+    const units = заменыОсновы(chars, target)
+    targetEntries.set(target.id, units)
+    for (const unit of units) links.push({ target, unit })
+  }
+  const links75 = links.filter((l) => l.unit.level >= SUB_MIN_LEVEL)
+  const withMains = roles.filter((r) => r.mains.length > 0)
+  const readyRoles = roles.filter((r) => links.some((l) => l.target.role === r.role))
+  const roles75 = roles.filter((r) => links75.some((l) => l.target.role === r.role))
+  const coveredTargets = rosterMains.filter((t) => (targetEntries.get(t.id) ?? []).length > 0)
+  const covered75Targets = rosterMains.filter((t) =>
+    (targetEntries.get(t.id) ?? []).some((u) => u.level >= SUB_MIN_LEVEL),
+  )
+  const ownerIds = new Set(links.map((l) => l.unit.owner.id))
+  const owner75Ids = new Set(links75.map((l) => l.unit.owner.id))
+
+  return {
+    roles,
+    allSubs,
+    rosterMains,
+    targetEntries,
+    links,
+    links75,
+    withMains,
+    readyRoles,
+    missingRoles: withMains.filter((r) => !readyRoles.includes(r)),
+    roles75,
+    missing75Roles: withMains.filter((r) => !roles75.includes(r)),
+    targetsTotal: rosterMains.length,
+    coveredCount: coveredTargets.length,
+    covered75Count: covered75Targets.length,
+    linksCount: links.length,
+    links75Count: links75.length,
+    ownerCount: ownerIds.size,
+    owner75Count: owner75Ids.size,
+    sourceCount: roles.reduce((сумма, r) => сумма + r.ready.length, 0),
+    source75Count: roles.reduce((сумма, r) => сумма + r.at75.length, 0),
+  }
+}
+
+function порядокРоли(role: Роль): number {
+  const i = РОЛИ.indexOf(role)
+  return i === -1 ? РОЛИ.length : i
+}
+
+function отсортироватьПерсонажей(
+  chars: ПаспортПерсонажа[],
+  mode: СортировкаПаспорта,
+): ПаспортПерсонажа[] {
+  const copy = [...chars]
+  if (mode === 'lvl') {
+    copy.sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, 'ru'))
+  } else if (mode === 'gs') {
+    copy.sort((a, b) => (b.gs || 0) - (a.gs || 0) || a.name.localeCompare(b.name, 'ru'))
+  } else {
+    copy.sort(
+      (a, b) =>
+        порядокРоли(a.role) - порядокРоли(b.role) ||
+        b.level - a.level ||
+        a.name.localeCompare(b.name, 'ru'),
+    )
+  }
+  return copy
+}
+
+function ЧипСаба({ s }: { s: ПаспортСаба }) {
+  const lvl = s.level
+  const zero = lvl <= 0
+  const maxed = lvl >= 75
+  const cls = ['vc-chip', классРоли(s.role), zero ? 'is-zero' : '', maxed ? 'is-max' : '']
+    .filter(Boolean)
+    .join(' ')
+  const title =
+    `${s.cls} · ${РОЛЬ_ПОДПИСЬ[s.role]} · уровень ${lvl || '—'}` +
+    (maxed ? ' · максимум 75' : '') +
+    (s.gs > 0 ? ` · GS ${числоФормат(s.gs)}` : '') +
+    (s.setName ? ` · ${s.setName}` : '')
+  return (
+    <span className={cls} title={title}>
+      <ТочкаРоли role={s.role} />
+      <span className="vc-chip-cls">{s.cls}</span>
+      <b className="num">{текстУровня(lvl)}</b>
+      {s.gs > 0 && <em className="num">· {числоФормат(s.gs)}</em>}
+    </span>
+  )
+}
+
+function ЧипЗамены({ unit }: { unit: ЕдиницаЗамены }) {
+  const owner = unit.owner
+  const lvl = unit.level
+  const zero = lvl <= 0
+  const same = unit.sameClass
+  const low = lvl > 0 && lvl < 60
+  const вид = unit.kind === 'main' ? 'основа' : 'саб 75'
+  const cls = [
+    'rep-chip',
+    'vc-rep',
+    классРоли(unit.role),
+    классМеста(owner.affil),
+    unit.kind === 'main' ? 'is-main' : 'is-sub',
+    zero ? 'is-zero' : '',
+    low ? 'is-low' : '',
+    same ? 'is-same' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const title =
+    `${owner.name} — ${owner.cls} (${РОЛЬ_ПОДПИСЬ[owner.role]}, ${affiliationLabel(owner.affil)})` +
+    ` → ${вид} ${unit.cls} · ${РОЛЬ_ПОДПИСЬ[unit.role]} · ур. ${lvl || '—'}` +
+    (unit.gs > 0 ? ` · GS ${числоФормат(unit.gs)}` : '') +
+    (unit.setName ? ` · ${unit.setName}` : '') +
+    (same ? ' · тот же класс' : '') +
+    (zero ? ' · не начат' : '')
+  return (
+    <span
+      className={cls}
+      title={title}
+      data-rep-owner={owner.id}
+      data-rep-affil={owner.affil}
+      data-rep-kind={unit.kind}
+      data-rep-level={lvl}
+    >
+      <ТочкаРоли role={unit.role} />
+      <span className="rep-who">{owner.name}</span>
+      <em className="vc-rep-aff">{affiliationLabel(owner.affil)}</em>
+      <span className="rep-arrow" aria-hidden="true">
+        →
+      </span>
+      <em className="vc-rep-kind">{вид}</em>
+      <span className="rep-sub">{unit.cls}</span>
+      <b className="rep-lvl num">{zero ? '—' : lvl}</b>
+      {same && <em className="rep-flag rep-flag-same">тот же класс</em>}
+      {zero && <em className="rep-flag rep-flag-zero">не начат</em>}
+      {unit.gs > 0 && <span className="rep-gs num">GS {числоФормат(unit.gs)}</span>}
+    </span>
+  )
+}
+
+function БлокЗамен({
+  target,
+  candidates,
+  замены75,
+  открыт,
+  onToggle,
+}: {
+  target: ПаспортПерсонажа
+  candidates: ЕдиницаЗамены[] | undefined
+  замены75: boolean
+  открыт: boolean
+  onToggle: (id: string) => void
+}) {
+  if (!местоСостав(target)) return null
+  const all = (candidates ?? []).filter((u) => местоИсточник(u.owner))
+  const visible = замены75 ? all.filter((u) => u.level >= SUB_MIN_LEVEL) : all
+  if (замены75 && !visible.length) return null
+  const ready = visible.filter((u) => u.viable)
+  const shown = открыт ? visible : visible.slice(0, REP_LIMIT)
+  const hidden = visible.length - shown.length
+  const note = замены75 ? ЗАМЕТКА_75 : visible.length ? ЗАМЕТКА_ИСТОЧНИК : ЗАМЕТКА_ПУСТО
+  return (
+    <div
+      className={`vc-reps${ready.length ? '' : ' is-empty'}`}
+      aria-label={`Замены для ${target.name}`}
+    >
+      <div className="vc-reps-cap">
+        <span>Заменит основу</span>
+        <i className={ready.length ? '' : 'is-warn'}>{ready.length}</i>
+        <small>{note}</small>
+      </div>
+      {visible.length ? (
+        <div className="vc-repchips">
+          {shown.map((u) => (
+            <ЧипЗамены key={`${u.kind}:${u.id}`} unit={u} />
+          ))}
+          {visible.length > REP_LIMIT && (
+            <button
+              type="button"
+              className="vc-repmore"
+              data-rep-toggle={target.id}
+              aria-expanded={открыт}
+              onClick={() => onToggle(target.id)}
+            >
+              {открыт ? 'свернуть' : `ещё ${hidden}`}
+            </button>
+          )}
+        </div>
+      ) : (
+        <span className="vc-repnone">Нет подходящих замен из Окна и Десятки</span>
+      )}
+    </div>
+  )
+}
+
+function СтрокаПаспорта({
+  c,
+  candidates,
+  замены75,
+  открыт,
+  onToggle,
+}: {
+  c: ПаспортПерсонажа
+  candidates: ЕдиницаЗамены[] | undefined
+  замены75: boolean
+  открыт: boolean
+  onToggle: (id: string) => void
+}) {
+  const lvl = c.level
+  const subs = c.subs
+  const gsTitle = `${c.setName ? `${c.setName} · ` : ''}${c.filled}/${c.totalSlots} слотов`
+  return (
+    <div className={`vc-row ${классРоли(c.role)}`}>
+      <div className="vc-who">
+        <ИконкаРоли role={c.role} />
+        <div className="vc-who-t">
+          <div className="vc-nick-row">
+            <span className="vc-nick">{c.name}</span>
+            <span className="vc-role-tag" title={`Роль: ${РОЛЬ_ПОДПИСЬ[c.role]}`}>
+              {РОЛЬ_ПОДПИСЬ[c.role]}
+            </span>
+          </div>
+          <span className="vc-cls">{c.cls}</span>
+        </div>
+      </div>
+      <div className="vc-metrics">
+        <div className="vc-metric lvl" title={`Уровень основы: ${lvl || '—'}`}>
+          <b>
+            <small className="mob-cap">ур.</small>
+            <span className="num">{текстУровня(lvl)}</span>
+          </b>
+          <span className={`bar${lvl > 0 ? '' : ' empty'}`}>
+            <i style={{ width: `${процентУровня(lvl).toFixed(1)}%` }} />
+          </span>
+        </div>
+        <div className="vc-metric gs" title={gsTitle}>
+          <b>
+            <small className="mob-cap">GS</small>
+            <span className="num">{форматGS(c.gs)}</span>
+          </b>
+          <span className={`bar${c.gs > 0 ? '' : ' empty'}`}>
+            <i style={{ width: `${процентGS(c.gs).toFixed(1)}%` }} />
+          </span>
+        </div>
+      </div>
+      <div className="vc-subs">
+        {subs.length ? (
+          subs.map((s, i) => <ЧипСаба key={`${s.id}:${i}`} s={s} />)
+        ) : (
+          <span className="vc-nosubs">сабы не заполнены</span>
+        )}
+      </div>
+      <БлокЗамен
+        target={c}
+        candidates={candidates}
+        замены75={замены75}
+        открыт={открыт}
+        onToggle={onToggle}
+      />
+    </div>
+  )
+}
+
+function ГруппаПаспорта({
+  chars,
+  affil,
+  sort,
+  targetEntries,
+  замены75,
+  раскрытые,
+  onToggle,
+}: {
+  chars: ПаспортПерсонажа[]
+  affil: Affiliation
+  sort: СортировкаПаспорта
+  targetEntries: Map<string, ЕдиницаЗамены[]>
+  замены75: boolean
+  раскрытые: Set<string>
+  onToggle: (id: string) => void
+}) {
+  const all = chars.filter((c) => c.affil === affil)
+  const list = отсортироватьПерсонажей(all, sort)
+  const subs = all.flatMap((c) => c.subs)
+  const maxedSubs = subs.filter((s) => s.level >= 75).length
+  const avgLvl = среднее(all.map((c) => c.level))
+  const avgGs = среднее(all.map((c) => c.gs))
+  const gsCount = all.filter((c) => c.gs > 0).length
+  return (
+    <>
+      <div className={`vc-group ${классМеста(affil)}`}>
+        <span className="vc-group-name">
+          <i aria-hidden="true" />
+          {affiliationLabel(affil)} <span className="vc-group-cnt">{all.length}</span>
+        </span>
+        <span className="vc-group-stats">
+          <span>
+            ср. ур. <b>{дробь1(avgLvl)}</b>
+          </span>
+          <span>
+            ср. GS <b>{avgGs ? числоФормат(avgGs) : '—'}</b>
+            {avgGs ? ` (${gsCount} из ${all.length})` : ''}
+          </span>
+          <span>
+            сабы: <b>{subs.length}</b>
+            {subs.length > 0 && (
+              <>
+                {' '}
+                · на 75:{' '}
+                <b className={maxedSubs ? 'is-max-stat' : ''}>{maxedSubs}</b> · ср. ур.{' '}
+                <b>{дробь1(среднее(subs.map((s) => s.level)))}</b>
+              </>
+            )}
+          </span>
+        </span>
+      </div>
+      {list.map((c) => (
+        <СтрокаПаспорта
+          key={c.id}
+          c={c}
+          candidates={targetEntries.get(c.id)}
+          замены75={замены75}
+          открыт={раскрытые.has(c.id)}
+          onToggle={onToggle}
+        />
+      ))}
+    </>
+  )
+}
+
 export function Штаб({
   db,
   сегодня,
@@ -382,7 +1178,6 @@ export function Штаб({
   catalog,
   onOpenSchedule,
   onOpenRaids,
-  начальныеСабы,
 }: {
   db: Db
   сегодня: string
@@ -400,8 +1195,6 @@ export function Штаб({
   onOpenSchedule?: () => void
   /** Переход в «Рейды» из ленты респавнов. */
   onOpenRaids?: () => void
-  /** Начальная вкладка классов; в приложении не задаётся, нужна проверкам. */
-  начальныеСабы?: boolean
 }) {
   useChecklistMarks()
   useAttentionHides()
@@ -409,11 +1202,17 @@ export function Штаб({
   const [фильтр, setФильтр] = useState<'all' | 'me' | 'party'>('all')
   const видимыйФильтр = master && фильтр === 'me' ? 'all' : фильтр
   const [чеклистОткрыт, setЧеклистОткрыт] = useState(false)
+  const [сортировка, setСортировка] = useState<СортировкаПаспорта>('role')
+  const [замены75, setЗамены75] = useState(false)
+  const [раскрытые, setРаскрытые] = useState<Set<string>>(() => new Set())
 
-  const [сабы, setСабы] = useState(начальныеСабы ?? выбранныеСабы)
-  const выбратьСабы = (новые: boolean) => {
-    выбранныеСабы = новые
-    setСабы(новые)
+  const переключитьРаскрытие = (id: string) => {
+    setРаскрытые((previous) => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
 
   const всего = db.chars.length
@@ -432,6 +1231,48 @@ export function Штаб({
     [db, основные],
   )
   const комплекты = useMemo(() => снаряжение(db).комплекты, [db])
+
+  const справочник = catalog?.catalog
+  const паспорт = useMemo<ПаспортПерсонажа[]>(() => {
+    const данные = справочник && справочник.items.length > 0 ? справочник : null
+    return db.chars.map((c) => {
+      const scores = данные
+        ? gearScoresForChar(c, { items: данные.items, sets: данные.sets })
+        : null
+      const main = scores?.main
+      const subs: ПаспортСаба[] = []
+      for (const s of c.subs) {
+        const cls = s.cls.trim()
+        if (!cls) continue
+        const subScore = scores?.subs[s.id]
+        subs.push({
+          id: s.id,
+          cls,
+          level: Number(s.level) || 0,
+          role: roleOfClass(cls),
+          gs: subScore?.total ?? 0,
+          setName: subScore?.setName ?? null,
+          filled: subScore?.filled ?? 0,
+          totalSlots: subScore?.totalSlots ?? 0,
+        })
+      }
+      return {
+        id: c.id,
+        name: c.name || 'Без имени',
+        cls: c.cls.trim(),
+        level: Number(c.level) || 0,
+        role: roleOfClass(c.cls),
+        affil: c.affil,
+        away: c.away ?? {},
+        gs: main?.total ?? 0,
+        setName: main?.setName ?? null,
+        filled: main?.filled ?? 0,
+        totalSlots: main?.totalSlots ?? 0,
+        subs,
+      }
+    })
+  }, [db.chars, справочник])
+  const паспортМодель = useMemo(() => построитьМодельПаспорта(паспорт), [паспорт])
 
   const следующий = следующийПрайм(db.schedule, сейчас.getTime())
   const местноеОкно = следующий
@@ -534,88 +1375,6 @@ export function Штаб({
   const готово = отметки.filter((п) => isMarked(п.id)).length
   const прогресс = отметки.length ? Math.round((готово / отметки.length) * 100) : 0
 
-  /*
-   * Основы — роль основного класса. Сабы — сразу все профессии персонажа:
-   * вкладка одна, а ролей у человека может быть несколько, и прятать две
-   * из трёх значило бы показывать не весь запас пати. Пустой саб не
-   * превращается в «Без роли»: это незаполненная строка, а не класс.
-   */
-  const естьСабы = db.chars.some((c) => c.subs.some((s) => s.cls.trim()))
-  const показыватьСабы = сабы && естьСабы
-  /*
-   * На вкладке сабов в счёт идут только персонажи с заполненным сабом:
-   * остальные не участвуют в ролях, уровнях и распределении по местам.
-   * Вкладка «основ» по-прежнему показывает всю пати.
-   */
-  const участники = показыватьСабы
-    ? db.chars.filter((c) => c.subs.some((s) => s.cls.trim()))
-    : db.chars
-  const участникиПоМестам = AFFILIATIONS.map((a) => ({
-    ...a,
-    сколько: участники.filter((c) => c.affil === a.key).length,
-  }))
-  const роли = РОЛИ.map((роль) => ({
-    роль,
-    люди: участники.filter((c) =>
-      показыватьСабы ? rolesOfSubs(c).includes(роль) : roleOfClass(c.cls) === роль,
-    ),
-  }))
-
-  /*
-   * Уровни на вкладке сабов считаются по самим сабам: у каждой профессии
-   * свой уровень, поэтому один человек может стоять сразу в нескольких
-   * строках. Уровень основы на этой вкладке не подмешивается. Цвет полоски
-   * по-прежнему означает место персонажа в пати.
-   */
-  type СтрокаУровня = { персонаж: Char; уровень: number; класс?: string }
-  const строкиУровней: СтрокаУровня[] = показыватьСабы
-    ? участники.flatMap((c) =>
-        c.subs
-          .filter((s) => s.cls.trim())
-          .map((s) => ({ персонаж: c, уровень: s.level, класс: s.cls })),
-      )
-    : участники.map((c) => ({ персонаж: c, уровень: c.level }))
-  const поУровням = new Map<number, СтрокаУровня[]>()
-  for (const с of строкиУровней) {
-    const люди = поУровням.get(с.уровень) ?? []
-    люди.push(с)
-    поУровням.set(с.уровень, люди)
-  }
-  const уровни = [...поУровням.entries()]
-    .sort((a, b) => b[0] - a[0])
-    .map(([уровень, люди]) => ({
-      уровень,
-      сколько: люди.length,
-      кто: люди
-        .map((с) =>
-          с.класс
-            ? `${с.персонаж.name || 'Без имени'} (${с.класс})`
-            : с.персонаж.name || 'Без имени',
-        )
-        .join(', '),
-      места: AFFILIATIONS.map((a) => ({
-        key: a.key,
-        label: a.label,
-        сколько: люди.filter((с) => с.персонаж.affil === a.key).length,
-      })).filter((м) => м.сколько > 0),
-    }))
-  const максимумУровня = Math.max(1, ...уровни.map((у) => у.сколько))
-  const сУровнем = строкиУровней.filter((с) => с.уровень > 0)
-  const среднийУровень = сУровнем.length
-    ? Math.round(сУровнем.reduce((всего, с) => всего + с.уровень, 0) / сУровнем.length)
-    : 0
-  const безУровняСтрок = строкиУровней.filter((с) => с.уровень <= 0)
-  const безУровняЗаписи = [
-    ...безУровняСтрок
-      .reduce((карта, с) => {
-        const имя = с.персонаж.name || 'Без имени'
-        const классы = карта.get(имя) ?? []
-        if (с.класс) классы.push(с.класс)
-        карта.set(имя, классы)
-        return карта
-      }, new Map<string, string[]>())
-      .entries(),
-  ].map(([имя, классы]) => (классы.length ? `${имя} (${классы.join(', ')})` : имя))
   const истекли = премиум.поПерсонажам.filter(
     (п): п is typeof п & { осталось: number } => п.осталось !== null && п.осталось <= 0,
   )
@@ -633,11 +1392,16 @@ export function Штаб({
       п.осталось > 0 &&
       п.осталось <= 7,
   )
+  const основныеИд = new Set(основные.map((c) => c.id))
+  const основныеПаспорт = паспорт.filter((c) => основныеИд.has(c.id))
   const свободны = следующий
     ? основные.filter((c) => !c.away?.[следующий.день])
     : []
   const отсутствуют = следующий
     ? основные.filter((c) => c.away?.[следующий.день]).map((c) => c.name || 'Без имени')
+    : []
+  const заменыНаПрайм = следующий
+    ? подобратьЗаменыНаПрайм(паспорт, основныеПаспорт, следующий.день)
     : []
 
   /*
@@ -692,6 +1456,14 @@ export function Штаб({
       hide === 'today' ? сегодня : isoKey(addDays(parseKey(сегодня), 4))
     hideAttention(ownCharId, id, до)
   }
+
+  const свод = паспортМодель
+  const всеСабы = свод.allSubs
+  const срУровень = среднее(паспорт.map((c) => c.level))
+  const срGS = среднее(паспорт.map((c) => c.gs))
+  const сводка = замены75
+    ? `${паспорт.length} персонажей · фильтр «Замены 75»: ${свод.links75Count} из ${свод.linksCount} замен · ${свод.covered75Count} из ${свод.targetsTotal} основ Состава · ${свод.roles75.length} из ${свод.withMains.length} ролей · сабы: ${всеСабы.length} · ср. ур. ${дробь1(срУровень)} · ср. GS ${числоФормат(срGS)}`
+    : `${паспорт.length} персонажей · ${всеСабы.length} ${plural(всеСабы.length, 'саб', 'саба', 'сабов')} · замены: ${свод.coveredCount} из ${свод.targetsTotal} основ Состава (${варианты(свод.linksCount)} от ${владельцы(свод.ownerCount)} ${ИСТОЧНИКИ_РОД}) · ${свод.readyRoles.length} из ${свод.withMains.length} ролей · ср. ур. ${дробь1(срУровень)} · ср. GS ${числоФормат(срGS)}`
 
   return (
     <>
@@ -836,13 +1608,57 @@ export function Штаб({
                 {отсутствуют.length > 0 ? (
                   <span className="dash-free bad">
                     <span className="dash-pulse bad" />
-                    <b>{отсутствуют.length} не смогут</b>
-                    <span className="dash-free-names"> — {отсутствуют.join(', ')}</span>
+                    <b>
+                      {свободны.length} из {основные.length} придут
+                    </b>
+                    <span className="dash-free-names">
+                      {' '}
+                      — не смогут: {отсутствуют.join(', ')}
+                    </span>
                   </span>
                 ) : (
                   <span className="dash-free">
                     <span className="dash-pulse" />
                     <b>Все {свободны.length} придут</b>
+                  </span>
+                )}
+                {заменыНаПрайм.length > 0 && (
+                  <span className="dash-free-reps" aria-label="Замены на ближайший прайм">
+                    {заменыНаПрайм.map((з, i) => {
+                      const роль = РОЛЬ_ПОДПИСЬ[з.role]
+                      const имена = з.names.join(', ')
+                      const естьОкно = заменыНаПрайм.some(
+                        (д) => д.role === з.role && д.tone === 'window',
+                      )
+                      const подсказка =
+                        з.tone === 'none'
+                          ? `Роль «${роль}» в дефиците (не хватает ${з.сколько}) — найдите${з.ещё ? ' ещё' : ''} игрока${естьОкно ? ' (в Окне есть кандидат)' : ''}`
+                          : `Роль «${роль}»: замена ${имена} · ${affiliationLabel(з.tone)}`
+                      return (
+                        <span
+                          key={`${з.role}:${з.tone}:${i}`}
+                          className={`dash-free-rep ${з.tone}`}
+                          data-role={классРоли(з.role)}
+                          title={подсказка}
+                        >
+                          {з.tone === 'decade' ? (
+                            <>
+                              есть замена <b>{имена}</b> 10ка
+                            </>
+                          ) : з.tone === 'window' ? (
+                            <>
+                              есть Окно <b>{имена}</b>
+                            </>
+                          ) : (
+                            <>
+                              найдите{з.ещё ? ' ещё' : ''}
+                              {з.сколько > 1 ? ` ${з.сколько}` : ''}{' '}
+                              <b>{найтиРоль(з.role)}</b>
+                            </>
+                          )}
+                        </span>
+                      )
+                    })}
                   </span>
                 )}
                 <span className="dash-muted-note">
@@ -1103,132 +1919,134 @@ export function Штаб({
           )}
         </section>
 
-        <section className="dash-card dash-roles-card">
-          <div className="dash-card-head">
-            <h3>Кто в пати</h3>
-            <span className="dash-card-tail">
-              {участники.length} {plural(участники.length, 'персонаж', 'персонажа', 'персонажей')}
-            </span>
+        <section className="dash-card dash-roles-card" aria-label="Кто в пати — паспорт пати">
+          <header className="dr-head">
+            <div>
+              <span className="dr-eyebrow">Сводка · состав пати</span>
+              <h2 className="dr-title">
+                Кто в <em>пати</em>
+              </h2>
+              <p className="dr-sub">{сводка}</p>
+            </div>
+            <div className="dr-tail">
+              <div
+                className="seg"
+                role="group"
+                aria-label="Сортировка внутри принадлежностей"
+              >
+                {ВАРИАНТЫ_СОРТИРОВКИ.map((вариант) => (
+                  <button
+                    key={вариант.key}
+                    type="button"
+                    className={сортировка === вариант.key ? 'on' : undefined}
+                    title={вариант.title}
+                    aria-pressed={сортировка === вариант.key}
+                    onClick={() => setСортировка(вариант.key)}
+                  >
+                    {вариант.label}
+                  </button>
+                ))}
+              </div>
+              <label
+                className="switch"
+                title="Оставить только замены уровня 75: саб на замену — только 75, остальные замены скрыть"
+              >
+                <input
+                  type="checkbox"
+                  checked={замены75}
+                  onChange={(e) => setЗамены75(e.target.checked)}
+                />
+                <span className="switch-track" />
+                <span>Замены 75</span>
+              </label>
+            </div>
+          </header>
+
+          <div className="vc-tiles">
+            {свод.roles
+              .filter((r) => r.mains.length > 0)
+              .map((r) => {
+                const ready = r.ready.length
+                const zero = r.zero.length
+                const at75 = r.at75.length
+                const title =
+                  `${r.label}: ${r.mains.length} ${plural(r.mains.length, 'основа', 'основы', 'основ')}` +
+                  ` · сабов роли: ${r.subsCount}` +
+                  ` · кандидатов замены из Окна и Десятки: ${ready}${zero ? ` · не начат: ${zero}` : ''}` +
+                  ` · замены 75: ${at75} · заменяют только основы Состава`
+                return (
+                  <div
+                    key={r.role}
+                    className={`vc-tile vc-role-tile ${классРоли(r.role)}`}
+                    title={title}
+                  >
+                    <div className="vc-tile-cap">
+                      <ИконкаРоли role={r.role} размер="sm" />
+                      <span className="vc-role-label">{r.label}</span>
+                      <b
+                        className="vc-role-cnt num"
+                        title={`Основ в роли: ${r.mains.length}`}
+                      >
+                        {r.mains.length}
+                      </b>
+                    </div>
+                    <div className="vc-role-names">
+                      {r.mains.map((c, i) => (
+                        <span
+                          key={c.id}
+                          className={`vc-role-name ${классМеста(c.affil)}`}
+                          title={`${c.cls} · ${affiliationLabel(c.affil)}`}
+                        >
+                          {c.name}
+                          {i < r.mains.length - 1 && <i className="vc-role-sep">,</i>}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="vc-role-foot">
+                      <span className="vc-role-stat">
+                        сабы <b>{r.subsCount}</b>
+                      </span>
+                      <span
+                        className={`vc-role-stat vc-role-rep${ready ? '' : ' is-zero'}`}
+                      >
+                        замен <b>{ready}</b>
+                      </span>
+                      <span className={`vc-role-stat vc-role-max${at75 ? ' is-on' : ''}`}>
+                        замен 75 <b>{at75}</b>
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
           </div>
 
-          {/* Две вкладки вместо веток: «Основы» — основные классы, «Сабы» —
-              сразу все саб-классы пати. У человека их до трёх, и роли на
-              одной вкладке складываются из всего набора. */}
-          {естьСабы && (
-            <div className="segmented sub-tabs dash-role-tabs" role="group" aria-label="Классы">
-              <button
-                type="button"
-                className={показыватьСабы ? '' : 'on'}
-                title="Основные профессии"
-                onClick={() => выбратьСабы(false)}
-              >
-                Основы
-              </button>
-              <button
-                type="button"
-                className={показыватьСабы ? 'on' : ''}
-                title="Роли по всем сабам пати"
-                onClick={() => выбратьСабы(true)}
-              >
-                Сабы
-              </button>
+          <div
+            className={`vc-table${замены75 ? ' only-rep75' : ''}`}
+            tabIndex={0}
+            role="group"
+            aria-label="Ведомость состава пати"
+          >
+            <div className="vc-cols" aria-hidden="true">
+              <span>Персонаж</span>
+              <span className="vc-cols-m">
+                <i>Уровень</i>
+                <i>GS</i>
+              </span>
+              <span>Сабы · уровень · GS</span>
             </div>
-          )}
-
-          <div className="dash-affil-bar">
-            {участникиПоМестам.map((м) => (
-              <i
-                key={м.key}
-                className={`dash-affil-${м.key}`}
-                style={{ width: `${(м.сколько / участники.length) * 100}%` }}
+            {AFFILIATIONS.map((a) => (
+              <ГруппаПаспорта
+                key={a.key}
+                chars={паспорт}
+                affil={a.key}
+                sort={сортировка}
+                targetEntries={свод.targetEntries}
+                замены75={замены75}
+                раскрытые={раскрытые}
+                onToggle={переключитьРаскрытие}
               />
             ))}
           </div>
-          <div className="dash-affil-legend">
-            {участникиПоМестам.map((м) => (
-              <span key={м.key}>
-                <i className={`dash-affil-${м.key}`} />
-                {м.label} {м.сколько}
-              </span>
-            ))}
-          </div>
-
-          <div className="dash-role-grid">
-            {роли.map(({ роль, люди }) => {
-              const пустойПрофиль =
-                !показыватьСабы &&
-                роль === 'без роли' &&
-                люди.length === 1 &&
-                !люди[0].cls.trim() &&
-                (готовность.поПерсонажам.find((п) => п.charId === люди[0].id)?.занято ?? 0) === 0
-              /*
-               * На вкладке сабов один и тот же ник может стоять в разных
-               * ролях. Подсказка у имени называет именно те сабы, из-за
-               * которых человек попал в эту ячейку.
-               */
-              const подписьСаба = (c: Char) => {
-                if (!показыватьСабы) return undefined
-                const классы = c.subs
-                  .filter((s) => s.cls.trim() && roleOfClass(s.cls) === роль)
-                  .map((s) => s.cls)
-                return классы.length ? `${c.name || 'Без имени'}: ${классы.join(', ')}` : undefined
-              }
-              return (
-                <div key={роль} className={`dash-role${роль === 'без роли' ? ' norole' : ''}`}>
-                  <b>{люди.length}</b>
-                  <span>{РОЛЬ_ПОДПИСЬ[роль]}</span>
-                  <small title={люди.map((c) => c.name || 'Без имени').join(', ')}>
-                    {люди.map((c, i) => (
-                      <Fragment key={c.id}>
-                        {i > 0 && ', '}
-                        <span className={`dash-name-${c.affil}`} title={подписьСаба(c)}>
-                          {c.name || 'Без имени'}
-                        </span>
-                      </Fragment>
-                    ))}
-                    {пустойПрофиль ? ' — пустой профиль' : ''}
-                  </small>
-                </div>
-              )
-            })}
-          </div>
-
-          {уровни.length > 0 && (
-            <>
-              <div className="dash-levels">
-                {уровни.map((у) => (
-                  <div className="dash-level-line" key={у.уровень}>
-                    <span>{у.уровень > 0 ? у.уровень : '—'}</span>
-                    <span className="dash-lv-bar">
-                      {у.места.map((м) => (
-                        <i
-                          key={м.key}
-                          className={`dash-affil-${м.key}`}
-                          style={{ width: `${(м.сколько / максимумУровня) * 100}%` }}
-                          title={`${м.label}: ${м.сколько}`}
-                        />
-                      ))}
-                    </span>
-                    <b title={у.кто}>{у.сколько}</b>
-                  </div>
-                ))}
-              </div>
-              <div className="dash-roles-foot">
-                {среднийУровень > 0 && (
-                  <>
-                    Средний уровень{показыватьСабы ? ' сабов' : ''} {среднийУровень}
-                  </>
-                )}
-                {безУровняЗаписи.length > 0 && (
-                  <>
-                    {среднийУровень > 0 && ' · '}у{' '}
-                    {безУровняЗаписи.join(', ')} уровень не задан
-                  </>
-                )}
-                {среднийУровень === 0 && безУровняЗаписи.length === 0 && 'Уровни не заданы'}
-              </div>
-            </>
-          )}
         </section>
       </div>
 

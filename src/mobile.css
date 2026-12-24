@@ -1146,6 +1146,14 @@
     flex-basis: 100%;
   }
 
+  .dash-free-reps {
+    flex-basis: 100%;
+  }
+
+  .dash-free-rep {
+    font-size: 10px;
+  }
+
   .dash-muted-note {
     flex-basis: 100%;
     margin-left: 0;
@@ -1307,24 +1315,6 @@
   .dash-att-hide {
     width: 24px;
     height: 24px;
-  }
-
-  .dash-role-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-  }
-
-  .dash-role {
-    padding: 6px 7px;
-  }
-
-  .dash-role small {
-    font-size: 9.5px;
-  }
-
-  .dash-affil-legend {
-    gap: 4px 10px;
-    font-size: 10px;
   }
 
   .dash-cal-grid {

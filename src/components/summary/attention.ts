@@ -21,7 +21,7 @@ import type {
 import type { CatalogApi } from '@/lib/catalog'
 import { paLeft, paUntil } from '@/lib/pa'
 import { autolootLeft, autolootUntil } from '@/lib/autoloot'
-import { РОЛЬ_ПОДПИСЬ, roleOfClass, rolesOfSubs } from '@/lib/roles'
+import { РОЛЬ_ПОДПИСЬ, СОСТАВ_ПО_РОЛЯМ, roleOfClass, rolesOfSubs } from '@/lib/roles'
 import { addDays, formatDay, isoKey, parseKey, primeOf } from '@/lib/schedule'
 import { dayShiftBetween, formatZoneWindow, userWindow } from '@/lib/timezone'
 import { plural } from '@/lib/util'
@@ -112,8 +112,6 @@ const ПОРЯДОК_ПАТИ = [
 ]
 
 const РАНГ_ТОНА: Record<ТонПовода, number> = { bad: 0, warn: 1, info: 2 }
-
-const НУЖНЫЕ_РОЛИ = ['танк', 'хил', 'бард', 'баф'] as const
 
 /** Короткие подписи слотов: в строке повода длинные не помещаются. */
 const СЛОТ_КОРОТКО: Record<string, string> = {
@@ -676,23 +674,47 @@ export function собратьВнимание(вход: ВходВнимани�
     })
   }
 
-  const ролиОснов = new Set(основные.map((c) => roleOfClass(c.cls)))
-  const ролиСабов = new Set(db.chars.flatMap((c) => rolesOfSubs(c)))
-  const нетРолей = НУЖНЫЕ_РОЛИ.filter((роль) => !ролиОснов.has(роль))
-  if (нетРолей.length > 0) {
-    const неЗакрыты = нетРолей.filter((роль) => !ролиСабов.has(роль))
-    const ролиСловами = нетРолей.map((роль) => РОЛЬ_ПОДПИСЬ[роль].toLowerCase()).join(', ')
+  /*
+   * «Состав» по ролям сверяется с нормативом: танк 1, хил 2, баф 1, бард 1,
+   * ДД 4. Считаются именно основы «Состава» (roster): «Десятка» и «Окно» —
+   * источник замен, а не часть норматива. Роль, которой не хватает, можно
+   * закрыть сабом — тогда повод жёлтый, а не красный.
+   */
+  const ролейОснов = new Map<string, number>()
+  for (const c of основные) {
+    if (c.affil !== 'roster') continue
+    const роль = roleOfClass(c.cls)
+    if (роль === 'без роли') continue
+    ролейОснов.set(роль, (ролейОснов.get(роль) ?? 0) + 1)
+  }
+  const нехватка = СОСТАВ_ПО_РОЛЯМ.map((норма) => ({
+    role: норма.role,
+    нехватка: Math.max(0, норма.need - (ролейОснов.get(норма.role) ?? 0)),
+  })).filter((н) => н.нехватка > 0)
+  if (нехватка.length > 0) {
+    const ролиСабов = new Set(db.chars.flatMap((c) => rolesOfSubs(c)))
+    const неЗакрыты = нехватка.filter((н) => !ролиСабов.has(н.role))
+    const закрытыСабами = нехватка.filter((н) => ролиСабов.has(н.role))
+    const словами = (список: typeof нехватка) =>
+      список
+        .map((н) => {
+          const подпись = н.role === 'ДД' ? 'ДД' : РОЛЬ_ПОДПИСЬ[н.role].toLowerCase()
+          return `${подпись} — ${н.нехватка}`
+        })
+        .join(', ')
     пати.push({
       id: 'T-ROLE-MISSING',
       scope: 'party',
       tone: неЗакрыты.length > 0 ? 'bad' : 'warn',
       tag: 'Р',
       title: 'Роль не закрыта',
-      count: нетРолей.length,
+      count: нехватка.reduce((сумма, н) => сумма + н.нехватка, 0),
       note:
-        неЗакрыты.length > 0
-          ? `В составе нет роли: ${ролиСловами}.`
-          : `В основах нет роли: ${ролиСловами}; сабы её закрывают — проверьте, кто будет играть.`,
+        неЗакрыты.length > 0 && закрытыСабами.length > 0
+          ? `В составе не хватает: ${словами(неЗакрыты)}. Сабы закрывают: ${словами(закрытыСабами)}.`
+          : неЗакрыты.length > 0
+            ? `В составе не хватает: ${словами(неЗакрыты)}.`
+            : `В основах не хватает: ${словами(нехватка)}; сабы их закрывают — проверьте, кто будет играть.`,
     })
   }
 

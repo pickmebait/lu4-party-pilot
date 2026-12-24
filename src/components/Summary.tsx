@@ -41,7 +41,6 @@ export function SummaryView({
   часовойПояс = userTimeZone(),
   момент,
   начальныйРежим,
-  начальныеСабы,
   catalog,
 }: {
   onOpenSchedule?: () => void
@@ -52,8 +51,6 @@ export function SummaryView({
   момент?: Date
   /** Начальный вид; в приложении не задаётся, нужен проверкам истории. */
   начальныйРежим?: Режим
-  /** Начальная вкладка классов; в приложении не задаётся, нужна проверкам. */
-  начальныеСабы?: boolean
   /**
    * Справочник предметов для названий в целях. Передаётся из App: импорт
    * useCatalog сюда тянет import.meta.env и ломает проверки в node.
@@ -152,7 +149,6 @@ export function SummaryView({
           catalog={catalog}
           onOpenSchedule={onOpenSchedule}
           onOpenRaids={onOpenRaids}
-          начальныеСабы={начальныеСабы}
         />
       ) : (
         <Ритм
