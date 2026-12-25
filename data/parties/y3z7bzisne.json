@@ -61,8 +61,8 @@
     }
   ],
   "db": {
-    "version": 16,
-    "updatedAt": "2026-12-24T21:11:47.786Z",
+    "version": 18,
+    "updatedAt": "2026-12-25T16:18:44.064Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -13413,7 +13413,13 @@
       }
     ],
     "raids": {
-      "kills": {},
+      "kills": {
+        "25524": [
+          {
+            "ts": "2026-12-25T16:18:40.832Z"
+          }
+        ]
+      },
       "accounts": {
         "25035": {
           "login": "111",
@@ -14691,6 +14697,42 @@
         ]
       },
       "favorites": []
+    },
+    "composition": [
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "heal"
+      },
+      {
+        "role": "heal"
+      },
+      {
+        "role": "bard"
+      },
+      {
+        "role": "buff"
+      },
+      {
+        "role": "tank"
+      }
+    ],
+    "main": {
+      "masterTz": {
+        "mode": "auto",
+        "zone": ""
+      },
+      "charTz": {}
     }
   }
 }
