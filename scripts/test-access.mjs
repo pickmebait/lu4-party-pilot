@@ -238,6 +238,28 @@ const файл = () =>
 шаг(!JSON.stringify(файл()).includes(мастер), 'сам мастер-токен в репозиторий не попал')
 шаг(Array.isArray(файл().tokens) && файл().tokens.length === 0, 'список токенов персонажей создан пустым')
 
+const стартоваяБаза = await call('/api/party/data', { token: мастер })
+const составНовой = стартоваяБаза.json?.composition ?? []
+const счётРолей = (role) => составНовой.filter((с) => с.role === role).length
+шаг(
+  стартоваяБаза.status === 200 &&
+    составНовой.length === 9 &&
+    счётРолей('dd') === 4 &&
+    счётРолей('heal') === 2 &&
+    счётРолей('bard') === 1 &&
+    счётРолей('buff') === 1 &&
+    счётРолей('tank') === 1,
+  'новая пати получает состав 4 ДД / 2 хил / 1 бард / 1 баф / 1 танк',
+  JSON.stringify(составНовой),
+)
+шаг(
+  стартоваяБаза.json?.main?.masterTz?.mode === 'auto' &&
+    typeof стартоваяБаза.json?.main?.charTz === 'object' &&
+    Object.keys(стартоваяБаза.json?.main?.charTz ?? {}).length === 0,
+  'новая пати получает пустые настройки часовых поясов',
+  JSON.stringify(стартоваяБаза.json?.main),
+)
+
 /*
  * База, созданная до разделения на мастер-токен и токены персонажей.
  *
@@ -956,6 +978,108 @@ const удалениеСвоей = await цельПравка((db) => {
   db.goals = db.goals.filter((x) => x.id !== 'g-own')
 })
 шаг(удалениеСвоей.status === 200, 'свою цель персонаж может убрать', удалениеСвоей.json?.error)
+
+/* --------------------------------------------------- рейды и состав */
+
+const рейдПравка = await цельПравка((db) => {
+  db.raids = {
+    kills: { '777': [{ ts: '2026-01-02T00:00:00.000Z' }] },
+    accounts: { '777': { login: 'demo', password: 'secret', nick: 'Ник' } },
+    favorites: [777],
+    queueHidden: ['5'],
+  }
+})
+шаг(рейдПравка.status === 200, 'токен персонажа правит рейды так же, как мастер', рейдПравка.json?.error)
+
+const составТокеном = await цельПравка((db) => {
+  db.composition = [{ role: 'tank' }]
+})
+шаг(
+  составТокеном.status === 403,
+  'состав пати токену персонажа не подчиняется',
+  составТокеном.json?.error,
+)
+
+const чтениеМастера = await call('/api/party/data', { token: целиМастер })
+const сСоставом = structuredClone(чтениеМастера.json)
+сСоставом.composition = [
+  { role: 'dd' },
+  { role: 'dd' },
+  { role: 'heal', cls: 'Bishop' },
+  { role: 'tank' },
+]
+const записьСостава = await call('/api/party/data', {
+  method: 'PUT',
+  token: целиМастер,
+  body: { db: сСоставом, baseUpdatedAt: чтениеМастера.json.updatedAt },
+})
+шаг(записьСостава.status === 200, 'мастер сохраняет состав пати', записьСостава.json?.error)
+const послеСостава = await call('/api/party/data', { token: целиМастер })
+шаг(
+  JSON.stringify(послеСостава.json?.composition) === JSON.stringify(сСоставом.composition),
+  'состав пати читается обратно',
+  JSON.stringify(послеСостава.json?.composition),
+)
+
+/* ------------------------------------------- часовые пояса токенов */
+
+const поясСвой = await цельПравка((db) => {
+  db.main = {
+    masterTz: { mode: 'auto', zone: '' },
+    charTz: { ...(db.main?.charTz ?? {}), goalTwo: { mode: 'manual', zone: 'Asia/Tokyo' } },
+  }
+})
+шаг(поясСвой.status === 200, 'токен персонажа сохраняет свой часовой пояс', поясСвой.json?.error)
+const поясПосле = await call('/api/party/data', { token: целиМастер })
+шаг(
+  поясПосле.json?.main?.charTz?.goalTwo?.zone === 'Asia/Tokyo',
+  'часовой пояс токена персонажа лёг в базу пати',
+  JSON.stringify(поясПосле.json?.main),
+)
+
+const чужойПоясМастера = await цельПравка((db) => {
+  db.main.masterTz = { mode: 'manual', zone: 'Asia/Tokyo' }
+})
+шаг(
+  чужойПоясМастера.status === 403,
+  'часовой пояс мастера токену персонажа не подчиняется',
+  чужойПоясМастера.json?.error,
+)
+
+const поясДругого = await цельПравка((db) => {
+  db.main.charTz.goalOne = { mode: 'manual', zone: 'Europe/Berlin' }
+})
+шаг(
+  поясДругого.status === 403,
+  'чужой часовой пояс токену персонажа не подчиняется',
+  поясДругого.json?.error,
+)
+
+const чтениеПояса = await call('/api/party/data', { token: целиМастер })
+const сПоясом = structuredClone(чтениеПояса.json)
+сПоясом.main.masterTz = { mode: 'manual', zone: 'Europe/Berlin' }
+const записьПояса = await call('/api/party/data', {
+  method: 'PUT',
+  token: целиМастер,
+  body: { db: сПоясом, baseUpdatedAt: чтениеПояса.json.updatedAt },
+})
+шаг(записьПояса.status === 200, 'мастер сохраняет свой часовой пояс', записьПояса.json?.error)
+const послеПояса = await call('/api/party/data', { token: целиМастер })
+шаг(
+  послеПояса.json?.main?.masterTz?.zone === 'Europe/Berlin' &&
+    послеПояса.json?.main?.charTz?.goalTwo?.zone === 'Asia/Tokyo',
+  'часовые пояса мастера и персонажа хранятся раздельно',
+  JSON.stringify(послеПояса.json?.main),
+)
+
+const поясСвойЕщё = await цельПравка((db) => {
+  db.main.charTz.goalTwo = { mode: 'manual', zone: 'Asia/Seoul' }
+})
+шаг(
+  поясСвойЕщё.status === 200,
+  'токен персонажа меняет свой пояс при чужом поясе мастера',
+  поясСвойЕщё.json?.error,
+)
 
 /* ------------------------------------------------------- гонка записи (409) */
 

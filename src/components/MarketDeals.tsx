@@ -27,6 +27,7 @@ import {
   type DealFocus,
   type DealType,
 } from '@/lib/market-analytics'
+import { useTokenTimeZone } from '@/lib/store'
 import { plural } from '@/lib/util'
 import {
   ActionChip,
@@ -278,7 +279,11 @@ export function MarketDealsView({
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
   onOpenCraft: (recipeId: number) => void
 }) {
-  const analytics = useMemo(() => computeMarketAnalytics(data, prices), [data, prices])
+  const tokenTz = useTokenTimeZone()
+  const analytics = useMemo(
+    () => computeMarketAnalytics(data, prices, Date.now(), tokenTz),
+    [data, prices, tokenTz],
+  )
   const [filter, setFilter] = useState<DealFilter>('all')
   const [search, setSearch] = useState('')
   const [selectedKey, setSelectedKey] = useState<string | null>(() => {

@@ -23,6 +23,9 @@ import {
   type Db,
   type Изменение,
   type MoveLog,
+  type PartyMainSettings,
+  type PartySlot,
+  type TokenTimezone,
   type MarketPriceEntry,
   type MarketPriceSide,
   type MarketState,
@@ -76,6 +79,8 @@ import {
   setPrimeTheme,
 } from './schedule'
 import { uid } from './util'
+import { isValidTimeZone, setTokenTimeZone, userTimeZone } from './timezone'
+import { нормализоватьСостав } from './roles'
 import { привестиНик } from './nick'
 import { migrateTwoHanded, twoHandedIds } from './migrations'
 import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
@@ -88,6 +93,14 @@ import {
 } from './talents'
 
 /**
+ * Версия 18: у базы появились настройки «Основного» — часовой пояс
+ * мастер-токена и отдельно каждого токена персонажа. Раньше пояс жил только
+ * в localStorage браузера и не переезжал вместе с пати.
+ *
+ * Версия 17: у базы пати появился состав — до девяти слотов ролей и
+ * профессий. Старые базы получают норматив 4 ДД / 2 хил / 1 бард / 1 баф /
+ * 1 танк при чтении.
+ *
  * Версия 16: у персонажа и саба появились таланты — четыре пресета.
  *
  * Версия 14: у отметки рейда может быть несколько дропов — по одному из
@@ -118,7 +131,7 @@ import {
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 16
+export const DB_VERSION = 18
 
 /**
  * Сколько записей об изменении хранится.
@@ -198,7 +211,46 @@ export function emptyDb(): Db {
     history: [],
     raids: { kills: {}, accounts: {}, favorites: [], queueHidden: [] },
     market: { prices: {}, favorites: [] },
+    composition: нормализоватьСостав(undefined),
+    main: normalizeMain(undefined),
   }
+}
+
+/** Пустой часовой пояс токена: автоматически по клиенту. */
+function normalizeTokenTimezone(raw: unknown): TokenTimezone {
+  const t =
+    raw && typeof raw === 'object' && !Array.isArray(raw)
+      ? (raw as Partial<TokenTimezone>)
+      : {}
+  const mode = t.mode === 'manual' ? 'manual' : 'auto'
+  const zone =
+    typeof t.zone === 'string' && isValidTimeZone(t.zone) ? t.zone.trim() : ''
+  return { mode, zone }
+}
+
+/**
+ * Настройки «Основного» из базы.
+ *
+ * Часовой пояс — клиентская настройка, но хранится в базе пати, чтобы
+ * переезжать вместе с пати и у каждого токена быть своим. Ключи charTz —
+ * id персонажей, чьим токенам принадлежат пояса; мусор и выдуманные пояса
+ * молча заменяются автоматическим поясом клиента.
+ */
+function normalizeMain(raw: unknown): PartyMainSettings {
+  const итог: PartyMainSettings = {
+    masterTz: { mode: 'auto', zone: '' },
+    charTz: {},
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return итог
+  const m = raw as { masterTz?: unknown; charTz?: unknown }
+  итог.masterTz = normalizeTokenTimezone(m.masterTz)
+  if (m.charTz && typeof m.charTz === 'object' && !Array.isArray(m.charTz)) {
+    for (const [key, value] of Object.entries(m.charTz as Record<string, unknown>)) {
+      if (!key || key.length > 120) continue
+      итог.charTz[key] = normalizeTokenTimezone(value)
+    }
+  }
+  return итог
 }
 
 /** Расписание без праймов — чтобы правила создания не расходились. */
@@ -462,6 +514,8 @@ function normalizeDb(raw: unknown): Db {
     history: normalizeHistory(d.history),
     raids: normalizeRaids((d as { raids?: unknown }).raids),
     market: normalizeMarket((d as { market?: unknown }).market),
+    composition: нормализоватьСостав((d as { composition?: unknown }).composition),
+    main: normalizeMain((d as { main?: unknown }).main),
   }
 }
 
@@ -1178,6 +1232,19 @@ export function useDb(): Db {
 }
 
 /**
+ * Пояс текущего токена для компонентов.
+ *
+ * Подписывается на базу и сессию, поэтому при смене часового пояса в
+ * настройках компонент перерисуется, а мемоизированные расчёты с датами
+ * смогут пересчитаться (пояс входит в их зависимости).
+ */
+export function useTokenTimeZone(): string {
+  useDb()
+  useSession()
+  return userTimeZone()
+}
+
+/**
  * Подпись автора правки.
  *
  * Раньше здесь было поле, куда человек вписывал свой ник. Оно оказалось
@@ -1195,11 +1262,36 @@ export function авторПравки(): string {
   return 'Мастер'
 }
 
+/**
+ * Пояс текущего токена → в общий форматтер времени.
+ *
+ * У мастер-токена пояс лежит в main.masterTz, у токена персонажа — в
+ * main.charTz[charId]. Режим auto (или отсутствие записи) отдаёт выбор
+ * поясу клиента; ручной режим — выбранному поясу. После смены базы, сессии
+ * или токена функция вызывается заново, чтобы весь интерфейс показывал
+ * время в одном поясе.
+ */
+function syncTokenTimeZone(): void {
+  const текущая = session
+  if (!текущая) {
+    setTokenTimeZone(null)
+    return
+  }
+  const настройка =
+    текущая.role === 'master'
+      ? db.main?.masterTz
+      : текущая.charId
+        ? db.main?.charTz?.[текущая.charId]
+        : undefined
+  setTokenTimeZone(настройка?.mode === 'manual' ? настройка.zone : null)
+}
+
 /** Любое изменение данных проходит через сюда: метка времени + сохранение. */
 function commit(next: Db): void {
   dbПрочитана = true
   db = { ...next, version: DB_VERSION, updatedAt: new Date().toISOString(), updatedBy: авторПравки() }
   saveState(db, true)
+  syncTokenTimeZone()
   emit()
 }
 
@@ -2647,6 +2739,39 @@ export function mergeMarketState(state: MarketState): void {
 }
 
 /**
+ * Состав пати: сохраняется сразу целым списком слотов.
+ *
+ * Менять его вправе только мастер-токен (сервер отклонит правку чужого
+ * токена), поэтому здесь нет отдельной проверки роли: интерфейс не
+ * показывает редактирование токену персонажа, а сервер сверяет документ.
+ */
+export function setComposition(composition: PartySlot[]): void {
+  commit({ ...db, composition: нормализоватьСостав(composition) })
+}
+
+/**
+ * Часовой пояс текущего токена — в базу пати.
+ *
+ * У мастер-токена свой пояс, у каждого токена персонажа — свой, по id
+ * персонажа. Токен персонажа вправе менять только собственную запись: это
+ * же правило проверяет сервер, сверяя остальной документ.
+ */
+export function setOwnTimezone(tz: TokenTimezone): void {
+  if (!session) return
+  const норма = normalizeTokenTimezone(tz)
+  if (session.role === 'master') {
+    commit({ ...db, main: { ...db.main, masterTz: норма } })
+    return
+  }
+  const charId = session.charId
+  if (!charId) return
+  commit({
+    ...db,
+    main: { ...db.main, charTz: { ...db.main.charTz, [charId]: норма } },
+  })
+}
+
+/**
  * Слежение за боссом в очереди респауна.
  *
  * Скрытие — это не удаление отметок: хроника и карточка босса продолжают
@@ -3005,6 +3130,8 @@ export interface PartySession {
 }
 
 let session: PartySession | null = loadSession()
+// При запуске сразу приводим пояс интерфейса к поясу сохранённого токена.
+syncTokenTimeZone()
 
 function loadSession(): PartySession | null {
   if (typeof localStorage === 'undefined') return null
@@ -3044,6 +3171,7 @@ function saveSession(next: PartySession | null): void {
   } catch {
     /* приватный режим — сессия живёт только до перезагрузки */
   }
+  syncTokenTimeZone()
   for (const l of sessionListeners) l()
 }
 
@@ -3144,6 +3272,7 @@ export function replaceDb(next: unknown): void {
   // Принятая серверная версия становится основой для следующих правок.
   dbОснова = db
   saveBase(dbОснова)
+  syncTokenTimeZone()
   emit()
 }
 
@@ -3160,5 +3289,6 @@ export function принятьСлияние(next: unknown): void {
   const normalized = normalizeDb(next)
   db = { ...normalized, version: DB_VERSION, updatedAt: new Date().toISOString() }
   saveState(db, true)
+  syncTokenTimeZone()
   emit()
 }

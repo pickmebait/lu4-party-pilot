@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   addDays,
   addMonths,
@@ -62,7 +62,28 @@ export function useКалендарь(onОткрытьДень: () => void) {
   const клетки = useMemo(() => {
     if (режим === 'месяц') return monthGrid(месяц)
     return rangeCells(режим === 'неделя' ? fortnightDays(обзор) : actualDays(обзор))
-  }, [режим, месяц, обзор])
+  }, [режим, месяц, обзор, сегодня])
+
+  /*
+   * Смена часового пояса токена может сдвинуть «сегодня» на соседнюю дату.
+   * Если человек не уходил с текущего дня, переводим обзор и месяц к новому
+   * сегодняшнему дню; выбранные вручную даты при этом не трогаем.
+   */
+  const прошлыйСегодня = useRef(сегодня)
+  useEffect(() => {
+    if (прошлыйСегодня.current === сегодня) return
+    const было = прошлыйСегодня.current
+    прошлыйСегодня.current = сегодня
+    setОбзор((текущий) => (текущий === было ? сегодня : текущий))
+    setМесяц((текущий) => {
+      const старый = parseKey(было)
+      if (текущий.getFullYear() !== старый.getFullYear() || текущий.getMonth() !== старый.getMonth()) {
+        return текущий
+      }
+      const новый = parseKey(сегодня)
+      return new Date(новый.getFullYear(), новый.getMonth(), 1)
+    })
+  }, [сегодня])
   /*
    * В месяце из шести недель строк на одну больше, и клеткам достаётся
    * меньше высоты. Класс позволяет ужать только такие месяцы: в пятинедельных

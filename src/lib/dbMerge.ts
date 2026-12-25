@@ -16,7 +16,17 @@
  * чужую правку. Поэтому незнакомые массивы без ключей и поля, изменённые с
  * двух сторон по-разному, считаются конфликтом.
  */
-import type { Db, MarketPriceEntry, MarketState, TalentPreset } from '@/types'
+import type {
+  Db,
+  MarketPriceEntry,
+  MarketState,
+  RaidAccount,
+  RaidKill,
+  RaidKillDrop,
+  RaidsState,
+  TalentPreset,
+  TokenTimezone,
+} from '@/types'
 import { MAX_ARMOR_SETS, MAX_WEAPON_SETS, SLOT_KEYS, TALENT_PRESETS } from '@/types'
 import { TALENT_KINDS, characterTalentPoints, presetSpentPoints } from './talents'
 
@@ -203,6 +213,237 @@ export function слитьРынок(
   return { prices, favorites }
 }
 
+/* --------------------------------------------------- рейды и пояс токена */
+
+function пустыеРейды(): RaidsState {
+  return { kills: {}, accounts: {}, favorites: [], queueHidden: [] }
+}
+
+/**
+ * Поле, изменённое с одной или двух сторон.
+ *
+ * Если меняла только одна сторона — берём её значение. Если обе поменяли
+ * по-разному, оставляем локальное: для токена персонажа это его последнее
+ * действие, терять его молча нельзя. Для мастера такой спор разбирает
+ * обычное слияние баз и показывает человеку выбор.
+ */
+function слитьПоле<T>(
+  база: T | undefined,
+  моя: T | undefined,
+  сервер: T | undefined,
+): T | undefined {
+  if (равно(моя, сервер)) return моя
+  if (равно(моя, база)) return сервер
+  if (равно(сервер, база)) return моя
+  return моя ?? сервер ?? база
+}
+
+/** Список выпавшего дропа: по названию предмета, без потери чужих добавлений. */
+function слитьДропы(
+  база: RaidKillDrop[] | undefined,
+  моя: RaidKillDrop[] | undefined,
+  сервер: RaidKillDrop[] | undefined,
+): RaidKillDrop[] | undefined {
+  const б = new Map((база ?? []).map((d) => [d.name, d]))
+  const м = new Map((моя ?? []).map((d) => [d.name, d]))
+  const с = new Map((сервер ?? []).map((d) => [d.name, d]))
+  const порядок: string[] = []
+  const запомнить = (list: RaidKillDrop[] | undefined) => {
+    for (const d of list ?? []) if (!порядок.includes(d.name)) порядок.push(d.name)
+  }
+  запомнить(сервер)
+  запомнить(база)
+  запомнить(моя)
+  const итог: RaidKillDrop[] = []
+  for (const имя of порядок) {
+    const выбрано = слитьПоле(б.get(имя), м.get(имя), с.get(имя))
+    if (выбрано) итог.push({ ...выбрано })
+    if (итог.length >= 50) break
+  }
+  return итог.length ? итог : undefined
+}
+
+function слитьУбийство(
+  база: RaidKill | undefined,
+  моя: RaidKill | undefined,
+  сервер: RaidKill | undefined,
+): RaidKill | undefined {
+  if (база === undefined) {
+    if (моя === undefined) return сервер ? structuredClone(сервер) : undefined
+    if (сервер === undefined) return structuredClone(моя)
+    if (равно(моя, сервер)) return structuredClone(моя)
+  } else {
+    if (равно(моя, сервер)) return моя ? structuredClone(моя) : undefined
+    if (равно(моя, база)) return сервер ? structuredClone(сервер) : undefined
+    if (равно(сервер, база)) return моя ? structuredClone(моя) : undefined
+    // Обе стороны меняли запись, и одна из них её удалила: побеждает действие
+    // этого токена — удаление, если удалил он, или правка, если правил он.
+    if (моя === undefined) return undefined
+    if (сервер === undefined) return structuredClone(моя)
+  }
+  const б = (база ?? {}) as Partial<RaidKill>
+  const м = моя as RaidKill
+  const с = сервер as RaidKill
+  const итог: RaidKill = { ts: м.ts || с.ts || б.ts || '' }
+  const ours = слитьПоле(б.ours, м.ours, с.ours)
+  const recalc = слитьПоле(б.recalc, м.recalc, с.recalc)
+  const drops = слитьДропы(б.drops, м.drops, с.drops)
+  if (drops) {
+    итог.ours = true
+    итог.drops = drops
+  } else if (ours === true) {
+    итог.ours = true
+  }
+  if (typeof recalc === 'number' && recalc > 0) итог.recalc = Math.trunc(recalc)
+  return итог
+}
+
+function слитьУбийстваБосса(
+  база: RaidKill[] | undefined,
+  моя: RaidKill[] | undefined,
+  сервер: RaidKill[] | undefined,
+): RaidKill[] | undefined {
+  const б = new Map((база ?? []).map((k) => [k.ts, k]))
+  const м = new Map((моя ?? []).map((k) => [k.ts, k]))
+  const с = new Map((сервер ?? []).map((k) => [k.ts, k]))
+  const все = new Set([...б.keys(), ...м.keys(), ...с.keys()])
+  const итог: RaidKill[] = []
+  for (const ts of все) {
+    const запись = слитьУбийство(б.get(ts), м.get(ts), с.get(ts))
+    if (запись) итог.push(запись)
+  }
+  итог.sort((a, b) => a.ts.localeCompare(b.ts))
+  const обрез = итог.slice(-50)
+  return обрез.length ? обрез : undefined
+}
+
+function слитьАккаунт(
+  база: RaidAccount | undefined,
+  моя: RaidAccount | undefined,
+  сервер: RaidAccount | undefined,
+): RaidAccount | undefined {
+  if (база === undefined) {
+    // Оба завели аккаунт одного босса независимо: не смешиваем логин одного
+    // с паролем другого, берём локальный вариант.
+    if (моя && сервер) return { ...моя }
+    if (моя) return { ...моя }
+    return сервер ? { ...сервер } : undefined
+  }
+  if (равно(моя, сервер)) return моя ? { ...моя } : undefined
+  if (равно(моя, база)) return сервер ? { ...сервер } : undefined
+  if (равно(сервер, база)) return моя ? { ...моя } : undefined
+  if (моя === undefined) return undefined
+  if (сервер === undefined) return { ...моя }
+  const поле = <K extends keyof RaidAccount>(k: K): RaidAccount[K] => {
+    const выбрано = слитьПоле(база[k], моя[k], сервер[k])
+    return (выбрано ?? моя[k] ?? сервер[k]) as RaidAccount[K]
+  }
+  return {
+    login: поле('login'),
+    password: поле('password'),
+    nick: поле('nick'),
+    color: поле('color'),
+  }
+}
+
+/**
+ * Слияние раздела «Рейды» для токена персонажа (и как помощник для слияния
+ * баз): убийства по времени, аккаунты по боссам, избранное и очередь — как
+ * множества. Без основы удаления не применяются, а добавления обеих сторон
+ * сохраняются: чужие данные не теряются молча.
+ */
+export function слитьРейды(
+  база: RaidsState | null | undefined,
+  моя: RaidsState | null | undefined,
+  сервер: RaidsState | null | undefined,
+): RaidsState {
+  const б = база ?? null
+  const м = моя ?? пустыеРейды()
+  const с = сервер ?? пустыеРейды()
+  const kills: Record<string, RaidKill[]> = {}
+  const ключиУбийств = new Set([
+    ...Object.keys(б?.kills ?? {}),
+    ...Object.keys(м.kills ?? {}),
+    ...Object.keys(с.kills ?? {}),
+  ])
+  for (const key of ключиУбийств) {
+    const список = слитьУбийстваБосса(
+      б?.kills?.[key],
+      м.kills?.[key],
+      с.kills?.[key],
+    )
+    if (список) kills[key] = список
+  }
+  const accounts: Record<string, RaidAccount> = {}
+  const ключиАккаунтов = new Set([
+    ...Object.keys(б?.accounts ?? {}),
+    ...Object.keys(м.accounts ?? {}),
+    ...Object.keys(с.accounts ?? {}),
+  ])
+  for (const key of ключиАккаунтов) {
+    const аккаунт = слитьАккаунт(
+      б?.accounts?.[key],
+      м.accounts?.[key],
+      с.accounts?.[key],
+    )
+    if (аккаунт) accounts[key] = аккаунт
+  }
+  return {
+    kills,
+    accounts,
+    favorites: слитьМножество(
+      б?.favorites ?? [],
+      м.favorites ?? [],
+      с.favorites ?? [],
+    ) as string[],
+    queueHidden: слитьМножество(
+      б?.queueHidden ?? [],
+      м.queueHidden ?? [],
+      с.queueHidden ?? [],
+    ) as string[],
+  }
+}
+
+/**
+ * Часовой пояс своего токена при слиянии правок персонажа.
+ *
+ * Пояс мастера и пояса остальных персонажей приходят с сервера, а свой
+ * персонаж меняет сам: если он его не трогал — берём серверный, если трогал —
+ * его правку.
+ */
+export function слитьЧасовойПояс(
+  база: TokenTimezone | null | undefined,
+  моя: TokenTimezone | null | undefined,
+  сервер: TokenTimezone | null | undefined,
+): TokenTimezone | null {
+  const б = база ?? undefined
+  const м = моя ?? undefined
+  const с = сервер ?? undefined
+  if (равно(м, с)) return м ? { ...м } : null
+  if (б !== undefined && равно(м, б)) return с ? { ...с } : null
+  if (б !== undefined && равно(с, б)) return м ? { ...м } : null
+  if (м === undefined && б === undefined) return с ? { ...с } : null
+  return м ? { ...м } : null
+}
+
+/** Порядок отметок убийств: от старых к новым, не больше 50 на босса. */
+function упорядочитьУбийства(db: Pick<Db, 'raids'>): void {
+  const kills = db.raids?.kills
+  if (!kills || typeof kills !== 'object') return
+  for (const key of Object.keys(kills)) {
+    const список = kills[key]
+    if (!Array.isArray(список)) {
+      delete kills[key]
+      continue
+    }
+    const отсортировано = [...список]
+      .sort((a, b) => String(a?.ts ?? '').localeCompare(String(b?.ts ?? '')))
+      .slice(-50)
+    if (отсортировано.length) kills[key] = отсортировано
+    else delete kills[key]
+  }
+}
+
 /**
  * Сливает локальные и серверные правки поверх общей основы.
  *
@@ -226,6 +467,9 @@ export function слитьБазы(база: Db, моя: Db, сервер: Db): 
     updatedAt: моя.updatedAt,
     updatedBy: моя.updatedBy,
   }
+  // После слияния отметки убийств снова идут по времени: последняя — та,
+  // от которой считается окно респауна.
+  упорядочитьУбийства(db)
 
   /*
    * День не может быть одновременно праймом и выходным. По отдельности эти
@@ -636,6 +880,16 @@ function слитьМассивы(
     return слитьПресетыТалантов(база, моя, сервер, путь, конфликты)
   }
 
+  /*
+   * Состав пати — один связный список: число слотов и их порядок значат всё.
+   * Складывать слоты по индексам или как множество нельзя: две разные правки
+   * состава — это спор, а не повод склеить половину одной с половиной другой.
+   */
+  if (путь.split('.').pop() === 'composition') {
+    конфликты.push(путь)
+    return моя
+  }
+
   const ключ = ключЭлемента(путь)
   if (ключ && [...база, ...моя, ...сервер].every((элемент) => ключ(элемент) !== null)) {
     return слитьПоКлючу(база, моя, сервер, путь, ключ, конфликты)
@@ -699,7 +953,7 @@ function ключЭлемента(путь: string): ((элемент: unknown) 
       этоОбъект(элемент) && typeof элемент.id === 'string' ? элемент.id : null
   }
 
-  if (последний === 'items' && путь.startsWith('goals.')) {
+  if (последний === 'items' && /(^|\.)goals\./.test(путь)) {
     return (элемент) => {
       if (!этоОбъект(элемент) || typeof элемент.itemId !== 'number') return null
       const mod = typeof элемент.mod === 'number' ? элемент.mod : ''
@@ -708,7 +962,7 @@ function ключЭлемента(путь: string): ((элемент: unknown) 
     }
   }
 
-  if (путь.startsWith('raids.kills.')) {
+  if (/(^|\.)raids\.kills\./.test(путь)) {
     return (элемент) =>
       этоОбъект(элемент) && typeof элемент.ts === 'string' ? элемент.ts : null
   }

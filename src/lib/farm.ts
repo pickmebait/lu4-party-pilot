@@ -11,6 +11,7 @@
 import type { MarketPriceEntry } from '@/types'
 import { chestPrice } from './chestPrice'
 import { priceSideOf, type PriceEntry } from './market'
+import { userTimeZone, wallTimeAt } from './timezone'
 
 // ------------------------------------------------------------------- данные
 
@@ -314,11 +315,16 @@ export const plural = (n: number, one: string, few: string, many: string): strin
 
 const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
 
-export const fmtDate = (at: number | string | null | undefined): string => {
+export const fmtDate = (
+  at: number | string | null | undefined,
+  timeZone = userTimeZone(),
+): string => {
   if (at == null || at === '') return '—'
-  const d = new Date(at)
-  if (Number.isNaN(d.getTime())) return '—'
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
+  const t = typeof at === 'number' ? at : Date.parse(at)
+  if (!Number.isFinite(t)) return '—'
+  const wall = wallTimeAt(t, timeZone)
+  const [year, month, day] = wall.key.split('-').map(Number)
+  return `${day} ${MONTHS[(month ?? 1) - 1] ?? ''} ${year}`
 }
 
 export const esc = (v: unknown): string =>

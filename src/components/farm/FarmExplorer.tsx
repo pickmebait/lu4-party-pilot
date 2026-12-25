@@ -30,7 +30,7 @@ import {
 } from '@/lib/farm'
 import { FarmMap } from '@/lib/farmMap'
 import { assetUrl } from '@/lib/market'
-import { useDb } from '@/lib/store'
+import { useDb, useSession } from '@/lib/store'
 import {
   SPOT_DEFAULT_KILL,
   SPOT_DEFAULT_WINDOW_SEC,
@@ -76,9 +76,19 @@ const MODES: { id: Mode; icon: string; label: string; sub: string }[] = [
 
 /* ------------------------------------------- сохранение состояния в браузере */
 
+/*
+ * Снимок калькулятора привязан к пати: ключ без пати остался от прежней
+ * версии и читается один раз как запасной, а затем стирается, иначе состояние
+ * одной пати переезжало бы в следующую.
+ */
 const FARM_STATE_KEY = 'pp:farm:calc'
+const FARM_STATE_KEY_PREFIX = 'pp:farm:calc:'
 const FARM_STATE_VERSION = 2
 const FARM_MODES: Mode[] = ['spots', 'items', 'zones', 'calc']
+
+function farmStateKey(partyId: string): string {
+  return partyId ? `${FARM_STATE_KEY_PREFIX}${partyId}` : FARM_STATE_KEY
+}
 
 interface FarmSnapshot {
   mode: Mode
@@ -178,10 +188,17 @@ function sanitizeSpotState(
   return { zoneId, playerLvl, rows, horizonH, revMode, group, premium, overhitPct }
 }
 
-function loadFarmSnapshot(model: FarmModel, initialLevel: number): FarmSnapshot | null {
+function loadFarmSnapshot(
+  model: FarmModel,
+  initialLevel: number,
+  partyId: string,
+): FarmSnapshot | null {
   try {
     if (typeof localStorage === 'undefined') return null
-    const raw = localStorage.getItem(FARM_STATE_KEY)
+    const key = farmStateKey(partyId)
+    const raw =
+      localStorage.getItem(key) ??
+      (key !== FARM_STATE_KEY ? localStorage.getItem(FARM_STATE_KEY) : null)
     if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object') return null
@@ -209,13 +226,12 @@ function loadFarmSnapshot(model: FarmModel, initialLevel: number): FarmSnapshot 
   }
 }
 
-function saveFarmSnapshot(snapshot: FarmSnapshot): void {
+function saveFarmSnapshot(snapshot: FarmSnapshot, partyId: string): void {
   try {
     if (typeof localStorage === 'undefined') return
-    localStorage.setItem(
-      FARM_STATE_KEY,
-      JSON.stringify({ v: FARM_STATE_VERSION, ...snapshot }),
-    )
+    const key = farmStateKey(partyId)
+    localStorage.setItem(key, JSON.stringify({ v: FARM_STATE_VERSION, ...snapshot }))
+    if (key !== FARM_STATE_KEY) localStorage.removeItem(FARM_STATE_KEY)
   } catch {
     // Приватный режим или переполненное хранилище — просто не запоминаем.
   }
@@ -387,21 +403,32 @@ export function FarmView() {
 
 function FarmBody({ data }: { data: FarmData }) {
   const db = useDb()
+  const session = useSession()
+  const partyId = session?.partyId ?? ''
   const model = useMemo(
     () => buildFarmModel(data, db.market.prices),
     [data, db.market.prices],
   )
   const lv = data.counts.levels
   const initialLevel = clampLevel(db.chars[0]?.level ?? lv.max, lv)
-  return <FarmExplorer model={model} initialLevel={initialLevel} />
+  // Ключ по пати: при смене пати снимок калькулятора читается заново.
+  return <FarmExplorer key={partyId} model={model} initialLevel={initialLevel} partyId={partyId} />
 }
 
 /* ------------------------------------------------------------------ обозреватель */
 
-function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel: number }) {
+function FarmExplorer({
+  model,
+  initialLevel,
+  partyId,
+}: {
+  model: FarmModel
+  initialLevel: number
+  partyId: string
+}) {
   // Снимок читаем один раз при открытии раздела: режим, состояние калькулятора
   // и выбранное окно ленты переживают перезагрузку и возврат на вкладку «Фарм».
-  const [restored] = useState(() => loadFarmSnapshot(model, initialLevel))
+  const [restored] = useState(() => loadFarmSnapshot(model, initialLevel, partyId))
   const [state, setState] = useState<ExplorerState>(() => ({
     mode: restored?.mode ?? 'spots',
     metric: 'total',
@@ -435,8 +462,11 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   const isCalc = state.mode === 'calc'
 
   useEffect(() => {
-    saveFarmSnapshot({ mode: state.mode, spotState, windowSec, damage: state.damage })
-  }, [state.mode, spotState, windowSec, state.damage])
+    saveFarmSnapshot(
+      { mode: state.mode, spotState, windowSec, damage: state.damage },
+      partyId,
+    )
+  }, [state.mode, spotState, windowSec, state.damage, partyId])
 
   /* --------------------------------------------------------------- выборки */
 

@@ -28,7 +28,7 @@ import type {
   Изменение,
 } from '@/types'
 import { ARMOR_SLOTS, SLOT_KEYS, SLOT_MAX, WEAPON_SLOTS, type SlotKey } from '@/types'
-import { addDays, isoKey, parseKey, primeThemeOf } from './schedule'
+import { addDays, isoKey, isoToday, parseKey, primeThemeOf } from './schedule'
 import { paLeft } from './pa'
 import { autolootLeft } from './autoloot'
 import { PARTY_TIME_ZONE, instantOfWallTime, wallTimeAt } from './timezone'
@@ -63,7 +63,7 @@ export const ПЕРИОДЫ: { дней: ПериодДней; кнопка: str
  * Отсчёт от сегодняшнего дня, а не от первого числа месяца: человек думает
  * «за последний месяц», а не «за календарный месяц».
  */
-export function началоПериода(дней: ПериодДней, сегодня = isoKey(new Date())): string | null {
+export function началоПериода(дней: ПериодДней, сегодня = isoToday()): string | null {
   if (дней === 0) return null
   const d = parseKey(сегодня)
   d.setDate(d.getDate() - (дней - 1))

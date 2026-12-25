@@ -17,8 +17,9 @@
  *   Полные права, правит кого угодно, может выпускать и отзывать токены.
  *
  *   Токен персонажа — выпускается мастером на конкретного персонажа.
- *   Смотрит всё, правит только этого персонажа: проверка идёт на сервере,
- *   по всему документу целиком, а не по нажатой кнопке.
+ *   Смотрит всё, правит этого персонажа, заведённые им цели, рынок и общие
+ *   рейды; остальное — только мастер. Проверка идёт на сервере, по всему
+ *   документу целиком, а не по нажатой кнопке.
  */
 export interface Env {
   /** Секрет: fine-grained токен с правом Contents: Read and write. */
@@ -1538,7 +1539,13 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
   const incoming = body?.db
   if (!isDbLike(incoming)) return json({ error: 'Данные выглядят повреждёнными' }, 400, cors)
 
-  const current = access.file.db as { updatedAt?: string; market?: unknown; version?: unknown }
+  const current = access.file.db as {
+    updatedAt?: string
+    market?: unknown
+    version?: unknown
+    composition?: unknown
+    main?: unknown
+  }
 
   /*
    * Клиент прежней версии не знает про рынок и прислал бы базу без него.
@@ -1556,6 +1563,14 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
    * и остаются как есть.
    */
   const incomingDb = incoming as Record<string, unknown>
+  /*
+   * Состав пати, как и рынок, не должен пропадать от записи старого клиента:
+   * он поля не знает и не прислал бы его. Текущий состав подставляется в
+   * такую запись целиком.
+   */
+  if (!Array.isArray(incomingDb.composition) && Array.isArray(current.composition)) {
+    incomingDb.composition = current.composition
+  }
   const текущийРынок = current.market as { prices?: unknown; favorites?: unknown } | undefined
   if (текущийРынок && typeof текущийРынок === 'object') {
     const рынок = incomingDb.market
@@ -1568,6 +1583,25 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
       }
       if (!Array.isArray(m.favorites)) {
         m.favorites = текущийРынок.favorites ?? []
+      }
+    }
+  }
+  /*
+   * Настройки «Основного» (часовые пояса токенов), как и рынок, не должны
+   * пропадать от записи старого клиента, который этого поля ещё не знает.
+   */
+  if (current.main && typeof current.main === 'object' && !Array.isArray(current.main)) {
+    const текущее = current.main as { masterTz?: unknown; charTz?: unknown }
+    const пришедшее = incomingDb.main
+    if (!пришедшее || typeof пришедшее !== 'object' || Array.isArray(пришедшее)) {
+      incomingDb.main = current.main
+    } else {
+      const m = пришедшее as Record<string, unknown>
+      if (!m.masterTz || typeof m.masterTz !== 'object' || Array.isArray(m.masterTz)) {
+        if (текущее.masterTz !== undefined) m.masterTz = текущее.masterTz
+      }
+      if (!m.charTz || typeof m.charTz !== 'object' || Array.isArray(m.charTz)) {
+        if (текущее.charTz !== undefined) m.charTz = текущее.charTz
       }
     }
   }
@@ -1820,7 +1854,7 @@ function одноИТоЖе(a: unknown, b: unknown): boolean {
     const копия = structuredClone(v) as Record<string, unknown>
     delete копия.updatedAt
     delete копия.updatedBy
-    return JSON.stringify(копия)
+    return стабильныйJson(копия)
   }
   try {
     return безМеток(a) === безМеток(b)
@@ -1854,6 +1888,65 @@ function bumpMs(iso: string): string {
  * том месте, которое токену и разрешено. Чужие цели остаются в сравнении
  * целиком, поэтому подменить или удалить их по-прежнему нельзя.
  */
+/**
+ * Состав пати по умолчанию: 4 ДД, 2 хила, 1 бард, 1 баф, 1 танк.
+ *
+ * Копия клиентского норматива: Worker собирает базу без общих модулей с
+ * приложением, а старые базы без поля состава должны сравниваться так же,
+ * как их видит новый клиент после normalizeDb.
+ */
+const СОСТАВ_ПО_УМОЛЧАНИЮ = [
+  { role: 'dd' },
+  { role: 'dd' },
+  { role: 'dd' },
+  { role: 'dd' },
+  { role: 'heal' },
+  { role: 'heal' },
+  { role: 'bard' },
+  { role: 'buff' },
+  { role: 'tank' },
+]
+
+interface ПоясДляСравнения {
+  mode: 'auto' | 'manual'
+  zone: string
+}
+
+function поясДляСравнения(v: unknown): ПоясДляСравнения {
+  const t =
+    v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
+  return {
+    mode: t.mode === 'manual' ? 'manual' : 'auto',
+    zone: typeof t.zone === 'string' ? t.zone : '',
+  }
+}
+
+/**
+ * «Основное» для сравнения прав токена персонажа.
+ *
+ * Свой часовой пояс персонаж менять вправе — эта запись вынимается из
+ * charTz. Часовой пояс мастер-токена и пояса остальных персонажей остаются
+ * в сравнении, как и всё остальное. Отсутствующее поле у старой базы
+ * считается пустым, чтобы обычная запись нового клиента не упиралась в
+ * «настройки изменены».
+ */
+function основноеДляСравнения(raw: unknown, ownCharId: string) {
+  const m =
+    raw && typeof raw === 'object' && !Array.isArray(raw)
+      ? (raw as Record<string, unknown>)
+      : {}
+  const сырые =
+    m.charTz && typeof m.charTz === 'object' && !Array.isArray(m.charTz)
+      ? (m.charTz as Record<string, unknown>)
+      : {}
+  const charTz: Record<string, ПоясДляСравнения> = {}
+  for (const key of Object.keys(сырые).sort()) {
+    if (!key || key === ownCharId) continue
+    charTz[key] = поясДляСравнения(сырые[key])
+  }
+  return { masterTz: поясДляСравнения(m.masterTz), charTz }
+}
+
 function неизменяемое(db: unknown, ownCharId: string): string {
   const d = structuredClone(db) as Record<string, unknown>
   delete d.updatedAt
@@ -1864,6 +1957,20 @@ function неизменяемое(db: unknown, ownCharId: string): string {
    * цены токеном персонажа возвращалось бы отказом «в пати уже другое».
    */
   delete d.market
+  /*
+   * Рейды — общий раздел: токен персонажа правит отметки убийств, аккаунты
+   * боссов, избранное и очередь так же, как мастер. Остальные общие ветки
+   * (состав, казна, расписание, цели) остаются в сравнении.
+   */
+  delete d.raids
+  /*
+   * Старая база могла не знать про состав пати. Новый клиент подставляет
+   * норматив при чтении, и без такого же допущения его обычная запись
+   * своего персонажа упиралась бы в «состав изменён».
+   */
+  if (!Array.isArray(d.composition)) d.composition = structuredClone(СОСТАВ_ПО_УМОЛЧАНИЮ)
+  /* Часовой пояс своего токена персонаж меняет сам, остальное — нет. */
+  d.main = основноеДляСравнения(d.main, ownCharId)
   if (Array.isArray(d.chars)) {
     d.chars = (d.chars as { id?: unknown }[])
       .filter((c) => c?.id !== ownCharId)
@@ -1874,7 +1981,32 @@ function неизменяемое(db: unknown, ownCharId: string): string {
       (цель) => цель?.создатель !== ownCharId,
     )
   }
-  return JSON.stringify(d)
+  return стабильныйJson(d)
+}
+
+/**
+ * JSON с отсортированными ключами объектов.
+ *
+ * Порядок ключей в документе — не данные: новый клиент кладёт поля в одном
+ * порядке, старая база получает недостающие поля при сравнении, и обычный
+ * JSON.stringify счёл бы это разными документами. Сортировка убирает эту
+ * ложную разницу.
+ */
+function стабильныйJson(value: unknown): string {
+  const привести = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map((x) => (x === undefined ? null : привести(x)))
+    if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>
+      const out: Record<string, unknown> = {}
+      for (const k of Object.keys(o).sort()) {
+        if (o[k] === undefined) continue
+        out[k] = привести(o[k])
+      }
+      return out
+    }
+    return v
+  }
+  return JSON.stringify(привести(value)) ?? 'null'
 }
 
 /** Есть ли в базе персонаж с таким id. Имя может быть пустым — это не важно. */
@@ -1914,6 +2046,8 @@ function emptyDb(now: string) {
     sets: [],
     customNames: {},
     market: { prices: {}, favorites: [] },
+    composition: structuredClone(СОСТАВ_ПО_УМОЛЧАНИЮ),
+    main: { masterTz: { mode: 'auto', zone: '' }, charTz: {} },
   }
 }
 

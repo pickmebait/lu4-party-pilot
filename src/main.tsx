@@ -9,6 +9,7 @@ import './market-craft.css'
 import './market-analytics.css'
 import './newyear.css'
 import './farm.css'
+import './party-settings.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

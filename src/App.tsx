@@ -38,8 +38,8 @@ const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] 
   { key: 'chars', label: 'Персонажи', short: 'Персонажи' },
   { key: 'schedule', label: 'Расписание', short: 'Расписание' },
   { key: 'market', label: 'Рынок', short: 'Рынок', badge: 'wip' },
-  { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
   { key: 'farm', label: 'Фарм', short: 'Фарм', badge: 'wip' },
+  { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
   { key: 'warehouse', label: 'Общая казна', short: 'Казна', badge: 'wip' },
   { key: 'wishes', label: 'Цели', short: 'Цели', badge: 'wip' },
 ]

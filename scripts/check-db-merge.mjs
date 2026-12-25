@@ -1571,6 +1571,209 @@ const вещиОружия = (sets) =>
   )
 }
 
+{
+  const исходный = [{ role: 'dd' }, { role: 'tank' }]
+  const новый = [{ role: 'dd' }, { role: 'dd' }, { role: 'heal' }]
+  const б = база({ composition: исходный })
+  const м = база({ composition: новый })
+  const с = база({ composition: исходный })
+  const итог = слитьБазы(б, м, с)
+  правда('состав пати переносится без конфликта', итог.конфликты.length === 0)
+  равно('состав пати сохранён', итог.db.composition, новый)
+}
+
+{
+  const б = база({ composition: [{ role: 'dd' }, { role: 'tank' }] })
+  const м = база({ composition: [{ role: 'dd' }, { role: 'heal' }] })
+  const с = база({ composition: [{ role: 'dd' }, { role: 'bard' }] })
+  const итог = слитьБазы(б, м, с)
+  правда('разные правки состава — конфликт', итог.конфликты.length > 0)
+  равно('при конфликте остаётся серверный состав', итог.db.composition, с.composition)
+}
+
+{
+  const а = {
+    updatedAt: '2026-01-01T10:00:00.000Z',
+    updatedBy: 'Аня',
+    main: {
+      masterTz: { mode: 'auto', zone: '' },
+      charTz: {
+        b: { mode: 'manual', zone: 'Asia/Tokyo' },
+        a: { mode: 'auto', zone: '' },
+      },
+    },
+  }
+  const б = {
+    updatedBy: 'Боря',
+    updatedAt: '2026-01-01T11:00:00.000Z',
+    main: {
+      charTz: {
+        a: { zone: '', mode: 'auto' },
+        b: { zone: 'Asia/Tokyo', mode: 'manual' },
+      },
+      masterTz: { zone: '', mode: 'auto' },
+    },
+  }
+  правда('одно и то же содержимое узнаётся при разном порядке ключей', одноИТоЖе(а, б))
+}
+
+{
+  const charId = 'a'
+  const б = база({
+    chars: [персонаж(charId, 'Аня', 80), персонаж('b', 'Боря', 70)],
+    raids: {
+      kills: { '1': [{ ts: '2026-01-01T00:00:00.000Z' }] },
+      accounts: {},
+      favorites: ['1'],
+      queueHidden: [],
+    },
+    main: {
+      masterTz: { mode: 'manual', zone: 'Europe/Moscow' },
+      charTz: {
+        a: { mode: 'auto', zone: '' },
+        b: { mode: 'manual', zone: 'Asia/Tokyo' },
+      },
+    },
+  })
+  const м = structuredClone(б)
+  м.raids = {
+    ...м.raids,
+    kills: {
+      ...м.raids.kills,
+      '2': [{ ts: '2026-01-02T00:00:00.000Z', ours: true }],
+    },
+    favorites: ['1', '2'],
+    queueHidden: ['9'],
+  }
+  м.main = {
+    ...м.main,
+    charTz: { ...м.main.charTz, a: { mode: 'manual', zone: 'Europe/Berlin' } },
+  }
+  const с = structuredClone(б)
+  с.raids = {
+    ...с.raids,
+    kills: { ...с.raids.kills, '3': [{ ts: '2026-01-03T00:00:00.000Z' }] },
+    accounts: { '3': { login: 'l', password: 'p', nick: 'n', color: '#ffffff' } },
+    favorites: ['1', '3'],
+  }
+  с.main = {
+    ...с.main,
+    masterTz: { mode: 'manual', zone: 'Asia/Dubai' },
+    charTz: { ...с.main.charTz, b: { mode: 'manual', zone: 'Asia/Seoul' } },
+  }
+  const итог = слитьСвое(м, с, charId, 'Аня', false, б)
+  равно(
+    'рейды: чужие и свои убийства складываются',
+    Object.keys(итог.db.raids.kills).sort(),
+    ['1', '2', '3'],
+  )
+  равно(
+    'рейды: избранное объединяется',
+    итог.db.raids.favorites,
+    ['1', '3', '2'],
+  )
+  равно('рейды: своя скрытая очередь сохранена', итог.db.raids.queueHidden, ['9'])
+  равно('рейды: чужой аккаунт сохранён', итог.db.raids.accounts['3']?.login, 'l')
+  равно('пояс своего токена сохранён', итог.db.main.charTz.a, {
+    mode: 'manual',
+    zone: 'Europe/Berlin',
+  })
+  равно('пояс мастера приходит с сервера', итог.db.main.masterTz, {
+    mode: 'manual',
+    zone: 'Asia/Dubai',
+  })
+  равно('пояс другого персонажа приходит с сервера', итог.db.main.charTz.b, {
+    mode: 'manual',
+    zone: 'Asia/Seoul',
+  })
+
+  const м2 = structuredClone(б)
+  м2.raids.kills['1'][0].ours = true
+  м2.raids.kills['1'][0].drops = [{ name: 'Меч', count: 1, icon: null, grade: 'S' }]
+  const с2 = structuredClone(б)
+  с2.raids.kills['1'][0].recalc = 1
+  const итог2 = слитьСвое(м2, с2, charId, 'Аня', false, б)
+  const убийство = итог2.db.raids.kills['1'][0]
+  правда(
+    'рейды: метка «наше» и дроп не спорят с пересчётом окна',
+    убийство.ours === true &&
+      убийство.recalc === 1 &&
+      убийство.drops?.[0]?.name === 'Меч',
+  )
+}
+
+{
+  const б = база({
+    raids: {
+      kills: { '1': [{ ts: '2026-01-02T00:00:00.000Z' }] },
+      accounts: {},
+      favorites: [],
+      queueHidden: [],
+    },
+  })
+  const м = structuredClone(б)
+  м.raids.kills['1'] = [...м.raids.kills['1'], { ts: '2026-01-05T00:00:00.000Z' }]
+  м.raids.favorites = ['1']
+  const с = structuredClone(б)
+  с.raids.kills['1'] = [{ ts: '2026-01-01T00:00:00.000Z' }, ...с.raids.kills['1']]
+  с.raids.favorites = ['2']
+  const итог = слитьБазы(б, м, с)
+  правда('рейды мастеров сливаются без конфликта', итог.конфликты.length === 0)
+  равно(
+    'убийства после слияния идут по времени',
+    итог.db.raids.kills['1'].map((k) => k.ts),
+    ['2026-01-01T00:00:00.000Z', '2026-01-02T00:00:00.000Z', '2026-01-05T00:00:00.000Z'],
+  )
+  равно(
+    'избранное мастеров складывается',
+    [...итог.db.raids.favorites].sort(),
+    ['1', '2'],
+  )
+}
+
+{
+  const б = база({
+    market: {
+      prices: { '10': [{ id: 'a', price: 100, at: 1, side: 'sale' }] },
+      favorites: [],
+    },
+  })
+  const м = structuredClone(б)
+  м.market.prices['10'].push({ id: 'c1', price: 4000, at: 5, side: 'sale', source: 'chest' })
+  const с = structuredClone(б)
+  с.market.prices['10'].push({ id: 'b', price: 200, at: 4, side: 'sale' })
+  const итог = слитьБазы(б, м, с)
+  правда('цена и сундучок фарма сливаются без конфликта', итог.конфликты.length === 0)
+  равно(
+    'история цен сохраняет сундучок и ручную цену',
+    итог.db.market.prices['10'].map((e) => e.id + ':' + (e.source ?? 'sale')),
+    ['a:sale', 'b:sale', 'c1:chest'],
+  )
+
+  const б2 = база({
+    market: {
+      prices: {
+        '10': [
+          { id: 'a', price: 100, at: 1, side: 'sale' },
+          { id: 'c1', price: 4000, at: 5, side: 'sale', source: 'chest' },
+        ],
+      },
+      favorites: [],
+    },
+  })
+  const м2 = structuredClone(б2)
+  м2.market.prices['10'] = м2.market.prices['10'].filter((e) => e.id !== 'c1')
+  const с2 = structuredClone(б2)
+  с2.market.prices['10'].push({ id: 'd', price: 300, at: 6, side: 'sale' })
+  const итог2 = слитьБазы(б2, м2, с2)
+  правда('снятие сундучка не конфликтует с чужой ценой', итог2.конфликты.length === 0)
+  равно(
+    'снятый сундучок не возвращается, чужая цена на месте',
+    итог2.db.market.prices['10'].map((e) => e.id),
+    ['a', 'd'],
+  )
+}
+
 export default { пройдено, ошибки }
 `
 

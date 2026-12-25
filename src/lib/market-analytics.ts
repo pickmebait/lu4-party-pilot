@@ -24,6 +24,13 @@ import {
   type PriceMap,
 } from './market'
 import { plural } from './util'
+import {
+  addDaysKey,
+  dayShiftBetween,
+  instantOfWallTime,
+  userTimeZone,
+  wallTimeAt,
+} from './timezone'
 
 const DAY = 86_400_000
 export const HISTORY_DAYS = 90
@@ -373,21 +380,19 @@ const MONTHS = [
   'дек',
 ]
 
-function startOfDay(at: number): number {
-  const date = new Date(at)
-  date.setHours(0, 0, 0, 0)
-  return date.getTime()
+function dayLabelOfKey(key: string): string {
+  const [, month, day] = key.split('-').map(Number)
+  return `${day ?? 1} ${MONTHS[(month ?? 1) - 1] ?? ''}`
 }
 
-function dayLabel(at: number): string {
-  const date = new Date(at)
-  return `${date.getDate()} ${MONTHS[date.getMonth()]}`
-}
-
-function buildLabels(now: number, days = HISTORY_DAYS): string[] {
-  const end = startOfDay(now)
+function buildLabels(
+  now: number,
+  days = HISTORY_DAYS,
+  zone = userTimeZone(),
+): string[] {
+  const today = wallTimeAt(now, zone).key
   return Array.from({ length: days }, (_, index) =>
-    dayLabel(end - (days - 1 - index) * DAY),
+    dayLabelOfKey(addDaysKey(today, index - (days - 1))),
   )
 }
 
@@ -409,13 +414,22 @@ function buyEntriesOf(entries: PriceEntry[]): PriceEntry[] {
  * Дневная история за 90 дней. Цена держится до следующей записи, поэтому
  * редкие обновления дают ступенчатый, но честный график без выдуманных точек.
  */
-function dailyHistory(entries: PriceEntry[], now: number, days = HISTORY_DAYS): History {
-  const start = startOfDay(now) - (days - 1) * DAY
+function dailyHistory(
+  entries: PriceEntry[],
+  now: number,
+  days = HISTORY_DAYS,
+  zone = userTimeZone(),
+): History {
+  const today = wallTimeAt(now, zone).key
   const values: History = Array.from({ length: days }, () => null)
   let cursor = 0
   let last: number | null = null
   for (let index = 0; index < days; index += 1) {
-    const dayEnd = start + (index + 1) * DAY - 1
+    const dayKey = addDaysKey(today, index - (days - 1))
+    // Конец дня — последняя миллисекунда перед полуночью следующего дня
+    // в том же поясе: так сутки перехода на летнее время не съезжают.
+    const dayEnd =
+      instantOfWallTime({ key: addDaysKey(dayKey, 1), minutes: 0 }, zone) - 1
     while (cursor < entries.length && entries[cursor].at <= dayEnd) {
       last = entries[cursor].price
       cursor += 1
@@ -446,11 +460,11 @@ function changeOf(history: History, days: number): number | null {
 }
 
 /** Есть ли у предмета цена минимум за два разных дня. */
-function hasPriceTrend(row: ItemStats): boolean {
+function hasPriceTrend(row: ItemStats, zone = userTimeZone()): boolean {
   if (row.entries.length < 2) return false
   return (
-    startOfDay(row.entries[0].at) <
-    startOfDay(row.entries[row.entries.length - 1].at)
+    wallTimeAt(row.entries[0].at, zone).key !==
+    wallTimeAt(row.entries[row.entries.length - 1].at, zone).key
   )
 }
 
@@ -484,10 +498,15 @@ function liquidityOf(updates30: number): number {
   return 5
 }
 
-function itemStats(item: MarketItem, entries: PriceEntry[], now: number): ItemStats {
+function itemStats(
+  item: MarketItem,
+  entries: PriceEntry[],
+  now: number,
+  zone = userTimeZone(),
+): ItemStats {
   const sales = saleEntriesOf(entries)
   const buys = buyEntriesOf(entries)
-  const history = dailyHistory(sales, now)
+  const history = dailyHistory(sales, now, HISTORY_DAYS, zone)
   const price = sales.length ? sales[sales.length - 1].price : null
   const buy = buys.length ? buys[buys.length - 1].price : null
   const updates7 = countSince(sales, now - 7 * DAY)
@@ -570,10 +589,11 @@ function resourceLabel(name: string, kind?: string): string {
 function seriesFor(
   stats: ItemStats[],
   accept: (item: MarketItem) => boolean,
+  zone = userTimeZone(),
 ): History {
   const rows: { history: History; baseIndex: number; base: number }[] = []
   for (const row of stats) {
-    if (!accept(row.item) || !hasPriceTrend(row)) continue
+    if (!accept(row.item) || !hasPriceTrend(row, zone)) continue
     const baseIndex = row.history.findIndex((value) => value != null)
     if (baseIndex < 0) continue
     const base = row.history[baseIndex]
@@ -596,8 +616,12 @@ function seriesFor(
   })
 }
 
-function categorySeries(stats: ItemStats[], key: CategoryKey): History {
-  return seriesFor(stats, (item) => categoryOf(item) === key)
+function categorySeries(
+  stats: ItemStats[],
+  key: CategoryKey,
+  zone = userTimeZone(),
+): History {
+  return seriesFor(stats, (item) => categoryOf(item) === key, zone)
 }
 
 /*
@@ -918,14 +942,20 @@ function processingAction(profit: number): string {
 
 // ------------------------------------------------------------------ спрос
 
-function buildDemand(prices: PriceMap, now: number): { rows: DemandRow[]; note: string } {
+function buildDemand(
+  prices: PriceMap,
+  now: number,
+  zone = userTimeZone(),
+): { rows: DemandRow[]; note: string } {
   const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
   const counts = Array.from({ length: 7 }, () => 0)
   const from = now - 90 * DAY
   for (const entries of Object.values(prices)) {
     for (const entry of entries) {
       if (priceSideOf(entry) !== 'sale' || entry.at < from) continue
-      const index = (new Date(entry.at).getDay() + 6) % 7
+      const [year, month, day] = wallTimeAt(entry.at, zone).key.split('-').map(Number)
+      const index =
+        (new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1)).getUTCDay() + 6) % 7
       counts[index] += 1
     }
   }
@@ -963,8 +993,10 @@ export function computeMarketAnalytics(
   data: MarketData,
   prices: PriceMap,
   now = Date.now(),
+  timeZone = userTimeZone(),
 ): MarketAnalytics {
-  const labels = buildLabels(now)
+  const zone = timeZone
+  const labels = buildLabels(now, HISTORY_DAYS, zone)
   const byId = new Map(data.items.map((item) => [item.id, item]))
   const byName = new Map<string, MarketItem>()
   for (const item of data.items) {
@@ -976,7 +1008,7 @@ export function computeMarketAnalytics(
   for (const item of data.items) {
     const entries = prices[String(item.id)]
     if (!entries?.length) continue
-    const stats = itemStats(item, entries, now)
+    const stats = itemStats(item, entries, now, zone)
     statsById.set(item.id, stats)
     if (stats.updatedAt != null && (updatedAt == null || stats.updatedAt > updatedAt)) {
       updatedAt = stats.updatedAt
@@ -995,7 +1027,10 @@ export function computeMarketAnalytics(
       ? 0
       : Math.min(
           HISTORY_DAYS,
-          Math.max(1, Math.round((startOfDay(now) - startOfDay(earliestAt)) / DAY) + 1),
+          Math.max(
+            1,
+            dayShiftBetween(wallTimeAt(earliestAt, zone).key, wallTimeAt(now, zone).key) + 1,
+          ),
         )
   const weekDays = observedDays > 0 ? Math.min(7, observedDays) : 7
   const monthDays = observedDays > 0 ? Math.min(30, observedDays) : 30
@@ -1007,7 +1042,7 @@ export function computeMarketAnalytics(
   const categories: CategorySeries[] = (
     ['resources', 'equipment', 'recipes', 'consumables'] as CategoryKey[]
   ).map((key) => {
-    const series = categorySeries(statsList, key)
+    const series = categorySeries(statsList, key, zone)
     return {
       key,
       label: CATEGORY_LABELS[key],
@@ -1018,7 +1053,7 @@ export function computeMarketAnalytics(
     }
   })
   const dynamics: ChartCategorySeries[] = DYNAMIC_SERIES.map((row) => {
-    const series = seriesFor(statsList, row.accept)
+    const series = seriesFor(statsList, row.accept, zone)
     return {
       key: row.key,
       label: row.label,
@@ -1032,7 +1067,9 @@ export function computeMarketAnalytics(
 
   // Предметы для трендов: цена должна быть минимум за два разных дня.
   // Пока истории мало, изменение считается за фактически доступный период.
-  const trendStats = statsList.filter((row) => row.price != null && hasPriceTrend(row))
+  const trendStats = statsList.filter(
+    (row) => row.price != null && hasPriceTrend(row, zone),
+  )
 
   const variantOf = (
     stats: ItemStats,
@@ -1338,7 +1375,7 @@ export function computeMarketAnalytics(
     }
   })
 
-  const demand = buildDemand(prices, now)
+  const demand = buildDemand(prices, now, zone)
 
   // ------------------------------------------------------------- сигналы
   const positiveCrafts = craftList.filter((row) => row.profit > 0)

@@ -390,6 +390,7 @@ export function SyncBar() {
   const проверитьМету = useCallback(async (): Promise<boolean> => {
     if (проверяется.current) return false
     проверяется.current = true
+    const имяНаСтарте = getSession()?.name
 
     try {
       const res = await fetchMetaLight(session.apiUrl, session.token)
@@ -416,7 +417,14 @@ export function SyncBar() {
       const живое = getSession()
       if (!живое) return false
 
-      if (meta.name && meta.name !== живое.name) updateSession({ name: meta.name })
+      /*
+       * Имя из меты принимаем, только если его не сменили, пока летел ответ:
+       * иначе запоздавший опрос вернул бы в шапку прежнее название сразу
+       * после переименования.
+       */
+      if (meta.name && meta.name !== живое.name && живое.name === имяНаСтарте) {
+        updateSession({ name: meta.name })
+      }
       живойСтатусУспех(meta.updatedAt ?? null)
 
       if ((meta.updatedAt ?? '') !== (живое.lastSyncedAt ?? '')) {
@@ -824,14 +832,15 @@ export function SyncBar() {
        */
       if (res.forbidden && свойCharId) {
         const сервер = нормализоватьБазу(res.forbidden.db)
-        const чей = ктоЗатронут(current, сервер, свойCharId)
+        const основа = основаДляПравки(живое.lastSyncedAt)
+        const чей = ктоЗатронут(current, сервер, свойCharId, основа)
         const слияние = слитьСвое(
           current,
           сервер,
           свойCharId,
           авторПравки(),
           false,
-          основаДляПравки(живое.lastSyncedAt),
+          основа,
         )
 
         if (слияние.персонажаНет) {
@@ -1003,17 +1012,18 @@ export function SyncBar() {
         let имена: string[] = []
 
         if (свойCharId) {
+          const основа = основаДляПравки(живое.lastSyncedAt)
           const итог = слитьСвое(
             теперь,
             сервер,
             свойCharId,
             авторПравки(),
             false,
-            основаДляПравки(живое.lastSyncedAt),
+            основа,
           )
           if (!итог.персонажаНет) {
             слияние = итог.db
-            имена = ктоЗатронут(теперь, сервер, свойCharId)
+            имена = ктоЗатронут(теперь, сервер, свойCharId, основа)
           }
         } else {
           let база = основаДляПравки(живое.lastSyncedAt)

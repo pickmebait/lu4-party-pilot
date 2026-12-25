@@ -88,9 +88,35 @@ export function browserTimeZone(): string | null {
   return browserZone
 }
 
-/** Пояс пользователя с запасным вариантом «Москва». */
+/**
+ * Выбранный вручную пояс текущего токена.
+ *
+ * Хранится в базе пати (main.masterTz / main.charTz), а сюда его кладёт
+ * store при смене базы или токена. null — автоматически по поясу клиента:
+ * так ведёт себя токен, которому пояс ещё не назначили.
+ */
+let tokenTimeZone: string | null = null
+
+/** Установить пояс текущего токена; null или негодное значение — авто. */
+export function setTokenTimeZone(value: string | null | undefined): void {
+  tokenTimeZone = isValidTimeZone(value) ? value : null
+}
+
+/** Выбранный вручную пояс токена или null, если действует авто из клиента. */
+export function selectedTokenTimeZone(): string | null {
+  return tokenTimeZone
+}
+
+/**
+ * Пояс, в котором показывается время приложения.
+ *
+ * Если у текущего токена выбран пояс вручную — он; иначе пояс клиента
+ * (браузера), а если браузер его не отдал — Москва. Через эту функцию
+ * работают все форматтеры времени, поэтому смена пояса в настройках токена
+ * переводит на него весь интерфейс.
+ */
 export function userTimeZone(): string {
-  return browserTimeZone() ?? PARTY_TIME_ZONE
+  return tokenTimeZone ?? browserTimeZone() ?? PARTY_TIME_ZONE
 }
 
 /**

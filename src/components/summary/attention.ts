@@ -21,7 +21,7 @@ import type {
 import type { CatalogApi } from '@/lib/catalog'
 import { paLeft, paUntil } from '@/lib/pa'
 import { autolootLeft, autolootUntil } from '@/lib/autoloot'
-import { РОЛЬ_ПОДПИСЬ, СОСТАВ_ПО_РОЛЯМ, roleOfClass, rolesOfSubs } from '@/lib/roles'
+import { РОЛЬ_ПОДПИСЬ, roleOfClass, rolesOfSubs, составПоРолям } from '@/lib/roles'
 import { addDays, formatDay, isoKey, parseKey, primeOf } from '@/lib/schedule'
 import { dayShiftBetween, formatZoneWindow, userWindow } from '@/lib/timezone'
 import { plural } from '@/lib/util'
@@ -688,8 +688,9 @@ export function собратьВнимание(вход: ВходВнимани�
   }
 
   /*
-   * «Состав» по ролям сверяется с нормативом: танк 1, хил 2, баф 1, бард 1,
-   * ДД 4. Считаются именно основы «Состава» (roster): «Десятка» и «Окно» —
+   * «Состав» по ролям сверяется с сохранённым в настройках пати составом:
+   * у старой пати без поля — норматив 4 ДД, 2 хила, 1 бард, 1 баф, 1 танк.
+   * Считаются именно основы «Состава» (roster): «Десятка» и «Окно» —
    * источник замен, а не часть норматива. Роль, которой не хватает, можно
    * закрыть сабом — тогда повод жёлтый, а не красный.
    */
@@ -700,7 +701,7 @@ export function собратьВнимание(вход: ВходВнимани�
     if (роль === 'без роли') continue
     ролейОснов.set(роль, (ролейОснов.get(роль) ?? 0) + 1)
   }
-  const нехватка = СОСТАВ_ПО_РОЛЯМ.map((норма) => ({
+  const нехватка = составПоРолям(db.composition).map((норма) => ({
     role: норма.role,
     нехватка: Math.max(0, норма.need - (ролейОснов.get(норма.role) ?? 0)),
   })).filter((н) => н.нехватка > 0)

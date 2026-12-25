@@ -16,8 +16,8 @@ import {
   eventTitle,
   eventsByDay,
 } from '@/lib/l2events'
-import { browserTimeZone, userTimeZone, zoneLabel } from '@/lib/timezone'
-import { clearAway, clearLate, setAway, setLate, useDb } from '@/lib/store'
+import { zoneLabel } from '@/lib/timezone'
+import { clearAway, clearLate, setAway, setLate, useDb, useTokenTimeZone } from '@/lib/store'
 import { useAccess, useOwnCharName } from '@/lib/access'
 import { useКалендарь, type Режим } from '@/lib/useScheduleCalendar'
 import { РедакторДней } from './ScheduleEditor'
@@ -49,12 +49,11 @@ const РЕЖИМЫ: { key: Режим; label: string; подсказка: string
 export function ScheduleView() {
   const db = useDb()
   /*
-   * Пояс читается один раз на отрисовку и кэшируется внутри timezone.ts.
-   * Если Intl не смог его отдать, userTimeZone вернёт Москву — тот же
-   * запасной вариант, что и при вводе времени.
+   * Пояс текущего токена: выбранный вручную в настройках или пояс клиента,
+   * если у токена стоит «автоматически». Если Intl не смог его отдать,
+   * userTimeZone вернёт Москву — тот же запасной вариант, что и при вводе.
    */
-  const пояс = userTimeZone()
-  const поясБраузера = browserTimeZone()
+  const пояс = useTokenTimeZone()
   /*
    * Редактор — мастерский: прайм, выходные и отсутствия любого из состава.
    * Токен персонажа правит только своего героя, и своё отсутствие он
@@ -267,9 +266,9 @@ export function ScheduleView() {
             */}
             <span
               className="cal-zone-note"
-              title="Время событий, прайма и отсутствий пересчитано из московского в ваш пояс. Дни календаря остаются прежними."
+              title="Время событий, прайма и отсутствий пересчитано из московского в пояс токена. Дни календаря остаются прежними."
             >
-              {zoneLabel(поясБраузера)}
+              {zoneLabel(пояс)}
             </span>
           </span>
         </div>

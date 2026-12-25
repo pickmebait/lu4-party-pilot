@@ -80,6 +80,21 @@
   --surface-lit: color-mix(in srgb, var(--bg-3) 65%, var(--bg-2));
   --muted-dim: color-mix(in srgb, var(--muted) 72%, var(--bg));
 
+  /*
+   * Токены окна настроек пати: самый тёмный фон полей, второй приглушённый
+   * текст, моноширинный шрифт для масок токенов и номера слота, цвета ролей.
+   * Цвета ролей не зависят от палитры: танк всегда синий, хил зелёный, бард
+   * сиреневый, баф золотой, ДД оранжевый — чтобы роль читалась по цвету.
+   */
+  --bg-1: color-mix(in srgb, var(--bg) 72%, #000);
+  --muted-2: color-mix(in srgb, var(--muted) 72%, var(--bg));
+  --mono: ui-monospace, 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
+  --role-tank: var(--in);
+  --role-heal: var(--ok);
+  --role-bard: #c08cff;
+  --role-buff: var(--accent);
+  --role-dd: #ff8f6b;
+
   color-scheme: dark;
 }
 
@@ -227,6 +242,10 @@
   --event-siege: #7a4bbf;
   --surface-deep: color-mix(in srgb, var(--bg) 88%, #000);
   --shadow: 0 10px 30px rgba(20, 30, 60, 0.14);
+  --bg-1: #f1f3f8;
+  --muted-2: #6e7889;
+  --role-bard: #7b4bc4;
+  --role-dd: #c4532a;
 }
 
 /* Графит: чёрно-серые карточки и нейтральный светлый акцент. */

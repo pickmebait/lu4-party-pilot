@@ -7,6 +7,7 @@
  * самым, который человек видит в календаре.
  */
 import type { PrimeWindow, Schedule } from '@/types'
+import { userTimeZone, wallTimeAt } from './timezone'
 
 const МЕСЯЦЫ = [
   'январь', 'февраль', 'март', 'апрель', 'май', 'июнь',
@@ -59,8 +60,15 @@ export function addMonths(дата: Date, n: number): Date {
   return копия
 }
 
+/**
+ * Сегодняшняя дата (YYYY-MM-DD) в поясе текущего токена.
+ *
+ * Не `new Date()` браузера: если у токена выбран другой часовой пояс, сутки
+ * у него наступают в другое время, и «сегодня» в календаре, сводке и сроках
+ * ПА должно совпадать с тем временем, которое видит человек.
+ */
 export function isoToday(): string {
-  return isoKey(new Date())
+  return wallTimeAt(Date.now(), userTimeZone()).key
 }
 
 /** Понедельник недели, в которую попала дата. */
@@ -221,7 +229,9 @@ export function parseMinutes(текст: string): number {
  * ним сохранён — снимем выходной, и часы вернутся.
  */
 export function primeHours(schedule: Schedule, now = new Date()): number {
-  const префикс = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+  // Текущий месяц — в поясе токена: на границе месяца пояс решает, какой
+  // месяц считать текущим.
+  const префикс = wallTimeAt(now.getTime(), userTimeZone()).key.slice(0, 7)
   const keys = Object.keys(schedule.prime).filter((key) => key.startsWith(префикс))
   return primeHoursOn(schedule, keys)
 }

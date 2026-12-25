@@ -5,7 +5,9 @@
  * data/parties/y3z7bzisne.json и пишет изменения в data/parties/demo-local.json.
  * Папка data/parties/ уже в .gitignore, поэтому демо-правки не попадут в git.
  *
- * Это не боевой Worker: здесь нет GitHub, токенов игроков и деплоя.
+ * Это не боевой Worker: здесь нет GitHub и деплоя, а токены персонажей лежат
+ * прямо в локальном файле демо-пати — чтобы в демо можно было проверить
+ * выпуск, перевыпуск, отзыв и вход по токену персонажа.
  */
 import { createServer } from 'node:http'
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
@@ -84,6 +86,7 @@ function loadParty({ reset = false } = {}) {
     name: saved?.name || DEMO_NAME,
     createdAt: saved?.createdAt || seed.createdAt || new Date().toISOString(),
     updatedAt: saved?.updatedAt || db.updatedAt || new Date().toISOString(),
+    tokens: Array.isArray(saved?.tokens) ? saved.tokens : [],
     db,
   }
 }
@@ -99,22 +102,49 @@ function tokenOf(req, url, body) {
   return (match?.[1] || body?.token || url.searchParams.get('token') || '').trim()
 }
 
+/** Кто пришёл: мастер-токен или токен персонажа из локального списка. */
+function authOf(party, token) {
+  if (!token) return null
+  if (token === DEMO_TOKEN) return { role: 'master', charId: null, token, entry: null }
+  const entry = (party.tokens || []).find((t) => t.token === token)
+  if (!entry) return null
+  return { role: 'char', charId: entry.charId, token, entry }
+}
+
 function unauthorized(res) {
   return json(res, { error: 'Неверный токен демо-пати' }, 401)
 }
 
-function sessionBody(party, port) {
-  const updatedAt = party.db.updatedAt || party.updatedAt || new Date().toISOString()
+function nameOfChar(db, charId) {
+  return db.chars?.find((row) => row.id === charId)?.name?.trim() || 'Персонаж'
+}
+
+function tokenList(party) {
+  return (party.tokens || []).map((t) => ({
+    id: t.id,
+    charId: t.charId,
+    charName: nameOfChar(party.db, t.charId) || t.charName,
+    createdAt: t.createdAt,
+    lastUsedAt: t.lastUsedAt ?? null,
+  }))
+}
+
+function sessionOf(party, auth, port) {
   return {
-    session: {
-      token: DEMO_TOKEN,
-      partyId: DEMO_PARTY_ID,
-      name: party.name,
-      role: 'master',
-      charId: null,
-      apiUrl: `http://127.0.0.1:${port}`,
-      lastSyncedAt: updatedAt,
-    },
+    token: auth.token,
+    partyId: DEMO_PARTY_ID,
+    name: party.name,
+    role: auth.role,
+    charId: auth.charId,
+    apiUrl: `http://127.0.0.1:${port}`,
+    lastSyncedAt: party.db.updatedAt || party.updatedAt || new Date().toISOString(),
+  }
+}
+
+function sessionBody(party, port) {
+  const master = { role: 'master', charId: null, token: DEMO_TOKEN, entry: null }
+  return {
+    session: sessionOf(party, master, port),
     db: party.db,
   }
 }
@@ -160,26 +190,34 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
 
       if (url.pathname === '/api/session' && req.method === 'POST') {
         const body = await readJson(req)
-        if (tokenOf(req, url, body) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, body))
+        if (!auth) return unauthorized(res)
+        if (auth.entry && body?.touch) {
+          auth.entry.lastUsedAt = new Date().toISOString()
+          saveParty(party)
+        }
         const updatedAt = party.db.updatedAt || party.updatedAt
         return json(res, {
           partyId: DEMO_PARTY_ID,
           name: party.name,
-          role: 'master',
-          charId: null,
+          role: auth.role,
+          charId: auth.charId,
+          charName: auth.charId ? nameOfChar(party.db, auth.charId) : null,
           chars: party.db.chars?.length ?? 0,
           updatedAt,
         })
       }
 
       if (url.pathname === '/api/party/data' && req.method === 'GET') {
-        if (tokenOf(req, url, null) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, null))
+        if (!auth) return unauthorized(res)
         return json(res, party.db)
       }
 
       if (url.pathname === '/api/party/data' && req.method === 'PUT') {
         const body = await readJson(req)
-        if (tokenOf(req, url, body) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, body))
+        if (!auth) return unauthorized(res)
 
         let payload = body
         if (payload?.сжато === true && typeof payload.данные === 'string') {
@@ -193,60 +231,95 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
 
         party.db = { ...next, updatedAt: new Date().toISOString() }
         party.updatedAt = party.db.updatedAt
+        if (auth.entry) auth.entry.lastUsedAt = party.db.updatedAt
         saveParty(party)
         return json(res, { updatedAt: party.db.updatedAt })
       }
 
       if (url.pathname === '/api/party/meta' && req.method === 'GET') {
-        if (tokenOf(req, url, null) !== DEMO_TOKEN) return unauthorized(res)
-        return json(res, {
+        const auth = authOf(party, tokenOf(req, url, null))
+        if (!auth) return unauthorized(res)
+        const light = url.searchParams.get('light') === '1'
+        const body = {
           partyId: DEMO_PARTY_ID,
           name: party.name,
-          role: 'master',
-          charId: null,
+          role: auth.role,
+          charId: auth.charId,
+          charName: auth.charId ? nameOfChar(party.db, auth.charId) : null,
           createdAt: party.createdAt,
-          ownCharId: null,
+          ownCharId: auth.charId,
           updatedAt: party.db.updatedAt || party.updatedAt,
           updatedBy: party.db.updatedBy || '',
           chars: party.db.chars?.length ?? 0,
-          tokens: [],
-        })
+        }
+        if (auth.role === 'master' && !light) body.tokens = tokenList(party)
+        return json(res, body)
       }
 
       if (url.pathname === '/api/party/base' && req.method === 'GET') {
-        if (tokenOf(req, url, null) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, null))
+        if (!auth) return unauthorized(res)
         return json(res, { base: party.db })
       }
 
       if (url.pathname === '/api/party/name' && req.method === 'PATCH') {
         const body = await readJson(req)
-        if (tokenOf(req, url, body) !== DEMO_TOKEN) return unauthorized(res)
-        const name = String(body?.name || '').trim()
-        if (!name) return json(res, { error: 'demo: пустое имя пати' }, 400)
+        const auth = authOf(party, tokenOf(req, url, body))
+        if (!auth) return unauthorized(res)
+        if (auth.role !== 'master') {
+          return json(res, { error: 'Название пати меняет только мастер-токен' }, 403)
+        }
+        const name = String(body?.name || '').replace(/\s+/g, ' ').trim()
+        if (!name) return json(res, { error: 'Название не может быть пустым' }, 400)
+        if (name.length > 40) return json(res, { error: 'Название длиннее 40 символов' }, 400)
         party.name = name
         saveParty(party)
         return json(res, { ok: true, name })
       }
 
       if (url.pathname === '/api/party/rotate' && req.method === 'POST') {
-        if (tokenOf(req, url, null) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, null))
+        if (!auth) return unauthorized(res)
+        if (auth.role !== 'master') {
+          return json(res, { error: 'Мастер-токен перевыпускает только мастер' }, 403)
+        }
         return json(res, { token: DEMO_TOKEN, partyId: DEMO_PARTY_ID, name: party.name })
       }
 
       if (url.pathname === '/api/party/tokens' && req.method === 'POST') {
         const body = await readJson(req)
-        if (tokenOf(req, url, body) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, body))
+        if (!auth) return unauthorized(res)
+        if (auth.role !== 'master') {
+          return json(res, { error: 'Токены выпускает только мастер-токен' }, 403)
+        }
         const charId = String(body?.charId || '')
         const char = party.db.chars?.find((row) => row.id === charId)
-        return json(res, {
-          token: `demo-char-token-${charId || 'unknown'}`,
+        if (!char) return json(res, { error: 'Персонаж не найден' }, 404)
+        const createdAt = new Date().toISOString()
+        const token = `demo-char-token-${charId}-${Math.random().toString(36).slice(2, 10)}`
+        const entry = {
+          id: `tdemo${Math.random().toString(36).slice(2, 10)}`,
+          token,
           charId,
-          charName: char?.name || 'Демо-персонаж',
-        })
+          charName: char.name || 'Демо-персонаж',
+          createdAt,
+          lastUsedAt: null,
+        }
+        party.tokens = [...(party.tokens || []).filter((t) => t.charId !== charId), entry]
+        saveParty(party)
+        return json(res, { token, charId, charName: char.name || 'Демо-персонаж' })
       }
 
       if (url.pathname === '/api/party/tokens' && req.method === 'DELETE') {
-        if (tokenOf(req, url, null) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, null))
+        if (!auth) return unauthorized(res)
+        if (auth.role !== 'master') {
+          return json(res, { error: 'Токены отзывает только мастер-токен' }, 403)
+        }
+        const id = url.searchParams.get('id') || ''
+        party.tokens = (party.tokens || []).filter((t) => t.id !== id)
+        saveParty(party)
         return json(res, { ok: true })
       }
 
@@ -261,7 +334,11 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
       }
 
       if (url.pathname === '/api/party' && req.method === 'DELETE') {
-        if (tokenOf(req, url, null) !== DEMO_TOKEN) return unauthorized(res)
+        const auth = authOf(party, tokenOf(req, url, null))
+        if (!auth) return unauthorized(res)
+        if (auth.role !== 'master') {
+          return json(res, { error: 'Пати удаляет только мастер-токен' }, 403)
+        }
         return json(res, { ok: true, partyId: DEMO_PARTY_ID })
       }
 

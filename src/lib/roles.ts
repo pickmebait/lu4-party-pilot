@@ -12,6 +12,8 @@
  * и нестандартные профессии честно остаются без роли, вместо того чтобы
  * угадывать их по названию.
  */
+import { CLASSES } from './classes'
+import type { PartyRole, PartySlot } from '@/types'
 import { normalize } from './util'
 
 export const РОЛИ = ['танк', 'хил', 'бард', 'баф', 'ДД', 'без роли'] as const
@@ -106,7 +108,150 @@ export const СОСТАВ_ПО_РОЛЯМ = [
   найти: string
 }[]
 
-export type НормаРоли = (typeof СОСТАВ_ПО_РОЛЯМ)[number]
+export interface НормаРоли {
+  role: Exclude<Роль, 'без роли'>
+  need: number
+  найти: string
+}
+
+/* ------------------------------------------------------------ состав пати */
+
+/**
+ * Роли состава пати в том виде, в каком их выбирают в настройках.
+ *
+ * Порядок как в мок-апе: танк, хил, бард, баф, ДД. Ключи короткие — они
+ * лежат в базе пати, а подписи и формы для фраз живут рядом.
+ */
+export interface РольСостава {
+  id: PartyRole
+  role: Exclude<Роль, 'без роли'>
+  label: string
+  /** Форма для фразы «найдите ...». */
+  найти: string
+}
+
+export const РОЛИ_СОСТАВА: readonly РольСостава[] = [
+  { id: 'tank', role: 'танк', label: 'Танк', найти: 'танка' },
+  { id: 'heal', role: 'хил', label: 'Хил', найти: 'хила' },
+  { id: 'bard', role: 'бард', label: 'Бард', найти: 'барда' },
+  { id: 'buff', role: 'баф', label: 'Баф', найти: 'бафа' },
+  { id: 'dd', role: 'ДД', label: 'ДД', найти: 'ДД' },
+]
+
+const РОЛЬ_СОСТАВА_ПО_ID = new Map<PartyRole, РольСостава>(
+  РОЛИ_СОСТАВА.map((р) => [р.id, р]),
+)
+const ID_СОСТАВА_ПО_РОЛИ = new Map<Роль, PartyRole>(
+  РОЛИ_СОСТАВА.map((р) => [р.role, р.id]),
+)
+
+/** Подпись роли состава: «Танк», «Хил», «Бард», «Баф», «ДД». */
+export function подписьРолиСостава(id: PartyRole): string {
+  return РОЛЬ_СОСТАВА_ПО_ID.get(id)?.label ?? ''
+}
+
+/** Роль приложения → ключ состава; для «без роли» — null. */
+export function рольСоставаПоРоли(role: Роль): PartyRole | null {
+  return ID_СОСТАВА_ПО_РОЛИ.get(role) ?? null
+}
+
+const КЛАССЫ_ПО_КЛЮЧУ = new Map<string, string>(
+  CLASSES.map((c) => [
+    c.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim(),
+    c,
+  ]),
+)
+
+/** Каноническое название профессии из справочника или null. */
+export function классПоНазванию(name: string): string | null {
+  const ключ = name.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim()
+  return КЛАССЫ_ПО_КЛЮЧУ.get(ключ) ?? null
+}
+
+/** Роль слота: профессия сама даёт роль, слот без профессии — свою роль. */
+export function рольСлота(slot: PartySlot): Роль {
+  if (slot.cls) {
+    const роль = roleOfClass(slot.cls)
+    if (роль !== 'без роли') return роль
+  }
+  return РОЛЬ_СОСТАВА_ПО_ID.get(slot.role)?.role ?? 'без роли'
+}
+
+/** Норматив по умолчанию: 4 ДД, 2 хила, 1 бард, 1 баф, 1 танк. */
+export function составПоУмолчанию(): PartySlot[] {
+  return [
+    { role: 'dd' },
+    { role: 'dd' },
+    { role: 'dd' },
+    { role: 'dd' },
+    { role: 'heal' },
+    { role: 'heal' },
+    { role: 'bard' },
+    { role: 'buff' },
+    { role: 'tank' },
+  ]
+}
+
+/**
+ * Приводит состав из базы к безопасному виду.
+ *
+ * Слот с известной профессией хранит её каноническое имя и роль профессии;
+ * слот без профессии — только роль. Незнакомые записи отбрасываются, а
+ * пустой или отсутствующий список становится нормативом: в составе всегда
+ * от 1 до 9 слотов.
+ */
+export function нормализоватьСостав(raw: unknown): PartySlot[] {
+  if (!Array.isArray(raw)) return составПоУмолчанию()
+  const итог: PartySlot[] = []
+  for (const элемент of raw) {
+    if (итог.length >= 9) break
+    if (!элемент || typeof элемент !== 'object') continue
+    const с = элемент as { role?: unknown; cls?: unknown }
+    const имя = typeof с.cls === 'string' ? классПоНазванию(с.cls) : null
+    if (имя) {
+      const role = рольСоставаПоРоли(roleOfClass(имя))
+      if (role) итог.push({ role, cls: имя })
+      continue
+    }
+    if (typeof с.role === 'string' && РОЛЬ_СОСТАВА_ПО_ID.has(с.role as PartyRole)) {
+      итог.push({ role: с.role as PartyRole })
+    }
+  }
+  return итог.length > 0 ? итог : составПоУмолчанию()
+}
+
+/**
+ * Норматив по ролям из выбранного состава пати.
+ *
+ * Возвращает только роли с ненулевой потребностью в порядке норматива:
+ * танк, хил, баф, бард, ДД. Состав без профессий и с профессиями считается
+ * одинаково — по роли слота. Если состава в базе нет (старые базы и
+ * проверки), берётся норматив по умолчанию.
+ */
+export function составПоРолям(composition: readonly PartySlot[] | undefined): НормаРоли[] {
+  const слоты =
+    Array.isArray(composition) && composition.length > 0
+      ? composition
+      : составПоУмолчанию()
+  const счёт = new Map<Роль, number>()
+  for (const слот of слоты) {
+    if (!слот || typeof слот !== 'object') continue
+    const role = рольСлота(слот)
+    if (role === 'без роли') continue
+    счёт.set(role, (счёт.get(role) ?? 0) + 1)
+  }
+  const итог: НормаРоли[] = []
+  for (const норма of СОСТАВ_ПО_РОЛЯМ) {
+    const need = счёт.get(норма.role) ?? 0
+    if (need > 0) итог.push({ role: норма.role, need, найти: норма.найти })
+  }
+  return итог
+}
+
+/** Форма «найдите ...» для роли. */
+export function найтиРоль(role: Роль): string {
+  return СОСТАВ_ПО_РОЛЯМ.find((н) => н.role === role)?.найти ?? 'игрока'
+}
 
 /**
  * Все роли, которые персонаж закрывает своими сабами.

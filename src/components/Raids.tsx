@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from 'react'
 import type { RaidAccount, RaidKill, RaidKillDrop } from '@/types'
-import { useAccess, useOwnCharName } from '@/lib/access'
+import { useAccess } from '@/lib/access'
 import {
   DEFAULT_NICK_COLOR,
   RAID_NICK_COLORS,
@@ -63,6 +63,7 @@ import {
   setRaidQueueHidden,
   toggleRaidFavorite,
   useDb,
+  useTokenTimeZone,
 } from '@/lib/store'
 import {
   RAID_SA_CONDITION_LABEL,
@@ -71,13 +72,12 @@ import {
   raidSaTitle,
   type RaidSaStep,
 } from '@/lib/raidSa'
-import { browserTimeZone, userTimeZone, wallTimeAt, zoneLabel } from '@/lib/timezone'
+import { userTimeZone, wallTimeAt, zoneLabel } from '@/lib/timezone'
 import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { plural } from '@/lib/util'
 import { Kpi } from './summary/bits'
 import { ConfirmModal } from './ConfirmModal'
 import { IconChevron, IconClose, IconFilter, IconSearch } from './Icons'
-import { ReadOnlyNote } from './ReadOnlyNote'
 
 /*
  * Рейды Lu4: Gamma.
@@ -527,6 +527,7 @@ function ChronicleModal({
   // стеке позже: Escape закроет сначала их и только потом саму хронику.
   useEscapeClose(onClose)
   const backdrop = useBackdropDismiss(onClose)
+  const tokenTz = useTokenTimeZone()
 
   const [tab, setTab] = useState<ChronicleTab>(initialTab)
   const [page, setPage] = useState(0)
@@ -552,7 +553,7 @@ function ChronicleModal({
       dateFrom: raidDayStart(dateFrom),
       dateTo: raidDayEnd(dateTo),
     }),
-    [q, from, to, band, onlyEpic, dateFrom, dateTo],
+    [q, from, to, band, onlyEpic, dateFrom, dateTo, tokenTz],
   )
 
   const filteredAll = useMemo(
@@ -1565,8 +1566,8 @@ function Drops({ groups }: { groups?: RaidDropGroup[] }) {
 export function RaidsView() {
   const { data, loading, error } = useRaids()
   const db = useDb()
-  const { canEditParty } = useAccess()
-  const имяСвоего = useOwnCharName()
+  const { canEditRaids } = useAccess()
+  const tokenTz = useTokenTimeZone()
 
   const [from, setFrom] = useState<number | null>(null)
   const [to, setTo] = useState<number | null>(null)
@@ -1820,7 +1821,7 @@ export function RaidsView() {
 
   const timelineTicks = useMemo(
     () => raidTimelineTicks(now, timelineSpan),
-    [now, timelineSpan],
+    [now, timelineSpan, tokenTz],
   )
 
   /*
@@ -2131,8 +2132,6 @@ export function RaidsView() {
 
   return (
     <section className="view raids-view">
-      {!canEditParty && <ReadOnlyNote имя={имяСвоего} />}
-
       {loading && (
         <div className="empty">
           <p>Загружаем справочник рейдов…</p>
@@ -2503,7 +2502,7 @@ export function RaidsView() {
                             type="button"
                             className={`raids-fav${favorite ? ' on' : ''}`}
                             title={
-                              canEditParty
+                              canEditRaids
                                 ? favorite
                                   ? 'Убрать из избранного'
                                   : 'Добавить в избранное'
@@ -2515,7 +2514,7 @@ export function RaidsView() {
                                 : `Добавить в избранное: ${boss.name}`
                             }
                             aria-pressed={favorite}
-                            disabled={!canEditParty}
+                            disabled={!canEditRaids}
                             onClick={(event) => {
                               event.stopPropagation()
                               toggleRaidFavorite(boss.id)
@@ -2562,12 +2561,12 @@ export function RaidsView() {
                           type="button"
                           className="raids-quick-kill"
                           title={
-                            canEditParty
+                            canEditRaids
                               ? 'Отметить убийство сейчас'
                               : 'Отметки вносит мастер пати'
                           }
                           aria-label={`Отметить убийство: ${boss.name}`}
-                          disabled={!canEditParty || !raidCanMark(boss)}
+                          disabled={!canEditRaids || !raidCanMark(boss)}
                           onClick={(event) => {
                             event.stopPropagation()
                             markRaidKill(boss.id)
@@ -2593,9 +2592,9 @@ export function RaidsView() {
                 </span>
                 <span
                   className="raids-zone"
-                  title="Время респаунов и отметок показано в вашем часовом поясе."
+                  title="Время респаунов и отметок показано в часовом поясе токена."
                 >
-                  {zoneLabel(browserTimeZone())}
+                  {zoneLabel(tokenTz)}
                 </span>
               </div>
             </aside>
@@ -2809,9 +2808,9 @@ export function RaidsView() {
                       <div className="raids-actions raids-hero-actions">
                         <button
                           className="btn primary"
-                          disabled={!canEditParty || !raidCanMark(selected)}
+                          disabled={!canEditRaids || !raidCanMark(selected)}
                           title={
-                            canEditParty
+                            canEditRaids
                               ? 'Отметить убийство текущим временем'
                               : 'Отметки вносит мастер пати'
                           }
@@ -2821,7 +2820,7 @@ export function RaidsView() {
                         </button>
                         <button
                           className="btn"
-                          disabled={!canEditParty || !raidCanMark(selected)}
+                          disabled={!canEditRaids || !raidCanMark(selected)}
                           onClick={() => setKillBoss(selected)}
                         >
                           Время в прошлом
@@ -2915,7 +2914,7 @@ export function RaidsView() {
                           {queueHiddenSet.has(String(selected.id)) && (
                             <p className="raids-queue-hidden-note">
                               Босс убран из очереди респауна. История убийств сохранена.
-                              {canEditParty && (
+                              {canEditRaids && (
                                 <button
                                   type="button"
                                   className="link-btn"
@@ -2986,7 +2985,7 @@ export function RaidsView() {
                                   {account.nick || '—'}
                                 </b>
                               </div>
-                              {canEditParty && (
+                              {canEditRaids && (
                                 <button
                                   type="button"
                                   className="link-btn raids-account-edit"
@@ -2999,7 +2998,7 @@ export function RaidsView() {
                           ) : (
                             <div className="raids-account empty">
                               <span>аккаунт не указан</span>
-                              {canEditParty && (
+                              {canEditRaids && (
                                 <button
                                   type="button"
                                   className="link-btn"
@@ -3073,7 +3072,7 @@ export function RaidsView() {
                                       }
                                       aria-label={`Убит нами: ${selected.name}`}
                                       aria-pressed={own}
-                                      disabled={!canEditParty}
+                                      disabled={!canEditRaids}
                                       onClick={() => setOursKill({ boss: selected, kill })}
                                     >
                                       <TrophyIcon />
@@ -3083,7 +3082,7 @@ export function RaidsView() {
                                       className="raids-icon-btn del"
                                       title="Удалить отметку"
                                       aria-label={`Удалить отметку: ${selected.name}`}
-                                      disabled={!canEditParty}
+                                      disabled={!canEditRaids}
                                       onClick={() => setKillToDelete({ boss: selected, kill })}
                                     >
                                       ×
@@ -3376,7 +3375,7 @@ export function RaidsView() {
                                 className="raids-icon-btn del"
                                 title="Убрать из очереди"
                                 aria-label={`Убрать из очереди: ${boss.name}`}
-                                disabled={!canEditParty}
+                                disabled={!canEditRaids}
                                 onClick={(event) => {
                                   event.stopPropagation()
                                   setRaidQueueHidden(boss.id, true)
@@ -3505,7 +3504,7 @@ export function RaidsView() {
                             }
                             aria-label={`Убит нами: ${boss.name}`}
                             aria-pressed={ours}
-                            disabled={!canEditParty}
+                            disabled={!canEditRaids}
                             onClick={(event) => {
                               event.stopPropagation()
                               setOursKill({ boss, kill })
@@ -3519,7 +3518,7 @@ export function RaidsView() {
                             className="raids-icon-btn del"
                             title="Удалить последнюю отметку"
                             aria-label={`Удалить последнюю отметку: ${boss.name}`}
-                            disabled={!canEditParty}
+                            disabled={!canEditRaids}
                             onClick={(event) => {
                               event.stopPropagation()
                               setKillToDelete({ boss, kill })
@@ -3560,7 +3559,7 @@ export function RaidsView() {
           all={history}
           ours={oursHistory}
           bands={data?.bands ?? []}
-          canEdit={canEditParty}
+          canEdit={canEditRaids}
           initialTab={chronicleTab}
           onChoose={choose}
           /*

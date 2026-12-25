@@ -63,6 +63,7 @@ import {
   type PriceSide,
 } from '@/lib/market'
 import { npcSalePrice } from '@/lib/chestPrice'
+import { useTokenTimeZone } from '@/lib/store'
 import type { DealFocus, DealType } from '@/lib/market-analytics'
 import { skillKindLabel } from '@/lib/market-text'
 import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
@@ -1669,6 +1670,9 @@ const BSectionCard = memo(function BSectionCard({
   allItems?: MarketItem[]
   columns: number
 } & MarketTileProps) {
+  // Подписка на пояс токена: карточка мемоизирована, а даты в подсказках
+  // цен зависят от выбранного в настройках пояса.
+  useTokenTimeZone()
   const parts = splitIntoCols(items, columns)
   const totalItems = allItems ?? items
   const totalCount = totalItems.length

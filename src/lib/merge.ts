@@ -11,7 +11,7 @@
  * позволяет, и ничего больше.
  */
 import type { Char, Db } from '@/types'
-import { слитьРынок } from './dbMerge'
+import { слитьРейды, слитьРынок, слитьЧасовойПояс } from './dbMerge'
 import { слитьЦели } from './goals'
 
 export interface Слияние {
@@ -40,6 +40,11 @@ export interface Слияние {
  * отмечал, кто-то другой успевал сохраниться, и отметка исчезала. Слияние целей
  * живёт в goals.ts рядом с самой моделью, чтобы правило и его проверка были
  * рядом.
+ *
+ * Рынок, рейды и часовой пояс своего токена — тоже общие для персонажа
+ * данные: он вправе их менять, поэтому при слиянии они складываются с
+ * серверными, а не заменяются серверной копией. Рейды у токена персонажа те
+ * же, что у мастера, а пояс — только своя запись charTz[charId].
  */
 export function слитьСвое(
   mine: Db,
@@ -58,6 +63,21 @@ export function слитьСвое(
   }
 
   const естьНаСервере = server.chars.some((c) => c.id === charId)
+  const серверноеОсновное = server.main ?? {
+    masterTz: { mode: 'auto' as const, zone: '' },
+    charTz: {},
+  }
+  const main = {
+    ...серверноеОсновное,
+    charTz: { ...(серверноеОсновное.charTz ?? {}) },
+  }
+  const свойПояс = слитьЧасовойПояс(
+    база?.main?.charTz?.[charId],
+    mine.main?.charTz?.[charId],
+    server.main?.charTz?.[charId],
+  )
+  if (свойПояс) main.charTz[charId] = свойПояс
+  else delete main.charTz[charId]
 
   return {
     db: {
@@ -65,9 +85,11 @@ export function слитьСвое(
       updatedBy: кто,
       chars: server.chars.map((c) => (c.id === charId ? мой : c)),
       goals: слитьЦели(mine.goals, server.goals, charId, яМастер),
-      // Рынок — общий: персонаж вправе менять цены и избранное, поэтому его
-      // правки не отбрасываются вместе с остальной серверной базой.
+      // Рынок, рейды и пояс своего токена — общие права персонажа: его правки
+      // не отбрасываются вместе с остальной серверной базой.
       market: слитьРынок(база?.market, mine.market, server.market),
+      raids: слитьРейды(база?.raids, mine.raids, server.raids),
+      main,
     },
     подтянуто: true,
     персонажаНет: !естьНаСервере,
@@ -90,7 +112,7 @@ export function одноИТоЖе(a: unknown, b: unknown): boolean {
     const копия = structuredClone(v) as Record<string, unknown>
     delete копия.updatedAt
     delete копия.updatedBy
-    return JSON.stringify(копия)
+    return стабильныйJson(копия)
   }
   try {
     return безМеток(a) === безМеток(b)
@@ -100,12 +122,41 @@ export function одноИТоЖе(a: unknown, b: unknown): boolean {
 }
 
 /**
+ * JSON с отсортированными ключами объектов.
+ *
+ * Порядок ключей — не данные: после слияния объекты вроде charTz могут
+ * получить ключи в другом порядке, и обычный JSON.stringify счёл бы одну и
+ * ту же базу разной.
+ */
+function стабильныйJson(value: unknown): string {
+  const привести = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map((x) => (x === undefined ? null : привести(x)))
+    if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>
+      const out: Record<string, unknown> = {}
+      for (const k of Object.keys(o).sort()) {
+        if (o[k] === undefined) continue
+        out[k] = привести(o[k])
+      }
+      return out
+    }
+    return v
+  }
+  return JSON.stringify(привести(value)) ?? 'null'
+}
+
+/**
  * Что именно подтянулось с чужой стороны.
  *
  * Имена нужны не для красоты: человек должен увидеть, чьи правки его
  * затронули, иначе «всё сохранилось» не значит ничего.
  */
-export function ктоЗатронут(mine: Db, server: Db, charId: string): string[] {
+export function ктоЗатронут(
+  mine: Db,
+  server: Db,
+  charId: string,
+  база?: Db | null,
+): string[] {
   const мойПрежний = mine.chars.find((c) => c.id === charId)
   if (!мойПрежний) return []
 
@@ -119,5 +170,31 @@ export function ктоЗатронут(mine: Db, server: Db, charId: string): st
   const вКазне = server.warehouse.stacks.length !== mine.warehouse.stacks.length
   if (вКазне) имена.add('общая казна')
 
+  /*
+   * Рейды и «Основное» меняет и токен персонажа, поэтому «чужое» здесь
+   * считается только от основы: иначе собственная несохранённая правка
+   * попадала бы в список подтянутого чужого.
+   */
+  if (база) {
+    if (
+      JSON.stringify(server.raids ?? {}) !== JSON.stringify(база.raids ?? {})
+    ) {
+      имена.add('рейды')
+    }
+    if (настройкиБезСвоего(server, charId) !== настройкиБезСвоего(база, charId)) {
+      имена.add('настройки')
+    }
+  }
+
   return [...имена]
+}
+
+/** «Основное» без пояса этого персонажа: его правка личная. */
+function настройкиБезСвоего(db: Db, charId: string): string {
+  const ct = db.main?.charTz ?? {}
+  const чужие: Record<string, unknown> = {}
+  for (const key of Object.keys(ct).sort()) {
+    if (key !== charId) чужие[key] = ct[key]
+  }
+  return JSON.stringify({ masterTz: db.main?.masterTz, charTz: чужие })
 }

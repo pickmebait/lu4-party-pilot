@@ -48,6 +48,9 @@ import {
   formatZoneWindow,
   inUserZone,
   partyWindowFromClock,
+  selectedTokenTimeZone,
+  setTokenTimeZone,
+  userTimeZone,
   userWindow,
   zoneLabel,
   zoneOrParty,
@@ -508,6 +511,22 @@ const утренняяОсь = dayTimeline('2026-11-05', утреннийПра�
   ),
   2.5,
 )
+
+/* --------------------------------------- пояс текущего токена */
+
+const браузерныйПояс = userTimeZone()
+равно('без выбранного пояса токена время идёт по клиенту', selectedTokenTimeZone(), null)
+setTokenTimeZone('Asia/Vladivostok')
+равно('выбранный пояс токена запоминается', selectedTokenTimeZone(), 'Asia/Vladivostok')
+равно('весь интерфейс переходит на пояс токена', userTimeZone(), 'Asia/Vladivostok')
+равно(
+  'форматтер меток по умолчанию следует поясу токена',
+  formatStamp('2026-10-26T19:34:00.000Z'),
+  '2026-10-27 05:34',
+)
+setTokenTimeZone('Не/Зона')
+равно('негодный пояс токена откатывается на клиентский', userTimeZone(), браузерныйПояс)
+равно('после сброса ручного пояса нет', selectedTokenTimeZone(), null)
 
 export default { пройдено, ошибки }
 `

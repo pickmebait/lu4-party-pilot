@@ -8,6 +8,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { MarketData, PriceMap } from '@/lib/market'
+import { useTokenTimeZone } from '@/lib/store'
 import {
   computeMarketAnalytics,
   formatOne,
@@ -126,7 +127,11 @@ export function MarketAnalyticsView({
   viewSwitch: ReactNode
   onOpenDeal: (itemId: number, type?: DealType) => void
 }) {
-  const analytics = useMemo(() => computeMarketAnalytics(data, prices), [data, prices])
+  const tokenTz = useTokenTimeZone()
+  const analytics = useMemo(
+    () => computeMarketAnalytics(data, prices, Date.now(), tokenTz),
+    [data, prices, tokenTz],
+  )
   const [period, setPeriod] = useState<(typeof PERIODS)[number]['key']>(30)
   const [mode, setMode] = useState<'chart' | 'table'>('chart')
   const [visible, setVisible] = useState<Set<string>>(
