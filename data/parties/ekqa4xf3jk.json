@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T07:59:59.629Z"
+      "lastUsedAt": "2026-12-25T08:00:34.338Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T07:59:59.629Z",
+    "updatedAt": "2026-12-25T08:00:34.338Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1545,8 +1545,8 @@
       {
         "id": "cmy2oirbl18e24g",
         "name": "GoDLess",
-        "cls": "",
-        "level": 0,
+        "cls": "Destroyer",
+        "level": 74,
         "affil": "roster",
         "slots": {
           "rhand": [
@@ -1609,8 +1609,8 @@
         "subs": [
           {
             "id": "smy2p95531rz3kv",
-            "cls": "Destroyer",
-            "level": 74,
+            "cls": "",
+            "level": 0,
             "slots": {
               "rhand": [
                 null
@@ -1671,7 +1671,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T07:59:58.856Z"
+        "updatedAt": "2026-12-25T08:00:33.794Z"
       },
       {
         "id": "cmy2oj1193l45da",
