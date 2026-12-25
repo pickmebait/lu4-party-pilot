@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T08:23:14.816Z"
+      "lastUsedAt": "2026-12-25T08:25:02.068Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T08:23:14.816Z",
+    "updatedAt": "2026-12-25T08:25:02.068Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1648,40 +1648,70 @@
         "subs": [
           {
             "id": "smy2patkw2ol195",
-            "cls": "",
-            "level": 0,
+            "cls": "Abyss Walker",
+            "level": 64,
             "slots": {
               "rhand": [
-                null
+                {
+                  "itemId": 229,
+                  "mod": 7
+                }
               ],
               "lhand": [
                 null
               ],
               "head": [
-                null
+                {
+                  "itemId": 2418
+                }
               ],
               "chest": [
-                null
+                {
+                  "itemId": 2394
+                }
               ],
               "legs": [
-                null
+                {
+                  "itemId": 2394,
+                  "spans": true
+                }
               ],
               "gloves": [
-                null
+                {
+                  "itemId": 5771
+                }
               ],
               "feet": [
-                null
+                {
+                  "itemId": 5783
+                }
               ],
               "neck": [
-                null
+                {
+                  "itemId": 924,
+                  "mod": 3
+                }
               ],
               "ear": [
-                null,
-                null
+                {
+                  "itemId": 862,
+                  "mod": 3
+                },
+                {
+                  "itemId": 862,
+                  "mod": 3
+                }
               ],
               "ring": [
-                null,
-                null
+                {
+                  "itemId": 893,
+                  "rare": true
+                },
+                {
+                  "itemId": 902,
+                  "rare": true,
+                  "mod": 3
+                }
               ]
             },
             "talents": [
@@ -1772,7 +1802,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T08:23:13.791Z"
+        "updatedAt": "2026-12-25T08:25:00.656Z"
       },
       {
         "id": "cmy2oj1193l45da",
