@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T08:28:05.353Z"
+      "lastUsedAt": "2026-12-25T08:30:41.936Z"
     },
     {
       "id": "699z9uybba",
@@ -57,8 +57,8 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T08:30:06.527Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-25T08:30:41.936Z",
+    "updatedBy": "GoDLess",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -1835,14 +1835,23 @@
           },
           {
             "id": "smy2qa4y5459x7q",
-            "cls": "",
-            "level": 0,
+            "cls": "Warlord",
+            "level": 49,
             "slots": {
               "rhand": [
-                null
+                {
+                  "itemId": 299,
+                  "mod": 4,
+                  "sa": "Critical Stun"
+                }
               ],
               "lhand": [
-                null
+                {
+                  "itemId": 299,
+                  "mod": 4,
+                  "spans": true,
+                  "sa": "Critical Stun"
+                }
               ],
               "head": [
                 null
@@ -1897,7 +1906,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T08:28:04.877Z"
+        "updatedAt": "2026-12-25T08:30:40.848Z"
       },
       {
         "id": "cmy2oj1193l45da",
