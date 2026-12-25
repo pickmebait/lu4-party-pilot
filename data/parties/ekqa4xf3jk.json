@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T08:00:37.671Z"
+      "lastUsedAt": "2026-12-25T08:00:57.299Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T08:00:37.671Z",
+    "updatedAt": "2026-12-25T08:00:57.299Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1730,10 +1730,72 @@
               null,
               null
             ]
+          },
+          {
+            "id": "smy2pb8ox3vp0l9",
+            "cls": "",
+            "level": 0,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T08:00:37.184Z"
+        "updatedAt": "2026-12-25T08:00:56.769Z"
       },
       {
         "id": "cmy2oj1193l45da",
