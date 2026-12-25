@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T07:58:33.633Z"
+      "lastUsedAt": "2026-12-25T07:59:59.629Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T07:58:33.633Z",
+    "updatedAt": "2026-12-25T07:59:59.629Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1606,9 +1606,72 @@
           null
         ],
         "subUnlocked": true,
-        "subs": [],
+        "subs": [
+          {
+            "id": "smy2p95531rz3kv",
+            "cls": "Destroyer",
+            "level": 74,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
         "away": {},
-        "updatedAt": "2026-12-25T07:58:32.863Z"
+        "updatedAt": "2026-12-25T07:59:58.856Z"
       },
       {
         "id": "cmy2oj1193l45da",
