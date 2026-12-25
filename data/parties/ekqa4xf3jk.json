@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T08:20:31.042Z"
+      "lastUsedAt": "2026-12-25T08:20:44.786Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T08:20:31.042Z",
+    "updatedAt": "2026-12-25T08:20:44.786Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1653,15 +1653,18 @@
               ],
               "neck": [
                 {
-                  "itemId": 924
+                  "itemId": 924,
+                  "mod": 3
                 }
               ],
               "ear": [
                 {
-                  "itemId": 862
+                  "itemId": 862,
+                  "mod": 3
                 },
                 {
-                  "itemId": 862
+                  "itemId": 862,
+                  "mod": 3
                 }
               ],
               "ring": [
@@ -1671,6 +1674,7 @@
                 },
                 {
                   "itemId": 902,
+                  "mod": 2,
                   "rare": true
                 }
               ]
@@ -1825,7 +1829,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T08:20:30.298Z"
+        "updatedAt": "2026-12-25T08:20:45.283Z"
       },
       {
         "id": "cmy2oj1193l45da",
