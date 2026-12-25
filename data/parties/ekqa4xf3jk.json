@@ -42,12 +42,12 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T07:38:50.991Z",
+    "updatedAt": "2026-12-25T07:39:07.845Z",
     "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
-        "name": "Murzyaka",
+        "name": "Murzya",
         "cls": "Shillien Elder",
         "level": 72,
         "affil": "roster",
@@ -393,7 +393,7 @@
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-21T07:00:39.399Z"
+        "updatedAt": "2026-12-25T07:39:04.762Z"
       },
       {
         "id": "cmy0cma8t3relac",
@@ -1594,6 +1594,74 @@
         "subs": [],
         "away": {},
         "updatedAt": "2026-12-25T07:38:47.889Z"
+      },
+      {
+        "id": "cmy2oj1193l45da",
+        "name": "INTELLEKT",
+        "cls": "",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-25T07:39:00.477Z"
       }
     ],
     "warehouse": {
