@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T08:26:59.948Z"
+      "lastUsedAt": "2026-12-25T08:27:07.975Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T08:26:59.948Z",
+    "updatedAt": "2026-12-25T08:27:07.975Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1783,7 +1783,9 @@
                 }
               ],
               "neck": [
-                null
+                {
+                  "itemId": 924
+                }
               ],
               "ear": [
                 null,
@@ -1820,7 +1822,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T08:26:59.258Z"
+        "updatedAt": "2026-12-25T08:27:07.307Z"
       },
       {
         "id": "cmy2oj1193l45da",
