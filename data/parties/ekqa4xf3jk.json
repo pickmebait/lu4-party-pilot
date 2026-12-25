@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T08:27:39.341Z"
+      "lastUsedAt": "2026-12-25T08:27:42.966Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T08:27:39.341Z",
+    "updatedAt": "2026-12-25T08:27:42.966Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1805,8 +1805,8 @@
                 },
                 {
                   "itemId": 902,
-                  "rare": true,
-                  "mod": 1
+                  "mod": 3,
+                  "rare": true
                 }
               ]
             },
@@ -1836,7 +1836,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T08:27:39.907Z"
+        "updatedAt": "2026-12-25T08:27:40.924Z"
       },
       {
         "id": "cmy2oj1193l45da",
