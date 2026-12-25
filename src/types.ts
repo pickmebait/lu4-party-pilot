@@ -796,6 +796,8 @@ export interface MarketPriceEntry {
    * поэтому отсутствие значения трактуется как `sale`.
    */
   side?: MarketPriceSide
+  /** Запись-сундучок: цена продажи равна полной цене продажи NPC. */
+  source?: 'chest'
 }
 
 /**

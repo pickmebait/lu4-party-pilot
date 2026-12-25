@@ -195,7 +195,9 @@ function loadFarmSnapshot(model: FarmModel, initialLevel: number): FarmSnapshot 
     const version = Number(rec.v) || 0
     const refreshResp = version < FARM_STATE_VERSION
     const damage: SpotDamageMode =
-      rec.damage === 'phys' || rec.damage === 'magic' ? rec.damage : 'all'
+      rec.damage === 'phys' || rec.damage === 'magic' || rec.damage === 'kdl'
+        ? rec.damage
+        : 'all'
     return {
       mode,
       spotState: sanitizeSpotState(model, rec.spotState, fallbackSpot, refreshResp),
@@ -385,7 +387,10 @@ export function FarmView() {
 
 function FarmBody({ data }: { data: FarmData }) {
   const db = useDb()
-  const model = useMemo(() => buildFarmModel(data, db.market.prices), [data, db.market.prices])
+  const model = useMemo(
+    () => buildFarmModel(data, db.market.prices),
+    [data, db.market.prices],
+  )
   const lv = data.counts.levels
   const initialLevel = clampLevel(db.chars[0]?.level ?? lv.max, lv)
   return <FarmExplorer model={model} initialLevel={initialLevel} />
@@ -435,22 +440,10 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
 
   /* --------------------------------------------------------------- выборки */
 
-  const effMap = useMemo(
-    () => effectiveMap(model, state.playerLvl, state.damage),
-    [model, state.playerLvl, state.damage],
-  )
+  const effMap = useMemo(() => effectiveMap(model, state.playerLvl), [model, state.playerLvl])
   const spotList = useMemo(
-    () =>
-      filterSpots(
-        model,
-        state.query,
-        state.zone,
-        state.metric,
-        state.playerLvl,
-        effMap,
-        state.damage,
-      ),
-    [model, state.query, state.zone, state.metric, state.playerLvl, effMap, state.damage],
+    () => filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap),
+    [model, state.query, state.zone, state.metric, state.playerLvl, effMap],
   )
   const itemList = useMemo(
     () => filterItems(model, state.itemQuery, state.itemFilter),
@@ -502,6 +495,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   const minLvl = levels.min
   const maxLvl = levels.max
   const priceDate = model.pricesUpdatedAt != null ? fmtDate(model.pricesUpdatedAt) : null
+  const priceNote = `цены на ${priceDate ?? '—'}`
 
   const mapView = useMemo(
     () =>
@@ -518,7 +512,6 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         state.glowOff,
         state.glowMasterOff,
         isCalc ? { zoneId: spotState.zoneId, rows: spotState.rows } : undefined,
-        state.damage,
       ),
     [
       model,
@@ -535,7 +528,6 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
       isCalc,
       spotState.zoneId,
       spotState.rows,
-      state.damage,
     ],
   )
 
@@ -555,13 +547,17 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
   const leftMeta = useMemo(() => {
     if (state.mode === 'spots') {
       const metric = metricOf(state.metric)
+      const damageMode = SPOT_DAMAGE_MODES.find((m) => m.key === state.damage)
       return {
         title: 'Споты фарма',
         sub:
           spotList.length === model.monsters.length
             ? `все ${fmt(model.monsters.length)} монстров`
             : `${fmt(spotList.length)} из ${fmt(model.monsters.length)} · штрафы ниже 50%`,
-        count: `сортировка: ${metric.label.toLowerCase()}`,
+        count:
+          state.damage === 'all'
+            ? `сортировка: ${metric.label.toLowerCase()}`
+            : `сортировка: ${damageMode?.label.toLowerCase() ?? ''} соответствие`,
       }
     }
     if (state.mode === 'items') {
@@ -581,7 +577,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
           : `${zoneList.length} из ${zonesTotal} локаций`,
       count: 'клик по зоне — точки и топ споты',
     }
-  }, [state.mode, state.metric, model, spotList, itemList, zoneList])
+  }, [state.mode, state.metric, state.damage, model, spotList, itemList, zoneList])
 
   const hasActiveFilters =
     state.mode === 'spots'
@@ -916,15 +912,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
     const fromZone = cur.fromZone
     const fromItem = cur.fromItem
     if (fromMode === 'spots') {
-      const spots = filterSpots(
-        model,
-        state.query,
-        state.zone,
-        state.metric,
-        state.playerLvl,
-        effMap,
-        state.damage,
-      )
+      const spots = filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap)
       const hidden = !spots.some((x) => x.id === m.id)
       revealSelRef.current = true
       setState((s) => {
@@ -1387,18 +1375,6 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
                   </select>
                 </label>
               </div>
-              <span className="ex-hint ex-lvl-hint">
-                Штрафы уровней — по разнице «ур. монстра − ур. игрока»: опыт и дроп/спойл
-                снижаются; монстры со штрафом 50% и выше (по опыту или дропу/спойлу) не
-                показываются, подробности в карточке.
-              </span>
-              {state.damage !== 'all' ? (
-                <span className="ex-hint ex-damage-hint">
-                  {state.damage === 'phys' ? 'Физ' : 'Маг'}: коэффициент по{' '}
-                  {state.damage === 'phys' ? 'физ.' : 'маг.'} защите относительно сглаженной
-                  средней соседних уровней (0,6–1,4); слабая защита повышает, сильная понижает.
-                </span>
-              ) : null}
             </div>
 
             <div className="ex-fset" id="items-filters" hidden={state.mode !== 'items'}>
@@ -1417,7 +1393,7 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
                 ))}
               </div>
               <span className="ex-hint">
-                рейтинг по вкладу в выручку (EV) · цены на {priceDate ?? '—'}
+                рейтинг по вкладу в выручку (EV) · {priceNote} · без цены — ¼ NPC (авто)
               </span>
             </div>
 
@@ -1543,11 +1519,11 @@ function FarmExplorer({ model, initialLevel }: { model: FarmModel; initialLevel:
         <footer className="ex-foot">
           <span>
             Данные карты фарма · {fmt(counts.monsters)} монстров и {fmt(counts.points)} точек
-            спавна · цены из базы этой пати
+            спавна · цены из базы этой пати, без цены — ¼ NPC (авто)
           </span>
           <span>
             Выручка — ожидание за одно убийство: шанс × количество × цена · Adena по 1 адене ·
-            непокрытые цены учтены как 0
+            без цены и NPC — 0
           </span>
         </footer>
       ) : null}

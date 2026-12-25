@@ -62,6 +62,7 @@ import {
   type PriceEntry,
   type PriceSide,
 } from '@/lib/market'
+import { npcSalePrice } from '@/lib/chestPrice'
 import type { DealFocus, DealType } from '@/lib/market-analytics'
 import { skillKindLabel } from '@/lib/market-text'
 import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
@@ -104,6 +105,28 @@ const PRICE_PRESETS: { label: string; min: number | null; max: number | null }[]
   { label: 'от 50 кк', min: 50_000_000, max: null },
   { label: 'от 100 кк', min: 100_000_000, max: null },
 ]
+
+/** Иконка сундучка: отметка «цена продажи = NPC-цена». */
+function ChestIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2.2 6.2h11.6v6.6H2.2z" />
+      <path d="M1.8 6.2 2.8 3.2h10.4l1 3" />
+      <path d="M6.3 6.2v1.4h3.4V6.2" />
+      <circle cx="8" cy="9.1" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
 
 /** Вид раздела «Рынок»: цены, крафт, аналитика и сделки. */
 const MARKET_VIEWS = [
@@ -415,8 +438,11 @@ interface MarketTileProps {
   favorites: Set<number>
   entryOf: (id: number, side: PriceSide) => PriceEntry | null
   staleFor: (id: number, side: PriceSide) => MarketStale
+  /** В колонке продажи показывать цену NPC (только отображение). */
+  npcMode: boolean
   onOpen: (item: MarketItem) => void
   onToggle: (item: MarketItem) => void
+  onToggleChest: (item: MarketItem) => void
   onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }
@@ -489,12 +515,16 @@ function FavoriteButton({
 
 function ageText(entry: PriceEntry | null, stale: ReturnType<typeof staleOf>): string {
   if (!entry || stale.level === 'none') return 'нет цены'
+  if (entry.source === 'chest') return 'сундучок'
   const days = stale.days == null ? null : Math.max(0, Math.round(stale.days))
   return days == null ? 'нет цены' : days === 0 ? 'сегодня' : `${days} дн.`
 }
 
 function priceTitle(entry: PriceEntry | null, side: PriceSide = 'sale'): string {
   const label = PRICE_SIDE_LABEL[side]
+  if (entry?.source === 'chest') {
+    return `${label}: ${formatPrice(entry.price)} Adena · сундучок: цена продажи NPC`
+  }
   return entry
     ? `${label}: ${formatPrice(entry.price)} Adena · обновлено ${formatDate(entry.at)}`
     : `${label}: цена не задана`
@@ -535,6 +565,7 @@ function PriceInput({
   onSave,
   notify,
   className,
+  npcMode = false,
 }: {
   item: MarketItem
   entry: PriceEntry | null
@@ -543,17 +574,23 @@ function PriceInput({
   onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
   className?: string
+  /** Показывать цену продажи NPC вместо сохранённой (только отображение). */
+  npcMode?: boolean
 }) {
   const [value, setValue] = useState(() => formatPriceField(entry?.price))
   const [focused, setFocused] = useState(false)
   const cancelRef = useRef(false)
+  const npcActive = npcMode && side === 'sale'
+  const npc = npcActive ? npcSalePrice(item.npcPrice) : null
+  const shown = npcActive ? formatPriceField(npc) : value
 
   useEffect(() => {
-    if (focused) return
+    if (focused || npcActive) return
     setValue(formatPriceField(entry?.price))
-  }, [entry?.id, entry?.price, focused, side])
+  }, [entry?.id, entry?.price, focused, side, npcActive])
 
   const commit = () => {
+    if (npcActive) return
     const raw = value.trim()
     if (!raw) {
       setValue(formatPriceField(entry?.price))
@@ -576,20 +613,30 @@ function PriceInput({
     else setValue(formatPriceField(saved))
   }
 
+  const title = npcActive
+    ? npc != null
+      ? `NPC цена продажи: ${formatPrice(npc)} Adena`
+      : 'NPC цена продажи не указана'
+    : priceTitle(entry, side)
+
   return (
     <input
-      className={`mk-price-input${className ? ` ${className}` : ''}`}
+      className={`mk-price-input${className ? ` ${className}` : ''}${npcActive ? ' is-npc' : ''}`}
       type="text"
       inputMode="decimal"
-      value={value}
+      value={shown}
       placeholder="—"
-      title={priceTitle(entry, side)}
-      aria-label={`Цена ${PRICE_SIDE_OF[side]} в Adena: ${displayName(item)}`}
+      readOnly={npcActive}
+      title={title}
+      aria-label={`${npcActive ? 'NPC цена' : 'Цена'} ${PRICE_SIDE_OF[side]} в Adena: ${displayName(item)}`}
+      aria-readonly={npcActive || undefined}
       onFocus={(event) => {
+        if (npcActive) return
         setFocused(true)
         event.currentTarget.select()
       }}
       onBlur={() => {
+        if (npcActive) return
         setFocused(false)
         if (cancelRef.current) {
           cancelRef.current = false
@@ -597,12 +644,16 @@ function PriceInput({
         }
         commit()
       }}
-      onChange={(event) => maskInto(event.currentTarget, setValue)}
+      onChange={(event) => {
+        if (npcActive) return
+        maskInto(event.currentTarget, setValue)
+      }}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={(event) => {
         // Enter и Escape обрабатываем сами: не даём событию всплыть
         // до строки/плитки и открыть карточку предмета.
         event.stopPropagation()
+        if (npcActive) return
         if (event.key === 'Enter') {
           event.preventDefault()
           event.currentTarget.blur()
@@ -626,6 +677,7 @@ function BCell({
   side,
   onSave,
   notify,
+  npcMode = false,
 }: {
   item: MarketItem
   entry: PriceEntry | null
@@ -633,8 +685,27 @@ function BCell({
   side: PriceSide
   onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
+  npcMode?: boolean
 }) {
-  const level = stale.level === 'none' ? 'none' : (stale.group as string)
+  const npcActive = npcMode && side === 'sale'
+  const npc = npcActive ? npcSalePrice(item.npcPrice) : null
+  const level = npcActive
+    ? npc != null
+      ? 'fresh'
+      : 'none'
+    : stale.level === 'none'
+      ? 'none'
+      : (stale.group as string)
+  const ageLabel = npcActive
+    ? npc != null
+      ? 'NPC'
+      : 'нет NPC'
+    : ageText(entry, stale)
+  const title = npcActive
+    ? npc != null
+      ? `NPC цена продажи: ${formatPrice(npc)} Adena`
+      : 'NPC цена продажи не указана'
+    : priceTitle(entry, side)
   return (
     <div
       className={`mk-vb-cell mk-vb-cell-${side}`}
@@ -648,11 +719,51 @@ function BCell({
         onSave={onSave}
         notify={notify}
         className="mk-vb-price"
+        npcMode={npcActive}
       />
-      <span className={`mk-vb-age mk-age-${level}`} title={priceTitle(entry, side)}>
-        {ageText(entry, stale)}
+      <span className={`mk-vb-age mk-age-${level}`} title={title}>
+        {ageLabel}
       </span>
     </div>
+  )
+}
+
+/** Кнопка сундучка у предмета: ставит цену продажи = цену NPC. */
+function ChestButton({
+  item,
+  active,
+  onToggle,
+  className,
+}: {
+  item: MarketItem
+  active: boolean
+  onToggle: (item: MarketItem) => void
+  className?: string
+}) {
+  const npc = npcSalePrice(item.npcPrice)
+  const disabled = npc == null
+  const title = disabled
+    ? 'Сундучок недоступен: у предмета нет цены продажи NPC'
+    : active
+      ? `Сундучок включён: цена продажи ${formatPrice(npc)} Adena (NPC). Нажмите, чтобы снять`
+      : `Сундучок: поставить цену продажи ${formatPrice(npc)} Adena (NPC)`
+  return (
+    <button
+      className={`mk-chest-item${active ? ' is-on' : ''}${className ? ` ${className}` : ''}`}
+      type="button"
+      disabled={disabled}
+      aria-pressed={active}
+      aria-label={`Сундучок: ${displayName(item)}`}
+      title={title}
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        if (!disabled) onToggle(item)
+      }}
+      onKeyDown={(event) => event.stopPropagation()}
+    >
+      <ChestIcon />
+    </button>
   )
 }
 
@@ -672,8 +783,10 @@ function BItemRow({
   stale,
   buyStale,
   active,
+  npcMode,
   onOpen,
   onToggle,
+  onToggleChest,
   onSave,
   notify,
 }: {
@@ -685,8 +798,10 @@ function BItemRow({
   stale: ReturnType<typeof staleOf>
   buyStale: ReturnType<typeof staleOf>
   active: boolean
+  npcMode: boolean
   onOpen: (item: MarketItem) => void
   onToggle: (item: MarketItem) => void
+  onToggleChest: (item: MarketItem) => void
   onSave: (id: number, raw: string, side: PriceSide) => number | null
   notify: (text: string, kind?: 'сделано' | 'ошибка') => void
 }) {
@@ -735,6 +850,7 @@ function BItemRow({
         side="sale"
         onSave={onSave}
         notify={notify}
+        npcMode={npcMode}
       />
       <BCell
         item={item}
@@ -744,11 +860,17 @@ function BItemRow({
         onSave={onSave}
         notify={notify}
       />
+      <ChestButton
+        item={item}
+        active={entry?.source === 'chest'}
+        onToggle={onToggleChest}
+        className="mk-vb-chest"
+      />
     </div>
   )
 }
 
-/** Мини-шапка B-списка: две колонки цен по 106 px. */
+/** Мини-шапка B-списка: две колонки цен по 106 px и сундучок. */
 function BListHead() {
   return (
     <div className="mk-vb-lhead">
@@ -757,6 +879,7 @@ function BListHead() {
       <span>Предмет</span>
       <span className="mk-vb-phead">Продажа, Adena</span>
       <span className="mk-vb-phead">Скупка, Adena</span>
+      <span />
     </div>
   )
 }
@@ -787,8 +910,10 @@ function BSetCard({
   favorites,
   entryOf,
   staleFor,
+  npcMode,
   onOpen,
   onToggle,
+  onToggleChest,
   onSave,
   notify,
 }: {
@@ -905,8 +1030,10 @@ function BSetCard({
             stale={staleFor(item.id, 'sale')}
             buyStale={staleFor(item.id, 'buy')}
             active={favorites.has(item.id)}
+            npcMode={npcMode}
             onOpen={onOpen}
             onToggle={onToggle}
+            onToggleChest={onToggleChest}
             onSave={onSave}
             notify={notify}
           />
@@ -988,8 +1115,10 @@ function BWeaponCard({
   favorites,
   entryOf,
   staleFor,
+  npcMode,
   onOpen,
   onToggle,
+  onToggleChest,
   onSave,
   notify,
   onToggleExpand,
@@ -1106,8 +1235,10 @@ function BWeaponCard({
             stale={staleFor(item.id, 'sale')}
             buyStale={staleFor(item.id, 'buy')}
             active={favorites.has(item.id)}
+            npcMode={npcMode}
             onOpen={onOpen}
             onToggle={onToggle}
+            onToggleChest={onToggleChest}
             onSave={onSave}
             notify={notify}
           />
@@ -1524,8 +1655,10 @@ const BSectionCard = memo(function BSectionCard({
   favorites,
   entryOf,
   staleFor,
+  npcMode,
   onOpen,
   onToggle,
+  onToggleChest,
   onSave,
   notify,
 }: {
@@ -1579,8 +1712,10 @@ const BSectionCard = memo(function BSectionCard({
                   stale={staleFor(item.id, 'sale')}
                   buyStale={staleFor(item.id, 'buy')}
                   active={favorites.has(item.id)}
+                  npcMode={npcMode}
                   onOpen={onOpen}
                   onToggle={onToggle}
+                  onToggleChest={onToggleChest}
                   onSave={onSave}
                   notify={notify}
                 />
@@ -2006,11 +2141,14 @@ function DossierPrice({
   const inputRef = useRef<HTMLInputElement>(null)
   const delta = historyDelta(entries)
   const label = side === 'sale' ? 'Цена продажи' : 'Цена скупки'
+  const chestEntry = entry?.source === 'chest'
   const hint = stale.level === 'none'
     ? 'Цена не указана'
-    : entry
-      ? formatDateTime(entry.at)
-      : 'Цена не указана'
+    : chestEntry
+      ? 'Сундучок: цена продажи = NPC-цена'
+      : entry
+        ? formatDateTime(entry.at)
+        : 'Цена не указана'
 
   useEffect(() => {
     setDraft(formatPriceField(entry?.price))
@@ -2052,7 +2190,7 @@ function DossierPrice({
             </span>
           )}
           <span className={`mk-b-age mk-age-${stale.group}`}>
-            {entry ? formatAge(stale.days) : 'нет цены'}
+            {entry ? (chestEntry ? 'сундучок' : formatAge(stale.days)) : 'нет цены'}
           </span>
         </span>
       </div>
@@ -2067,6 +2205,7 @@ function DossierPrice({
           inputMode="decimal"
           placeholder="Укажите цену"
           aria-label={`${label} в Adena`}
+          title={priceTitle(entry, side)}
           value={draft}
           onChange={(event) => maskInto(event.currentTarget, setDraft)}
           onKeyDown={(event) => {
@@ -2247,7 +2386,11 @@ function DossierChart({
           мин {prices.length ? formatPrice(Math.min(...prices)) : '—'}
         </span>
         <span>макс {prices.length ? formatPrice(Math.max(...prices)) : '—'}</span>
-        <span>обновлено {entry ? formatAge(stale.days) : 'нет цены'}</span>
+        <span>
+          {entry?.source === 'chest'
+            ? 'сундучок: NPC-цена'
+            : `обновлено ${entry ? formatAge(stale.days) : 'нет цены'}`}
+        </span>
       </div>
     </div>
   )
@@ -2374,6 +2517,7 @@ function MarketDetailModal({
   onClose,
   onOpenItem,
   onToggleFavorite,
+  onToggleChest,
   onSavePrice,
   onDeleteEntry,
   onOpenCraft,
@@ -2391,6 +2535,7 @@ function MarketDetailModal({
   onClose: () => void
   onOpenItem: (item: MarketItem) => void
   onToggleFavorite: (item: MarketItem) => void
+  onToggleChest: (item: MarketItem) => void
   onSavePrice: (id: number, raw: string, side: PriceSide) => number | null
   onDeleteEntry: (id: number, entryId: string) => void
   onOpenCraft: (recipeId: number) => void
@@ -2398,6 +2543,7 @@ function MarketDetailModal({
 }) {
   const entries = historyOf(item.id)
   const buyEntries = buyHistoryOf(item.id)
+  const chestActive = latestEntry(entries)?.source === 'chest'
   const stale = staleOf(item.id, historyOf, now)
   const buyStale = staleOf(item.id, buyHistoryOf, now)
   const [chartSide, setChartSide] = useState<PriceSide>('sale')
@@ -3710,6 +3856,9 @@ function MarketDetailModal({
               <span className="mk-b-hist-date">
                 <em>{PRICE_SIDE_LABEL[row.side]}</em>
                 {formatDateTime(row.entry.at)}
+                {row.entry.source === 'chest' && (
+                  <i className="mk-b-hist-chest">сундучок</i>
+                )}
                 {row.current && <i>текущая</i>}
               </span>
               <span className="mk-b-hist-price">
@@ -3804,7 +3953,15 @@ function MarketDetailModal({
                 <img src={iconUrl(item)} alt="" />
               </div>
               <div className="mk-b-id-text">
-                <h2 id="market-detail-title">{displayName(item)}</h2>
+                <div className="mk-b-title-row">
+                  <h2 id="market-detail-title">{displayName(item)}</h2>
+                  <ChestButton
+                    item={item}
+                    active={chestActive}
+                    onToggle={onToggleChest}
+                    className="mk-b-chest"
+                  />
+                </div>
                 <p>{dossierMetaLine(item, targetItem, selectedRecipe, successRate)}</p>
                 <div className="mk-b-badges">
                   {badges.map((badge) => (
@@ -4037,6 +4194,7 @@ export function MarketView() {
 
 function MarketBody({ data }: { data: MarketData }) {
   const store = useMarketStore(data.items)
+  const [npcMode, setNpcMode] = useState(false)
   const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [marketView, setMarketView] = useState<MarketViewKey>('prices')
@@ -5190,6 +5348,28 @@ function MarketBody({ data }: { data: MarketData }) {
     [notify, store],
   )
 
+  const toggleChest = useCallback(
+    (item: MarketItem): void => {
+      const npc = npcSalePrice(item.npcPrice)
+      if (npc == null) {
+        notify('У предмета нет цены продажи NPC', 'ошибка')
+        return
+      }
+      const active = store.toggleChest(item.id, npc)
+      if (active == null) {
+        notify('У предмета нет цены продажи NPC', 'ошибка')
+        return
+      }
+      setNow(Date.now())
+      notify(
+        active
+          ? `Сундучок: цена продажи ${formatPrice(npc)} Adena (NPC)`
+          : 'Сундучок снят: возвращена прежняя цена продажи',
+      )
+    },
+    [notify, store],
+  )
+
   const toggleFavorite = useCallback(
     (item: MarketItem) => {
       const active = store.toggleFavorite(item.id)
@@ -5381,12 +5561,14 @@ function MarketBody({ data }: { data: MarketData }) {
         side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id),
       staleFor: (id, side) =>
         staleOf(id, side === 'buy' ? store.buyHistoryOf : store.historyOf, now),
+      npcMode,
       onOpen: openItem,
       onToggle: toggleFavorite,
+      onToggleChest: toggleChest,
       onSave: savePrice,
       notify,
     }),
-    [notify, now, openItem, savePrice, store, toggleFavorite],
+    [notify, now, npcMode, openItem, savePrice, store, toggleChest, toggleFavorite],
   )
 
   // Секции плиточного вида считаем один раз на набор строк: иначе каждый
@@ -5533,6 +5715,22 @@ function MarketBody({ data }: { data: MarketData }) {
             >
               <path d="M2.5 4.5 6 8l3.5-3.5" />
             </svg>
+          </button>
+          <button
+            className={`mk-btn mk-chest-btn${npcMode ? ' is-on' : ''}`}
+            type="button"
+            data-npc-toggle
+            aria-pressed={npcMode}
+            aria-label={`NPC цена: ${npcMode ? 'включена' : 'выключена'}`}
+            title={
+              npcMode
+                ? 'NPC цена включена: в колонке продажи показана цена продажи NPC из данных; сохранённые цены не меняются'
+                : 'NPC цена выключена: показаны сохранённые цены. Включите, чтобы увидеть цену продажи NPC из данных'
+            }
+            onClick={() => setNpcMode((on) => !on)}
+          >
+            <ChestIcon />
+            <span>NPC цена</span>
           </button>
           <select
             className="mk-select mk-filter-sort"
@@ -6196,9 +6394,11 @@ function MarketBody({ data }: { data: MarketData }) {
                         now,
                       )
                     }
+                    npcMode={npcMode}
                     onOpenSet={pickSet}
                     onOpen={openItem}
                     onToggle={toggleFavorite}
+                    onToggleChest={toggleChest}
                     onSave={savePrice}
                     notify={notify}
                   />
@@ -6240,8 +6440,10 @@ function MarketBody({ data }: { data: MarketData }) {
                           stale={staleOf(item.id, store.historyOf, now)}
                           buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                           active
+                          npcMode={npcMode}
                           onOpen={openItem}
                           onToggle={toggleFavorite}
+                          onToggleChest={toggleChest}
                           onSave={savePrice}
                           notify={notify}
                         />
@@ -6293,9 +6495,11 @@ function MarketBody({ data }: { data: MarketData }) {
                                   now,
                                 )
                               }
+                              npcMode={npcMode}
                               onOpenSet={pickSet}
                               onOpen={openItem}
                               onToggle={toggleFavorite}
+                              onToggleChest={toggleChest}
                               onSave={savePrice}
                               notify={notify}
                             />
@@ -6327,8 +6531,10 @@ function MarketBody({ data }: { data: MarketData }) {
                             stale={staleOf(item.id, store.historyOf, now)}
                             buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                             active={store.favorites.has(item.id)}
+                            npcMode={npcMode}
                             onOpen={openItem}
                             onToggle={toggleFavorite}
+                            onToggleChest={toggleChest}
                             onSave={savePrice}
                             notify={notify}
                           />
@@ -6357,8 +6563,10 @@ function MarketBody({ data }: { data: MarketData }) {
                         side === 'buy' ? store.buyHistoryOf : store.historyOf,
                         now,
                       ),
+                    npcMode,
                     onOpen: openItem,
                     onToggle: toggleFavorite,
+                    onToggleChest: toggleChest,
                     onSave: savePrice,
                     notify,
                   }
@@ -6490,8 +6698,10 @@ function MarketBody({ data }: { data: MarketData }) {
                             stale={staleOf(item.id, store.historyOf, now)}
                             buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                             active
+                            npcMode={npcMode}
                             onOpen={openItem}
                             onToggle={toggleFavorite}
+                            onToggleChest={toggleChest}
                             onSave={savePrice}
                             notify={notify}
                           />
@@ -6517,8 +6727,10 @@ function MarketBody({ data }: { data: MarketData }) {
                             stale={staleOf(item.id, store.historyOf, now)}
                             buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                             active={false}
+                            npcMode={npcMode}
                             onOpen={openItem}
                             onToggle={toggleFavorite}
+                            onToggleChest={toggleChest}
                             onSave={savePrice}
                             notify={notify}
                           />
@@ -6570,8 +6782,10 @@ function MarketBody({ data }: { data: MarketData }) {
                             stale={staleOf(item.id, store.historyOf, now)}
                             buyStale={staleOf(item.id, store.buyHistoryOf, now)}
                             active
+                            npcMode={npcMode}
                             onOpen={openItem}
                             onToggle={toggleFavorite}
+                            onToggleChest={toggleChest}
                             onSave={savePrice}
                             notify={notify}
                           />
@@ -6681,6 +6895,7 @@ function MarketBody({ data }: { data: MarketData }) {
           onClose={() => setSelectedId(null)}
           onOpenItem={openItem}
           onToggleFavorite={toggleFavorite}
+          onToggleChest={toggleChest}
           onSavePrice={savePrice}
           onDeleteEntry={removeEntry}
           onOpenCraft={openCraft}

@@ -47,6 +47,18 @@ const clean = (value) =>
     .replace(/\s+/g, ' ')
     .trim()
 
+/** «Стоимость продажи NPC» из карточки вики: «52 500 аден» → 52500. */
+const parseNpcPrice = (item) => {
+  const stat = (item?.stats ?? []).find((row) =>
+    /Стоимость продажи NPC/i.test(String(row?.name ?? '')),
+  )
+  if (!stat) return null
+  const match = String(stat.value ?? '').match(/[\d\s\u00a0]+/)
+  if (!match) return null
+  const value = Number(match[0].replace(/[^\d]/g, ''))
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
 function localIcon(url) {
   if (!url || typeof url !== 'string') return null
   if (url.startsWith('icons-mw/')) return url
@@ -1936,6 +1948,19 @@ function markHiddenRecipes() {
 const hiddenState = markHiddenRecipes()
 const hiddenRecipes = hiddenState.marked
 const hiddenUnidentified = hiddenState.unidentified
+
+// Цена NPC из уже выкачанных карточек вики — база для режима «Сундучок»
+// (четверть цены продажи NPC). Заполненные цены пати это поле не заменяет.
+let npcPriceCount = 0
+for (const item of market.items) {
+  const npcPrice = parseNpcPrice(parsedById.get(Number(item.id)))
+  if (npcPrice != null) {
+    item.npcPrice = npcPrice
+    npcPriceCount += 1
+  } else {
+    delete item.npcPrice
+  }
+}
 
 recalcSets()
 

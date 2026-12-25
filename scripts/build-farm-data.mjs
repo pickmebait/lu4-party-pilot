@@ -73,6 +73,7 @@ const itemLoot = (id, source) => {
       name: fromMarket?.name || sample?.name || `#${id}`,
       grade: fromMarket?.grade || sample?.grade || 'NG',
       icon: fromMarket?.icon ? iconOf(fromMarket.icon) : sample?.icon ? iconOf(sample.icon) : null,
+      npcPrice: fromMarket?.npcPrice ?? null,
       drop: 0,
       spoil: 0,
     }

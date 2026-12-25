@@ -8,7 +8,11 @@ import {
   isSpotSuitable,
   metricFromEff,
   metricOf,
+  mergeChest,
+  monsterMetricChest,
+  spotMatch,
   type EffectiveSpot,
+  type FarmChestMark,
   type FarmItemModel,
   type FarmModel,
   type FarmMonsterModel,
@@ -101,10 +105,9 @@ export function clampLevel(value: number, levels: { min: number; max: number }):
 export function effectiveMap(
   model: FarmModel,
   playerLvl: number,
-  damage: SpotDamageMode = 'all',
 ): Map<number, EffectiveSpot> {
   const out = new Map<number, EffectiveSpot>()
-  for (const m of model.monsters) out.set(m.id, effectiveSpot(m, playerLvl, damage))
+  for (const m of model.monsters) out.set(m.id, effectiveSpot(m, playerLvl))
   return out
 }
 
@@ -117,6 +120,14 @@ export interface SpotZoneStat {
   hourly: number
   /** Средний поток метрики в час на одну точку спавна: hourly / pts. */
   avg: number
+  /**
+   * Средний коэффициент соответствия локации выбранному режиму урона
+   * (0.6–1.4). Считается по хвосту убийств: точки × скорость респауна ×
+   * штраф уровня. Для «Все» равен 0 и не используется.
+   */
+  compat: number
+  /** Отметка сундучка у метрики локации (опыт — всегда null). */
+  chest: FarmChestMark | null
 }
 
 /**
@@ -128,28 +139,71 @@ export interface SpotZoneStat {
  * value × 3600 / respSec метрики в час. Чем дольше респаун, тем меньше
  * вклад монстра; мобы с «Нет» респауна потока не дают (0). Штрафы уровня
  * уже учтены в effMap.
+ *
+ * В режимах «Физ», «Маг» и «КДЛ» дополнительно считается соответствие
+ * локации: среднее коэффициентов монстров, взвешенное по частоте убийств
+ * их точек (точек × 3600 / респаун) и с поправкой на штрафы уровня.
+ * Сами опыт и выручка при этом не меняются.
  */
 export function spotZoneStats(
   spotList: FarmMonsterModel[],
   metricKey: MetricKey,
   effMap: Map<number, EffectiveSpot>,
+  damage: SpotDamageMode = 'all',
 ): Map<string, SpotZoneStat> {
   const metric = metricOf(metricKey)
   const out = new Map<string, SpotZoneStat>()
+  const compatParts = new Map<string, { sum: number; weight: number; fallbackSum: number; fallbackWeight: number }>()
   for (const m of spotList) {
     const eff = effMap.get(m.id)
     const value = eff ? metricFromEff(eff, metricKey) : metric.get(m)
     const pts = m.pts?.length ?? 0
     const resp = m.respSec
     const ratePerPoint = resp != null && Number.isFinite(resp) && resp > 0 ? 3600 / resp : 0
-    const stat = out.get(m.zone) ?? { n: 0, pts: 0, hourly: 0, avg: 0 }
+    const stat = out.get(m.zone) ?? {
+      n: 0,
+      pts: 0,
+      hourly: 0,
+      avg: 0,
+      compat: 0,
+      chest: null,
+    }
     stat.n += 1
     stat.pts += pts
     stat.hourly += pts * value * ratePerPoint
+    stat.chest = mergeChest(stat.chest, monsterMetricChest(m, metricKey))
     out.set(m.zone, stat)
+
+    if (damage !== 'all') {
+      const k = spotMatch(m, damage)
+      const penalty = eff ? (eff.xpMult + eff.lootMult) / 2 : 1
+      const weight = pts * ratePerPoint * penalty
+      const fallbackWeight = pts > 0 ? pts * penalty : penalty
+      const part = compatParts.get(m.zone) ?? {
+        sum: 0,
+        weight: 0,
+        fallbackSum: 0,
+        fallbackWeight: 0,
+      }
+      if (weight > 0) {
+        part.sum += k * weight
+        part.weight += weight
+      }
+      if (fallbackWeight > 0) {
+        part.fallbackSum += k * fallbackWeight
+        part.fallbackWeight += fallbackWeight
+      }
+      compatParts.set(m.zone, part)
+    }
   }
-  for (const stat of out.values()) {
+  for (const [zoneId, stat] of out) {
     stat.avg = stat.pts > 0 ? stat.hourly / stat.pts : 0
+    if (damage !== 'all') {
+      const part = compatParts.get(zoneId)
+      if (part && part.weight > 0) stat.compat = part.sum / part.weight
+      else if (part && part.fallbackWeight > 0) stat.compat = part.fallbackSum / part.fallbackWeight
+      else stat.compat = 1
+    }
   }
   return out
 }
@@ -161,13 +215,12 @@ export function filterSpots(
   metric: MetricKey,
   playerLvl: number,
   effMap?: Map<number, EffectiveSpot>,
-  damage: SpotDamageMode = 'all',
 ): FarmMonsterModel[] {
   const q = query.trim().toLowerCase()
-  const eff = effMap ?? effectiveMap(model, playerLvl, damage)
+  const eff = effMap ?? effectiveMap(model, playerLvl)
   const out = model.monsters.filter((m) => {
     if (zone && m.zone !== zone) return false
-    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl, damage)
+    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
     if (!isSpotSuitable(e)) return false
     if (!q) return true
     const z = model.zoneById.get(m.zone)
@@ -177,7 +230,7 @@ export function filterSpots(
   })
   const values = new Map<number, number>()
   for (const m of out) {
-    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl, damage)
+    const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
     values.set(m.id, metricFromEff(e, metric))
   }
   out.sort(

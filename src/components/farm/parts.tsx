@@ -8,6 +8,7 @@ import {
   LOOT_PENALTY_RULES,
   XP_PENALTY_RULES,
   type EffectiveSpot,
+  type FarmChestMark,
 } from '@/lib/farm'
 
 export function Icon({
@@ -40,13 +41,55 @@ export function Icon({
   )
 }
 
+const CHEST_TITLES: Record<FarmChestMark, string> = {
+  on: 'В цене учтён сундучок: цена продажи NPC (включён в «Рынке»)',
+  off: 'Цена по ¼ продажи NPC (авто): цены в базе пати нет',
+}
+
+/** Иконка сундучка рядом с ценой/выручкой: только отметка, без кликов. */
+export function ChestMark({
+  mark,
+  className,
+}: {
+  mark?: FarmChestMark | null
+  className?: string
+}) {
+  if (!mark) return null
+  return (
+    <span
+      className={`farm-chest ${mark === 'on' ? 'is-on' : 'is-off'}${className ? ` ${className}` : ''}`}
+      title={CHEST_TITLES[mark]}
+      aria-label={mark === 'on' ? 'учтён сундучок' : '¼ NPC (авто)'}
+      role="img"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M2.2 6.2h11.6v6.6H2.2z" />
+        <path d="M1.8 6.2 2.8 3.2h10.4l1 3" />
+        <path d="M6.3 6.2v1.4h3.4V6.2" />
+        <circle cx="8" cy="9.1" r="0.8" fill="currentColor" stroke="none" />
+      </svg>
+    </span>
+  )
+}
+
 /** Цена или денежная сумма: цвет как у .item-price-big и значок «А» (адена). */
 export function Price({
   children,
   className,
+  chest,
 }: {
   children: ReactNode
   className?: string
+  /** Отметка сундучка: пользовательский ('on') или авто ¼ NPC ('off'). */
+  chest?: FarmChestMark | null
 }) {
   return (
     <span className={`farm-price${className ? ` ${className}` : ''}`} title="Адена">
@@ -54,6 +97,7 @@ export function Price({
         A
       </span>
       <span className="farm-price-num">{children}</span>
+      <ChestMark mark={chest} />
     </span>
   )
 }
@@ -64,6 +108,8 @@ export interface PillSpec {
   tone?: string
   /** Значение — деньги (адена): показывать цветом цены и со значком «А». */
   money?: boolean
+  /** Отметка сундучка рядом с денежным значением. */
+  chest?: FarmChestMark | null
 }
 
 export function pill(
@@ -71,8 +117,9 @@ export function pill(
   value?: string | number | null,
   tone = '',
   money = false,
+  chest: FarmChestMark | null = null,
 ): PillSpec {
-  return { label, value, tone, money }
+  return { label, value, tone, money, ...(chest ? { chest } : {}) }
 }
 
 export function PillView({ p }: { p: PillSpec }) {
@@ -84,7 +131,7 @@ export function PillView({ p }: { p: PillSpec }) {
       {hasValue ? (
         <>
           {' '}
-          <b>{p.money ? <Price>{p.value}</Price> : p.value}</b>
+          <b>{p.money ? <Price chest={p.chest}>{p.value}</Price> : p.value}</b>
         </>
       ) : null}
     </span>

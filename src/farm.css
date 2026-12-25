@@ -553,6 +553,22 @@
   text-transform: none;
 }
 .farm-view .farm-price .farm-price-num { color: inherit; font: inherit; }
+
+/* Отметка сундучка у цены/выручки: только отображение, не кнопка. */
+.farm-view .farm-chest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-left: 4px;
+  line-height: 0;
+  vertical-align: -0.12em;
+  color: var(--muted-2);
+}
+.farm-view .farm-price .farm-chest { margin-left: 0; }
+.farm-view .farm-chest svg { width: 12px; height: 12px; flex: none; }
+.farm-view .farm-chest.is-on { color: var(--accent-2); }
+.farm-view .farm-chest.is-off { color: var(--muted-2); opacity: 0.78; }
 .farm-view .item-price-big .farm-price { font: inherit; color: var(--accent-2); }
 .farm-view .item-price-big .farm-price-ico {
   width: 20px;
@@ -560,7 +576,9 @@
   border-radius: 5px;
   font-size: 10px;
 }
+.farm-view .item-price-big .farm-chest svg { width: 16px; height: 16px; }
 .farm-view .rev-top .farm-price-ico { width: 15px; height: 15px; font-size: 9px; }
+.farm-view .rev-top .farm-chest svg { width: 13px; height: 13px; }
 .farm-view .ex-row-sub .farm-price-ico,
 .farm-view .ex-row-val small .farm-price-ico,
 .farm-view .loot-val small .farm-price-ico,
@@ -576,11 +594,44 @@
   border-radius: 3px;
   font-size: 6.5px;
 }
+.farm-view .ex-row-sub .farm-chest svg,
+.farm-view .ex-row-val small .farm-chest svg,
+.farm-view .loot-val small .farm-chest svg,
+.farm-view .rev-legend .farm-chest svg,
+.farm-view .rev-row .lbl small .farm-chest svg,
+.farm-view .cov-box small .farm-chest svg,
+.farm-view .zm-val small .farm-chest svg,
+.farm-view .ex-spot-zone-sum .farm-chest svg,
+.farm-view .ex-pill .farm-chest svg,
+.farm-view .fmap-pin-tip .farm-chest svg {
+  width: 9px;
+  height: 9px;
+}
 .farm-view .ex-row-sub .farm-price,
 .farm-view .rev-legend .farm-price,
 .farm-view .rev-row .lbl small .farm-price {
   gap: 2px;
 }
+/* Точечные показатели выручки в «Просчитать спот». */
+.farm-view .sc-ro-val .farm-chest svg { width: 15px; height: 15px; }
+.farm-view .sc-ro-sub .farm-chest { margin-left: 3px; }
+.farm-view .sc-ch-id small .farm-chest { margin-left: 2px; }
+.farm-view .sc-ro-sub .farm-chest svg,
+.farm-view .sc-ch-id small .farm-chest svg,
+.farm-view .sc-ch-res .farm-chest svg,
+.farm-view .sc-facts .farm-chest svg,
+.farm-view .sc-srow-num .farm-chest svg {
+  width: 10px;
+  height: 10px;
+}
+.farm-view .sc-ch-res b,
+.farm-view .sc-facts b,
+.farm-view .sc-srow-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.farm-view .sc-srow-num { justify-content: flex-end; }
 .farm-view .item-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
 .farm-view .item-fact { padding: 7px 6px; border: 1px solid var(--line-soft); border-radius: 8px; background: color-mix(in srgb, var(--panel-2) 32%, transparent); text-align: center; }
 .farm-view .item-fact b { display: block; font: 700 13px/1.2 var(--mono); }
@@ -908,6 +959,9 @@
 .farm-view .ex-spot-zone-sum small,
 .farm-view .ex-spot-zone-cnt small { color: var(--muted-2); font-size: 7.5px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
 .farm-view .ex-spot-zone-cnt b { color: var(--muted); font: 600 9px/1.15 var(--mono); white-space: nowrap; }
+.farm-view .ex-spot-zone-compat { display: inline-flex; align-items: baseline; justify-content: flex-end; white-space: nowrap; }
+.farm-view .ex-spot-zone-compat b { color: var(--accent-2); font: 700 8.5px/1.15 var(--mono); }
+.farm-view .chip-damage.kdl { border-color: color-mix(in srgb, var(--spoil) 50%, var(--line)); color: var(--spoil-2); }
 .farm-view .ex-spot-rows {
   display: flex;
   flex-direction: column;
@@ -1385,9 +1439,6 @@
 .farm-view .ex-lvl-input:focus {
   border-color: var(--accent-line);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 10%, transparent);
-}
-.farm-view .ex-lvl-hint {
-  display: block;
 }
 
 /* ----------------------------------------------------------- штрафы уровней */

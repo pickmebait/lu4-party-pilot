@@ -21,9 +21,11 @@ import {
   levelColor,
   metricFromEff,
   metricOf,
+  monsterMetricChest,
   monsterHighlight,
   spotClustersFor,
   zoneHighlight,
+  type FarmChestMark,
   type FarmCluster,
   type FarmHighlight,
   type FarmItemModel,
@@ -31,7 +33,6 @@ import {
   type FarmMonsterModel,
   type FarmZone,
   type MetricKey,
-  type SpotDamageMode,
 } from '@/lib/farm'
 import { fmtSec, ROW_COLORS, type SpotRow } from '@/lib/farmSpot'
 import type { FarmMapPin } from '@/lib/farmMap'
@@ -75,9 +76,24 @@ export interface MonsterZoneGroup {
 
 const zoneCache = new WeakMap<FarmMonsterModel, MonsterZoneGroup[]>()
 
+/** Иконка сундучка для HTML-подсказок пинов: те же классы, что у <ChestMark>. */
+function chestHtml(mark?: FarmChestMark | null): string {
+  if (!mark) return ''
+  const on = mark === 'on'
+  const title = on
+    ? 'В цене учтён сундучок: цена продажи NPC (включён в «Рынке»)'
+    : 'Цена по ¼ продажи NPC (авто): цены в базе пати нет'
+  return (
+    `<span class="farm-chest ${on ? 'is-on' : 'is-off'}" title="${esc(title)}" role="img" aria-label="${on ? 'учтён сундучок' : '¼ NPC (авто)'}">` +
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M2.2 6.2h11.6v6.6H2.2z"/><path d="M1.8 6.2 2.8 3.2h10.4l1 3"/><path d="M6.3 6.2v1.4h3.4V6.2"/>' +
+    '<circle cx="8" cy="9.1" r="0.8" fill="currentColor" stroke="none"/></svg></span>'
+  )
+}
+
 /** Разметка денежной суммы для подсказки пина: те же классы, что у <Price>. */
-function priceHtml(text: string): string {
-  return `<span class="farm-price"><span class="farm-price-ico" aria-hidden="true">A</span><span class="farm-price-num">${esc(text)}</span></span>`
+function priceHtml(text: string, chest?: FarmChestMark | null): string {
+  return `<span class="farm-price"><span class="farm-price-ico" aria-hidden="true">A</span><span class="farm-price-num">${esc(text)}</span>${chestHtml(chest)}</span>`
 }
 
 /** Одна локация монстра из справочника lu4db: все его точки спавна. */
@@ -147,7 +163,6 @@ export function buildMapView(
   glowOff?: ReadonlySet<string>,
   glowMasterOff = false,
   calc?: CalcMapInput,
-  damage: SpotDamageMode = 'all',
 ): FarmMapView {
   let clusters: FarmCluster[] | null = null
   let highlights: FarmHighlight[] = []
@@ -195,7 +210,7 @@ export function buildMapView(
   }
 
   if (mode === 'spots') {
-    clusters = spotClustersFor(model, metricKey, playerLvl, damage)
+    clusters = spotClustersFor(model, metricKey, playerLvl)
     pickIds = spotList.map((m) => m.id)
     const metric = metricOf(metricKey)
     const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined
@@ -219,7 +234,7 @@ export function buildMapView(
 
     if (m) {
       const zone = model.zoneById.get(m.zone)
-      const eff = effectiveSpot(m, playerLvl, damage)
+      const eff = effectiveSpot(m, playerLvl)
       highlights = monsterHighlight(m, 'selected', levelColor(m.lvl))
       fitPoints = highlights
       pills.push(
@@ -228,11 +243,12 @@ export function buildMapView(
           metric.fmt(metricFromEff(eff, metricKey)),
           metric.tone,
           metric.key !== 'xp',
+          metric.key !== 'xp' ? monsterMetricChest(m, metricKey) : null,
         ),
       )
       pills.push(pill('Опыт', fmtCompact(eff.xp), 'xp'))
       pills.push(pill('Точек спавна', `${m.pts.length}${zone ? ` · ${zone.name}` : ''}`))
-      fitKey = `sp:${damage}:${m.id}`
+      fitKey = `sp:${m.id}`
     } else if (spotList.length) {
       // Без выбора центрируем карту на подходящих по уровню монстрах,
       // чтобы их пины и свечение были видны между панелями сразу.
@@ -240,7 +256,7 @@ export function buildMapView(
         mm.pts.map(([x, y]) => ({ x, y, tone: 'gold' })),
       )
       const sig = spotList.reduce((acc, mm) => (Math.imul(acc, 31) + mm.id) >>> 0, 0)
-      fitKey = `sp:fit:${damage}:${Math.round(playerLvl)}:${spotList.length}:${sig}`
+      fitKey = `sp:fit:${Math.round(playerLvl)}:${spotList.length}:${sig}`
     } else {
       fitKey = 'sp:none'
       pills.push(pill('Ничего не найдено', 'сбросьте фильтры'))
@@ -293,7 +309,13 @@ export function buildMapView(
       const totalPts = info.rows.reduce((acc, r) => acc + r.monster.pts.length, 0)
       if (monster) {
         pills.push(
-          pill(item.name, item.price != null ? fmtCompact(item.price) : '', 'drop', item.price != null),
+          pill(
+            item.name,
+            item.price != null ? fmtCompact(item.price) : '',
+            'drop',
+            item.price != null,
+            item.priceChest,
+          ),
         )
         pills.push(
           pill(
@@ -301,6 +323,7 @@ export function buildMapView(
             metric.fmt(metric.get(monster)),
             metric.tone,
             metric.key !== 'xp',
+            metric.key !== 'xp' ? monsterMetricChest(monster, metricKey) : null,
           ),
         )
         pills.push(pill('Опыт', fmtCompact(monster.xp), 'xp'))
@@ -313,6 +336,7 @@ export function buildMapView(
             item.price != null ? fmtCompact(item.price) : 'нет цены',
             'drop',
             item.price != null,
+            item.priceChest,
           ),
         )
         pills.push(pill('Дроп', info.dropN, 'drop'))
@@ -384,7 +408,7 @@ export function buildMapView(
           () => actions.pickMonster(mm.id),
           (g) =>
             money
-              ? `L${mm.lvl} · ${priceHtml(val)}${tail(g)}`
+              ? `L${mm.lvl} · ${priceHtml(val, monsterMetricChest(mm, metricKey))}${tail(g)}`
               : `L${mm.lvl} · <span class="t-xp">${esc(val)}</span>${tail(g)}`,
         )
       }
@@ -392,11 +416,11 @@ export function buildMapView(
       if (z) {
         highlights = zoneHighlights
         fitPoints = highlights
-        const zoneTop = model.zoneTop.get(z.id) ?? { xpTop: 0, revTop: 0 }
+        const zoneTop = model.zoneTop.get(z.id) ?? { xpTop: 0, revTop: 0, revTopChest: null }
         pills.push(pill('Точек в зоне', fmt(z.pts), 'zone'))
         pills.push(pill('Основных монстров', z.primary))
         pills.push(pill('Топ опыта', fmtCompact(zoneTop.xpTop), 'xp'))
-        pills.push(pill('Топ выручки', fmtCompact(zoneTop.revTop), 'total', true))
+        pills.push(pill('Топ выручки', fmtCompact(zoneTop.revTop), 'total', true, zoneTop.revTopChest))
         fitKey = `zn:${z.id}`
       } else if (m) {
         clusters = (clusters ?? []).map((c) => ({ ...c, intensity: c.intensity * 0.3 }))
@@ -404,7 +428,13 @@ export function buildMapView(
         fitPoints = highlights
         pills.push(pill(zone.name, `L${zone.levelMin}${zone.levelMax !== zone.levelMin ? `–${zone.levelMax}` : ''}`, 'zone'))
         pills.push(
-          pill(`${metric.short} за убийство`, metric.fmt(metric.get(m)), metric.tone, metric.key !== 'xp'),
+          pill(
+            `${metric.short} за убийство`,
+            metric.fmt(metric.get(m)),
+            metric.tone,
+            metric.key !== 'xp',
+            metric.key !== 'xp' ? monsterMetricChest(m, metricKey) : null,
+          ),
         )
         pills.push(pill('Опыт', fmtCompact(m.xp), 'xp'))
         pills.push(pill('Точек', m.pts.length))

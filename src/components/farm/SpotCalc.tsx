@@ -18,11 +18,14 @@ import {
   fmt,
   fmtCompact,
   fmtDate,
+  mergeChest,
+  monsterMetricChest,
   pct,
   plural,
   type EffectiveSpot,
   type FarmModel,
   type FarmMonsterModel,
+  type MetricKey,
 } from '@/lib/farm'
 import {
   ROW_COLORS,
@@ -53,7 +56,7 @@ import {
   type SpotSim,
   type SpotState,
 } from '@/lib/farmSpot'
-import { Icon } from './parts'
+import { ChestMark, Icon } from './parts'
 import { ZonePicker } from './ZonePicker'
 
 interface SpotCalcProps {
@@ -261,6 +264,14 @@ export function SpotCalc({
   const levels = model.data.counts.levels
   const mobs = state.rows.reduce((sum, r) => sum + r.count, 0)
   const priceDate = fmtDate(model.pricesUpdatedAt)
+  const revKey: MetricKey =
+    revMode === 'drop' ? 'drop' : revMode === 'spoil' ? 'spoil' : 'total'
+  const revChest = mergeChest(
+    ...state.rows.map((row) => {
+      const m = model.monsterById.get(row.id)
+      return m ? monsterMetricChest(m, revKey) : null
+    }),
+  )
 
   /* -------------------------------------------------------------- действия */
 
@@ -702,6 +713,7 @@ export function SpotCalc({
                 <div className="sc-ro-val">
                   {fmtCompact(revPerHour)}
                   <small> адены</small>
+                  <ChestMark mark={revChest} />
                 </div>
                 <div className="sc-ro-sub">
                   <b>{fmt(revPerHour)}</b> адены/ч
@@ -715,6 +727,7 @@ export function SpotCalc({
                 </div>
                 <div className="sc-ro-sub">
                   <b>{fmt(Math.round(sim.revPerKill))}</b> выручки за убийство
+                  <ChestMark mark={revChest} />
                 </div>
               </div>
             </div>
@@ -901,6 +914,7 @@ export function SpotCalc({
                 const respTitle = est
                   ? 'Респаун не указан в данных — используется оценка 30 с. Измените значение вручную.'
                   : m.resp || ''
+                const rowChest = monsterMetricChest(m, revKey)
                 return (
                   <article
                     key={`${row.id}:${i}`}
@@ -920,6 +934,7 @@ export function SpotCalc({
                         <small>
                           ур. {m.lvl} · {m.race} · {fmt(xpKill)} XP · {fmt(revKill)} выручки за
                           убийство
+                          <ChestMark mark={rowChest} />
                         </small>
                       </div>
                       <div className="sc-ch-res">
@@ -933,7 +948,10 @@ export function SpotCalc({
                         </div>
                         <div className="r-rev">
                           <span>выручка/ч</span>
-                          <b data-out="rev">{fmtCompact(res?.revPerHour ?? 0)}</b>
+                          <b data-out="rev">
+                            {fmtCompact(res?.revPerHour ?? 0)}
+                            <ChestMark mark={rowChest} />
+                          </b>
                         </div>
                       </div>
                       <button
@@ -1111,7 +1129,10 @@ export function SpotCalc({
                   </div>
                   <div>
                     <span>Выручка за убийство</span>
-                    <b>{fmtCompact(sim.revPerKill)}</b>
+                    <b>
+                      {fmtCompact(sim.revPerKill)}
+                      <ChestMark mark={revChest} />
+                    </b>
                   </div>
                 </div>
               </div>
@@ -1132,6 +1153,7 @@ export function SpotCalc({
                     const rc = ROW_COLORS[i % ROW_COLORS.length]
                     const xpPct = r.xpShare * 100
                     const revPct = r.revShare * 100
+                    const rowChest = monsterMetricChest(r.monster, revKey)
                     return (
                       <div
                         key={`${r.id}:${i}`}
@@ -1173,6 +1195,7 @@ export function SpotCalc({
                             </span>
                             <b className="sc-srow-num" data-out="rev-val">
                               {fmtCompact(r.revPerHour)}
+                              <ChestMark mark={rowChest} />
                             </b>
                           </div>
                         </div>
@@ -1199,7 +1222,7 @@ export function SpotCalc({
                     const rc = ROW_COLORS[i % ROW_COLORS.length]
                     const covPct = m.lootN ? clamp(m.cov * 100, 0, 100) : 0
                     const covTitle = m.lootN
-                      ? `${m.pricedN} из ${m.lootN} позиций дропа и спойла с ценой рынка · непокрытые учтены как 0`
+                      ? `${m.pricedN} из ${m.lootN} позиций дропа и спойла с ценой (рынок или ¼ NPC) · непокрытые учтены как 0`
                       : 'в данных у монстра нет дропа и спойла'
                     return (
                       <div
@@ -1244,7 +1267,7 @@ export function SpotCalc({
                 оверхит <b>{overhitPct}%</b> → ×{fmtMath(overhitMult, 3)} XP
               </span>
               <span>
-                цены рынка <b>{priceDate}</b>
+                цены рынка <b>{priceDate}</b> · без цены — ¼ NPC (авто)
               </span>
             </div>
           </div>

@@ -9,6 +9,7 @@
  */
 
 import type { MarketPriceEntry } from '@/types'
+import { chestPrice } from './chestPrice'
 import { priceSideOf, type PriceEntry } from './market'
 
 // ------------------------------------------------------------------- данные
@@ -53,6 +54,8 @@ export interface FarmItem {
   name: string
   grade: string
   icon: string | null
+  /** Стоимость продажи NPC из данных вики; null — цены нет. */
+  npcPrice?: number | null
   /** Сколько монстров дают предмет в дропе / спойле. */
   drop: number
   spoil: number
@@ -87,16 +90,23 @@ export interface FarmMonster {
   pts: [number, number][]
 }
 
+/** Вид отметки сундучка у цены фарма: включён пользователем или авто из NPC. */
+export type FarmChestMark = 'on' | 'off'
+
 export interface FarmPrice {
   price: number
   at: number | null
   src: string
+  /** 'on' — сундучок пользователя; 'off' — ¼ NPC вместо отсутствующей цены. */
+  chest?: FarmChestMark | null
 }
 
 export interface FarmItemModel extends FarmItem {
   price: number | null
   priceSrc: string | null
   priceAt: number | null
+  /** Отметка сундучка у цены: 'on' — включён пользователем, 'off' — авто ¼ NPC. */
+  priceChest: FarmChestMark | null
 }
 
 export interface FarmTopItem {
@@ -122,10 +132,27 @@ export interface FarmMonsterModel extends FarmMonster {
   pDefBase: number
   /** Сглаженная по соседним уровням средняя mDef — база для маг. коэффициента. */
   mDefBase: number
+  /** Сглаженная по соседним уровням средняя HP — база для КДЛ. */
+  hpBase: number
   /** Коэффициент соответствия физ. урону: 1 — норма, <1 — сильная защита. */
   physK: number
   /** Коэффициент соответствия маг. урону: 1 — норма, <1 — сильная защита. */
   magK: number
+  /** Коэффициент КДЛ: хороши низкая маг. защита и небольшое HP. */
+  kdlK: number
+  /** Отметка сундучка у выручки дропа (только предметы, без Adena). */
+  dropChest: FarmChestMark | null
+  /** Отметка сундучка у выручки спойла. */
+  spoilChest: FarmChestMark | null
+  /** Отметка сундучка у итоговой выручки (дроп + спойл). */
+  totalChest: FarmChestMark | null
+}
+
+export interface FarmZoneTop {
+  xpTop: number
+  revTop: number
+  /** Отметка сундучка у монстра с топовой выручкой. */
+  revTopChest: FarmChestMark | null
 }
 
 export interface FarmEv {
@@ -211,8 +238,8 @@ export interface FarmModel {
   /** Полоса уровней локации (по среднему уровню её точек). */
   zoneBand: Map<string, string>
   zoneMonsters: Map<string, FarmMonsterModel[]>
-  zoneTop: Map<string, { xpTop: number; revTop: number }>
-  /** Сколько предметов лута имеют цену в базе этой пати. */
+  zoneTop: Map<string, FarmZoneTop>
+  /** Сколько предметов имеют цену (рынка, сундучка или авто ¼ NPC). */
   priceCount: number
   /** Самая свежая цена пати (мс) или null, если цен нет. */
   pricesUpdatedAt: number | null
@@ -440,8 +467,6 @@ export interface EffectiveSpot {
   lootPct: number
   xpMult: number
   lootMult: number
-  /** Множитель выбранного типа урона (физ./маг. коэффициент, 1 для «Все»). */
-  damageMult: number
   xp: number
   /** Дроп предметов по рынку с учётом штрафа (без Adena). */
   dropM: number
@@ -453,7 +478,7 @@ export interface EffectiveSpot {
   total: number
 }
 
-export type SpotDamageMode = 'all' | 'phys' | 'magic'
+export type SpotDamageMode = 'all' | 'phys' | 'magic' | 'kdl'
 
 export const SPOT_DAMAGE_MODES: {
   key: SpotDamageMode
@@ -463,17 +488,22 @@ export const SPOT_DAMAGE_MODES: {
   {
     key: 'all',
     label: 'Все',
-    hint: 'Без модификатора: монстры сравниваются по базовым параметрам',
+    hint: 'Без рейтинга соответствия: локации сортируются по выбранной метрике',
   },
   {
     key: 'phys',
     label: 'Физ',
-    hint: 'Коэффициент по физ. защите: слабая pDef повышает ценность, сильная — понижает',
+    hint: 'Рейтинг локаций по физ. защите: слабая pDef повышает соответствие, сильная — понижает',
   },
   {
     key: 'magic',
     label: 'Маг',
-    hint: 'Коэффициент по маг. защите: слабая mDef повышает ценность, сильная — понижает',
+    hint: 'Рейтинг локаций по маг. защите: слабая mDef повышает соответствие, сильная — понижает',
+  },
+  {
+    key: 'kdl',
+    label: 'КДЛ',
+    hint: 'Рейтинг локаций для КДЛ: хороши низкая маг. защита и небольшое HP монстра',
   },
 ]
 
@@ -497,10 +527,11 @@ export function median(values: readonly number[]): number {
  * отделяет нормальный рост защиты с уровнем от реально сильной/слабой.
  */
 export function smoothDefenseBase(
-  monsters: readonly { lvl: number; pDef: number; mDef: number }[],
-): Map<number, { pDef: number; mDef: number }> {
+  monsters: readonly { lvl: number; pDef: number; mDef: number; hp?: number }[],
+): Map<number, { pDef: number; mDef: number; hp: number }> {
   const pByLevel = new Map<number, number[]>()
   const mByLevel = new Map<number, number[]>()
+  const hpByLevel = new Map<number, number[]>()
   for (const m of monsters) {
     if (Number.isFinite(m.lvl)) {
       if (m.pDef > 0) {
@@ -513,12 +544,19 @@ export function smoothDefenseBase(
         list.push(m.mDef)
         mByLevel.set(m.lvl, list)
       }
+      if (m.hp != null && m.hp > 0) {
+        const list = hpByLevel.get(m.lvl) ?? []
+        list.push(m.hp)
+        hpByLevel.set(m.lvl, list)
+      }
     }
   }
   const pMed = new Map<number, number>()
   const mMed = new Map<number, number>()
+  const hpMed = new Map<number, number>()
   for (const [lvl, list] of pByLevel) pMed.set(lvl, median(list))
   for (const [lvl, list] of mByLevel) mMed.set(lvl, median(list))
+  for (const [lvl, list] of hpByLevel) hpMed.set(lvl, median(list))
   const smooth = (med: Map<number, number>, lvl: number): number => {
     const cur = med.get(lvl)
     if (cur == null) return 0
@@ -536,10 +574,14 @@ export function smoothDefenseBase(
     }
     return sum / weight
   }
-  const levels = new Set([...pMed.keys(), ...mMed.keys()])
-  const out = new Map<number, { pDef: number; mDef: number }>()
+  const levels = new Set([...pMed.keys(), ...mMed.keys(), ...hpMed.keys()])
+  const out = new Map<number, { pDef: number; mDef: number; hp: number }>()
   for (const lvl of levels) {
-    out.set(lvl, { pDef: smooth(pMed, lvl), mDef: smooth(mMed, lvl) })
+    out.set(lvl, {
+      pDef: smooth(pMed, lvl),
+      mDef: smooth(mMed, lvl),
+      hp: smooth(hpMed, lvl),
+    })
   }
   return out
 }
@@ -550,36 +592,49 @@ export function spotDamageCoeff(def: number, base: number): number {
   return Math.min(SPOT_DAMAGE_COEFF_MAX, Math.max(SPOT_DAMAGE_COEFF_MIN, base / def))
 }
 
-/** Итоговый множитель выбранного режима урона для монстра. */
-export function spotDamageMult(m: Pick<FarmMonsterModel, 'physK' | 'magK'>, mode: SpotDamageMode): number {
+/** Коэффициент КДЛ: хороши низкая маг. защита и небольшое HP монстра. */
+export function spotKdlCoeff(
+  mDef: number,
+  mDefBase: number,
+  hp: number,
+  hpBase: number,
+): number {
+  const ratios: number[] = []
+  if (mDef > 0 && mDefBase > 0) ratios.push(mDefBase / mDef)
+  if (hp > 0 && hpBase > 0) ratios.push(hpBase / hp)
+  if (!ratios.length) return 1
+  const ratio = ratios.reduce((sum, v) => sum + v, 0) / ratios.length
+  return Math.min(SPOT_DAMAGE_COEFF_MAX, Math.max(SPOT_DAMAGE_COEFF_MIN, ratio))
+}
+
+/** Коэффициент соответствия монстра выбранному режиму (не меняет опыт и выручку). */
+export function spotMatch(
+  m: Pick<FarmMonsterModel, 'physK' | 'magK' | 'kdlK'>,
+  mode: SpotDamageMode,
+): number {
   if (mode === 'phys') return m.physK ?? 1
   if (mode === 'magic') return m.magK ?? 1
+  if (mode === 'kdl') return m.kdlK ?? 1
   return 1
 }
 
-/** Эффективные опыт и выручка за убийство для уровня персонажа и типа урона. */
-export function effectiveSpot(
-  m: FarmMonsterModel,
-  playerLvl: number,
-  damage: SpotDamageMode = 'all',
-): EffectiveSpot {
+/** Эффективные опыт и выручка за убийство для уровня персонажа. */
+export function effectiveSpot(m: FarmMonsterModel, playerLvl: number): EffectiveSpot {
   const diff = m.lvl - Math.round(playerLvl)
   const xpPct = penaltyPct(XP_PENALTY_RULES, diff)
   const lootPct = penaltyPct(LOOT_PENALTY_RULES, diff)
   const xpMult = (100 - xpPct) / 100
   const lootMult = (100 - lootPct) / 100
-  const damageMult = spotDamageMult(m, damage)
-  const adena = m.adena * lootMult * damageMult
-  const dropM = m.dropM * lootMult * damageMult
-  const spoil = m.spoil * lootMult * damageMult
+  const adena = m.adena * lootMult
+  const dropM = m.dropM * lootMult
+  const spoil = m.spoil * lootMult
   return {
     diff,
     xpPct,
     lootPct,
     xpMult,
     lootMult,
-    damageMult,
-    xp: m.xp * xpMult * damageMult,
+    xp: m.xp * xpMult,
     dropM,
     adena,
     drop: dropM + adena,
@@ -630,11 +685,44 @@ export function latestSalePrices(
       if (!best || at >= (Number(best.at) || 0)) best = entry
     }
     if (best) {
-      out.set(id, { price: Number(best.price), at: Number(best.at) || null, src: 'база пати' })
+      const rawPrice = Number(best.price)
+      const chest = best.source === 'chest'
+      out.set(id, {
+        price: chest ? (chestPrice(rawPrice) ?? rawPrice) : rawPrice,
+        at: Number(best.at) || null,
+        src: chest ? 'сундучок' : 'база пати',
+        chest: chest ? 'on' : null,
+      })
     }
   }
-  out.set(57, { price: 1, at: null, src: 'Adena' })
+  out.set(57, { price: 1, at: null, src: 'Adena', chest: null })
   return out
+}
+
+/**
+ * Объединение отметок сундучка: включённый пользователем сундучок важнее
+ * авто-¼ NPC, поэтому 'on' перекрывает 'off'; без отметок — null.
+ */
+export function mergeChest(
+  ...marks: (FarmChestMark | null | undefined)[]
+): FarmChestMark | null {
+  let hasOff = false
+  for (const mark of marks) {
+    if (mark === 'on') return 'on'
+    if (mark === 'off') hasOff = true
+  }
+  return hasOff ? 'off' : null
+}
+
+/** Отметка сундучка для метрики монстра: опыт не зависит от цен — null. */
+export function monsterMetricChest(
+  m: Pick<FarmMonsterModel, 'dropChest' | 'spoilChest' | 'totalChest'>,
+  key: MetricKey,
+): FarmChestMark | null {
+  if (key === 'xp') return null
+  if (key === 'drop') return m.dropChest ?? null
+  if (key === 'spoil') return m.spoilChest ?? null
+  return m.totalChest ?? null
 }
 
 /** Пересчёт выручки, EV и топов из статики и цен текущей пати. */
@@ -646,11 +734,23 @@ export function buildFarmModel(
 
   const items: FarmItemModel[] = data.items.map((it) => {
     const p = priceMap.get(it.id)
+    if (p) {
+      return {
+        ...it,
+        price: p.price,
+        priceSrc: p.src,
+        priceAt: p.at,
+        priceChest: p.chest ?? null,
+      }
+    }
+    // Цены в базе пати нет — автоматически берём четверть цены продажи NPC.
+    const auto = chestPrice(it.npcPrice)
     return {
       ...it,
-      price: p ? p.price : null,
-      priceSrc: p ? p.src : null,
-      priceAt: p ? p.at : null,
+      price: auto,
+      priceSrc: auto != null ? '¼ NPC (авто)' : null,
+      priceAt: null,
+      priceChest: auto != null ? 'off' : null,
     }
   })
   const itemById = new Map(items.map((it) => [it.id, it]))
@@ -672,6 +772,8 @@ export function buildFarmModel(
     let dropM = 0
     let spoilM = 0
     let pricedN = 0
+    let dropChest: FarmChestMark | null = null
+    let spoilChest: FarmChestMark | null = null
     const merged = new Map<number, { id: number; qty: number; value: number; drop: number; spoil: number }>()
 
     for (const [itemId, src, chance, qty] of raw.loot) {
@@ -681,9 +783,11 @@ export function buildFarmModel(
       if (src === 1) {
         dropM += value
         evRow.drop += value
+        dropChest = mergeChest(dropChest, item?.priceChest)
       } else {
         spoilM += value
         evRow.spoil += value
+        spoilChest = mergeChest(spoilChest, item?.priceChest)
       }
       evRow.total += value
       ev.set(itemId, evRow)
@@ -722,6 +826,7 @@ export function buildFarmModel(
     const base = defenseBase.get(raw.lvl)
     const pDefBase = base?.pDef ?? 0
     const mDefBase = base?.mDef ?? 0
+    const hpBase = base?.hp ?? 0
     return {
       ...raw,
       dropM,
@@ -734,8 +839,13 @@ export function buildFarmModel(
       top,
       pDefBase: round(pDefBase, 1),
       mDefBase: round(mDefBase, 1),
+      hpBase: round(hpBase, 1),
       physK: round(spotDamageCoeff(raw.pDef, pDefBase), 4),
       magK: round(spotDamageCoeff(raw.mDef, mDefBase), 4),
+      kdlK: round(spotKdlCoeff(raw.mDef, mDefBase, raw.hp, hpBase), 4),
+      dropChest,
+      spoilChest,
+      totalChest: mergeChest(dropChest, spoilChest),
     }
   })
 
@@ -833,15 +943,19 @@ export function buildFarmModel(
 
   const zoneMonsters = new Map<string, FarmMonsterModel[]>(data.zones.map((z) => [z.id, []]))
   for (const m of monsters) zoneMonsters.get(m.zone)?.push(m)
-  const zoneTop = new Map<string, { xpTop: number; revTop: number }>()
+  const zoneTop = new Map<string, FarmZoneTop>()
   for (const [id, list] of zoneMonsters) {
     let xpTop = 0
     let revTop = 0
+    let revTopChest: FarmChestMark | null = null
     for (const m of list) {
       if (m.xp > xpTop) xpTop = m.xp
-      if (m.total > revTop) revTop = m.total
+      if (m.total > revTop) {
+        revTop = m.total
+        revTopChest = m.totalChest
+      }
     }
-    zoneTop.set(id, { xpTop, revTop })
+    zoneTop.set(id, { xpTop, revTop, revTopChest })
   }
 
   return {
@@ -1033,11 +1147,10 @@ export function spotClustersFor(
   model: FarmModel,
   metric: MetricKey,
   playerLvl: number,
-  damage: SpotDamageMode = 'all',
 ): FarmCluster[] {
   const entries: { pts: [number, number][]; weight: number; color: string; group: string }[] = []
   for (const m of model.monsters) {
-    const eff = effectiveSpot(m, playerLvl, damage)
+    const eff = effectiveSpot(m, playerLvl)
     if (!isSpotSuitable(eff)) continue
     const band = levelBand(m.lvl)
     entries.push({

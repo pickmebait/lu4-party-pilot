@@ -12,7 +12,9 @@ import {
   gradeClass,
   metricFromEff,
   metricOf,
+  monsterMetricChest,
   plural,
+  spotMatch,
   type EffectiveSpot,
   type FarmItemModel,
   type FarmModel,
@@ -89,6 +91,7 @@ function SpotRow({
   const metric = metricOf(metricKey)
   const zone = model.zoneById.get(m.zone)
   const value = metricFromEff(eff, metricKey)
+  const metricChest = monsterMetricChest(m, metricKey)
   const bar = maxVal > 0 ? Math.max(2, Math.min(100, (value / maxVal) * 100)) : 0
   const toneCss = TONE_CSS[metric.tone] || 'var(--total)'
   return (
@@ -111,22 +114,26 @@ function SpotRow({
         <span className="ex-row-meta">
           {zone?.name || '—'} · {m.race}
           {damage !== 'all'
-            ? ` · ${damage === 'phys' ? 'физ' : 'маг'} ×${eff.damageMult.toFixed(2).replace('.', ',')}`
+            ? ` · ${damage === 'phys' ? 'физ' : damage === 'magic' ? 'маг' : 'КДЛ'} ×${spotMatch(m, damage).toFixed(2).replace('.', ',')}`
             : ''}
         </span>
         <span className="ex-row-sub">
           <span className="t-xp">XP {fmtCompact(eff.xp)}</span>
           <span>
-            дроп <Price>{fmtCompact(eff.drop)}</Price>
+            дроп <Price chest={m.dropChest}>{fmtCompact(eff.drop)}</Price>
           </span>
           <span>
-            спойл <Price>{fmtCompact(eff.spoil)}</Price>
+            спойл <Price chest={m.spoilChest}>{fmtCompact(eff.spoil)}</Price>
           </span>
         </span>
       </span>
       <span className="ex-row-val">
         <b className={`t-${metric.tone}`}>
-          {metric.key === 'xp' ? metric.fmt(value) : <Price>{metric.fmt(value)}</Price>}
+          {metric.key === 'xp' ? (
+            metric.fmt(value)
+          ) : (
+            <Price chest={metricChest}>{metric.fmt(value)}</Price>
+          )}
         </b>
         <small>{metric.key === 'xp' ? 'опыт' : metric.short.toLowerCase()}</small>
       </span>
@@ -186,21 +193,21 @@ function ItemRow({
         </span>
         <span className="ex-row-sub">
           <span className="t-drop">
-            дроп <Price>{fmtCompact(ev.drop)}</Price>
+            дроп <Price chest={it.priceChest}>{fmtCompact(ev.drop)}</Price>
           </span>
           <span className="t-spoil">
-            спойл <Price>{fmtCompact(ev.spoil)}</Price>
+            спойл <Price chest={it.priceChest}>{fmtCompact(ev.spoil)}</Price>
           </span>
         </span>
       </span>
       <span className="ex-row-val">
         <b className={priced ? undefined : 'none'}>
-          {priced ? <Price>{fmt(it.price)}</Price> : '—'}
+          {priced ? <Price chest={it.priceChest}>{fmt(it.price)}</Price> : '—'}
         </b>
         <small>
           {priced ? (
             <>
-              EV <Price>{fmtCompact(ev.total)}</Price>
+              EV <Price chest={it.priceChest}>{fmtCompact(ev.total)}</Price>
             </>
           ) : (
             'нет цены'
@@ -231,7 +238,7 @@ function ZoneRow({
   onPick: (id: string) => void
 }) {
   const color = model.zoneColor.get(z.id) || 'var(--accent-2)'
-  const top = model.zoneTop.get(z.id) || { xpTop: 0, revTop: 0 }
+  const top = model.zoneTop.get(z.id) || { xpTop: 0, revTop: 0, revTopChest: null }
   return (
     <button
       type="button"
@@ -264,7 +271,7 @@ function ZoneRow({
       </span>
       <span className="ex-row-val">
         <b className="t-drop">
-          <Price>{fmtCompact(top.revTop)}</Price>
+          <Price chest={top.revTopChest}>{fmtCompact(top.revTop)}</Price>
         </b>
         <small>топ выручки</small>
       </span>
@@ -306,8 +313,8 @@ function SpotGroups({
   const metric = metricOf(metricKey)
   const shown = useMemo(() => spotList.slice(0, LIST_LIMIT), [spotList])
   const zoneStats = useMemo(
-    () => spotZoneStats(spotList, metricKey, effMap),
-    [spotList, metricKey, effMap],
+    () => spotZoneStats(spotList, metricKey, effMap, damage),
+    [spotList, metricKey, effMap, damage],
   )
   const groups = useMemo(() => {
     const out: SpotGroup[] = []
@@ -322,13 +329,19 @@ function SpotGroups({
       g.rows.push({ m, index })
     })
     const avgOf = (zoneId: string) => zoneStats.get(zoneId)?.avg ?? 0
+    const rankOf = (zoneId: string) => {
+      const st = zoneStats.get(zoneId)
+      if (damage !== 'all') return st?.compat ?? 1
+      return st?.avg ?? 0
+    }
     const nameOf = (zoneId: string) => model.zoneById.get(zoneId)?.name || ''
     return out.sort(
       (a, b) =>
+        rankOf(b.zoneId) - rankOf(a.zoneId) ||
         avgOf(b.zoneId) - avgOf(a.zoneId) ||
         nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
     )
-  }, [shown, zoneStats, model])
+  }, [shown, zoneStats, model, damage])
 
   const topEff = spotList.length ? effMap.get(spotList[0].id) : undefined
   const maxVal = topEff ? metricFromEff(topEff, metricKey) : 0
@@ -348,7 +361,14 @@ function SpotGroups({
         const totalN = stats?.n ?? g.rows.length
         const totalPts = stats?.pts ?? 0
         const avg = stats?.avg ?? 0
+        const compat = stats?.compat ?? 1
+        const metricChest = stats?.chest ?? null
         const money = metric.key !== 'xp'
+        const damageLabel = damage === 'phys' ? 'Физ' : damage === 'magic' ? 'Маг' : 'КДЛ'
+        const compatHint =
+          damage === 'kdl'
+            ? `Соответствие КДЛ: ×${compat.toFixed(2).replace('.', ',')} · низкая маг. защита и небольшое HP повышают оценку; учтены уровень, штрафы, точки спавна и респаун`
+            : `Соответствие ${damage === 'phys' ? 'физ.' : 'маг.'} урону: ×${compat.toFixed(2).replace('.', ',')} · слабая защита повышает оценку, сильная понижает; учтены уровень, штрафы, точки спавна и респаун`
         const open = expandedSpots.has(g.zoneId)
         const color = model.zoneColor.get(g.zoneId) || 'var(--accent-2)'
         const label = zone?.name || 'Без локации'
@@ -385,10 +405,14 @@ function SpotGroups({
               <span className="ex-spot-zone-stats">
                 <span
                   className="ex-spot-zone-sum"
-                  title={`${metric.label} на точку спавна в час: ${metric.fmtFull(avg)} · респаун учтён${damage === 'all' ? '' : ` · ${damage === 'phys' ? 'физ' : 'маг'}. коэффициент`} · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`}
+                  title={`${metric.label} на точку спавна в час: ${metric.fmtFull(avg)} · респаун учтён · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`}
                 >
                   <b className={`t-${metric.tone}`}>
-                    {money ? <Price>{metric.fmt(avg)}</Price> : metric.fmt(avg)}
+                    {money ? (
+                      <Price chest={metricChest}>{metric.fmt(avg)}</Price>
+                    ) : (
+                      metric.fmt(avg)
+                    )}
                   </b>
                   <small>
                     {metric.key === 'xp'
@@ -398,6 +422,13 @@ function SpotGroups({
                         : `${metric.short.toLowerCase()} / точка в час`}
                   </small>
                 </span>
+                {damage !== 'all' ? (
+                  <span className={`ex-spot-zone-compat ${damage}`} title={compatHint}>
+                    <b>
+                      {damageLabel} ×{compat.toFixed(2).replace('.', ',')}
+                    </b>
+                  </span>
+                ) : null}
                 <span
                   className="ex-spot-zone-cnt"
                   aria-label={`${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')}`}

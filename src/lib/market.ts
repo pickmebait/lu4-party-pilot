@@ -13,6 +13,7 @@ import {
   mergeMarketState,
   removeMarketPrice,
   setMarketPrice,
+  toggleMarketChestPrice,
   toggleMarketFavorite,
   useDb,
 } from './store'
@@ -57,6 +58,8 @@ export interface MarketItem {
   grade: string
   icon: string
   url?: string
+  /** Стоимость продажи NPC из выкачанных карточек вики; null/нет — данных нет. */
+  npcPrice?: number | null
   top: string
   group: string
   sub: string | null
@@ -184,6 +187,8 @@ export interface PriceEntry {
   at: number
   /** У старых записей поля нет — это цена продажи. */
   side?: PriceSide
+  /** Запись-сундучок: цена продажи равна полной цене продажи NPC. */
+  source?: 'chest'
 }
 
 /** Сторона записи с учётом старых данных без поля `side`. */
@@ -1225,6 +1230,8 @@ export interface MarketStore {
   priceOf: (id: number) => PriceEntry | null
   buyPriceOf: (id: number) => PriceEntry | null
   setPrice: (id: number, raw: string | number, side?: PriceSide) => number | null
+  /** Сундучок: true — поставлен, false — снят, null — нет цены NPC. */
+  toggleChest: (id: number, npcPrice: number | null | undefined) => boolean | null
   removeEntry: (id: number, entryId: string) => void
   toggleFavorite: (id: number) => boolean
 }
@@ -1317,6 +1324,12 @@ export function useMarketStore(items: MarketItem[]): MarketStore {
     [],
   )
 
+  const toggleChest = useCallback(
+    (id: number, npcPrice: number | null | undefined): boolean | null =>
+      toggleMarketChestPrice(id, npcPrice),
+    [],
+  )
+
   const removeEntry = useCallback((id: number, entryToRemove: string): void => {
     removeMarketPrice(id, entryToRemove)
   }, [])
@@ -1332,6 +1345,7 @@ export function useMarketStore(items: MarketItem[]): MarketStore {
       priceOf,
       buyPriceOf,
       setPrice,
+      toggleChest,
       removeEntry,
       toggleFavorite,
     }),
@@ -1344,6 +1358,7 @@ export function useMarketStore(items: MarketItem[]): MarketStore {
       prices,
       removeEntry,
       setPrice,
+      toggleChest,
       toggleFavorite,
     ],
   )

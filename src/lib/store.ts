@@ -399,6 +399,7 @@ function normalizeMarket(raw: unknown): MarketState {
           price,
           at,
           side: r.side === 'buy' ? 'buy' : 'sale',
+          ...(r.source === 'chest' ? { source: 'chest' as const } : {}),
         })
       }
       if (entries.length) {
@@ -2531,11 +2532,66 @@ export function setMarketPrice(
     at: Date.now(),
     side: side === 'buy' ? 'buy' : 'sale',
   }
-  const entries = [...(db.market.prices[key] ?? []), entry].sort((a, b) => a.at - b.at)
+  const before = db.market.prices[key] ?? []
+  // Новая цена продажи снимает отметку сундучка: ручной ввод важнее неё.
+  const base =
+    side === 'buy'
+      ? before
+      : before.filter((row) => !(row.source === 'chest' && row.side !== 'buy'))
+  const entries = [...base, entry].sort((a, b) => a.at - b.at)
   commit({
     ...db,
     market: { ...db.market, prices: { ...db.market.prices, [key]: entries } },
   })
+}
+
+/**
+ * Сундучок предмета: включает или снимает цену продажи, равную цене NPC.
+ *
+ * Включённый сундучок — обычная запись истории продажи с source: 'chest' и
+ * полной ценой NPC. Повторное нажатие удаляет такие записи и возвращает
+ * прежнюю историю. Без цены NPC переключение невозможно (null).
+ */
+export function toggleMarketChestPrice(
+  itemId: number,
+  npcPrice: number | null | undefined,
+): boolean | null {
+  const id = Math.trunc(Number(itemId))
+  if (!Number.isFinite(id) || id <= 0) return null
+  const value = Math.trunc(Number(npcPrice))
+  if (
+    npcPrice == null ||
+    !Number.isFinite(value) ||
+    value < 1 ||
+    value > MAX_MARKET_PRICE
+  ) {
+    return null
+  }
+  const key = String(id)
+  const entries = db.market.prices[key] ?? []
+  const sale = entries
+    .filter((row) => row.side !== 'buy')
+    .sort((a, b) => a.at - b.at)
+  const active = Boolean(sale.length && sale[sale.length - 1].source === 'chest')
+  let next: MarketPriceEntry[]
+  if (active) {
+    next = entries.filter((row) => !(row.side !== 'buy' && row.source === 'chest'))
+  } else {
+    const lastAt = entries.reduce((max, row) => Math.max(max, Number(row.at) || 0), 0)
+    const entry: MarketPriceEntry = {
+      id: uid('mp'),
+      price: value,
+      at: Math.max(Date.now(), lastAt + 1),
+      side: 'sale',
+      source: 'chest',
+    }
+    next = [...entries, entry].sort((a, b) => a.at - b.at)
+  }
+  const prices = { ...db.market.prices }
+  if (next.length) prices[key] = next
+  else delete prices[key]
+  commit({ ...db, market: { ...db.market, prices } })
+  return !active
 }
 
 /** Удалить одну запись истории цен; остальные остаются на месте. */

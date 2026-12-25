@@ -17,8 +17,11 @@ import {
   gradeClass,
   metricOf,
   monsterLootRows,
+  monsterMetricChest,
   pct,
   plural,
+  spotMatch,
+  type FarmChestMark,
   type FarmItemInfo,
   type FarmItemModel,
   type FarmItemZoneGroup,
@@ -94,9 +97,17 @@ function LootRow({
       </span>
       <span className="loot-val">
         <b className={priced ? undefined : 'none'}>
-          {priced ? <Price>{fmtVal(value)}</Price> : '—'}
+          {priced ? <Price chest={item.priceChest}>{fmtVal(value)}</Price> : '—'}
         </b>
-        <small>{priced ? (<><Price>{fmtCompact(item.price!)}</Price> / шт</>) : 'нет цены'}</small>
+        <small>
+          {priced ? (
+            <>
+              <Price chest={item.priceChest}>{fmtCompact(item.price!)}</Price> / шт
+            </>
+          ) : (
+            'нет цены'
+          )}
+        </small>
       </span>
     </button>
   )
@@ -128,10 +139,16 @@ export function MonsterDetail({
   const zone = model.zoneById.get(monster.zone)
   const backItem = backItemId != null ? model.itemById.get(backItemId) : undefined
   const backZone = backZoneId != null ? model.zoneById.get(backZoneId) : undefined
-  const eff = playerLvl != null ? effectiveSpot(monster, playerLvl, damage) : null
-  const lootMult = eff ? eff.lootMult * eff.damageMult : 1
-  const dmgDef = damage === 'phys' ? monster.pDef : monster.mDef
-  const dmgBase = damage === 'phys' ? monster.pDefBase : monster.mDefBase
+  const eff = playerLvl != null ? effectiveSpot(monster, playerLvl) : null
+  const lootMult = eff ? eff.lootMult : 1
+  const match = playerLvl != null ? spotMatch(monster, damage) : 1
+  const damageLabel = damage === 'phys' ? 'Физ' : damage === 'magic' ? 'Маг' : 'КДЛ'
+  const damageTitle =
+    damage === 'phys'
+      ? `Физ. защита ${fmt(monster.pDef)} против средней ${fmt(monster.pDefBase)} по уровням ${Math.max(1, monster.lvl - 1)}–${monster.lvl + 1} (сглажено): коэффициент ×${match.toFixed(2).replace('.', ',')}`
+      : damage === 'magic'
+        ? `Маг. защита ${fmt(monster.mDef)} против средней ${fmt(monster.mDefBase)} по уровням ${Math.max(1, monster.lvl - 1)}–${monster.lvl + 1} (сглажено): коэффициент ×${match.toFixed(2).replace('.', ',')}`
+        : `КДЛ: маг. защита ${fmt(monster.mDef)} (средняя ${fmt(monster.mDefBase)}) и HP ${fmt(monster.hp)} (среднее ${fmt(monster.hpBase)}) по уровням ${Math.max(1, monster.lvl - 1)}–${monster.lvl + 1}: коэффициент ×${match.toFixed(2).replace('.', ',')}`
 
   const lootRows = useMemo(() => lootRowsOf(model, monster), [model, monster])
   const pricedRows = lootRows.filter((r) => r.item.price != null)
@@ -166,11 +183,11 @@ export function MonsterDetail({
   const dropShare = marketSum > 0 ? (dropM / marketSum) * 100 : 0
   const spoilShare = marketSum > 0 ? (spoil / marketSum) * 100 : 0
   const xpPenaltyNote = eff && eff.xpPct ? ` · −${eff.xpPct}%` : ''
-  const baseMoneyNote = (base: number): ReactNode =>
+  const baseMoneyNote = (base: number, chest?: FarmChestMark | null): ReactNode =>
     eff && eff.lootPct ? (
       <>
         {' '}
-        · база <Price>{fmt(base)}</Price>
+        · база <Price chest={chest}>{fmt(base)}</Price>
       </>
     ) : null
 
@@ -206,11 +223,8 @@ export function MonsterDetail({
           </span>
         ) : null}
         {eff && damage !== 'all' ? (
-          <span
-            className={`chip chip-damage ${damage}`}
-            title={`${damage === 'phys' ? 'Физ. защита' : 'Маг. защита'} ${fmt(dmgDef)} против средней ${fmt(dmgBase)} по уровням ${monster.lvl - 1}–${monster.lvl + 1} (сглажено): коэффициент ×${eff.damageMult.toFixed(2).replace('.', ',')}`}
-          >
-            {damage === 'phys' ? 'Физ' : 'Маг'} ×{eff.damageMult.toFixed(2).replace('.', ',')}
+          <span className={`chip chip-damage ${damage}`} title={damageTitle}>
+            {damageLabel} ×{match.toFixed(2).replace('.', ',')}
           </span>
         ) : null}
         <span className="chip">
@@ -254,37 +268,38 @@ export function MonsterDetail({
         <div className="rev-top">
           <span>Выручка за убийство · {metric.label.toLowerCase()}</span>
           <b>
-            <Price>{fmt(total)}</Price>
+            <Price chest={monster.totalChest}>{fmt(total)}</Price>
           </b>
         </div>
         {marketSum > 0 ? (
           <>
-            <div className="bar-stack" title="Доля дропа и спойла в выручке по рынку">
+            <div className="bar-stack" title="Доля дропа и спойла в выручке по ценам">
               <i className="b-drop" style={{ width: `${dropShare}%` }} />
               <i className="b-spoil" style={{ width: `${spoilShare}%` }} />
             </div>
             <div className="rev-legend">
               <span>
                 <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
-                дроп <Price>{fmtCompact(dropM)}</Price> · {Math.round(dropShare)}%
+                дроп <Price chest={monster.dropChest}>{fmtCompact(dropM)}</Price> · {Math.round(dropShare)}%
               </span>
               <span>
                 <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
-                спойл <Price>{fmtCompact(spoil)}</Price> · {Math.round(spoilShare)}%
+                спойл <Price chest={monster.spoilChest}>{fmtCompact(spoil)}</Price> · {Math.round(spoilShare)}%
               </span>
             </div>
           </>
         ) : (
-          <div className="rev-none">нет предметов с ценой рынка — выручка только из Adena</div>
+          <div className="rev-none">нет предметов с ценой — выручка только из Adena</div>
         )}
         <div className="rev-rows">
           <div className="rev-row">
             <span className="lbl">
               <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
-              Дроп предметов <small>по рынку{baseMoneyNote(monster.dropM)}</small>
+              Дроп предметов{' '}
+              <small>по ценам{baseMoneyNote(monster.dropM, monster.dropChest)}</small>
             </span>
             <span className="amount t-drop">
-              <Price>{fmt(dropM)}</Price>
+              <Price chest={monster.dropChest}>{fmt(dropM)}</Price>
             </span>
           </div>
           <div className="rev-row">
@@ -302,16 +317,16 @@ export function MonsterDetail({
           <div className="rev-row">
             <span className="lbl">
               <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
-              Спойл <small>по рынку{baseMoneyNote(monster.spoil)}</small>
+              Спойл <small>по ценам{baseMoneyNote(monster.spoil, monster.spoilChest)}</small>
             </span>
             <span className="amount t-spoil">
-              <Price>{fmt(spoil)}</Price>
+              <Price chest={monster.spoilChest}>{fmt(spoil)}</Price>
             </span>
           </div>
           <div className="rev-row total">
             <span className="lbl">Итого за убийство</span>
             <span className="amount">
-              <Price>{fmt(total)}</Price>
+              <Price chest={monster.totalChest}>{fmt(total)}</Price>
             </span>
           </div>
         </div>
@@ -331,7 +346,7 @@ export function MonsterDetail({
         </div>
         <small>
           {monster.lootN
-            ? `${monster.pricedN} из ${monster.lootN} позиций дропа и спойла с ценой рынка · непокрытые учтены как 0`
+            ? `${monster.pricedN} из ${monster.lootN} позиций дропа и спойла с ценой (рынок или ¼ NPC) · непокрытые учтены как 0`
             : 'в данных у монстра нет дропа и спойла'}
         </small>
       </div>
@@ -352,7 +367,7 @@ export function MonsterDetail({
         </div>
       ) : (
         <div className="empty" style={{ padding: '12px 6px' }}>
-          Нет предметов с ценой рынка
+          Нет предметов с ценой
         </div>
       )}
 
@@ -452,7 +467,7 @@ function ZoneBlock({
               <small>L{m.lvl}</small>
             </span>
             <span className="zm-val">
-              {priced ? <Price>{fmtVal(row.value)}</Price> : '—'}
+              {priced ? <Price chest={item.priceChest}>{fmtVal(row.value)}</Price> : '—'}
               <small>{ch.join(' · ')}</small>
             </span>
           </button>
@@ -501,7 +516,7 @@ export function ItemDetail({
   const backMonster = backMonsterId != null ? model.monsterById.get(backMonsterId) : undefined
   const kind = item.drop && item.spoil ? 'дроп и спойл' : item.drop ? 'дроп' : item.spoil ? 'спойл' : 'лут'
   const priceMeta = [
-    'последняя цена',
+    item.priceChest === 'off' ? 'цена' : 'последняя цена',
     item.priceSrc || '—',
     item.priceAt ? fmtDate(item.priceAt) : null,
   ]
@@ -530,7 +545,13 @@ export function ItemDetail({
       </div>
 
       <div className={`item-price-big${priced ? '' : ' none'}`}>
-        <b>{priced ? <Price>{`${fmt(item.price)} адены`}</Price> : 'Нет цены на рынке'}</b>
+        <b>
+          {priced ? (
+            <Price chest={item.priceChest}>{`${fmt(item.price)} адены`}</Price>
+          ) : (
+            'Нет цены'
+          )}
+        </b>
         <span>
           {priced ? priceMeta : 'вклад предмета в выручку не считается'}
         </span>
@@ -556,17 +577,17 @@ export function ItemDetail({
           <div className="cov-top">
             <span>Вклад в выручку по всем {fmt(model.data.counts.monsters)} монстрам</span>
             <b className="t-drop">
-              <Price>{fmtCompact(ev.total)}</Price>
+              <Price chest={item.priceChest}>{fmtCompact(ev.total)}</Price>
             </b>
           </div>
           <div className="rev-legend">
             <span>
               <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
-              дроп <Price>{fmtCompact(ev.drop)}</Price>
+              дроп <Price chest={item.priceChest}>{fmtCompact(ev.drop)}</Price>
             </span>
             <span>
               <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
-              спойл <Price>{fmtCompact(ev.spoil)}</Price>
+              спойл <Price chest={item.priceChest}>{fmtCompact(ev.spoil)}</Price>
             </span>
           </div>
           <small>сумма ожиданий «шанс × количество × цена» за одно убийство каждого монстра</small>
@@ -625,7 +646,7 @@ export function ZoneDetail({
     .slice()
     .sort((a, b) => metric.get(b) - metric.get(a) || b.xp - a.xp)
     .slice(0, 6)
-  const zoneTop = model.zoneTop.get(zone.id) ?? { xpTop: 0, revTop: 0 }
+  const zoneTop = model.zoneTop.get(zone.id) ?? { xpTop: 0, revTop: 0, revTopChest: null }
   const extra = zone.monsters - zone.primary
   const color = model.zoneColor.get(zone.id) || 'var(--accent-2)'
   return (
@@ -666,7 +687,7 @@ export function ZoneDetail({
         <div className="stat-card">
           <small>Топ выручки</small>
           <b className="t-total">
-            <Price>{fmtCompact(zoneTop.revTop)}</Price>
+            <Price chest={zoneTop.revTopChest}>{fmtCompact(zoneTop.revTop)}</Price>
           </b>
         </div>
         <div className="stat-card">
@@ -703,12 +724,14 @@ export function ZoneDetail({
                 {metric.key === 'xp' ? (
                   <span className="t-xp">{metric.fmt(metric.get(m))}</span>
                 ) : (
-                  <Price>{metric.fmt(metric.get(m))}</Price>
+                  <Price chest={monsterMetricChest(m, metricKey)}>
+                    {metric.fmt(metric.get(m))}
+                  </Price>
                 )}
                 <small>
                   {metric.key === 'xp' ? (
                     <>
-                      выручка <Price>{fmtCompact(m.total)}</Price>
+                      выручка <Price chest={m.totalChest}>{fmtCompact(m.total)}</Price>
                     </>
                   ) : (
                     <span className="t-xp">XP {fmtCompact(m.xp)}</span>
