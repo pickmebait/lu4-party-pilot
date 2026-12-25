@@ -42,7 +42,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T06:59:49.431Z",
+    "updatedAt": "2026-12-25T07:38:50.991Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -1526,6 +1526,74 @@
           "days": 100
         },
         "updatedAt": "2026-12-21T02:13:48.468Z"
+      },
+      {
+        "id": "cmy2oirbl18e24g",
+        "name": "GoDLess",
+        "cls": "",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-25T07:38:47.889Z"
       }
     ],
     "warehouse": {
