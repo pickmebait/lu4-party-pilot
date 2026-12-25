@@ -45,7 +45,7 @@
       "charId": "cmy2oirbl18e24g",
       "charName": "GoDLess",
       "createdAt": "2026-12-25T07:39:12.945Z",
-      "lastUsedAt": "2026-12-25T08:26:40.723Z"
+      "lastUsedAt": "2026-12-25T08:26:46.260Z"
     },
     {
       "id": "699z9uybba",
@@ -57,7 +57,7 @@
   ],
   "db": {
     "version": 16,
-    "updatedAt": "2026-12-25T08:26:40.723Z",
+    "updatedAt": "2026-12-25T08:26:46.260Z",
     "updatedBy": "GoDLess",
     "chars": [
       {
@@ -1762,10 +1762,15 @@
                 }
               ],
               "chest": [
-                null
+                {
+                  "itemId": 2407
+                }
               ],
               "legs": [
-                null
+                {
+                  "itemId": 2407,
+                  "spans": true
+                }
               ],
               "gloves": [
                 null
@@ -1811,7 +1816,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-25T08:26:40.042Z"
+        "updatedAt": "2026-12-25T08:26:45.547Z"
       },
       {
         "id": "cmy2oj1193l45da",
