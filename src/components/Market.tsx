@@ -50,12 +50,11 @@ import {
   staleOf,
   tileMeta,
   useMarketStore,
-  type EffectiveCraft,
-  type EffectiveCraftIngredient,
   type FreshKey,
   type MarketData,
   type MarketItem,
   type MarketRecipe,
+  type MarketRecipeLink,
   type MarketSet,
   type MarketStale,
   type MarketStats,
@@ -63,6 +62,7 @@ import {
   type PriceSide,
 } from '@/lib/market'
 import { npcSalePrice } from '@/lib/chestPrice'
+import { buildReagentCacheModel, ownRecipeOf } from '@/lib/marketCaches'
 import { useTokenTimeZone } from '@/lib/store'
 import type { DealFocus, DealType } from '@/lib/market-analytics'
 import { skillKindLabel } from '@/lib/market-text'
@@ -2423,95 +2423,267 @@ type DossierSection = {
   content: ReactNode
 }
 
-const MODAL_CRAFT_MODE_LABEL: Record<EffectiveCraftIngredient['mode'], string> = {
+const MODAL_CRAFT_MODE_LABEL: Record<'buy' | 'craft' | 'adena', string> = {
   buy: 'купить',
   craft: 'скрафтить',
   adena: 'адена',
 }
 
-/** Вложенный состав крафта ингредиента: что в нём купить, а что скрафтить. */
-function ModalCraftRows({
-  craft,
-  factor,
-  depth,
-  targetOf,
-  onOpenItem,
-}: {
-  craft: EffectiveCraft
-  factor: number
-  depth: number
-  targetOf: (ingredient: EffectiveCraftIngredient) => MarketItem | null
-  onOpenItem: (item: MarketItem) => void
-}): ReactNode {
-  return (
-    <>
-      {craft.ingredients.map((ingredient, index) => {
-        const amount = ingredient.amount * factor
-        const sum = ingredient.sum * factor
-        const nextFactor = ingredient.craft
-          ? (factor * ingredient.amount) / ingredient.craft.amount / ingredient.craft.chance
-          : 0
-        const target = targetOf(ingredient)
-        const name = prettyName(ingredient.name)
-        return (
-          <Fragment key={`${ingredient.id ?? ingredient.name}:${depth}:${index}`}>
-            <div
-              className="mk-b-craft-row"
-              style={{ paddingLeft: `${8 + depth * 12}px` }}
-              title={`${name}: ${formatPrice(ingredient.unitPrice)} ₳ за шт.${
-                ingredient.mode === 'craft' && ingredient.marketPrice != null
-                  ? ` · на рынке ${formatPrice(ingredient.marketPrice)} ₳`
-                  : ''
-              }`}
-            >
-              {ingredient.icon ? (
-                <img src={assetUrl(ingredient.icon)} alt="" loading="lazy" />
-              ) : (
-                <span className="mk-b-craft-dot" aria-hidden="true" />
-              )}
-              {target ? (
-                <button
-                  type="button"
-                  className="mk-b-craft-name"
-                  title={`Открыть карточку: ${name}`}
-                  onClick={() => onOpenItem(target)}
-                >
-                  {name}
-                </button>
-              ) : (
-                <span className="mk-b-craft-name">{name}</span>
-              )}
-              <span className={`mk-b-ing-mode is-${ingredient.mode}`}>
-                {MODAL_CRAFT_MODE_LABEL[ingredient.mode]}
-              </span>
-              <span className="mk-b-craft-amount">× {formatPrice(amount)}</span>
-              <span className="mk-b-craft-sum">{formatPrice(sum)}</span>
-            </div>
-            {ingredient.mode === 'craft' && ingredient.craft && (
-              <ModalCraftRows
-                craft={ingredient.craft}
-                factor={nextFactor}
-                depth={depth + 1}
-                targetOf={targetOf}
-                onOpenItem={onOpenItem}
-              />
-            )}
-          </Fragment>
+interface ModalCraftNode {
+  key: string
+  target: MarketItem | null
+  name: string
+  icon: string | null
+  grade: string | null
+  amount: number
+  unitPrice: number | null
+  totalPrice: number | null
+  mode: 'buy' | 'craft' | 'adena' | null
+  marketPrice: number | null
+  recipe: MarketRecipe | null
+  stale: MarketStale | null
+  children: ModalCraftNode[]
+}
+
+/** «0,2» для дробных количеств, «12» для целых. */
+function craftAmountText(value: number): string {
+  const rounded = Math.round(value * 100) / 100
+  return Number.isInteger(rounded)
+    ? formatPrice(rounded)
+    : rounded.toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+}
+
+/**
+ * Дерево ингредиентов для карточки предмета в «Ценах» — то же, что в
+ * «Крафте», но компактнее и с ценами. Количества вложенных строк считаются
+ * на одну попытку выбранного рецепта: делим на выход и шанс успеха, чтобы
+ * суммы по дереву сходились с общей ценой.
+ */
+function buildModalCraftNodes(
+  roots: readonly { link: MarketRecipeLink; amount: number }[],
+  ctx: {
+    linkTarget: (link: { id: number | null; name: string } | null | undefined) => MarketItem | null
+    effectivePriceOf: (
+      item: MarketItem,
+    ) => { price: number; mode: 'buy' | 'craft'; marketPrice: number | null } | null
+    staleOf: (item: MarketItem) => MarketStale
+    isAdenaLink: (link: { id: number | null; name: string }) => boolean
+  },
+  rootResultId: number | null,
+): ModalCraftNode[] {
+  const make = (
+    link: MarketRecipeLink,
+    amount: number,
+    key: string,
+    depth: number,
+    stack: Set<number>,
+  ): ModalCraftNode => {
+    const adena = ctx.isAdenaLink(link)
+    const target = adena ? null : ctx.linkTarget(link)
+    const effective = target ? ctx.effectivePriceOf(target) : null
+    const unitPrice = adena ? 1 : (effective?.price ?? null)
+    const recipe = !adena && target ? ownRecipeOf(target) : null
+    const node: ModalCraftNode = {
+      key,
+      target,
+      name: link.name,
+      icon: link.icon ?? target?.icon ?? null,
+      grade: link.grade ?? target?.grade ?? null,
+      amount,
+      unitPrice,
+      totalPrice: unitPrice != null ? unitPrice * amount : null,
+      mode: adena ? 'adena' : (effective?.mode ?? null),
+      marketPrice: effective?.marketPrice ?? null,
+      recipe,
+      stale: target && !adena ? ctx.staleOf(target) : null,
+      children: [],
+    }
+    const targetId = target?.id ?? null
+    if (recipe && depth < 8 && targetId != null && !stack.has(targetId)) {
+      const next = new Set(stack)
+      next.add(targetId)
+      const chance = Math.min(1, Math.max(0.01, (recipe.successRate ?? 100) / 100))
+      const output = Math.max(1, Number(recipe.result?.amount) || 1)
+      const factor = amount / output / chance
+      node.children = recipe.ingredients
+        .filter((child) => !(child.id != null && Number(child.id) === targetId))
+        .map((child, index) =>
+          make(
+            child,
+            (Number(child.amount) || 1) * factor,
+            `${key}.${index}`,
+            depth + 1,
+            next,
+          ),
         )
-      })}
-    </>
+    }
+    return node
+  }
+  return roots.map((row, index) =>
+    make(
+      row.link,
+      row.amount,
+      `r${index}`,
+      0,
+      new Set(rootResultId != null ? [rootResultId] : []),
+    ),
   )
 }
 
-function ModalCraftPath(props: {
-  craft: EffectiveCraft
-  factor: number
-  targetOf: (ingredient: EffectiveCraftIngredient) => MarketItem | null
+/** Первая ветка с вложенностью раскрыта — как в дереве «Крафта». */
+function defaultOpenCraftKeys(nodes: readonly ModalCraftNode[]): Record<string, boolean> {
+  const open: Record<string, boolean> = {}
+  let branch = nodes.find((node) => node.children.length > 0)
+  let guard = 0
+  while (branch && guard < 3) {
+    open[branch.key] = true
+    branch = branch.children.find((node) => node.children.length > 0)
+    guard += 1
+  }
+  return open
+}
+
+function collectCraftKeys(
+  nodes: readonly ModalCraftNode[],
+  out = new Set<string>(),
+): Set<string> {
+  for (const node of nodes) {
+    if (node.children.length) {
+      out.add(node.key)
+      collectCraftKeys(node.children, out)
+    }
+  }
+  return out
+}
+
+function ModalCraftTreeNode({
+  node,
+  open,
+  onToggle,
+  onOpenItem,
+}: {
+  node: ModalCraftNode
+  open: Record<string, boolean>
+  onToggle: (key: string) => void
   onOpenItem: (item: MarketItem) => void
 }) {
+  const hasKids = node.children.length > 0
+  const isOpen = hasKids && !!open[node.key]
+  const recipe = node.recipe
+  const sub = recipe
+    ? `${recipe.successRate ?? 100}% · ур. ${recipe.level ?? '—'} · выход ×${formatPrice(
+        recipe.result?.amount ?? 1,
+      )} · ${recipe.ingredients.length} ингр.`
+    : node.mode === 'adena'
+      ? 'адена'
+      : node.target && /^recipe/.test(String(node.target.kind))
+        ? 'рецепт · покупается на рынке'
+        : 'базовый ресурс · закупка'
+  const name = prettyName(node.name)
+  const priceCls =
+    node.mode === 'craft'
+      ? ' is-craft'
+      : node.stale
+        ? ` mk-age-${node.stale.group}`
+        : ' mk-age-none'
+  const priceTitle =
+    node.unitPrice == null
+      ? 'Цена не указана'
+      : `${
+          node.mode === 'craft'
+            ? 'Стоимость крафта'
+            : node.mode === 'adena'
+              ? 'Адена'
+              : 'Цена продажи'
+        }: ${formatPrice(node.unitPrice)} ₳ за шт.${
+          node.mode === 'craft' && node.marketPrice != null
+            ? ` · на рынке ${formatPrice(node.marketPrice)} ₳`
+            : ''
+        }`
   return (
-    <div className="mk-b-craft-path">
-      <ModalCraftRows {...props} depth={0} />
+    <div className="mk-b-node">
+      <div className={`mk-b-node-row${isOpen ? ' is-open' : ''}`}>
+        {hasKids ? (
+          <button
+            type="button"
+            className="mk-b-node-toggle"
+            aria-label={isOpen ? 'Свернуть ветку' : 'Развернуть ветку'}
+            aria-expanded={isOpen}
+            title={isOpen ? 'Свернуть ветку' : 'Развернуть ветку'}
+            onClick={() => onToggle(node.key)}
+          >
+            <svg
+              viewBox="0 0 12 12"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m4 2.5 3.5 3.5L4 9.5" />
+            </svg>
+          </button>
+        ) : (
+          <span className="mk-b-node-toggle is-blank" aria-hidden="true" />
+        )}
+        {node.icon ? (
+          <img className="mk-b-node-ico" src={assetUrl(node.icon)} alt="" loading="lazy" />
+        ) : (
+          <span className="mk-b-node-ico is-empty" aria-hidden="true" />
+        )}
+        <span className="mk-b-node-main">
+          <span className="mk-b-node-name">
+            {node.target ? (
+              <button
+                type="button"
+                className="mk-b-node-name-btn"
+                title={`Открыть карточку: ${name}`}
+                onClick={() => onOpenItem(node.target as MarketItem)}
+              >
+                {name}
+              </button>
+            ) : (
+              <span className="mk-b-node-name-text">{name}</span>
+            )}
+            {node.grade && (
+              <span className={`mk-b-node-grade mk-g-${gradeClass(node.grade)}`}>
+                {node.grade}
+              </span>
+            )}
+          </span>
+          <span className="mk-b-node-sub">{sub}</span>
+        </span>
+        <span className="mk-b-node-right">
+          {node.mode && (
+            <span className={`mk-b-ing-mode is-${node.mode}`}>
+              {MODAL_CRAFT_MODE_LABEL[node.mode]}
+            </span>
+          )}
+          <span
+            className="mk-b-node-qty"
+            title="Количество на одну попытку с учётом выхода и шанса"
+          >
+            × {craftAmountText(node.amount)}
+          </span>
+          <span className={`mk-b-node-price${priceCls}`} title={priceTitle}>
+            {node.totalPrice != null ? `${formatPrice(node.totalPrice)} ₳` : 'Без цены'}
+          </span>
+        </span>
+      </div>
+      {hasKids && isOpen && (
+        <div className="mk-b-node-children">
+          {node.children.map((child) => (
+            <ModalCraftTreeNode
+              key={child.key}
+              node={child}
+              open={open}
+              onToggle={onToggle}
+              onOpenItem={onOpenItem}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -2560,6 +2732,7 @@ function MarketDetailModal({
   const buyStale = staleOf(item.id, buyHistoryOf, now)
   const [chartSide, setChartSide] = useState<PriceSide>('sale')
   const [craftPick, setCraftPick] = useState<Record<number, number>>({})
+  const [craftOpen, setCraftOpen] = useState<Record<number, Record<string, boolean>>>({})
   const dialogRef = useRef<HTMLDivElement>(null)
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({})
 
@@ -2602,14 +2775,22 @@ function MarketDetailModal({
     return itemByName.get(link.name) ?? null
   }
 
-  const craftTargetOf = (ingredient: EffectiveCraftIngredient): MarketItem | null => {
-    if (ingredient.mode === 'adena') return null
-    if (ingredient.id != null) {
-      const byId = itemsById.get(Number(ingredient.id))
-      if (byId) return byId
+  /*
+   * Сундуки реагентов и кристаллы: модель сундуков строим по тем же items,
+   * что открыты в карточке; цены кристаллов берём из записей рынка.
+   */
+  const reagentCacheModel = useMemo(
+    () => buildReagentCacheModel([...itemsById.values()]),
+    [itemsById],
+  )
+  const crystalByGrade = useMemo(() => {
+    const map = new Map<string, MarketItem>()
+    for (const row of itemsById.values()) {
+      const match = /^Crystal \(([A-Z])-Grade\)$/.exec(row.name)
+      if (match && row.group === 'Кристаллы') map.set(match[1], row)
     }
-    return itemByName.get(ingredient.name) ?? null
-  }
+    return map
+  }, [itemsById])
 
   const effectivePriceOf = useMemo(
     () =>
@@ -2823,8 +3004,14 @@ function MarketDetailModal({
 
   const slotValue = dossierSlot(item, targetItem)
   const kindType = item.top === 'skills' ? skillKindLabel(item) : dossierKindType(item)
-  const railStats: { label: string; value: string; accent?: boolean }[] = []
-  const facts: [string, string][] = []
+  const railStats: {
+    label: string
+    value: string
+    accent?: boolean
+    sub?: string
+    title?: string
+  }[] = []
+  const facts: [string, string, 'gold'?][] = []
   const category =
     item.top === 'consumable'
       ? 'Расходники'
@@ -2914,8 +3101,22 @@ function MarketDetailModal({
     railStats.push({ label: 'Грейд', value: itemGrade(item) })
     const crystalCount = item.crystalCount != null && item.crystalCount > 0 ? item.crystalCount : null
     const crystalLabel = crystalCount != null ? `Crystal (${itemGrade(item)}-Grade)` : null
+    const crystalItem = crystalCount != null ? crystalByGrade.get(itemGrade(item)) ?? null : null
+    const crystalPrice = crystalItem ? priceOf(crystalItem.id)?.price ?? null : null
+    const crystalTotal =
+      crystalCount != null && crystalPrice != null && crystalPrice > 0
+        ? crystalCount * crystalPrice
+        : null
     if (crystalLabel) {
-      railStats.push({ label: crystalLabel, value: formatPrice(crystalCount as number) })
+      railStats.push({
+        label: crystalLabel,
+        value: formatPrice(crystalCount as number),
+        sub: crystalTotal != null ? `${formatPrice(crystalTotal)} ₳` : undefined,
+        title:
+          crystalTotal != null && crystalItem && crystalPrice != null
+            ? `${formatPrice(crystalCount as number)} × ${formatPrice(crystalPrice)} ₳ (${crystalItem.name})`
+            : undefined,
+      })
     }
     railStats.push({ label: 'ID', value: `#${item.id}` })
 
@@ -2925,6 +3126,9 @@ function MarketDetailModal({
     else if (item.group === 'Оружие') facts.push(['Источник', sourceLabel(item)])
     if (crystalLabel) {
       facts.push(['Кристаллизация', `${crystalLabel} × ${formatPrice(crystalCount as number)}`])
+      if (crystalTotal != null) {
+        facts.push(['Цена кристаллизации', `${formatPrice(crystalTotal)} ₳`, 'gold'])
+      }
     }
     facts.push(['ID', `#${item.id}`])
   } else if (item.top === 'consumable') {
@@ -2969,9 +3173,60 @@ function MarketDetailModal({
     railStats.push({ label: 'Группа', value: item.group || '—', accent: true })
     railStats.push({ label: 'Тип', value: kindType })
     railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    const cacheNeeds =
+      item.top === 'alchemy' ? (reagentCacheModel.needs.get(item.id) ?? []) : []
     railStats.push({ label: 'ID', value: `#${item.id}` })
-    facts.push(['Категория', category], ['Тип', kindType])
-    facts.push(['Грейд', itemGrade(item)], ['Источник', sourceLabel(item)])
+    if (cacheNeeds.length) {
+      const approxTotal = cacheNeeds.reduce((sum, need) => sum + need.approx, 0)
+      const cachePrices = cacheNeeds.map((need) => {
+        const cacheItem = itemsById.get(need.cacheId) ?? null
+        return {
+          need,
+          cacheItem,
+          price: cacheItem ? (priceOf(cacheItem.id)?.price ?? null) : null,
+        }
+      })
+      const cacheTotal =
+        cachePrices.length > 0 &&
+        cachePrices.every((row) => row.price != null && row.price > 0)
+          ? cachePrices.reduce(
+              (sum, row) => sum + row.need.approx * (row.price as number),
+              0,
+            )
+          : null
+      railStats.push({
+        label:
+          cacheNeeds.length === 1
+            ? `Сундуки · Tier ${cacheNeeds[0].tier}`
+            : 'Сундуки реагентов',
+        value: `≈ ${formatPrice(approxTotal)} шт.`,
+        sub: cacheTotal != null ? `${formatPrice(cacheTotal)} ₳` : undefined,
+        title: cachePrices
+          .map(
+            (row) =>
+              `${row.need.cacheName}: ≈ ${formatPrice(row.need.approx)} шт. (в среднем ${row.need.boxes.toFixed(1)} открытий)${
+                row.price != null && row.price > 0
+                  ? ` · ${formatPrice(row.need.approx)} × ${formatPrice(row.price)} ₳`
+                  : ''
+              }`,
+          )
+          .join('; '),
+      })
+      facts.push(['Категория', category], ['Тип', kindType])
+      facts.push(['Грейд', itemGrade(item)], ['Источник', sourceLabel(item)])
+      facts.push([
+        'Сундуки реагентов',
+        cacheNeeds
+          .map((need) => `${need.cacheName} × ≈ ${formatPrice(need.approx)} шт.`)
+          .join(' · '),
+      ])
+      if (cacheTotal != null) {
+        facts.push(['Цена в сундуках', `${formatPrice(cacheTotal)} ₳`, 'gold'])
+      }
+    } else {
+      facts.push(['Категория', category], ['Тип', kindType])
+      facts.push(['Грейд', itemGrade(item)], ['Источник', sourceLabel(item)])
+    }
     facts.push(['ID', `#${item.id}`])
   }
 
@@ -3080,6 +3335,33 @@ function MarketDetailModal({
         craft: null,
       })
     }
+  }
+  const craftNodes = selectedRecipe
+    ? buildModalCraftNodes(
+        ingredientRows.map((row) => ({ link: row.link, amount: row.amount })),
+        {
+          linkTarget,
+          effectivePriceOf,
+          staleOf: (target) => staleOf(target.id, historyOf, now),
+          isAdenaLink,
+        },
+        selectedRecipe.result?.id != null ? Number(selectedRecipe.result.id) : null,
+      )
+    : []
+  const craftDefaultOpen = defaultOpenCraftKeys(craftNodes)
+  const craftAllKeys = collectCraftKeys(craftNodes)
+  const craftOpened = craftOpen[item.id] ?? craftDefaultOpen
+  const toggleCraftNode = (key: string) => {
+    setCraftOpen((previous) => {
+      const current = previous[item.id] ?? craftDefaultOpen
+      return { ...previous, [item.id]: { ...current, [key]: !current[key] } }
+    })
+  }
+  const setCraftOpenAll = (value: boolean) => {
+    setCraftOpen((previous) => ({
+      ...previous,
+      [item.id]: Object.fromEntries([...craftAllKeys].map((key) => [key, value])),
+    }))
   }
   const ingredientsComplete =
     ingredientRows.length > 0 && ingredientRows.every((row) => row.unitPrice != null)
@@ -3596,106 +3878,53 @@ function MarketDetailModal({
               </button>
             )}
           </div>
-          <div className="mk-b-ingredients">
-            {ingredientRows.map((row, index) => {
-              const isRecipeRow =
-                /^Recipe:/i.test(row.link.name) ||
-                row.link.kind === 'recipe' ||
-                row.link.kind === 'recipe-other' ||
-                row.target?.kind === 'recipe' ||
-                row.target?.kind === 'recipe-other'
-              const modeLabel =
-                row.priceMode && !isAdenaLink(row.link) && !isRecipeRow
-                  ? row.priceMode === 'craft'
-                    ? 'скрафтить'
-                    : 'купить'
-                  : null
-              const priceTitle =
-                row.unitPrice == null
-                  ? 'Цена продажи не указана'
-                  : `${
-                      row.priceMode === 'craft' ? 'Стоимость крафта' : 'Цена продажи'
-                    }: ${formatPrice(row.unitPrice)} ₳ за шт. · Итого: ${formatPrice(
-                      row.totalPrice ?? row.unitPrice * row.amount,
-                    )} ₳${
-                      row.priceMode === 'craft'
-                        ? row.marketPrice != null
-                          ? ` · на рынке ${formatPrice(row.marketPrice)} ₳`
-                          : ' · рыночной цены нет'
-                        : row.craftPrice != null
-                          ? ` · крафт ${formatPrice(row.craftPrice)} ₳`
-                          : ''
-                    }`
-              const content = (
+          <div className="mk-b-tree">
+            <div className="mk-b-tree-head">
+              <span>
+                Ингредиенты{' '}
+                <b>
+                  {ingredientRows.length}{' '}
+                  {plural(
+                    ingredientRows.length,
+                    'позиция',
+                    'позиции',
+                    'позиций',
+                  )}
+                </b>
+              </span>
+              <span className="mk-b-tree-spacer" />
+              {craftAllKeys.size > 0 && (
                 <>
-                  {row.link.icon ? (
-                    <img src={assetUrl(row.link.icon)} alt="" loading="lazy" />
-                  ) : (
-                    <span className="mk-b-ing-icon" aria-hidden="true" />
-                  )}
-                  <span className="mk-b-ing-name">{prettyName(row.link.name)}</span>
-                  {modeLabel && (
-                    <span
-                      className={`mk-b-ing-mode is-${row.priceMode}`}
-                      title={
-                        row.priceMode === 'craft'
-                          ? 'Цена взята из стоимости крафта'
-                          : 'Цена взята с рынка'
-                      }
-                    >
-                      {modeLabel}
-                    </span>
-                  )}
-                  <span className="mk-b-ing-amount">× {formatPrice(row.amount)}</span>
-                  <span
-                    className={`mk-b-ing-price${
-                      row.priceMode === 'craft'
-                        ? ' is-craft'
-                        : ` mk-age-${row.stale?.group ?? 'none'}`
-                    }`}
-                    title={priceTitle}
+                  <button
+                    type="button"
+                    className="mk-b-tree-tool"
+                    title="Раскрыть все ветки"
+                    onClick={() => setCraftOpenAll(true)}
                   >
-                    {row.totalPrice != null
-                      ? `${formatPrice(row.totalPrice)} ₳`
-                      : 'Без цены'}
-                  </span>
+                    Развернуть
+                  </button>
+                  <button
+                    type="button"
+                    className="mk-b-tree-tool"
+                    title="Свернуть ветки"
+                    onClick={() => setCraftOpenAll(false)}
+                  >
+                    Свернуть
+                  </button>
                 </>
-              )
-              const nested =
-                row.craft && row.priceMode === 'craft' && row.craft.chance > 0
-                  ? row.craft
-                  : null
-              const nestedFactor = nested
-                ? row.amount / (nested.amount * nested.chance)
-                : 0
-              return (
-                <div
-                  className={`mk-b-ing-block${nested ? ' has-craft' : ''}`}
-                  key={`${row.link.id ?? row.link.name}-${index}`}
-                >
-                  {row.target ? (
-                    <button
-                      className="mk-b-ingredient"
-                      type="button"
-                      title={`Открыть карточку: ${prettyName(row.link.name)}`}
-                      onClick={() => onOpenItem(row.target as MarketItem)}
-                    >
-                      {content}
-                    </button>
-                  ) : (
-                    <div className="mk-b-ingredient">{content}</div>
-                  )}
-                  {nested && (
-                    <ModalCraftPath
-                      craft={nested}
-                      factor={nestedFactor}
-                      targetOf={craftTargetOf}
-                      onOpenItem={onOpenItem}
-                    />
-                  )}
-                </div>
-              )
-            })}
+              )}
+            </div>
+            <div className="mk-b-tree-body">
+              {craftNodes.map((node) => (
+                <ModalCraftTreeNode
+                  key={node.key}
+                  node={node}
+                  open={craftOpened}
+                  onToggle={toggleCraftNode}
+                  onOpenItem={onOpenItem}
+                />
+              ))}
+            </div>
           </div>
           {craftResult && (
             <div className="mk-b-result">
@@ -4062,19 +4291,25 @@ function MarketDetailModal({
                   <div
                     className={`mk-b-stat${stat.accent ? ' accent' : ''}`}
                     key={stat.label}
+                    title={stat.title}
                   >
                     <span>{stat.label}</span>
-                    <b>{stat.value}</b>
+                    <b>
+                      {stat.value}
+                      {stat.sub && <small>{stat.sub}</small>}
+                    </b>
                   </div>
                 ))}
               </div>
             )}
 
             <dl className="mk-b-facts">
-              {facts.map(([label, value]) => (
+              {facts.map(([label, value, tone]) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd title={value}>{value}</dd>
+                  <dd className={tone === 'gold' ? 'is-gold' : undefined} title={value}>
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -5636,6 +5871,7 @@ function MarketBody({ data }: { data: MarketData }) {
       <section className="view market-view" aria-label="Рынок">
         <MarketCraftView
           data={data}
+          priceOf={store.priceOf}
           notify={notify}
           viewSwitch={viewSwitch}
           focus={craftFocus}

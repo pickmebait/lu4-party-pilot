@@ -21,11 +21,16 @@ import {
   SUB_ORDERS,
   TOP_NAMES,
   assetUrl,
+  createEffectivePriceDetails,
   formatPrice,
+  itemGrade,
+  recipeMarketCost,
   type MarketData,
   type MarketItem,
   type MarketRecipe,
   type MarketRecipeLink,
+  type PriceEntry,
+  type RecipeMarketCost,
 } from '@/lib/market'
 import { plural } from '@/lib/util'
 
@@ -1286,12 +1291,15 @@ function CraftTreeNode({
   count = 1,
   open,
   onToggle,
+  unitPriceOf,
   hideRoot = false,
 }: {
   node: CraftNode
   count?: number
   open: Set<string>
   onToggle: (key: string) => void
+  /** Эффективная цена одной единицы ингредиента по рынку. */
+  unitPriceOf: (node: CraftNode) => number | null
   hideRoot?: boolean
 }) {
   if (hideRoot && node.depth === 0) {
@@ -1304,6 +1312,7 @@ function CraftTreeNode({
             count={count}
             open={open}
             onToggle={onToggle}
+            unitPriceOf={unitPriceOf}
           />
         ))}
       </>
@@ -1326,6 +1335,8 @@ function CraftTreeNode({
       : 'базовый ресурс · закупка'
   const qty = Math.max(1, Math.round((node.amount || 1) * count))
   const crafts = Math.max(1, node.crafts || 1) * count
+  const unitPrice = unitPriceOf(node)
+  const cost = unitPrice != null ? unitPrice * qty : null
 
   return (
     <div className="cv-node">
@@ -1360,6 +1371,16 @@ function CraftTreeNode({
               : 'закупить'}
           </span>
           <span className="cv-tree-qty">×{formatPrice(qty)}</span>
+          <span
+            className={`cv-tree-cost${cost == null ? ' is-none' : ''}`}
+            title={
+              unitPrice != null
+                ? `${formatPrice(unitPrice)} ₳ за шт. × ${formatPrice(qty)}`
+                : 'Цена не указана в разделе «Цены»'
+            }
+          >
+            {cost != null ? `${formatPrice(cost)} ₳` : 'нет цены'}
+          </span>
         </span>
       </div>
       {hasKids && isOpen && (
@@ -1371,6 +1392,7 @@ function CraftTreeNode({
               count={count}
               open={open}
               onToggle={onToggle}
+              unitPriceOf={unitPriceOf}
             />
           ))}
         </div>
@@ -1386,6 +1408,8 @@ function CraftItemDetail({
   stats,
   positions,
   count,
+  marketCost,
+  unitPriceOf,
   open,
   onToggle,
   onCollapse,
@@ -1397,6 +1421,9 @@ function CraftItemDetail({
   stats: ReturnType<typeof treeStats>
   positions: number
   count: number
+  /** Общая стоимость ингредиентов по рынку (включая адену из рецепта). */
+  marketCost: RecipeMarketCost | null
+  unitPriceOf: (node: CraftNode) => number | null
   open: Set<string>
   onToggle: (key: string) => void
   onCollapse: () => void
@@ -1489,12 +1516,27 @@ function CraftItemDetail({
             <small>поз.</small>
           </b>
         </div>
-        <div className="cv-stat is-gold">
-          <span>{count > 1 ? `Адена за ${formatPrice(count)} шт.` : 'Адена за крафт'}</span>
-          <b>
-            {formatPrice(stats.adena)}
-            <small>A</small>
-          </b>
+        <div
+          className="cv-stat is-gold"
+          title={
+            marketCost
+              ? `Все ингредиенты по рынку и адена из рецепта${
+                  count > 1 ? ` за ${formatPrice(count)} шт.` : ' за попытку'
+                } · с учётом шанса: ${formatPrice(
+                  Math.round(marketCost.expectedCost * count),
+                )} ₳`
+              : 'Укажите цены ингредиентов в разделе «Цены»'
+          }
+        >
+          <span>Стоимость крафта</span>
+          {marketCost ? (
+            <b>
+              {formatPrice(Math.round(marketCost.attemptCost * count))}
+              <small>₳</small>
+            </b>
+          ) : (
+            <b className="is-empty">Укажите цены</b>
+          )}
         </div>
       </div>
 
@@ -1520,6 +1562,7 @@ function CraftItemDetail({
             count={count}
             open={open}
             onToggle={onToggle}
+            unitPriceOf={unitPriceOf}
             hideRoot
           />
         </div>
@@ -1535,6 +1578,7 @@ function CraftAllPlan({
   done,
   doneCount,
   getTree,
+  planCost,
   onToggleStep,
   onReset,
   onAdd,
@@ -1543,6 +1587,8 @@ function CraftAllPlan({
   done: Set<string>
   doneCount: number
   getTree: (id: number) => CraftTree | null
+  /** Общая цена ингредиентов плана по рынку. */
+  planCost: RecipeMarketCost | null
   onToggleStep: (key: string) => void
   onReset: () => void
   onAdd: () => void
@@ -1618,9 +1664,22 @@ function CraftAllPlan({
             <span>Крафтов</span>
             <b>{formatPrice(route.stats.crafts)}</b>
           </div>
-          <div className="cv-route-stat is-gold">
-            <span>Адена</span>
-            <b>{formatPrice(route.stats.adena)}</b>
+          <div
+            className="cv-route-stat is-gold"
+            title={
+              planCost
+                ? `Стоимость всех ингредиентов плана по рынку и адены из рецептов · с учётом шанса: ${formatPrice(
+                    Math.round(planCost.expectedCost),
+                  )} ₳`
+                : 'Укажите цены ингредиентов в разделе «Цены»'
+            }
+          >
+            <span>Стоимость крафта</span>
+            {planCost ? (
+              <b>{formatPrice(Math.round(planCost.attemptCost))}</b>
+            ) : (
+              <b className="is-empty">Укажите цены</b>
+            )}
           </div>
         </div>
       </div>
@@ -1912,6 +1971,7 @@ function CraftAllPlan({
 
 function CraftBuyRail({
   stats,
+  planCost,
   groups,
   recipes,
   positions,
@@ -1922,6 +1982,8 @@ function CraftBuyRail({
   onCopy,
 }: {
   stats: ReturnType<typeof planStats>
+  /** Общая стоимость всего плана по рынку (включая адену из рецептов). */
+  planCost: RecipeMarketCost | null
   groups: BuyGroup[]
   recipes: CraftRecipe[]
   positions: number
@@ -1951,14 +2013,18 @@ function CraftBuyRail({
           <span>Крафтов</span>
           <b>{formatPrice(stats.crafts)}</b>
         </div>
-        <div>
-          <span>Адена</span>
-          <b>
-            {formatPrice(stats.adena)}
-            <small>A</small>
-          </b>
-        </div>
         <div className="is-gold">
+          <span>Стоимость крафта</span>
+          {planCost ? (
+            <b>
+              {formatPrice(Math.round(planCost.attemptCost))}
+              <small>₳</small>
+            </b>
+          ) : (
+            <b className="is-empty">Укажите цены</b>
+          )}
+        </div>
+        <div>
           <span>Слоёв в плане</span>
           <b>
             {stats.maxDepth + 1}
@@ -2099,18 +2165,71 @@ export interface CraftFocus {
 
 export function MarketCraftView({
   data,
+  priceOf,
   notify,
   viewSwitch,
   focus,
   onFocusHandled,
 }: {
   data: MarketData
+  /** Последняя цена продажи предмета на рынке — для общей цены крафта. */
+  priceOf: (id: number) => PriceEntry | null
   notify: Notify
   viewSwitch: ReactNode
   focus?: CraftFocus | null
   onFocusHandled?: () => void
 }) {
   const model = useMemo(() => buildCraftModel(data), [data])
+  const itemsById = useMemo(
+    () => new Map(data.items.map((item) => [item.id, item])),
+    [data.items],
+  )
+  const itemsByName = useMemo(() => {
+    const map = new Map<string, MarketItem>()
+    for (const item of data.items) if (!map.has(item.name)) map.set(item.name, item)
+    return map
+  }, [data.items])
+  const effectiveOf = useMemo(
+    () => createEffectivePriceDetails(itemsById, (id) => priceOf(id)?.price ?? null, itemsByName),
+    [itemsById, itemsByName, priceOf],
+  )
+
+  /*
+   * Общая цена рецепта по рынку — та же, что в карточке «Цен»: сумма
+   * эффективных цен ингредиентов (купить или скрафтить дешевле) плюс
+   * страница рецепта для экипировки A/B, если её нет среди ингредиентов.
+   */
+  const recipeCostOf = (tree: CraftTree | null): RecipeMarketCost | null => {
+    if (!tree) return null
+    const recipe = tree.recipe
+    const outputItem = itemsById.get(tree.output.id) ?? null
+    const recipeItem = recipe.id > 0 ? (itemsById.get(recipe.id) ?? null) : null
+    const ingredients = recipe.ingredients.filter(
+      (link) =>
+        !(link.id != null && Number(link.id) === recipe.id) && link.name !== recipe.name,
+    )
+    const hasRecipeIngredient = ingredients.some((link) => /^Recipe:/i.test(link.name))
+    const needsRecipeItem = Boolean(
+      outputItem &&
+        recipeItem &&
+        outputItem.top === 'equipment' &&
+        (itemGrade(outputItem) === 'A' || itemGrade(outputItem) === 'B') &&
+        outputItem.kind !== 'recipe' &&
+        outputItem.kind !== 'recipe-other' &&
+        !hasRecipeIngredient,
+    )
+    const unitPriceOfLink = (link: MarketRecipeLink): number | null => {
+      if ((link.id != null && Number(link.id) === 57) || /^adena$/i.test(link.name)) return 1
+      const target =
+        (link.id != null ? itemsById.get(Number(link.id)) : undefined) ??
+        itemsByName.get(link.name) ??
+        null
+      if (!target) return null
+      return effectiveOf(target)?.price ?? null
+    }
+    const extras = needsRecipeItem && recipeItem ? [effectiveOf(recipeItem)?.price ?? null] : []
+    return recipeMarketCost({ ingredients, successRate: recipe.successRate }, unitPriceOfLink, extras)
+  }
   const initial = useMemo(() => readCraftState(model), [model])
   const [plan, setPlan] = useState<CraftEntry[]>(initial.plan)
   const [activeId, setActiveId] = useState<number | 'all'>(initial.activeId)
@@ -2211,6 +2330,30 @@ export function MarketCraftView({
   }, [activeTree, openMap])
 
   const route = useMemo(() => buildRoute(plan, model.getTree), [model, plan])
+  const activeCost = activeTree ? recipeCostOf(activeTree) : null
+  /* Цена одной единицы ингредиента по рынку — для строк дерева крафта. */
+  const unitPriceOfNode = (node: CraftNode): number | null => {
+    if ((node.id != null && Number(node.id) === 57) || /^adena$/i.test(node.name)) return 1
+    const item =
+      (node.id != null ? itemsById.get(Number(node.id)) : undefined) ??
+      itemsByName.get(node.name) ??
+      null
+    if (!item) return null
+    return effectiveOf(item)?.price ?? null
+  }
+  const planCost = useMemo(() => {
+    if (!plan.length) return null
+    let attemptCost = 0
+    let expectedCost = 0
+    for (const entry of plan) {
+      const cost = recipeCostOf(model.getTree(entry.recipeId))
+      if (!cost) return null
+      attemptCost += cost.attemptCost * entry.count
+      expectedCost += cost.expectedCost * entry.count
+    }
+    return { attemptCost, expectedCost }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan, model, effectiveOf, itemsById, itemsByName])
   const doneCount = useMemo(
     () => countRouteDone(route, done),
     [done, route],
@@ -2410,6 +2553,8 @@ export function MarketCraftView({
               stats={detail.stats}
               positions={detail.positions}
               count={activeCount}
+              marketCost={activeCost}
+              unitPriceOf={unitPriceOfNode}
               open={open}
               onToggle={toggleNode}
               onCollapse={collapseTree}
@@ -2423,6 +2568,7 @@ export function MarketCraftView({
               done={done}
               doneCount={doneCount}
               getTree={model.getTree}
+              planCost={planCost}
               onToggleStep={toggleStep}
               onReset={() => setDone(new Set())}
               onAdd={focusCatalog}
@@ -2432,6 +2578,7 @@ export function MarketCraftView({
 
         <CraftBuyRail
           stats={route.stats}
+          planCost={planCost}
           groups={buyGroups}
           recipes={buyRecipes}
           positions={positions}

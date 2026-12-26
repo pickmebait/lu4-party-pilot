@@ -3576,6 +3576,19 @@
   overflow-wrap: anywhere;
 }
 
+.mk-b-stat b small {
+  display: block;
+  margin-top: 2px;
+  color: #f0d264;
+  font: 600 9px/1.2 var(--mono);
+  letter-spacing: 0;
+}
+
+/* Нечётное последнее поле занимает всю строку, чтобы не оставалось дырки. */
+.mk-b-stat:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .mk-b-stat.accent b { color: var(--accent-2); }
 
 .mk-b-facts {
@@ -3609,6 +3622,13 @@
   font-size: 10px;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+/* Адена-цены (кристаллизация, сундуки) — тем же золотом, что и стоимость. */
+.mk-b-facts dd.is-gold {
+  color: #f0d264;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ------------------------------------------------------------- основная колонка */
@@ -4342,81 +4362,193 @@
   color: var(--accent-2);
 }
 
-.mk-b-ingredients {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+/*
+ * Дерево ингредиентов в карточке «Цен»: повторяет дерево «Крафта», но
+ * компактнее — свои строки, отступы и цены, без крупных чипов.
+ */
+.mk-b-tree {
   overflow: hidden;
   border: 1px solid var(--line-soft);
   border-radius: 7px;
-  background: var(--line-soft);
+  background: var(--bg-2);
 }
 
-.mk-b-ingredient {
+.mk-b-tree-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  background: var(--bg-2);
-  color: var(--text);
-  font-size: 10px;
-  text-align: left;
+  gap: 6px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, .018);
+  color: var(--muted-2);
+  font-size: 8px;
+  letter-spacing: .045em;
+  text-transform: uppercase;
 }
 
-button.mk-b-ingredient { cursor: pointer; }
+.mk-b-tree-head b {
+  color: var(--muted);
+  font-weight: 600;
+}
 
-button.mk-b-ingredient:hover { background: var(--surface); }
+.mk-b-tree-spacer { flex: 1; }
 
-.mk-b-ingredient img {
-  width: 22px;
-  height: 22px;
+.mk-b-tree-tool {
+  padding: 0 4px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--muted-2);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.mk-b-tree-tool:hover {
+  background: rgba(255, 255, 255, .05);
+  color: var(--text);
+}
+
+.mk-b-tree-body {
+  padding: 3px 5px 4px;
+}
+
+.mk-b-node { position: relative; }
+
+.mk-b-node-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 27px;
+  padding: 2px 4px 2px 0;
+  border-radius: 5px;
+}
+
+.mk-b-node-row:hover { background: rgba(255, 255, 255, .03); }
+
+.mk-b-node-toggle {
   flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted-2);
+  cursor: pointer;
+}
+
+.mk-b-node-toggle:hover {
+  background: rgba(255, 255, 255, .06);
+  color: var(--text);
+}
+
+.mk-b-node-toggle svg {
+  width: 9px;
+  height: 9px;
+  transition: transform .15s ease;
+}
+
+.mk-b-node-row.is-open > .mk-b-node-toggle svg { transform: rotate(90deg); }
+
+.mk-b-node-toggle.is-blank { visibility: hidden; }
+
+.mk-b-node-ico {
+  flex: none;
+  width: 19px;
+  height: 19px;
   object-fit: contain;
 }
 
-.mk-b-ing-icon {
-  width: 22px;
-  height: 22px;
-  flex: none;
+.mk-b-node-ico.is-empty {
   border: 1px dashed var(--line-2);
   border-radius: 4px;
 }
 
-.mk-b-ing-name {
+.mk-b-node-main {
   flex: 1;
   min-width: 0;
+}
+
+.mk-b-node-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 600;
   line-height: 1.25;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.mk-b-ing-amount {
+.mk-b-node-name-btn {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.mk-b-node-name-btn:hover { color: var(--accent-2); }
+
+.mk-b-node-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mk-b-node-grade {
   flex: none;
+  padding: 1px 3px;
+  border: 1px solid var(--line-2);
+  border-radius: 3px;
   color: var(--muted);
-  font: 600 9.5px/1 var(--mono);
-  white-space: nowrap;
+  font: 600 6.5px/1 var(--mono);
+  letter-spacing: .02em;
 }
 
-.mk-b-ing-price {
-  flex: none;
-  width: 96px;
+.mk-b-node-grade.mk-g-a { border-color: rgba(212, 175, 55, .5); color: var(--accent-2); }
+.mk-b-node-grade.mk-g-b { border-color: rgba(214, 141, 68, .45); color: #e6a15a; }
+.mk-b-node-grade.mk-g-c { border-color: rgba(110, 160, 220, .45); color: #8fc0ef; }
+.mk-b-node-grade.mk-g-d { border-color: rgba(110, 190, 140, .4); color: #8fd8ae; }
+.mk-b-node-grade.mk-g-epic { border-color: rgba(141, 108, 255, .5); color: #c5b6ff; }
+
+.mk-b-node-sub {
+  display: block;
+  margin-top: 1px;
   color: var(--muted-2);
-  font: 600 8.5px/1.2 var(--mono);
-  text-align: right;
+  font-size: 8px;
+  line-height: 1.25;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mk-b-node-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .mk-b-ing-mode {
   flex: none;
   display: inline-flex;
   align-items: center;
-  height: 17px;
+  height: 16px;
   padding: 0 5px;
   border: 1px solid var(--line);
   border-radius: 4px;
-  font: 600 7.5px/1 var(--mono);
+  font: 600 7px/1 var(--mono);
   letter-spacing: .03em;
   white-space: nowrap;
 }
@@ -4424,82 +4556,6 @@ button.mk-b-ingredient:hover { background: var(--surface); }
 .mk-b-ing-mode.is-buy {
   border-color: rgba(157, 183, 216, .38);
   color: #9db7d8;
-}
-
-.mk-b-ing-block {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--bg-2);
-}
-
-.mk-b-ing-block.has-craft {
-  padding-bottom: 5px;
-  background: linear-gradient(180deg, var(--bg-2) 0, rgba(212, 175, 55, .035) 100%);
-}
-
-.mk-b-craft-path {
-  margin: 0 6px 0 8px;
-  padding: 2px 0 3px;
-  border: 1px solid var(--line-soft);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, .22);
-}
-
-.mk-b-craft-row {
-  display: grid;
-  grid-template-columns: 15px minmax(0, 1fr) auto auto 62px;
-  align-items: center;
-  gap: 5px;
-  min-height: 22px;
-  padding: 0 6px;
-  font-size: 9px;
-}
-
-.mk-b-craft-row img {
-  width: 15px;
-  height: 15px;
-  object-fit: contain;
-}
-
-.mk-b-craft-dot {
-  width: 15px;
-  height: 15px;
-  border: 1px dashed var(--line-2);
-  border-radius: 4px;
-}
-
-.mk-b-craft-name {
-  min-width: 0;
-  color: var(--muted);
-  line-height: 1.25;
-  text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-button.mk-b-craft-name {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-button.mk-b-craft-name:hover { color: var(--accent-2); }
-
-.mk-b-craft-amount {
-  color: var(--muted-2);
-  font: 500 8.5px/1 var(--mono);
-  text-align: right;
-  white-space: nowrap;
-}
-
-.mk-b-craft-sum {
-  color: var(--text);
-  font: 600 9px/1 var(--mono);
-  text-align: right;
-  white-space: nowrap;
 }
 
 .mk-b-ing-mode.is-adena {
@@ -4513,11 +4569,34 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
   color: var(--accent-2);
 }
 
-.mk-b-ing-price.mk-age-fresh { color: #8fd8ae; }
-.mk-b-ing-price.mk-age-stale { color: #e0b35e; }
-.mk-b-ing-price.mk-age-archive { color: #ff8f8f; }
-.mk-b-ing-price.mk-age-none { color: var(--muted-2); }
-.mk-b-ing-price.is-craft { color: var(--text); }
+.mk-b-node-qty {
+  min-width: 34px;
+  color: var(--muted);
+  font: 600 8.5px/1 var(--mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mk-b-node-price {
+  min-width: 78px;
+  color: var(--muted-2);
+  font: 600 8.5px/1.2 var(--mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mk-b-node-price.mk-age-fresh { color: #8fd8ae; }
+.mk-b-node-price.mk-age-stale { color: #e0b35e; }
+.mk-b-node-price.mk-age-archive { color: #ff8f8f; }
+.mk-b-node-price.mk-age-none { color: var(--muted-2); }
+.mk-b-node-price.is-craft { color: var(--text); }
+
+.mk-b-node-children {
+  position: relative;
+  margin-left: 7px;
+  padding-left: 9px;
+  border-left: 1px solid var(--line-soft);
+}
 
 .mk-b-result {
   display: flex;
@@ -4966,6 +5045,12 @@ button.mk-b-craft-name:hover { color: var(--accent-2); }
   }
 
   .mk-b-result-qty { margin-left: auto; }
+
+  .mk-b-node-row { gap: 4px; }
+  .mk-b-node-right { gap: 3px; }
+  .mk-b-node-right .mk-b-ing-mode { display: none; }
+  .mk-b-node-qty { min-width: 26px; }
+  .mk-b-node-price { min-width: 64px; }
 
   .mk-b-hist-row {
     grid-template-columns: minmax(0, 1fr) auto 18px;

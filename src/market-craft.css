@@ -846,6 +846,14 @@
   color: var(--accent-2);
 }
 
+.craft-view .cv-stat b.is-empty {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: var(--muted-dim);
+}
+
 /* ------------------------------------------------------------ дерево */
 
 .craft-view .cv-tree-panel {
@@ -966,11 +974,25 @@
 }
 
 .craft-view .cv-tree-qty {
-  min-width: 42px;
+  min-width: 38px;
   text-align: right;
   font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-tree-cost {
+  min-width: 76px;
+  text-align: right;
+  font-size: 10.5px;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.craft-view .cv-tree-cost.is-none {
+  font-size: 9.5px;
+  color: var(--muted-dim);
 }
 
 .craft-view .cv-tree-children {
@@ -1089,6 +1111,12 @@
 
 .craft-view .cv-route-stat.is-gold b {
   color: var(--accent-2);
+}
+
+.craft-view .cv-route-stat b.is-empty {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-dim);
 }
 
 .craft-view .cv-route-tools {
@@ -1675,6 +1703,14 @@
 
 .craft-view .cv-buy-summary .is-gold b {
   color: var(--accent-2);
+}
+
+.craft-view .cv-buy-summary b.is-empty {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.9;
+  letter-spacing: 0;
+  color: var(--muted-dim);
 }
 
 .craft-view .cv-buy-tools {

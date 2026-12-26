@@ -1194,6 +1194,44 @@ export function createEffectivePriceDetails(
   return (item) => resolveItem(item, new Set())
 }
 
+export interface RecipeMarketCost {
+  /** Сумма цен ингредиентов одной попытки по эффективным ценам. */
+  attemptCost: number
+  /** Ожидаемая стоимость с учётом шанса успеха (за попытку / шанс). */
+  expectedCost: number
+}
+
+/**
+ * Общая цена рецепта по рынку.
+ *
+ * Цена каждого ингредиента — эффективная: если предмет дешевле скрафтить,
+ * берётся стоимость его крафта (её уже посчитал createEffectivePriceDetails).
+ * Если хотя бы у одного ингредиента цены нет, общей цены тоже нет. В extras
+ * передают дополнительные покупки вроде страницы рецепта для экипировки A/B.
+ */
+export function recipeMarketCost(
+  recipe: Pick<MarketRecipe, 'ingredients' | 'successRate'>,
+  unitPriceOfLink: (link: MarketRecipeLink) => number | null,
+  extras: readonly (number | null)[] = [],
+): RecipeMarketCost | null {
+  let total = 0
+  let rows = 0
+  for (const price of extras) {
+    rows += 1
+    if (price == null || !Number.isFinite(price) || price < 0) return null
+    total += price
+  }
+  for (const link of recipe.ingredients) {
+    rows += 1
+    const price = unitPriceOfLink(link)
+    if (price == null || !Number.isFinite(price) || price < 0) return null
+    total += price * Math.max(1, Number(link.amount) || 1)
+  }
+  if (!rows || total <= 0) return null
+  const chance = Math.min(100, Math.max(1, recipe.successRate ?? 100))
+  return { attemptCost: total, expectedCost: Math.round(total / (chance / 100)) }
+}
+
 /**
  * Цена ресурса для расчётов в карточке: своя рыночная цена или стоимость
  * крафта из ингредиентов — что доступно и дешевле. Крафт считается рекурсивно
