@@ -20,6 +20,8 @@ import type {
   Db,
   MarketPriceEntry,
   MarketState,
+  MediaState,
+  MediaVideo,
   RaidAccount,
   RaidKill,
   RaidKillDrop,
@@ -211,6 +213,58 @@ export function слитьРынок(
   ).filter((id): id is number => typeof id === 'number')
 
   return { prices, favorites }
+}
+
+/**
+ * Слияние медиатеки: ролики складываются по id.
+ *
+ * Ролики общие для пати, их добавляют и мастер, и токены персонажей. Как и
+ * цены рынка, записи неизменяемы по id: добавленное одной стороной не
+ * пропадает, если другая правила свой ролик. Если обе стороны поменяли один
+ * и тот же ролик по-разному, остаётся локальная версия — последнее действие
+ * этого токена. Порядок фиксируется по времени добавления, чтобы одинаковые
+ * базы сравнивались одинаково.
+ */
+export function слитьМедиа(
+  база: MediaState | null | undefined,
+  моя: MediaState | null | undefined,
+  сервер: MediaState | null | undefined,
+): MediaState {
+  const какСписок = (value: MediaState | null | undefined): MediaVideo[] =>
+    Array.isArray(value?.videos) ? value!.videos : []
+  const б = какСписок(база)
+  const м = какСписок(моя)
+  const с = какСписок(сервер)
+  const бКарта = new Map(б.map((v) => [v.id, v]))
+  const мКарта = new Map(м.map((v) => [v.id, v]))
+  const сКарта = new Map(с.map((v) => [v.id, v]))
+  const ids = new Set([...бКарта.keys(), ...мКарта.keys(), ...сКарта.keys()])
+  const итог: MediaVideo[] = []
+
+  for (const id of ids) {
+    const было = бКарта.get(id)
+    const моё = мКарта.get(id)
+    const чужое = сКарта.get(id)
+    let выбрано: MediaVideo | undefined
+
+    if (моё && чужое) {
+      if (равно(моё, чужое)) выбрано = моё
+      else if (равно(моё, было)) выбрано = чужое
+      else if (равно(чужое, было)) выбрано = моё
+      else выбрано = моё
+    } else if (моё) {
+      // На сервере ролика нет: если он был в основе и я его не менял —
+      // значит, его удалили; иначе оставляем свою новую или правленую запись.
+      if (!было || !равно(моё, было)) выбрано = моё
+    } else if (чужое) {
+      if (!было || !равно(чужое, было)) выбрано = чужое
+    }
+
+    if (выбрано) итог.push(выбрано)
+  }
+
+  итог.sort((a, b) => a.addedAt.localeCompare(b.addedAt) || a.id.localeCompare(b.id))
+  return { videos: итог.slice(-500) }
 }
 
 /* --------------------------------------------------- рейды и пояс токена */
@@ -827,6 +881,20 @@ function слитьОбъекты(
         база[ключ] as MarketState,
         моя[ключ] as MarketState,
         сервер[ключ] as MarketState,
+      )
+      continue
+    }
+
+    /*
+     * Медиатека — тоже общая ветка, которую правят все токены. Ролики
+     * складываются по id, поэтому добавление с двух сторон не спор, а
+     * отсутствие поля у старой базы считается пустым списком.
+     */
+    if (ключ === 'media' && путь === 'база' && (вМоей || вСервере || вБазе)) {
+      итог[ключ] = слитьМедиа(
+        база[ключ] as MediaState,
+        моя[ключ] as MediaState,
+        сервер[ключ] as MediaState,
       )
       continue
     }

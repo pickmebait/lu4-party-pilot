@@ -38,6 +38,11 @@ export interface GameEvent {
   nearest: string
   /** Через сколько дней повторяется. */
   everyDays: number
+  /**
+   * Московские даты, когда события не будет (праздничный перенос или
+   * отмена на сервере). Дальше расписание продолжается как обычно.
+   */
+  skipped?: readonly string[]
 }
 
 export const GAME_EVENTS: readonly GameEvent[] = [
@@ -49,6 +54,7 @@ export const GAME_EVENTS: readonly GameEvent[] = [
     durationMinutes: 0,
     nearest: '2026-10-26',
     everyDays: 7,
+    skipped: ['2026-12-28', '2027-01-04'],
   },
   {
     id: 'orfen',
@@ -58,6 +64,7 @@ export const GAME_EVENTS: readonly GameEvent[] = [
     durationMinutes: 0,
     nearest: '2026-10-28',
     everyDays: 14,
+    skipped: ['2027-01-06'],
   },
   {
     id: 'core',
@@ -67,6 +74,7 @@ export const GAME_EVENTS: readonly GameEvent[] = [
     durationMinutes: 0,
     nearest: '2026-11-04',
     everyDays: 14,
+    skipped: ['2026-12-30'],
   },
   {
     id: 'kh-siege',
@@ -76,6 +84,7 @@ export const GAME_EVENTS: readonly GameEvent[] = [
     durationMinutes: 2 * 60,
     nearest: '2026-11-05',
     everyDays: 14,
+    skipped: ['2026-12-31'],
   },
   {
     id: 'castle-siege',
@@ -85,6 +94,7 @@ export const GAME_EVENTS: readonly GameEvent[] = [
     durationMinutes: 2 * 60,
     nearest: '2026-11-08',
     everyDays: 14,
+    skipped: ['2027-01-03'],
   },
 ]
 
@@ -97,6 +107,7 @@ function номерДня(key: string): number {
 
 /** Было ли событие в этот день по московскому календарю. */
 export function eventOn(event: GameEvent, key: string): boolean {
+  if (event.skipped?.includes(key)) return false
   const разница = номерДня(key) - номерДня(event.nearest)
   if (!Number.isFinite(разница) || разница < 0) return false
   return разница % event.everyDays === 0

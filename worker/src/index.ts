@@ -1624,6 +1624,7 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
   const current = access.file.db as {
     updatedAt?: string
     market?: unknown
+    media?: unknown
     version?: unknown
     composition?: unknown
     main?: unknown
@@ -1668,6 +1669,22 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
         m.favorites = текущийРынок.favorites ?? []
       }
     }
+  }
+  /*
+   * Медиатека, как и рынок, не должна пропадать от записи старого клиента:
+   * он поля не знает и не прислал бы его. Если пришёл не объект с массивом
+   * роликов (старый клиент или мусор), подставляем текущую медиатеку.
+   * Пустой список videos: [] — это настоящее удаление и остаётся как есть.
+   */
+  const текущаяМедиа = current.media as { videos?: unknown } | undefined
+  if (текущаяМедиа && typeof текущаяМедиа === 'object' && !Array.isArray(текущаяМедиа)) {
+    const пришло = incomingDb.media
+    const медиаВалидна =
+      !!пришло &&
+      typeof пришло === 'object' &&
+      !Array.isArray(пришло) &&
+      Array.isArray((пришло as { videos?: unknown }).videos)
+    if (!медиаВалидна) incomingDb.media = current.media
   }
   /*
    * Настройки «Основного» (часовые пояса токенов), как и рынок, не должны
@@ -2086,6 +2103,12 @@ function неизменяемое(
    */
   delete d.raids
   /*
+   * Медиатека — общий раздел: ссылки на YouTube добавляют и мастер, и
+   * участники пати. Поэтому токен персонажа вправе менять её так же, как
+   * рынок и рейды.
+   */
+  delete d.media
+  /*
    * Старая база могла не знать про состав пати. Новый клиент подставляет
    * норматив при чтении, и без такого же допущения его обычная запись
    * своего персонажа упиралась бы в «состав изменён».
@@ -2195,6 +2218,7 @@ function emptyDb(now: string) {
     sets: [],
     customNames: {},
     market: { prices: {}, favorites: [] },
+    media: { videos: [] },
     composition: structuredClone(СОСТАВ_ПО_УМОЛЧАНИЮ),
     main: { masterTz: { mode: 'auto', zone: '' }, charTz: {} },
     charTags: {},

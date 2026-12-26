@@ -11,6 +11,7 @@ import './newyear.css'
 import './farm.css'
 import './party-settings.css'
 import './schedule-pult.css'
+import './media.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

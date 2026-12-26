@@ -869,6 +869,62 @@ export interface CharTag {
   color: CharTagColor
 }
 
+/* -------------------------------------------------------------------- медиа */
+
+/**
+ * Теги-категории кинозала.
+ *
+ * Список фиксированный: по нему строятся и фильтр, и форма добавления, и
+ * подписи в карточке ролика. Ключи короткие и латинские — они уходят в базу
+ * пати, а подписи можно менять без миграции.
+ */
+export const MEDIA_TAG_KEYS = ['daily', 'siege', 'epic', 'olymp', 'guides', 'fun'] as const
+export type MediaTag = (typeof MEDIA_TAG_KEYS)[number]
+
+export const MEDIA_TAG_LABELS: Record<MediaTag, string> = {
+  daily: 'Дейли',
+  siege: 'Осады',
+  epic: 'Эпики',
+  olymp: 'Олимп',
+  guides: 'Гайды',
+  fun: 'Хихи-хаха',
+}
+
+/** Сколько тегов можно выбрать у ролика и в фильтре одновременно. */
+export const MEDIA_MAX_TAGS = 3
+
+/**
+ * Ролик медиатеки — ссылка на YouTube, добавленная участником пати.
+ *
+ * Автор хранится и id персонажа, и именем на момент добавления: если героя
+ * переименуют или удалят, в архиве останется понятная подпись. Отметки
+ * «в избранном» и «просмотрено» общие для пати, как и избранное рынка.
+ */
+export interface MediaVideo {
+  id: string
+  /** 11-символьный id ролика на YouTube. */
+  youtubeId: string
+  title: string
+  description?: string
+  /** От одного до трёх тегов из MEDIA_TAG_KEYS. */
+  tags: MediaTag[]
+  /** id персонажа, добавившего ролик; пусто — ролик добавил мастер. */
+  authorCharId?: string
+  /** Имя автора на момент добавления. */
+  authorName: string
+  /** ISO-время добавления. */
+  addedAt: string
+  /** Длительность в секундах, если известна. */
+  duration?: number
+  favorite?: boolean
+  watched?: boolean
+}
+
+/** Медиатека пати. */
+export interface MediaState {
+  videos: MediaVideo[]
+}
+
 export interface Db {
   /** Версия схемы — для миграций при изменении формата. */
   version: number
@@ -892,6 +948,8 @@ export interface Db {
   raids: RaidsState
   /** Цены и избранное рынка, общие внутри пати. */
   market: MarketState
+  /** Медиатека пати: ссылки на YouTube-ролики, добавленные участниками. */
+  media: MediaState
   /**
    * Состав пати: кого планируем в поле, от 1 до 9 слотов.
    *

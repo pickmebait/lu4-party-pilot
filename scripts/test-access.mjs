@@ -939,6 +939,58 @@ await попыткаЧужого((db) => { db.sets.push({ id: 's', name: 'Ком
   )
 }
 
+// Медиатека — общая: ролик может добавить и мастер, и токен персонажа.
+{
+  await call('/api/party/data', { token: мастер })
+  await call('/api/party/data', { token: мастер })
+  const начало = await call('/api/party/data', { token: игрок })
+  const копия = structuredClone(начало.json)
+  копия.media = {
+    videos: [
+      {
+        id: 'mv1',
+        youtubeId: 'dQw4w9WgXcQ',
+        title: 'Осада Гирана',
+        tags: ['siege'],
+        authorCharId: 'charTwo',
+        authorName: 'Второй',
+        addedAt: '2026-12-27T10:00:00.000Z',
+      },
+    ],
+  }
+  const res = await call('/api/party/data', {
+    method: 'PUT',
+    token: игрок,
+    body: { db: копия, baseUpdatedAt: начало.json.updatedAt },
+  })
+  шаг(res.status === 200, 'персонаж может добавлять ролики в медиатеку', res.json?.error)
+  шаг(
+    файл().db?.media?.videos?.[0]?.title === 'Осада Гирана',
+    'медиатека персонажа сохранилась в пати',
+    JSON.stringify(файл().db?.media),
+  )
+}
+
+// Старый клиент не присылает медиатеку — сервер обязан её сохранить.
+{
+  await call('/api/party/data', { token: мастер })
+  await call('/api/party/data', { token: мастер })
+  const состояние = structuredClone(файл().db)
+  const безМедиа = structuredClone(состояние)
+  delete безМедиа.media
+  const res = await call('/api/party/data', {
+    method: 'PUT',
+    token: мастер,
+    body: { db: безМедиа, baseUpdatedAt: состояние.updatedAt },
+  })
+  шаг(res.status === 200, 'база старого клиента без медиатеки принимается', res.json?.error)
+  шаг(
+    файл().db?.media?.videos?.[0]?.title === 'Осада Гирана',
+    'старый клиент не стирает медиатеку пати',
+    JSON.stringify(файл().db?.media),
+  )
+}
+
 // Своего персонажа удалить можно: это правка своего персонажа.
 {
   const начало = await call('/api/party/data', { token: игрок })

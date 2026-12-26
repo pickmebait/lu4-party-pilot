@@ -11,7 +11,7 @@
  * позволяет, и ничего больше.
  */
 import type { Char, Db } from '@/types'
-import { слитьРейды, слитьРынок, слитьЧасовойПояс } from './dbMerge'
+import { слитьМедиа, слитьРейды, слитьРынок, слитьЧасовойПояс } from './dbMerge'
 import { слитьЦели } from './goals'
 
 export interface Слияние {
@@ -89,6 +89,7 @@ export function слитьСвое(
       // не отбрасываются вместе с остальной серверной базой.
       market: слитьРынок(база?.market, mine.market, server.market),
       raids: слитьРейды(база?.raids, mine.raids, server.raids),
+      media: слитьМедиа(база?.media, mine.media, server.media),
       main,
       // Теги ставит только мастер: локальная копия их не меняет, даже если
       // персонаж правил что-то своё поверх устаревшей серверной базы.
@@ -183,6 +184,9 @@ export function ктоЗатронут(
       JSON.stringify(server.raids ?? {}) !== JSON.stringify(база.raids ?? {})
     ) {
       имена.add('рейды')
+    }
+    if (JSON.stringify(server.media ?? {}) !== JSON.stringify(база.media ?? {})) {
+      имена.add('медиа')
     }
     if (настройкиБезСвоего(server, charId) !== настройкиБезСвоего(база, charId)) {
       имена.add('настройки')

@@ -42,6 +42,11 @@ export interface Access {
    * расписание и состав остаются мастерскими.
    */
   canEditRaids: boolean
+  /**
+   * Медиатека — тоже общий раздел: ролики добавляют и мастер, и участники.
+   * Чужие ролики правит только мастер, свои — автор; это проверяет интерфейс.
+   */
+  canEditMedia: boolean
 }
 
 export function useAccess(): Access {
@@ -56,6 +61,7 @@ export function useAccess(): Access {
     canEditChar: (charId) => master || charId === ownCharId,
     canEditParty: master,
     canEditRaids: true,
+    canEditMedia: true,
   }
 }
 

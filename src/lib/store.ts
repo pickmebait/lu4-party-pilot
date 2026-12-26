@@ -33,6 +33,8 @@ import {
   type MarketPriceEntry,
   type MarketPriceSide,
   type MarketState,
+  type MediaTag,
+  type MediaVideo,
   type Pa,
   type PrimeWindow,
   type RaidAccount,
@@ -88,6 +90,7 @@ import { нормализоватьСостав } from './roles'
 import { привестиНик } from './nick'
 import { migrateTwoHanded, twoHandedIds } from './migrations'
 import { DEFAULT_NICK_COLOR, RAID_RECALC_MAX, safeNickColor } from './raids'
+import { cleanMediaTags, normalizeMedia, parseYouTube } from './media'
 import {
   TALENT_BY_ID,
   characterTalentPoints,
@@ -97,6 +100,10 @@ import {
 } from './talents'
 
 /**
+ * Версия 20: у базы появилась медиатека пати — ссылки на YouTube-ролики
+ * с тегами, автором и отметками. У старых баз поля нет, при чтении это
+ * пустой список.
+ *
  * Версия 19: у базы появились теги персонажей с токенами — короткая метка
  * мастера (до 10 символов и один из шести цветов). У старых баз поля нет,
  * при чтении это пустая карта.
@@ -139,7 +146,7 @@ import {
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 19
+export const DB_VERSION = 20
 
 /**
  * Сколько записей об изменении хранится.
@@ -219,6 +226,7 @@ export function emptyDb(): Db {
     history: [],
     raids: { kills: {}, accounts: {}, favorites: [], queueHidden: [] },
     market: { prices: {}, favorites: [] },
+    media: { videos: [] },
     composition: нормализоватьСостав(undefined),
     main: normalizeMain(undefined),
     charTags: {},
@@ -556,6 +564,7 @@ function normalizeDb(raw: unknown): Db {
     history: normalizeHistory(d.history),
     raids: normalizeRaids((d as { raids?: unknown }).raids),
     market: normalizeMarket((d as { market?: unknown }).market),
+    media: normalizeMedia((d as { media?: unknown }).media),
     composition: нормализоватьСостав((d as { composition?: unknown }).composition),
     main: normalizeMain((d as { main?: unknown }).main),
     charTags: normalizeCharTags((d as { charTags?: unknown }).charTags, chars),
@@ -2818,6 +2827,111 @@ export function mergeMarketState(state: MarketState): void {
   }
   if (!changed) return
   commit({ ...db, market: { prices, favorites } })
+}
+
+/* ------------------------------------------------------------------ медиа */
+
+function mediaVideoClean(raw: MediaVideo): MediaVideo | null {
+  return normalizeMedia({ videos: [raw] }).videos[0] ?? null
+}
+
+/**
+ * Добавить ролик в медиатеку.
+ *
+ * Автор берётся из текущей сессии: токен персонажа подписывает ролик своим
+ * именем, мастер — «Мастер». Ссылка и название проверяются ещё раз здесь,
+ * чтобы в базу не попала запись, которую не переварит normalizeMedia.
+ */
+export function addMediaVideo(input: {
+  youtubeId: string
+  title: string
+  description?: string
+  tags: MediaTag[]
+  duration?: number
+}): string | null {
+  const parsed = parseYouTube(input.youtubeId)
+  if (!parsed) return null
+  const title = input.title.replace(/\s+/g, ' ').trim()
+  if (!title) return null
+  const tags = cleanMediaTags(input.tags)
+  if (!tags.length) return null
+  const session = getSession()
+  const authorCharId = session?.role === 'char' && session.charId ? session.charId : undefined
+  const raw: MediaVideo = {
+    id: uid('mv'),
+    youtubeId: parsed.id,
+    title,
+    tags,
+    authorName: авторПравки() || 'Мастер',
+    addedAt: new Date().toISOString(),
+  }
+  if (authorCharId) raw.authorCharId = authorCharId
+  const description = (input.description ?? '').trim()
+  if (description) raw.description = description
+  if (Number.isFinite(Number(input.duration)) && Number(input.duration) > 0) {
+    raw.duration = Math.round(Number(input.duration))
+  }
+  const video = mediaVideoClean(raw)
+  if (!video) return null
+  commit({ ...db, media: { videos: [...(db.media?.videos ?? []), video] } })
+  return video.id
+}
+
+/** Изменить ролик: ссылку, название, описание или теги. Отметки не трогаются. */
+export function updateMediaVideo(
+  id: string,
+  patch: Partial<Pick<MediaVideo, 'youtubeId' | 'title' | 'description' | 'tags'>>,
+): boolean {
+  const index = (db.media?.videos ?? []).findIndex((v) => v.id === id)
+  if (index < 0) return false
+  const prev = db.media.videos[index]
+  const nextYoutube = patch.youtubeId !== undefined ? parseYouTube(patch.youtubeId)?.id : prev.youtubeId
+  if (!nextYoutube) return false
+  const nextTitle = patch.title !== undefined ? patch.title.replace(/\s+/g, ' ').trim() : prev.title
+  if (!nextTitle) return false
+  const nextTags = patch.tags !== undefined ? cleanMediaTags(patch.tags) : prev.tags
+  if (!nextTags.length) return false
+  const merged: MediaVideo = {
+    ...prev,
+    youtubeId: nextYoutube,
+    title: nextTitle,
+    tags: nextTags,
+  }
+  if (patch.description !== undefined) {
+    const desc = patch.description.replace(/\r\n/g, '\n').trim()
+    if (desc) merged.description = desc
+    else delete merged.description
+  }
+  const clean = mediaVideoClean(merged)
+  if (!clean) return false
+  const videos = db.media.videos.map((v, i) => (i === index ? clean : v))
+  commit({ ...db, media: { videos } })
+  return true
+}
+
+/** Удалить ролик из медиатеки. */
+export function removeMediaVideo(id: string): boolean {
+  const videos = db.media?.videos ?? []
+  if (!videos.some((v) => v.id === id)) return false
+  commit({ ...db, media: { videos: videos.filter((v) => v.id !== id) } })
+  return true
+}
+
+/** Переключить общую отметку ролика: избранное или просмотрено. */
+export function toggleMediaVideoFlag(id: string, key: 'favorite' | 'watched'): boolean | null {
+  const videos = db.media?.videos ?? []
+  const index = videos.findIndex((v) => v.id === id)
+  if (index < 0) return null
+  const prev = videos[index]
+  const next = !prev[key]
+  const merged: MediaVideo = { ...prev }
+  if (next) merged[key] = true
+  else delete merged[key]
+  const clean = mediaVideoClean(merged)
+  if (!clean) return null
+  const updated = videos.map((v, i) => (i === index ? clean : v))
+  commit({ ...db, media: { videos: updated } })
+  return next
 }
 
 /**

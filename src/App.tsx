@@ -9,6 +9,7 @@ import { WarehouseView } from './components/Warehouse'
 import { GoalsView } from './components/Goals'
 import { ScheduleView } from './components/Schedule'
 import { RaidsView } from './components/Raids'
+import { MediaView } from './components/Media'
 import { MarketView } from './components/Market'
 import { FarmView } from './components/farm/FarmExplorer'
 import { SummaryView } from './components/Summary'
@@ -31,7 +32,7 @@ startCatalogLoad()
 // Палитру ставим до первой отрисовки, иначе на тёмном фоне мелькнёт светлый.
 applyPalette(loadPalette())
 
-type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'market' | 'farm' | 'warehouse' | 'wishes'
+type Tab = 'summary' | 'chars' | 'schedule' | 'raids' | 'market' | 'farm' | 'warehouse' | 'wishes' | 'media'
 
 const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] = [
   { key: 'summary', label: 'Сводка', short: 'Сводка' },
@@ -42,6 +43,7 @@ const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] 
   { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
   { key: 'warehouse', label: 'Общая казна', short: 'Казна', badge: 'wip' },
   { key: 'wishes', label: 'Цели', short: 'Цели', badge: 'wip' },
+  { key: 'media', label: 'Медиа', short: 'Медиа', badge: 'new' },
 ]
 
 /**
@@ -155,6 +157,12 @@ function TabIcon({ name }: { name: Tab }) {
         {name === 'wishes' && (
           <path d="m12 3.2 2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9z" />
         )}
+        {name === 'media' && (
+          <>
+            <rect x="3.5" y="5" width="17" height="14" rx="3" />
+            <path d="m10 9 5 3-5 3z" />
+          </>
+        )}
       </svg>
     </span>
   )
@@ -201,6 +209,12 @@ function заметка(ключ: Tab, s: Summary, db: Db): string {
       return 'карта · цены пати'
     case 'wishes':
       return `${s.goalsOpen} ${plural(s.goalsOpen, 'активная', 'активные', 'активных')}`
+    case 'media': {
+      const роликов = db.media?.videos?.length ?? 0
+      return роликов
+        ? `${роликов} ${plural(роликов, 'ролик', 'ролика', 'роликов')}`
+        : 'видео пати'
+    }
   }
 }
 
@@ -483,6 +497,7 @@ export default function App() {
         {tab === 'farm' && <FarmView />}
         {tab === 'warehouse' && <WarehouseView catalog={catalog} />}
         {tab === 'wishes' && <GoalsView catalog={catalog} />}
+        {tab === 'media' && <MediaView />}
       </main>
 
       {/* Заставка после 120 с простоя: случайная сцена поверх всего окна. */}
