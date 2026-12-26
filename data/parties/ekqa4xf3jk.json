@@ -59,9 +59,9 @@
     }
   ],
   "db": {
-    "version": 16,
-    "updatedAt": "2026-12-25T08:34:19.530Z",
-    "updatedBy": "GoDLess",
+    "version": 18,
+    "updatedAt": "2026-12-26T10:48:35.184Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -2044,8 +2044,53 @@
       "queueHidden": []
     },
     "market": {
-      "prices": {},
+      "prices": {
+        "1884": [
+          {
+            "id": "mpmy4aqk5t1m7sed",
+            "price": 1299,
+            "at": 1798282109585,
+            "side": "sale"
+          }
+        ]
+      },
       "favorites": []
+    },
+    "composition": [
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "heal"
+      },
+      {
+        "role": "heal"
+      },
+      {
+        "role": "bard"
+      },
+      {
+        "role": "buff"
+      },
+      {
+        "role": "tank"
+      }
+    ],
+    "main": {
+      "masterTz": {
+        "mode": "auto",
+        "zone": ""
+      },
+      "charTz": {}
     }
   }
 }
