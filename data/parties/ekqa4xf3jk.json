@@ -60,7 +60,7 @@
   ],
   "db": {
     "version": 18,
-    "updatedAt": "2026-12-26T10:50:10.931Z",
+    "updatedAt": "2026-12-26T10:55:51.948Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -2056,6 +2056,70 @@
     },
     "market": {
       "prices": {
+        "1870": [
+          {
+            "id": "mpmy4aw0lghxc4wd",
+            "price": 3690,
+            "at": 1798282364164,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4aw5xiivce1b",
+            "price": 3710,
+            "at": 1798282371078,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4awjwpj4fpmz",
+            "price": 2685,
+            "at": 1798282389193,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4awsv5kxoggc",
+            "price": 2499,
+            "at": 1798282400801,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4awzfzl1fq0x",
+            "price": 1780,
+            "at": 1798282409327,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4axflom97g8b",
+            "price": 1950,
+            "at": 1798282430268,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4axlzunycmqi",
+            "price": 1999,
+            "at": 1798282438554,
+            "side": "sale"
+          }
+        ],
+        "1880": [
+          {
+            "id": "mpmy4ayivxogtlxm",
+            "price": 17800,
+            "at": 1798282481181,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4ayqn9phb5r9",
+            "price": 12500,
+            "at": 1798282491237,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4ayyxxq5hrvj",
+            "price": 11999,
+            "at": 1798282501989,
+            "side": "sale"
+          }
+        ],
         "1882": [
           {
             "id": "mpmy4arybn5w8sxb",
@@ -2079,6 +2143,54 @@
             "id": "mpmy4asfhe80j3dp",
             "price": 3400,
             "at": 1798282196834,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4assu79kdgla",
+            "price": 3900,
+            "at": 1798282214143,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4aszrgahr92a",
+            "price": 3580,
+            "at": 1798282223116,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4at8asbnec64",
+            "price": 3290,
+            "at": 1798282234180,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4atjwjckmozd",
+            "price": 3299,
+            "at": 1798282249219,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4atpwqd9le8y",
+            "price": 3300,
+            "at": 1798282257002,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4atvcce1i2oo",
+            "price": 3550,
+            "at": 1798282264044,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4au3pafdcwt3",
+            "price": 3170,
+            "at": 1798282274878,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4aubp7g7czp5",
+            "price": 3300,
+            "at": 1798282285243,
             "side": "sale"
           }
         ],
