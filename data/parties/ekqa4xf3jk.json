@@ -60,8 +60,8 @@
   ],
   "db": {
     "version": 18,
-    "updatedAt": "2026-12-26T10:48:54.473Z",
-    "updatedBy": "GoDLess",
+    "updatedAt": "2026-12-26T10:50:10.931Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -2056,11 +2056,55 @@
     },
     "market": {
       "prices": {
+        "1882": [
+          {
+            "id": "mpmy4arybn5w8sxb",
+            "price": 4150,
+            "at": 1798282174595,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4as48s64m4t1",
+            "price": 3150,
+            "at": 1798282182268,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4as8g27f02sf",
+            "price": 3999,
+            "at": 1798282187714,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4asfhe80j3dp",
+            "price": 3400,
+            "at": 1798282196834,
+            "side": "sale"
+          }
+        ],
         "1884": [
           {
             "id": "mpmy4aqk5t1m7sed",
             "price": 1299,
             "at": 1798282109585,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4aqo962z7xxk",
+            "price": 1290,
+            "at": 1798282114890,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4aqx383yf895",
+            "price": 1200,
+            "at": 1798282126340,
+            "side": "sale"
+          },
+          {
+            "id": "mpmy4arbqr4kttf7",
+            "price": 1199,
+            "at": 1798282145331,
             "side": "sale"
           }
         ]
