@@ -38,6 +38,7 @@ const CATEGORIES = [
   { id: 'weapon', label: 'Оружие' },
   { id: 'armor', label: 'Броня' },
   { id: 'jewelry', label: 'Бижутерия' },
+  { id: 'alchemy', label: 'Алхимия' },
   { id: 'other', label: 'Другое' },
 ] as const
 const GRADE_RANK: Record<string, number> = {
@@ -56,6 +57,7 @@ function categoryOfGroup(group: string | null | undefined): Exclude<CategoryFilt
   if (group === 'Оружие') return 'weapon'
   if (group === 'Броня') return 'armor'
   if (group === 'Бижутерия') return 'jewelry'
+  if (group === 'Алхимия') return 'alchemy'
   return 'other'
 }
 

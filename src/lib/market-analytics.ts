@@ -1542,6 +1542,15 @@ export function computeMarketAnalytics(
     .sort((a, b) => b.margin - a.margin)
     .slice(0, 25)
     .forEach((row) => selectedCraftIds.add(row.outputId))
+  // Алхимия и расходники — отдельной колонкой: иначе дешёвые крафты
+  // вытесняются из верхушки дорогой экипировкой и не попадают в «Возможности».
+  craftList
+    .filter(
+      (row) =>
+        row.profit > 0 && categoryOf(byId.get(row.outputId)) === 'consumables',
+    )
+    .slice(0, 30)
+    .forEach((row) => selectedCraftIds.add(row.outputId))
   for (const row of trendRows) {
     const craft = craftByOutput.get(row.id)
     if (craft && craft.profit > 0) selectedCraftIds.add(craft.outputId)

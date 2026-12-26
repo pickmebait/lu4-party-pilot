@@ -59,6 +59,16 @@ const parseNpcPrice = (item) => {
   return Number.isFinite(value) && value > 0 ? value : null
 }
 
+/** «Кол-во кристаллов» из карточки вики: «2157» → 2157 (без заточки). */
+const parseCrystalCount = (item) => {
+  const stat = (item?.stats ?? []).find((row) =>
+    /^Кол-во кристаллов$/i.test(String(row?.name ?? '').trim()),
+  )
+  if (!stat) return null
+  const value = Number(String(stat.value ?? '').replace(/[^\d]/g, ''))
+  return Number.isFinite(value) && value > 0 ? value : null
+}
+
 function localIcon(url) {
   if (!url || typeof url !== 'string') return null
   if (url.startsWith('icons-mw/')) return url
@@ -731,11 +741,70 @@ function ensureUnidentifiedItems() {
  * карточка рецепта попадала в рынок только если её успел увидеть другой
  * сборщик, и у половины брони рецептов в разделе не было.
  */
+/**
+ * Подтягивает локальные иконки в уже сохранённый состав рецепта.
+ *
+ * Ингредиент мог быть сохранён, когда его иконка ещё не лежала в
+ * public/icons-mw: тогда в составе осталась ссылка на вики. Со временем
+ * файл появился — заменяем ссылку, чтобы карточка не зависела от сети.
+ */
+function syncRecipeIcons(current, fresh) {
+  let changed = false
+  const syncList = (links, freshLinks) => {
+    if (!Array.isArray(links) || !Array.isArray(freshLinks)) return
+    for (const link of links) {
+      if (!link) continue
+      const match =
+        freshLinks.find((f) => f && f.id === link.id && f.name === link.name) ||
+        freshLinks.find((f) => f && f.name === link.name)
+      if (!match?.icon) continue
+      const local = localIcon(match.icon)
+      if (local && local !== link.icon) {
+        link.icon = local
+        changed = true
+      }
+    }
+  }
+  syncList(current.ingredients, fresh.ingredients)
+  if (current.result && fresh.result) {
+    const local = localIcon(fresh.result.icon)
+    if (local && local !== current.result.icon) {
+      current.result.icon = local
+      changed = true
+    }
+  }
+  return changed
+}
+
 function ensureRecipeItems() {
   let added = 0
+  let updated = 0
   for (const card of parsed) {
     if (!/^Recipe:/i.test(card.name) || !card.recipe) continue
-    if (marketById.has(Number(card.id))) continue
+    const recipe = recipeForMarket(card.recipe)
+    const existing = marketById.get(Number(card.id))
+    if (existing) {
+      // Страница рецепта уже могла попасть в рынок без состава (например,
+      // рецепты свитков опыта алхимии): дописываем рецепт из карточки вики.
+      if (
+        (existing.kind === 'recipe' || existing.kind === 'recipe-other') &&
+        !existing.recipe
+      ) {
+        existing.recipe = recipe
+        updated += 1
+      } else if (
+        (existing.kind === 'recipe' || existing.kind === 'recipe-other') &&
+        existing.recipe
+      ) {
+        if (syncRecipeIcons(existing.recipe, recipe)) updated += 1
+        const local = localIcon(card.icon) || localIcon(card.panelIcon)
+        if (local?.startsWith('icons-mw/') && existing.icon !== local) {
+          existing.icon = local
+          updated += 1
+        }
+      }
+      continue
+    }
     const item = {
       id: Number(card.id),
       name: card.name,
@@ -760,13 +829,151 @@ function ensureRecipeItems() {
       source: 'recipe-other',
       catalog: false,
       note: null,
-      recipe: recipeForMarket(card.recipe),
+      recipe,
     }
     market.items.push(item)
     marketById.set(item.id, item)
     added += 1
   }
+  return { added, updated }
+}
+
+/**
+ * Недостающие ингредиенты алхимии.
+ *
+ * В рецептах алхимии встречаются предметы, которых нет в рынке (Gilded
+ * Bundling Wax, Blank Ascension Codex I–V и т. п.). Без них рецепт нельзя
+ * посчитать в «Возможностях», а в карточке они висят «Без цены». Берём
+ * название, иконку, ссылку и Tier из ссылки рецепта на вики.
+ */
+function ensureAlchemyItems() {
+  const references = new Map()
+  const isAdena = (link) =>
+    (link.id != null && Number(link.id) === 57) || /^adena$/i.test(String(link.name ?? ''))
+  for (const card of parsed) {
+    const variants = [card.recipe, ...(card.recipeVariants ?? [])]
+    for (const recipe of variants) {
+      if (!recipe?.result || recipe.result.id == null) continue
+      const resultItem = marketById.get(Number(recipe.result.id))
+      const resultTop =
+        resultItem?.top ??
+        (card.category === 'alchemy' || card.category === 'scroll' ? 'alchemy' : null)
+      if (resultTop !== 'alchemy') continue
+      for (const link of recipe.ingredients ?? []) {
+        if (!link || link.id == null || isAdena(link)) continue
+        const id = Number(link.id)
+        const existing = marketById.get(id)
+        if (existing) {
+          // Ингредиент уже в рынке, но иконка могла остаться ссылкой на вики:
+          // если локальная копия появилась позже, подставляем её.
+          const local = localIcon(link.icon)
+          if (local?.startsWith('icons-mw/') && existing.icon !== local) {
+            existing.icon = local
+          }
+          continue
+        }
+        if (references.has(id)) continue
+        references.set(id, link)
+      }
+    }
+  }
+  let added = 0
+  for (const [id, link] of references) {
+    const tier = clean(link.additional)
+    if (!tier) continue
+    const isNew = upsertMarketItem({
+      id,
+      name: clean(link.name),
+      grade: link.grade || 'NG',
+      icon: localIcon(link.icon) || '',
+      url: link.url ?? null,
+      top: 'alchemy',
+      group: 'Алхимия',
+      sub: tier,
+      set: null,
+      type: null,
+      kind: 'alchemy',
+      isRare: false,
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: null,
+      setTypes: [],
+      typeText: 'Алхимия',
+      amount: null,
+      source: { page: link.url ?? null, scrapedAt: '2026-12-26T12:00:00.000Z' },
+      catalog: false,
+      note: null,
+    })
+    if (isNew) added += 1
+  }
   return added
+}
+
+/**
+ * Рецепты алхимии на самих предметах.
+ *
+ * У алхимии нет сетов, поэтому linkRecipeItems не связывает рецепт с готовым
+ * предметом. Переносим рецепт страницы-рецепта на её результат: тогда в
+ * карточке предмета появляется блок «Крафт», а «Возможности» видят тот же
+ * рецепт с настоящим id для кнопки «В крафт».
+ */
+function attachAlchemyRecipes() {
+  const withSource = (source, recipe) => ({
+    ...recipe,
+    source: { id: source.id, name: source.name, url: source.url ?? null },
+  })
+  const signature = (recipe) =>
+    [
+      recipe.result?.id ?? '',
+      recipe.result?.name ?? '',
+      recipe.successRate ?? 100,
+      (recipe.ingredients ?? [])
+        .map((link) => `${link.id ?? link.name}:${link.amount ?? 1}`)
+        .sort()
+        .join(','),
+    ].join('|')
+
+  const byOutput = new Map()
+  for (const item of market.items) {
+    if (item.hidden) continue
+    if (item.kind !== 'recipe' && item.kind !== 'recipe-other') continue
+    if (item.recipe?.result?.id == null) continue
+    const output = marketById.get(Number(item.recipe.result.id))
+    if (!output || output.top !== 'alchemy') continue
+    const list = byOutput.get(output.id) ?? []
+    list.push(withSource(item, item.recipe))
+    byOutput.set(output.id, list)
+  }
+
+  let attached = 0
+  for (const [outputId, incoming] of byOutput) {
+    const target = marketById.get(outputId)
+    if (!target || target.top !== 'alchemy') continue
+    const before = JSON.stringify([target.recipe ?? null, target.recipeVariants ?? null])
+    const merged = new Map()
+    for (const recipe of [target.recipe, ...(target.recipeVariants ?? [])].filter(Boolean)) {
+      merged.set(signature(recipe), recipe)
+    }
+    for (const recipe of incoming) {
+      // Страница рецепта — источник истины: она несёт source и локальные
+      // иконки состава, поэтому заменяем ею прежнюю копию с тем же составом.
+      merged.set(signature(recipe), recipe)
+    }
+    const list = [...merged.values()].sort(
+      (a, b) =>
+        (b.successRate ?? 0) - (a.successRate ?? 0) ||
+        (a.source?.id ?? 0) - (b.source?.id ?? 0),
+    )
+    target.recipe = list[0]
+    if (list.length > 1) target.recipeVariants = list.slice(1)
+    else delete target.recipeVariants
+    if (JSON.stringify([target.recipe ?? null, target.recipeVariants ?? null]) !== before) {
+      attached += 1
+    }
+  }
+  return attached
 }
 
 /**
@@ -1584,6 +1791,8 @@ const pairedRare = ensurePairedRareVariants()
 const pairedPlus4 = ensurePairedPlus4Variants()
 
 const recipesLinked = linkRecipeItems()
+const alchemyItemsAdded = ensureAlchemyItems()
+const alchemyRecipesAttached = attachAlchemyRecipes()
 const weaponPartsAdded = ensureWeaponParts()
 const epicJewelry = normalizeEpicJewelry()
 
@@ -1951,14 +2160,25 @@ const hiddenUnidentified = hiddenState.unidentified
 
 // Цена NPC из уже выкачанных карточек вики — база для режима «Сундучок»
 // (четверть цены продажи NPC). Заполненные цены пати это поле не заменяет.
+// Там же — «Кол-во кристаллов» для карточки предмета (кристаллизация без
+// заточки; грейд кристалла совпадает с грейдом предмета).
 let npcPriceCount = 0
+let crystalCountFilled = 0
 for (const item of market.items) {
-  const npcPrice = parseNpcPrice(parsedById.get(Number(item.id)))
+  const parsedCard = parsedById.get(Number(item.id))
+  const npcPrice = parseNpcPrice(parsedCard)
   if (npcPrice != null) {
     item.npcPrice = npcPrice
     npcPriceCount += 1
   } else {
     delete item.npcPrice
+  }
+  const crystalCount = parseCrystalCount(parsedCard)
+  if (crystalCount != null) {
+    item.crystalCount = crystalCount
+    crystalCountFilled += 1
+  } else {
+    delete item.crystalCount
   }
 }
 
@@ -2057,7 +2277,17 @@ console.log(
   'обновлено:',
   pairedPlus4.updated,
 )
-console.log('Рецептов добавлено:', recipesAdded, 'связано с предметами:', recipesLinked)
+console.log(
+  'Рецептов добавлено:',
+  typeof recipesAdded === 'number' ? recipesAdded : recipesAdded.added,
+  'дополнено составом:',
+  typeof recipesAdded === 'number' ? 0 : recipesAdded.updated,
+  'связано с предметами:',
+  recipesLinked,
+)
+console.log('Ингредиентов алхимии добавлено:', alchemyItemsAdded)
+console.log('Рецептов алхимии перенесено на предметы:', alchemyRecipesAttached)
+console.log('Кол-во кристаллов заполнено:', crystalCountFilled)
 console.log('Кусков оружия добавлено:', weaponPartsAdded)
 console.log(
   'Эпической бижутерии размечено:',

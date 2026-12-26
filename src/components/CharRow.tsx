@@ -6,6 +6,7 @@ import {
   affiliationLabel,
   gradeCode,
   type Char,
+  type CharTag,
   type SlotEntry,
   type SlotKey,
 } from '@/types'
@@ -34,6 +35,7 @@ import { AutolootChip } from './AutolootChip'
 import { PaChip } from './PaChip'
 import { TalentModal } from './TalentBlock'
 import { TattooPicker } from './TattooBlock'
+import { ПлашкаТега } from './CharTag'
 
 /**
  * Персонаж строкой — второй вид раздела.
@@ -286,10 +288,13 @@ export function CharRow({
   char,
   catalog,
   onPick,
+  tag,
 }: {
   char: Char
   catalog: CatalogApi
   onPick: (ветка: Branch, slot: SlotKey, index: number) => void
+  /** Метка мастера: есть только у персонажа с активным токеном. */
+  tag?: CharTag | null
 }) {
   // Как и на карточке: ветка, права и счётчик слотов выводит общий хук.
   const {
@@ -357,6 +362,7 @@ export function CharRow({
               {char.name || 'Без имени'}
             </strong>
           </button>
+          <ПлашкаТега tag={tag} className="mx-char-tag" />
           <span className="chip affil">{affiliationLabel(char.affil)}</span>
         </div>
 

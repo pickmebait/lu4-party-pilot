@@ -1,4 +1,4 @@
-import { affiliationLabel, type Affiliation, type Char, type SlotKey } from '@/types'
+import { affiliationLabel, type Affiliation, type Char, type CharTag, type SlotKey } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
 import type { Branch } from '@/lib/store'
 import { CharCard } from './CharCard'
@@ -30,6 +30,7 @@ export function СписокПерсонажей({
   сбросить,
   catalog,
   onPick,
+  charTags,
 }: {
   вид: Вид
   chars: Char[]
@@ -38,6 +39,8 @@ export function СписокПерсонажей({
   сбросить: () => void
   catalog: CatalogApi
   onPick: (ветка: Branch, slot: SlotKey, index: number) => void
+  /** Теги мастера по id персонажа: без токена метки у персонажа нет. */
+  charTags?: Record<string, CharTag>
 }) {
   if (всего === 0) {
     return (
@@ -80,7 +83,13 @@ export function СписокПерсонажей({
         <div className="mx-scroll">
           <CharRowHead />
           {chars.map((c) => (
-            <CharRow key={c.id} char={c} catalog={catalog} onPick={onPick} />
+            <CharRow
+              key={c.id}
+              char={c}
+              catalog={catalog}
+              onPick={onPick}
+              tag={charTags?.[c.id]}
+            />
           ))}
         </div>
         <CharRowFoot />
@@ -91,7 +100,13 @@ export function СписокПерсонажей({
   return (
     <>
       {chars.map((c) => (
-        <CharCard key={c.id} char={c} catalog={catalog} onPick={onPick} />
+        <CharCard
+          key={c.id}
+          char={c}
+          catalog={catalog}
+          onPick={onPick}
+          tag={charTags?.[c.id]}
+        />
       ))}
     </>
   )

@@ -26,7 +26,7 @@ import { TalentBlock } from '@/components/TalentBlock.tsx'
 import { AutolootChip } from '@/components/AutolootChip.tsx'
 import { AutolootEdit } from '@/components/AutolootEdit.tsx'
 import { TALENTS } from '@/lib/talents.ts'
-import { emptyDb, replaceDb } from '@/lib/store.ts'
+import { emptyDb, replaceDb, setCharTag, getDb, removeChar } from '@/lib/store.ts'
 
 const пусто = (n) => Array.from({ length: n }, () => null)
 const слоты = {
@@ -64,6 +64,13 @@ const есть = (подпись, разметка, кусок) => {
 const нет = (подпись, разметка, кусок) => {
   пройдено++
   if (разметка.includes(кусок)) ошибки.push(подпись + '\\\\n      лишнее в разметке: ' + кусок)
+}
+
+const равно = (подпись, получили, ждём) => {
+  пройдено++
+  const a = JSON.stringify(получили)
+  const b = JSON.stringify(ждём)
+  if (a !== b) ошибки.push(подпись + ': получили ' + a + ', ждём ' + b)
 }
 
 /* ------------------------------------------------------------- список */
@@ -183,6 +190,23 @@ const строки = renderToStaticMarkup(
 нет('в колонке нет аватара', строки, 'mx-ava')
 нет('в строке нет карточки', строки, 'class="char-card')
 
+const колонкаСТегом = renderToStaticMarkup(
+  <СписокПерсонажей
+    вид="колонка"
+    chars={[персонаж('c1', 'PickMe', 'Sorcerer'), персонаж('c2', '2345', 'Paladin')]}
+    всего={2}
+    фильтр="все"
+    сбросить={() => {}}
+    catalog={каталог}
+    onPick={() => {}}
+    charTags={{ c1: { text: 'Танк', color: 'red' } }}
+  />,
+)
+есть('в колонке тег персонажа виден', колонкаСТегом, 'class="char-tag char-tag--red mx-char-tag"')
+есть('в колонке виден текст тега', колонкаСТегом, '>Танк</span>')
+есть('подсказка тега называет цвет', колонкаСТегом, 'title="Тег мастера: Танк (красный)"')
+есть('плашка тега помечена цветом для стилей', колонкаСТегом, 'data-char-tag-color="red"')
+
 /* ------------------------------------------------------------ полоса сабов */
 
 const сСабами = {
@@ -259,11 +283,31 @@ const база = emptyDb()
   персонаж('c1', 'PickMe', 'Sorcerer'),
   персонаж('c2', '2345', 'Paladin'),
 ]
+база.charTags = { c1: { text: 'Разведка', color: 'blue' } }
 replaceDb(база)
 const сПерсонажами = renderToStaticMarkup(<CharsView catalog={каталог} />)
 есть('персонажи появились в сетке', сПерсонажами, 'class="chars-grid"')
 есть('первый персонаж в оболочке', сПерсонажами, 'PickMe')
 есть('второй персонаж в оболочке', сПерсонажами, '2345')
+есть(
+  'оболочка передаёт теги в список персонажей',
+  сПерсонажами,
+  'class="char-tag char-tag--blue char-name-tag"',
+)
+
+/* ------------------------------------------------------------ теги в базе */
+
+setCharTag('c1', { text: '  Очень   длинный тег  ', color: 'purple' })
+равно('тег сохраняется в базе без лишних пробелов и хвоста',
+  getDb().charTags.c1, { text: 'Очень длин', color: 'purple' })
+setCharTag('c1', { text: 'Танк', color: 'неизвестный' as never })
+равно('неизвестный цвет тега заменяется золотым',
+  getDb().charTags.c1, { text: 'Танк', color: 'gold' })
+setCharTag('c1', null)
+равно('пустой тег убирается из базы', getDb().charTags.c1, undefined)
+setCharTag('c2', { text: 'Хил', color: 'green' })
+removeChar('c2')
+равно('удалённый персонаж уносит свой тег', getDb().charTags.c2, undefined)
 
 /* ------------------------------------------------------- форма добавления */
 

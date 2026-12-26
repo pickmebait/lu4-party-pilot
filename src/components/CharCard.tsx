@@ -1,6 +1,7 @@
 import {
   affiliationLabel,
   type Char,
+  type CharTag,
   type SlotKey,
 } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
@@ -16,6 +17,7 @@ import { GearStack } from './GearStack'
 import { SubBar } from './SubBar'
 import { AutolootChip } from './AutolootChip'
 import { PaChip } from './PaChip'
+import { ПлашкаТега } from './CharTag'
 
 /**
  * Карточка персонажа: шапка, переключатель веток и снаряжение.
@@ -32,10 +34,13 @@ export function CharCard({
   char,
   catalog,
   onPick,
+  tag,
 }: {
   char: Char
   catalog: CatalogApi
   onPick: (target: Branch, slot: SlotKey, index: number) => void
+  /** Метка мастера: есть только у персонажа с активным токеном. */
+  tag?: CharTag | null
 }) {
   // Ветка, слоты и права выводятся общим хуком: то же самое нужно строке,
   // и выводить это дважды значило бы однажды разойтись.
@@ -103,6 +108,7 @@ export function CharCard({
                 <h3 className={свой ? 'own' : undefined} title={свой ? 'Персонаж, которого правит этот токен' : undefined}>
                   {char.name || 'Без имени'}
                 </h3>
+                <ПлашкаТега tag={tag} className="char-name-tag" />
                 <span className="chip affil" title="Принадлежность">
                   {affiliationLabel(char.affil)}
                 </span>

@@ -853,6 +853,22 @@ export interface PartyMainSettings {
   charTz: Record<string, TokenTimezone>
 }
 
+/**
+ * Короткая метка персонажа с токеном.
+ *
+ * Это не игровые данные героя, а пометка мастера для своих: до десяти
+ * символов и один из шести цветов. Живёт в базе отдельно от персонажа,
+ * потому что ставить её вправе только мастер-токен, а не сам персонаж.
+ */
+export const CHAR_TAG_MAX = 10
+export const CHAR_TAG_COLORS = ['gold', 'red', 'blue', 'green', 'purple', 'gray'] as const
+export type CharTagColor = (typeof CHAR_TAG_COLORS)[number]
+
+export interface CharTag {
+  text: string
+  color: CharTagColor
+}
+
 export interface Db {
   /** Версия схемы — для миграций при изменении формата. */
   version: number
@@ -886,6 +902,8 @@ export interface Db {
   composition: PartySlot[]
   /** Настройки «Основного»: часовой пояс мастер-токена и токенов персонажей. */
   main: PartyMainSettings
+  /** Теги персонажей с активными токенами: id персонажа → метка мастера. */
+  charTags: Record<string, CharTag>
   /**
    * История изменений снаряжения и уровня, от новых к старым.
    *

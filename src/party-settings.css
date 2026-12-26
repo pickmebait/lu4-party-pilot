@@ -1739,11 +1739,104 @@
   color: var(--muted);
   font-weight: 600;
 }
+.ps-root .tk-title-row .char-tag {
+  height: 16px;
+  padding: 0 5px;
+  font-size: 9px;
+  line-height: 14px;
+}
 .ps-root .tk-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 5px;
+}
+
+/*
+ * Правка тега у карточки активного токена. Строка тянется под всей карточкой,
+ * а не только под текстом: в неё помещаются поле, шесть цветов и кнопки, и
+ * даже на узком экране она переносится по частям, не ломая сетку карточки.
+ */
+.ps-root .char-tag-editor {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+}
+.ps-root .char-tag-editor-label {
+  flex: none;
+  color: var(--muted-2);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ps-root .char-tag-editor-controls {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 7px;
+  min-width: 0;
+}
+.ps-root .char-tag-input {
+  width: 118px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+.ps-root .char-tag-input::placeholder {
+  color: var(--muted-2);
+  font-size: 10.5px;
+}
+.ps-root .char-tag-input:focus {
+  border-color: var(--ct-c);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ct-c) 24%, transparent);
+}
+.ps-root .char-tag-colors {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+}
+.ps-root .char-tag-swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid var(--bg-2);
+  border-radius: 50%;
+  background: var(--ct-c);
+  box-shadow: 0 0 0 1px var(--line-2);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.ps-root .char-tag-swatch:hover {
+  transform: scale(1.08);
+}
+.ps-root .char-tag-swatch.on {
+  box-shadow: 0 0 0 2px var(--ct-c);
+}
+.ps-root .char-tag-swatch:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+.ps-root .char-tag-editor-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
 }
 
 .ps-root .issue-form {
@@ -2315,6 +2408,23 @@
   .ps-root .tk-actions {
     grid-column: 2;
     justify-content: flex-start;
+  }
+  .ps-root .char-tag-editor {
+    grid-column: 2;
+    align-items: flex-start;
+  }
+  .ps-root .char-tag-editor-label {
+    padding-top: 6px;
+  }
+  .ps-root .char-tag-editor-controls {
+    width: 100%;
+  }
+  .ps-root .char-tag-input {
+    flex: 1 1 90px;
+    min-width: 0;
+  }
+  .ps-root .char-tag-editor-actions {
+    margin-left: 0;
   }
   .ps-root .tk-ico {
     width: 30px;

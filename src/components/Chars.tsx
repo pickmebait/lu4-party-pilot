@@ -105,6 +105,7 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
           сбросить={() => выбратьФильтр('все')}
           catalog={catalog}
           onPick={(ветка, slot, index) => setTarget({ ...ветка, slot, index })}
+          charTags={db.charTags}
         />
       </div>
 

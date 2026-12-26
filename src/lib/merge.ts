@@ -90,6 +90,9 @@ export function слитьСвое(
       market: слитьРынок(база?.market, mine.market, server.market),
       raids: слитьРейды(база?.raids, mine.raids, server.raids),
       main,
+      // Теги ставит только мастер: локальная копия их не меняет, даже если
+      // персонаж правил что-то своё поверх устаревшей серверной базы.
+      charTags: server.charTags ?? {},
     },
     подтянуто: true,
     персонажаНет: !естьНаСервере,
@@ -183,6 +186,9 @@ export function ктоЗатронут(
     }
     if (настройкиБезСвоего(server, charId) !== настройкиБезСвоего(база, charId)) {
       имена.add('настройки')
+    }
+    if (стабильныйJson(server.charTags ?? {}) !== стабильныйJson(база.charTags ?? {})) {
+      имена.add('теги персонажей')
     }
   }
 

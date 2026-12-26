@@ -1084,7 +1084,89 @@ function безТокеновУдалённых(file: PartyFile): PartyFile {
       .filter((id): id is string => typeof id === 'string'),
   )
   const tokens = file.tokens.filter((t) => живые.has(t.charId))
-  return tokens.length === file.tokens.length ? file : { ...file, tokens }
+  if (tokens.length === file.tokens.length) return file
+  return { ...file, tokens }
+}
+
+function этословарь(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+const ТЕГ_МАКС = 10
+const ТЕГ_ЦВЕТА = ['gold', 'red', 'blue', 'green', 'purple', 'gray'] as const
+
+/**
+ * Приводит карту тегов к тому же виду, что и клиент.
+ *
+ * Мастер-токен — единственный, кто вправе менять теги, но запись всё равно
+ * приходит из сети: пустой текст и чужой цвет не должны попадать в файл, а
+ * тег персонажа без активного токена или без самого персонажа смысла не
+ * имеет. Нормализация здесь тем важнее, что сравнение «неизменяемое» идёт по
+ * сырому документу: без неё изменённый пробел выглядел бы как правка мастера.
+ */
+function нормализоватьТеги(
+  raw: Record<string, unknown>,
+  живые: Set<string> | null,
+  сТокенами: ReadonlySet<string> | null,
+): Record<string, { text: string; color: (typeof ТЕГ_ЦВЕТА)[number] }> {
+  const итог: Record<string, { text: string; color: (typeof ТЕГ_ЦВЕТА)[number] }> = {}
+  for (const [id, value] of Object.entries(raw)) {
+    if (!id || id.length > 120) continue
+    if (живые && !живые.has(id)) continue
+    if (сТокенами && !сТокенами.has(id)) continue
+    if (!этословарь(value)) continue
+    const text =
+      typeof value.text === 'string'
+        ? [...value.text.replace(/\s+/g, ' ').trim()].slice(0, ТЕГ_МАКС).join('').trim()
+        : ''
+    if (!text) continue
+    const color = ТЕГ_ЦВЕТА.includes(value.color as (typeof ТЕГ_ЦВЕТА)[number])
+      ? (value.color as (typeof ТЕГ_ЦВЕТА)[number])
+      : ТЕГ_ЦВЕТА[0]
+    итог[id] = { text, color }
+  }
+  return итог
+}
+
+/**
+ * Убирает теги персонажей из базы без переписывания остального.
+ *
+ * ids = null означает «убрать все теги» — так перевыпуск мастер-токена
+ * отзывает сразу все токены персонажей. Иначе снимаются только перечисленные.
+ * Если менять нечего, база возвращается тем же объектом, чтобы не двигать
+ * версию на пустом месте.
+ */
+function безТеговПерсонажей(
+  rawDb: unknown,
+  ids: Set<string> | null,
+): { db: unknown; changed: boolean } {
+  if (!этословарь(rawDb)) return { db: rawDb, changed: false }
+  const теги = rawDb.charTags
+  if (!этословарь(теги) || Object.keys(теги).length === 0) {
+    return { db: rawDb, changed: false }
+  }
+  const charTags: Record<string, unknown> = {}
+  let changed = false
+  for (const [id, tag] of Object.entries(теги)) {
+    if (ids === null || ids.has(id)) {
+      changed = true
+      continue
+    }
+    charTags[id] = tag
+  }
+  if (!changed) return { db: rawDb, changed: false }
+
+  const было = typeof rawDb.updatedAt === 'string' ? rawDb.updatedAt : ''
+  const now = new Date().toISOString()
+  return {
+    db: {
+      ...rawDb,
+      charTags,
+      updatedAt: now > было ? now : bumpMs(было || now),
+      updatedBy: 'Мастер',
+    },
+    changed: true,
+  }
 }
 
 /**
@@ -1545,6 +1627,7 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
     version?: unknown
     composition?: unknown
     main?: unknown
+    charTags?: unknown
   }
 
   /*
@@ -1605,6 +1688,27 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
       }
     }
   }
+  /*
+   * Теги персонажей — ещё одно поле, которого старый клиент не знает.
+   * Отсутствие или мусор вместо него не должны стирать уже поставленные
+   * метки. Заодно снимаем теги с удалённых персонажей и с тех, у кого больше
+   * нет активного токена: тег существует только у персонажа с доступом.
+   */
+  const текущиеТеги = этословарь(current.charTags) ? current.charTags : {}
+  const исходныеТеги = этословарь(incomingDb.charTags)
+    ? incomingDb.charTags
+    : structuredClone(текущиеТеги)
+  const живые = new Set<string>()
+  if (Array.isArray(incomingDb.chars)) {
+    for (const c of incomingDb.chars as { id?: unknown }[]) {
+      if (typeof c?.id === 'string') живые.add(c.id)
+    }
+  }
+  incomingDb.charTags = нормализоватьТеги(
+    исходныеТеги as Record<string, unknown>,
+    живые,
+    new Set(access.file.tokens.map((t) => t.charId)),
+  )
 
   /*
    * Токен персонажа правит только своего персонажа.
@@ -1618,8 +1722,12 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
    * сортировки и не считается попыткой подменить чужого.
    */
   if (!access.master) {
-    const было = неизменяемое(access.file.db, access.charId)
-    const стало = неизменяемое(incoming, access.charId)
+    const tokenCharIds = new Set(access.file.tokens.map((t) => t.charId))
+    const своихБольшеНет =
+      Array.isArray(incomingDb.chars) &&
+      !(incomingDb.chars as { id?: unknown }[]).some((c) => c?.id === access.charId)
+    const было = неизменяемое(access.file.db, access.charId, tokenCharIds, своихБольшеНет)
+    const стало = неизменяемое(incoming, access.charId, tokenCharIds, своихБольшеНет)
     if (было !== стало) {
       /*
        * Отказ отдаёт текущую базу.
@@ -1756,10 +1864,12 @@ async function rotateMaster(request: Request, env: Env, cors: Cors): Promise<Res
   }
 
   const token = makeToken(access.partyId, 'M')
+  const очищенная = безТеговПерсонажей(access.file.db, null)
   const party: PartyFile = {
     ...access.file,
     masterHash: await hashHex(tokenSecret(token)),
     tokens: [],
+    db: очищенная.db,
   }
 
   const saved = await writeFile(
@@ -1828,12 +1938,19 @@ async function revokeToken(request: Request, env: Env, cors: Cors): Promise<Resp
 
   const id = new URL(request.url).searchParams.get('id') ?? ''
   if (!id) return json({ error: 'Токен не указан' }, 400, cors)
-  if (!access.file.tokens.some((t) => t.id === id)) {
+  const отзываемый = access.file.tokens.find((t) => t.id === id)
+  if (!отзываемый) {
     return json({ error: 'Такого токена нет' }, 404, cors)
   }
 
+  /*
+   * Вместе с токеном уходит и тег персонажа: метка существует только у того,
+   * кто может войти по своему токену. Если тега не было, база не меняется.
+   */
+  const очищенная = безТеговПерсонажей(access.file.db, new Set([отзываемый.charId]))
   const party: PartyFile = {
     ...access.file,
+    db: очищенная.db,
     tokens: access.file.tokens.filter((t) => t.id !== id),
   }
   const saved = await writeFile(env, access.partyId, party, access.sha, `${access.file.name}: отозван токен`)
@@ -1947,7 +2064,12 @@ function основноеДляСравнения(raw: unknown, ownCharId: strin
   return { masterTz: поясДляСравнения(m.masterTz), charTz }
 }
 
-function неизменяемое(db: unknown, ownCharId: string): string {
+function неизменяемое(
+  db: unknown,
+  ownCharId: string,
+  tokenCharIds: ReadonlySet<string> | null = null,
+  безСвоегоТега = false,
+): string {
   const d = structuredClone(db) as Record<string, unknown>
   delete d.updatedAt
   delete d.updatedBy
@@ -1969,6 +2091,33 @@ function неизменяемое(db: unknown, ownCharId: string): string {
    * своего персонажа упиралась бы в «состав изменён».
    */
   if (!Array.isArray(d.composition)) d.composition = structuredClone(СОСТАВ_ПО_УМОЛЧАНИЮ)
+  /*
+   * Теги персонажей меняет только мастер. Поле обязано оставаться в
+   * сравнении (в отличие от market и raids), а отсутствие в старой базе
+   * считается пустой картой — иначе обычная запись нового клиента с
+   * charTags: {} выглядела бы сменой тегов. Обе стороны приводятся к тому же
+   * виду, что и при записи: иначе старый мусор в тегах (лишний пробел или
+   * метка без токена) навсегда запирал бы токен персонажа в отказе.
+   */
+  const живые = new Set<string>()
+  if (Array.isArray(d.chars)) {
+    for (const c of d.chars as { id?: unknown }[]) {
+      if (typeof c?.id === 'string') живые.add(c.id)
+    }
+  }
+  const тегиДляСравнения = нормализоватьТеги(
+    этословарь(d.charTags) ? d.charTags : {},
+    живые,
+    tokenCharIds,
+  )
+  /*
+   * Удаление своего персонажа уносит и его тег: сервер снимет метку при
+   * записи, а клиент уже не пришлёт её вместе с удалённым героем. Без этой
+   * оговорки сравнение видело бы в удалении чужую правку тегов и отказывало.
+   * Пока персонаж на месте, его тег остаётся в сравнении и токеном не меняется.
+   */
+  if (безСвоегоТега) delete тегиДляСравнения[ownCharId]
+  d.charTags = тегиДляСравнения
   /* Часовой пояс своего токена персонаж меняет сам, остальное — нет. */
   d.main = основноеДляСравнения(d.main, ownCharId)
   if (Array.isArray(d.chars)) {
@@ -2048,6 +2197,7 @@ function emptyDb(now: string) {
     market: { prices: {}, favorites: [] },
     composition: structuredClone(СОСТАВ_ПО_УМОЛЧАНИЮ),
     main: { masterTz: { mode: 'auto', zone: '' }, charTz: {} },
+    charTags: {},
   }
 }
 

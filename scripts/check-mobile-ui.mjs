@@ -19,7 +19,8 @@ const стили = читать('src/styles.css')
 const мобильные = читать('src/mobile.css')
 const приложение = читать('src/App.tsx')
 const персонажи = читать('src/components/Chars.tsx')
-const день = читать('src/components/ScheduleDay.tsx')
+const расписаниеПульт = читать('src/schedule-pult.css')
+const расписаниеДень = читать('src/components/Schedule.tsx')
 const сводка = читать('src/components/summary/Staff.tsx')
 
 let пройдено = 0
@@ -46,6 +47,12 @@ const порядок = (подпись, текст, раньше, позже) =>
   "import './mobile.css'",
 )
 есть('мобильный слой включается на телефоне', мобильные, '@media (max-width: 760px)')
+порядок(
+  'стили пульта подключены после mobile.css',
+  main,
+  "import './mobile.css'",
+  "import './schedule-pult.css'",
+)
 
 /* ------------------------------------------------------------ шапка и меню */
 
@@ -94,22 +101,36 @@ const порядок = (подпись, текст, раньше, позже) =>
 
 /* --------------------------------------------------------------- расписание */
 
-есть('крупные дни встают вертикально', мобильные, 'flex-direction: column;\n    gap: 8px;')
-есть('в крупной сетке нет горизонтальной прокрутки', мобильные, '.schedule-main .cal.cal-big .cal-grid-big {')
-есть('календарь прокручивается вместе со вкладкой', мобильные, '.schedule-board,\n  .schedule-main {\n    display: block;')
-есть('боковая панель уезжает под календарь', мобильные, '.schedule-side {\n    flex-basis: auto;')
-есть('в месячной клетке видно начало окна', день, 'cal-prime-start')
-есть('короткое «Вых» есть в разметке', день, 'cal-prime-short')
-есть('полное окно скрыто только в месячной клетке', мобильные, '.schedule-main .cal:not(.cal-big) .cal-prime-full {')
-есть('короткое время показано в месячной клетке', мобильные, '.schedule-main .cal:not(.cal-big) .cal-prime-start,')
-есть('короткие варианты скрыты на широком экране', стили, '.cal-prime-start,\n.cal-prime-short {\n  display: none;')
-есть('легенды событий переносятся на телефоне', мобильные, '.cal-event-legend .event-legend {')
-есть('подпись «Выделить» возвращается на телефоне', мобильные, '.cal-pick-label {\n    display: inline;')
+есть(
+  'на телефоне пульт становится одной колонкой',
+  расписаниеПульт,
+  "    grid-template-areas:\n      'hero'\n      'cal'\n      'next'\n      'side';",
+)
+есть('высота героя на телефоне 420px', расписаниеПульт, '--pult-hero-h: 420px;')
+есть('герой на телефоне перестраивается в колонку', расписаниеПульт, '.pult-hero {\n    display: flex;\n    flex-direction: column;')
+есть('циферблат на телефоне 140px', расписаниеПульт, '.pult-dial {\n    width: 140px;\n    height: 140px;\n  }')
+есть('циферблат на телефоне встаёт в поток', расписаниеПульт, '  .pult-hero-dial {\n    grid-column: auto;\n    grid-row: auto;\n    order: 2;')
+есть('шапка пульта на телефоне без заголовка', расписаниеПульт, '.pult-head {\n    justify-content: flex-start;\n  }')
+есть('«Ближайшее» на узком контейнере — четыре колонки', расписаниеПульт, '@container pultcal (max-width: 879px) {\n  .pult-near-grid {\n    grid-template-columns: repeat(4, minmax(0, 1fr));')
+есть('«Неделя» на узком контейнере — одна колонка', расписаниеПульт, '@container pultcal (max-width: 699px) {\n  .pult-agenda {\n    grid-template-columns: minmax(0, 1fr);')
+есть('«Ближайшее» на телефоне — две колонки', расписаниеПульт, '@container pultcal (max-width: 539px) {\n  .pult-near-grid {\n    grid-template-columns: repeat(2, minmax(0, 1fr));')
+есть('строка недели на телефоне двухэтажная', расписаниеПульт, "      'date plan att flags'\n      'date axis axis flags';")
+есть('сетка месяца на телефоне прокручивается вбок', расписаниеПульт, '.pult-m-grid,\n  .pult-m-dows {\n    min-width: 760px;')
+есть('легенда пульта переносится', расписаниеПульт, '.pult-legend {\n  display: flex;\n  flex-wrap: wrap;')
+есть('ячейки пульта несут короткое время', расписаниеДень, 'pult-axis-ticks')
+есть('в карточке ближайшего есть короткая ось', расписаниеДень, 'pult-nc-axis')
+есть('в месячной клетке есть события', расписаниеДень, 'pult-mc-events')
+есть('у кнопок отметок есть ховер на всех экранах', расписаниеПульт, '.pult-own-btn.away:hover {')
+есть('ховер кнопок уважает reduced-motion', расписаниеПульт, '@media (prefers-reduced-motion: reduce)')
 
 /* ------------------------------------------------------- широкий экран цел */
 
 есть('карточка персонажа на ПК осталась 336px', стили, '--card-w: 336px;')
-есть('правая колонка расписания на ПК осталась 420px', стили, 'flex: 0 0 420px;')
+есть(
+  'правая колонка пульта на ПК — 372px',
+  расписаниеПульт,
+  '.pult-layout {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 372px;',
+)
 есть('карточка ролей на ПК считает ширину контейнером', стили, 'container-type: inline-size;\n  container-name: vc-card;')
 есть('кнопка снятия на ПК показывается по наведению', стили, '.gear-cell.filled:hover .cell-remove')
 

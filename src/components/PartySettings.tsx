@@ -44,6 +44,7 @@ import {
 } from '@/lib/roles'
 import type { Db, PartyRole, PartySlot, TokenTimezone } from '@/types'
 import { Portal } from './Portal'
+import { ПлашкаТега, РедакторТега } from './CharTag'
 
 /* ------------------------------------------------------------------ иконки */
 
@@ -1771,6 +1772,7 @@ function ОкноНастроек({
                                 <div className="tk-main">
                                   <div className="tk-title-row">
                                     <b>{имя}</b>
+                                    <ПлашкаТега tag={db.charTags[t.charId]} className="tk-char-tag" />
                                     <span className="tk-tag">токен персонажа</span>
                                     <span className="tk-status active">Активен</span>
                                   </div>
@@ -1851,6 +1853,14 @@ function ОкноНастроек({
                                     </button>
                                   </div>
                                 ) : null}
+                                {canManage ? (
+                                  <РедакторТега
+                                    charId={t.charId}
+                                    name={имя}
+                                    tag={db.charTags[t.charId]}
+                                    onToast={показатьТост}
+                                  />
+                                ) : null}
                               </div>
                             )
                           })}
@@ -1863,6 +1873,10 @@ function ОкноНастроек({
                               <div className="tk-main">
                                 <div className="tk-title-row">
                                   <b>{своёИмя || 'Ваш персонаж'}</b>
+                                  <ПлашкаТега
+                                    tag={этосвой ? db.charTags[этосвой] : undefined}
+                                    className="tk-char-tag"
+                                  />
                                   <span className="tk-tag">этот браузер</span>
                                   <span className="tk-status active">Активен</span>
                                 </div>

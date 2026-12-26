@@ -2179,863 +2179,6 @@ main {
   padding-bottom: 10px;
 }
 
-/* ------------------------------------------------------------- расписание */
-
-/*
- * Шапка расписания держит ту же высоту, что у персонажей и сводки.
- *
- * В «Ближайшем» нет стрелок, и без этого запаса ряд фильтров стоял на два
- * пикселя выше, а календарь начинался на четыре пикселя раньше, чем в
- * «Неделе» и «Месяце». При переключении вида шапка и сетка прыгали.
- */
-.schedule-head {
-  min-height: 32px;
-}
-
-.schedule-head-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.cal-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/*
- * Ширина одна на все виды: и «ноябрь 2026», и «7–20 ноября 2026» занимают
- * одно и то же место. Иначе при переключении вида диапазон дат уезжал вбок
- * вместе со стрелками и «Сегодня».
- */
-.cal-title {
-  min-width: 190px;
-  text-align: center;
-  font-size: 15px;
-  color: var(--text);
-}
-
-/* Неделя и «Ближайшее» подписаны диапазоном, а не месяцем. */
-.cal-title.range {
-  font-variant-numeric: tabular-nums;
-}
-
-/*
- * Переключатель вида календаря.
- *
- * Как у персонажей: три равные кнопки в одной рамке, выбранная подсвечена.
- * Высота совпадает с «Сегодня» и стрелками, чтобы шапка оставалась одной
- * строкой.
- */
-.cal-modes {
-  border-radius: 6px;
-}
-
-.cal-modes button {
-  padding: 4px 9px;
-  font-size: 12px;
-  line-height: 18px;
-}
-
-.cal {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.cal-head {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  flex: none;
-  background: var(--bg-3);
-  border-bottom: 1px solid var(--line);
-}
-
-.cal-head div {
-  padding: 6px 8px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  text-align: center;
-}
-
-.cal-head div.weekend {
-  color: var(--accent);
-}
-
-.cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  background: transparent;
-}
-
-/*
- * День в сетке.
- *
- * Каждый день — кнопка: за год их триста шестьдесят пять, и наводиться
- * приходится часто, а на <div> не повесишь ни выделение мышью, ни
- * подсказку.
- */
-.cal-day {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  min-height: 112px;
-  padding: 0;
-  background: linear-gradient(180deg, var(--bg-3), var(--bg-2));
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font: inherit;
-  color: var(--text);
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  user-select: none;
-  transition: background 0.1s, border-color 0.1s;
-}
-
-.cal-day:hover {
-  background: linear-gradient(180deg, var(--surface-lit), var(--bg-2));
-}
-
-/*
- * День — не <button>, а роль кнопки: внутри клетки живёт своя кнопка
- * отсутствия, и вложенная кнопка в кнопку была бы недопустимой разметкой.
- * Фокус поэтому рисуем сами.
- */
-.cal-day:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-/*
- * Шапка карточки: номер, день недели и метки.
- *
- * День недели повторяется в клетке намеренно: на телефоне календарь
- * прокручивается вбок, и шапка с «Пн…Вс» уезжает вместе с ним. В карточке
- * «Чт» остаётся перед глазами.
- */
-.cal-top {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  min-height: 25px;
-  padding: 4px 7px;
-  background: color-mix(in srgb, var(--lift) 3%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--lift) 5.5%, transparent);
-}
-
-/*
- * Номер дня и день недели стоят рядом, справа — метки и кнопка отсутствия.
- *
- * Прежняя плашка «сегодня» занимала это место только у одного дня. Теперь
- * там живёт кнопка своего отсутствия: она есть у всех дней и не зависит от
- * того, какой из них сегодня.
- */
-.cal-daynum {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.cal-marks {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 3px;
-  min-width: 0;
-  margin-left: auto;
-}
-
-/*
- * Свои отметки — «Не приду» и «Опоздаю» — отдельной строкой под номером:
- * две подписи не помещаются в одну строку с числом и днём недели, а в
- * месячной клетке на узком телефоне тем более. В крупной клетке кнопки
- * делят строку поровну, в месячной остаются круглыми значками справа.
- */
-.cal-own {
-  display: flex;
-  flex: 1 0 100%;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 3px;
-  min-width: 0;
-}
-
-.cal-big .cal-own {
-  gap: 4px;
-  margin-top: 1px;
-}
-
-.cal-big .cal-own .cal-away-toggle,
-.cal-big .cal-own .cal-late-toggle {
-  flex: 1 1 0;
-  min-width: 0;
-  padding-right: 4px;
-  padding-left: 4px;
-}
-
-.cal-num {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-/* День недели в карточке: на телефоне шапка календаря уезжает при прокрутке. */
-.cal-dow {
-  flex: none;
-  color: var(--muted);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-}
-
-/* Соседний месяц — гасим, но оставляем нажимаемым: диапазон, начавшийся
-   в прошлом месяце, выбрать надо дать. */
-.cal-day.other .cal-num {
-  color: var(--muted-dim);
-}
-
-.cal-day.weekend {
-  background: var(--surface-deep);
-}
-
-.cal-day.weekend .cal-num {
-  color: var(--muted);
-}
-
-/*
- * Праздник выглядит как выходной.
- *
- * Отдельная заливка и акцентная полоса делали праздники самыми заметными
- * днями месяца, хотя для плана вечера это тот же нерабочий день. Отличие
- * осталось только в звёздочке у числа и подсказке с названием праздника.
- * Правила нужны отдельно: праздник бывает и среди недели, где класса
- * weekend у клетки нет.
- */
-.cal-day.holiday {
-  background: var(--surface-deep);
-}
-
-.cal-day.holiday .cal-num {
-  color: var(--muted);
-}
-
-/* Выходной, объявленный рабочим: заходить придётся, и выглядеть он должен
-   как рабочий, а не как праздник. */
-.cal-day.workday {
-  background: var(--bg-2);
-  border-left-color: var(--line-2);
-}
-
-.cal-day.short {
-  border-left-color: var(--line-2);
-}
-
-/*
- * Сегодняшний день — акцентная рамка, тонированная шапка и яркое число.
- *
- * Слова «сегодня» в клетке больше нет: его место отдано кнопке отсутствия,
- * а сам день и так читается по рамке и цвету числа.
- */
-.cal-day.today {
-  border-color: color-mix(in srgb, var(--accent) 75%, var(--line));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent),
-    0 8px 22px rgba(0, 0, 0, 0.28);
-}
-
-.cal-day.today .cal-top {
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-}
-
-.cal-day.today .cal-num {
-  color: var(--accent-2);
-  font-weight: 800;
-}
-
-/*
- * Выделенный день — полупрозрачная окантовка и лёгкая заливка.
- *
- * Раньше рамка была сплошным акцентом и спорила с «сегодня»: два соседних
- * дня выглядели одинаково важными. Теперь у выбранного дня окантовка тише,
- * а у сегодняшнего остаются плотная рамка, тонированная шапка и яркое число.
- */
-.cal-day.picked {
-  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-/*
- * Подсветка — отдельным слоем поверх клетки.
- *
- * Раньше она была заливкой самой кнопки, и штриховка выходного пати,
- * нарисованная позже, закрывала её целиком. Теперь это отдельный слой поверх
- * фона и штриховки: диапазон видно и на выходном, и на обычном дне. Девять
- * процентов акцента почти не трогают текст, но заметно меняют тон клетки.
- */
-.cal-day.picked::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-  pointer-events: none;
-}
-
-.cal-day.today.picked {
-  /* Сегодняшняя плотная рамка остаётся: выделение видно по заливке и кольцу. */
-  border-color: color-mix(in srgb, var(--accent) 75%, var(--line));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
-    0 8px 22px rgba(0, 0, 0, 0.28);
-}
-
-/*
- * Выходной пати — косой штриховкой только в теле клетки.
- *
- * Шапка и нижняя полоса остаются обычными: выходной — это план вечера, а не
- * рамка вокруг дня. Штриховка на теле не спорит с подсветкой выбранных дней.
- */
-.cal-day.off .cal-body {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--surface-deep) 0 8px,
-    color-mix(in srgb, var(--surface-deep) 82%, var(--bg-3)) 8px 16px
-  );
-}
-
-.cal-day.off .cal-num {
-  color: var(--muted);
-}
-
-.cal-mark {
-  font-size: 11px;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.cal-mark.short {
-  color: var(--muted);
-}
-
-/*
- * Тело карточки: события сверху, отсутствующие — над праймом.
- *
- * Распорка у `.cal-away` (`margin-top: auto`) прижимает красную строку к
- * нижнему блоку. Событий может быть ноль, одно или два, а прайм должен
- * начинаться на одной высоте во всей неделе — за это отвечает фиксированная
- * высота `.cal-plan`, а не количество строк выше.
- */
-.cal-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 4px 7px;
-  overflow: hidden;
-}
-
-/*
- * План вечера — нижняя полоса одной высоты.
- *
- * Время и тема всегда занимают две строки: у выходного на месте времени
- * стоит «выходной», у дня без прайма — «прайм не назначен». Поэтому
- * разделитель между телом и планом не прыгает вверх-вниз при прокрутке.
- */
-.cal-plan {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  height: 38px;
-  padding: 5px 7px 4px;
-  border-top: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
-  /*
-   * Тёмная подложка, а не фон самой клетки. На выходном клетка уже тёмная, и
-   * полоса прайма выглядела собранной; на буднях сквозь полупрозрачный
-   * акцент просвечивал светлый фон, и тот же прайм казался бледнее. Теперь
-   * подложка одна на все типы дня — назначенный вечер читается одинаково.
-   */
-  background-color: var(--surface-deep);
-  background-image: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent) 14%, transparent),
-    color-mix(in srgb, var(--accent) 3.5%, transparent)
-  );
-}
-
-.cal-prime {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 15px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-variant-numeric: tabular-nums;
-}
-
-/*
- * Короткие варианты подписи нужны только месячной сетке на телефоне:
- * полное окно и слово «Выходной» в неё не влезают.
- */
-.cal-prime-start,
-.cal-prime-short {
-  display: none;
-}
-
-/*
- * Отсутствие прайма — та же высота, но тише по цвету. Выходной пати сюда не
- * относится: он выглядит как назначенный прайм, только без часов.
- */
-.cal-plan.none {
-  border-top-color: color-mix(in srgb, var(--lift) 8%, transparent);
-  background: transparent;
-}
-
-.cal-plan.none .cal-prime {
-  color: var(--muted-dim);
-  font-size: 9.5px;
-  font-weight: 600;
-}
-
-/*
- * Сдвиг на соседнюю дату у пользователя из другого пояса.
- *
- * «+1» — не украшение: без него «03:00» в понедельнике читается как утро
- * понедельника, хотя по московскому дню это уже вторник.
- */
-.cal-shift {
-  margin-left: 2px;
-  color: var(--muted-dim);
-  font-size: 9px;
-  font-weight: 500;
-  vertical-align: super;
-}
-
-/* Тема — вторая строка плана. Пустая строка тоже занимает место. */
-.cal-theme {
-  min-width: 0;
-  min-height: 12px;
-  overflow: hidden;
-  color: var(--accent-2);
-  font-size: 9.5px;
-  line-height: 12px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/*
- * Событие в месячной клетке: точка, название и время одной строкой.
- *
- * Так же выглядят события на оси в неделе и «Ближайшем». Точка красится по
- * виду события, а название при нехватке места обрезается многоточием: время
- * важнее полного имени и остаётся видимым.
- */
-.cal-events {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.cal-events .event-badge {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-.cal-events .event-badge-name {
-  flex: 0 1 auto;
-  font-size: 9px;
-  line-height: 11px;
-}
-
-.cal-events .event-badge-time {
-  flex: none;
-  font-size: 8px;
-  line-height: 10px;
-}
-
-.event-badge {
-  --ev: color-mix(in srgb, var(--text) 72%, var(--muted));
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0 4px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--text) 9%, transparent);
-  color: var(--ev);
-  font-size: 10.5px;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-/*
- * Точка вида: эпические боссы — синие, осады — сиреневые. Цвет один на вид,
- * а не на событие: по нему видно, босс это или осада, не читая название.
- * Осада не золотая: золото занято праймом, и на оси вечера событие сливалось
- * бы с его полосой.
- */
-.event-dot {
-  --dot: var(--event-epic);
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--dot);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dot) 18%, transparent);
-}
-
-.kind-siege .event-dot {
-  --dot: var(--event-siege);
-}
-
-.event-badge-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 600;
-}
-
-.event-badge-time {
-  opacity: 0.72;
-  font-variant-numeric: tabular-nums;
-}
-
-/*
- * Легенда событий под календарём.
- *
- * Без неё значки в клетках пришлось бы расшифровывать наведением на каждую
- * дату. Здесь же видно и день недели, и время: событие повторяется, и
- * «ближайшее» — это не единственное, что о нём надо знать.
- */
-.cal-event-legend {
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  padding: 0 2px;
-  font-size: 11px;
-}
-
-.event-legend {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.event-legend .event-dot {
-  width: 8px;
-  height: 8px;
-}
-
-.event-legend-time {
-  color: var(--muted-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-/*
- * Пояс подписан рядом с периодом: без этого «22:00» в клетке у человека из
- * другого города выглядит как ошибка. Текст мелкий и приглушённый, чтобы не
- * спорить с периодом, но остаётся в той же строке шапки.
- */
-.cal-zone-note {
-  color: var(--muted-dim);
-  font-size: 10.5px;
-  line-height: inherit;
-  white-space: normal;
-}
-
-.cal-zone-note::before {
-  content: '·';
-  margin: 0 5px;
-}
-
-.schedule-head .head-note {
-  white-space: normal;
-}
-
-/* Легенды под календарём: события слева, дни справа, одной строкой. */
-.cal-legends {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 5px 16px;
-}
-
-.cal-legends .cal-legend {
-  margin-top: 0;
-  margin-left: auto;
-}
-
-/* Строка выделения под легендами. */
-.cal-tools {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
-
-.cal-tools .cal-pick {
-  margin-top: 0;
-}
-
-.cal-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.cal-legend .legend::before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 4px;
-  border-radius: 3px;
-  border: 1px solid var(--line-2);
-  vertical-align: -1px;
-}
-
-.cal-legend .weekend::before {
-  background: var(--surface-deep);
-}
-
-.cal-legend .workday::before {
-  background: var(--bg-2);
-  border-color: var(--line-2);
-}
-
-.cal-legend .short::before {
-  background: var(--bg-2);
-}
-
-/*
- * Заготовки выделения под календарём.
- *
- * Отдельная строка, а не кнопки в шапке: в шапке уже месяц, стрелки и
- * «Сегодня», и ещё три кнопки туда не влезают.
- */
-.cal-pick {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 9px;
-}
-
-.cal-pick-label {
-  font-size: 12px;
-  color: var(--muted-dim);
-  margin-right: 2px;
-}
-
-/*
- * Редактор дня — под календарём, своей карточкой.
- *
- * Карточка, а не продолжение страницы: действий много, и без рамки они
- * сливаются с календарём в одно полотно, а граница между «прайм» и
- * «отсутствие» теряется.
- */
-.cal-editor {
-  margin-top: 10px;
-  padding: 9px 11px 11px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-/*
- * Шапка: что выделено, сколько дней, крестик сброса и — справа — что там
- * сейчас стоит.
- *
- * Ответ вынесен вправо, а не подписан под диапазоном: его читают после
- * того, как увидели дни, и он отвечает на вопрос «а изменилось ли что-нибудь»,
- * а не «что я выбрал».
- */
-.editor-what {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  line-height: 1.25;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.editor-count {
-  font-size: 11px;
-  color: var(--muted-dim);
-  white-space: nowrap;
-}
-
-.editor-now {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--muted-dim);
-  white-space: nowrap;
-}
-
-/*
- * Пояс ввода — отдельной строкой под шапкой. В шапке он спорил бы с «сейчас
- * 21:00–23:30» за место, а человеку важно видеть, в каких часах он вводит
- * время, до того как нажмёт «Назначить».
- */
-.editor-zone {
-  margin: 0;
-  color: var(--muted-dim);
-  font-size: 10.5px;
-  line-height: 1.3;
-}
-
-/*
- * Два блока в одну строку.
- *
- * В боковой колонке по 300 пикселей они не помещались: блоков два, а места
- * — одно поле в ряд, и каждый второй ряд уезжал на третью строку. Под
- * календарём ширины хватает обоим сразу, и каждый получает свою половину.
- *
- * На узком экране строка одна: две колонки оставляют полям времени ширину
- * в три цифры.
- */
-.editor-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
-  padding-top: 10px;
-}
-
-.editor-block h4 {
-  margin: 0 0 7px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-@media (max-width: 860px) {
-  .editor-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px 0;
-  }
-}
-
-.cal-editor .row {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 7px;
-}
-
-.cal-editor .editor-block > .row:first-of-type {
-  margin-top: 0;
-}
-
-/* Подпись над полем, а не сбоку: в строке кнопок места сбоку нет, и
-   подпись уезжала под поле, обрезаясь по краю. */
-.cal-editor label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/*
- * Списка «кто отмечен на выделенных днях» в блоке правки больше нет: те же
- * имена стоят в клетках календаря и в сводке, а в блоке они были третьим
- * упоминанием одного и того же. Стили к нему убраны вместе с ним.
- */
-
-/* Список «кто» — в шапке блока, шириной по содержимому: имена длинные,
-   а обрезанный список не читается. Ниже переключателя места всё равно нет. */
-
-/*
- * Шапка блока: подпись слева, «кто» справа.
- *
- * Раньше «Кто» стоял отдельной строкой под заголовком и съедал высоту целиком:
- * в блоке высотой в пол-экрана половина уходила на выбор одного имени. Теперь
- * он справа от заголовка, и блок ниже на строку.
- *
- * При своём токене списка нет вовсе: выбирать не из чего, и пустой перечень
- * рядом с подписью читался бы как поломка. Там просто имя.
- */
-.block-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 26px;
-  margin-bottom: 7px;
-}
-
-.block-head h4 {
-  margin: 0;
-  white-space: nowrap;
-}
-
-.block-head .who {
-  margin-left: auto;
-  width: auto;
-  max-width: 62%;
-  flex: 0 1 auto;
-}
-
-/* Поля времени не растягиваются: в половине колонки они стали бы шире
-   всей подписи «Прайм». */
-.cal-editor .input.time {
-  flex: 0 0 auto;
-  width: 100px;
-}
-
-.input.time {
-  width: 96px;
-  padding: 5px 7px;
-}
-
-
-
-
-
 /* -------------------------------------------- персонажи: вид «колонка» */
 
 /*
@@ -4421,6 +3564,152 @@ a.mx-link:hover {
 
 .chip.subtle {
   background: none;
+}
+
+/* --------------------------------------------------- теги персонажей */
+
+/*
+ * Короткая метка мастера у персонажа с активным токеном.
+ *
+ * Цвет задаётся не палитрой, а смыслом (шесть фиксированных цветов), поэтому
+ * переменные объявлены на самом классе цвета: так одну и ту же раскраску
+ * берут и плашка, и кружок выбора, и рамка поля. Светлая палитра перекрашивает
+ * их отдельно: на белом фоне светлый текст терялся бы.
+ */
+.char-tag {
+  --ct-c: #f4c552;
+  --ct-bg: rgba(244, 197, 82, 0.15);
+  --ct-line: rgba(244, 197, 82, 0.42);
+  display: inline-block;
+  flex: none;
+  max-width: 100%;
+  height: 18px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 1px solid var(--ct-line);
+  border-radius: 5px;
+  background: var(--ct-bg);
+  color: var(--ct-c);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.char-tag--gold {
+  --ct-c: #f4c552;
+  --ct-bg: rgba(244, 197, 82, 0.15);
+  --ct-line: rgba(244, 197, 82, 0.42);
+}
+
+.char-tag--red {
+  --ct-c: #ff8f86;
+  --ct-bg: rgba(255, 107, 107, 0.15);
+  --ct-line: rgba(255, 107, 107, 0.45);
+}
+
+.char-tag--blue {
+  --ct-c: #86c8ff;
+  --ct-bg: rgba(96, 165, 250, 0.15);
+  --ct-line: rgba(96, 165, 250, 0.45);
+}
+
+.char-tag--green {
+  --ct-c: #86dda1;
+  --ct-bg: rgba(80, 200, 120, 0.14);
+  --ct-line: rgba(80, 200, 120, 0.44);
+}
+
+.char-tag--purple {
+  --ct-c: #caa8ff;
+  --ct-bg: rgba(167, 120, 255, 0.16);
+  --ct-line: rgba(167, 120, 255, 0.46);
+}
+
+.char-tag--gray {
+  --ct-c: #c8ced8;
+  --ct-bg: rgba(160, 170, 185, 0.15);
+  --ct-line: rgba(160, 170, 185, 0.4);
+}
+
+[data-palette='light'] .char-tag--gold {
+  --ct-c: #8a5a12;
+  --ct-bg: rgba(183, 121, 31, 0.13);
+  --ct-line: #d9b266;
+}
+
+[data-palette='light'] .char-tag--red {
+  --ct-c: #b12626;
+  --ct-bg: rgba(198, 47, 47, 0.1);
+  --ct-line: #e0a3a3;
+}
+
+[data-palette='light'] .char-tag--blue {
+  --ct-c: #1d5fd0;
+  --ct-bg: rgba(47, 111, 235, 0.1);
+  --ct-line: #a9c3f2;
+}
+
+[data-palette='light'] .char-tag--green {
+  --ct-c: #1c7a45;
+  --ct-bg: rgba(46, 139, 87, 0.11);
+  --ct-line: #9ccfb3;
+}
+
+[data-palette='light'] .char-tag--purple {
+  --ct-c: #6d33c4;
+  --ct-bg: rgba(123, 75, 196, 0.11);
+  --ct-line: #c3abe8;
+}
+
+[data-palette='light'] .char-tag--gray {
+  --ct-c: #4d5664;
+  --ct-bg: rgba(97, 107, 122, 0.11);
+  --ct-line: #bcc4d0;
+}
+
+.char-name-row .char-tag {
+  max-width: 140px;
+}
+
+.mx-id-top .char-tag {
+  height: 15px;
+  padding: 0 4px;
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.vc-nick-row .char-tag {
+  height: 15px;
+  padding: 0 5px;
+  font-size: 9px;
+  line-height: 13px;
+}
+
+.vc-role-name .char-tag {
+  height: 14px;
+  margin-left: 3px;
+  padding: 0 4px;
+  font-size: 8.5px;
+  line-height: 12px;
+}
+
+.goal-author {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.goal-author .char-tag {
+  height: 17px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  line-height: 15px;
 }
 
 /* Предмет, занимающий два слота: двуручное оружие или цельная броня. */

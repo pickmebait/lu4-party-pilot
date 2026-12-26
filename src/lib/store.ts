@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import {
+  CHAR_TAG_COLORS,
+  CHAR_TAG_MAX,
   AFFILIATIONS,
   ARMOR_SLOTS,
   DEFAULT_AFFILIATION,
@@ -18,6 +20,8 @@ import {
   type ArmorSet,
   type Autoloot,
   type Char,
+  type CharTag,
+  type CharTagColor,
   type ChecklistItem,
   type Contacts,
   type Db,
@@ -93,6 +97,10 @@ import {
 } from './talents'
 
 /**
+ * Версия 19: у базы появились теги персонажей с токенами — короткая метка
+ * мастера (до 10 символов и один из шести цветов). У старых баз поля нет,
+ * при чтении это пустая карта.
+ *
  * Версия 18: у базы появились настройки «Основного» — часовой пояс
  * мастер-токена и отдельно каждого токена персонажа. Раньше пояс жил только
  * в localStorage браузера и не переезжал вместе с пати.
@@ -131,7 +139,7 @@ import {
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 18
+export const DB_VERSION = 19
 
 /**
  * Сколько записей об изменении хранится.
@@ -213,6 +221,7 @@ export function emptyDb(): Db {
     market: { prices: {}, favorites: [] },
     composition: нормализоватьСостав(undefined),
     main: normalizeMain(undefined),
+    charTags: {},
   }
 }
 
@@ -249,6 +258,39 @@ function normalizeMain(raw: unknown): PartyMainSettings {
       if (!key || key.length > 120) continue
       итог.charTz[key] = normalizeTokenTimezone(value)
     }
+  }
+  return итог
+}
+
+/**
+ * Теги персонажей из базы пати.
+ *
+ * Метку ставит только мастер, а хранится она отдельно от Char, поэтому
+ * normalizeChar тег не трогает. Текст ограничен десятью символами (считаются
+ * кодовые точки, чтобы эмодзи не разрезался пополам), цвет — один из шести;
+ * пустой текст и тег несуществующего персонажа отбрасываются.
+ */
+function normalizeCharTags(
+  raw: unknown,
+  chars?: readonly Pick<Char, 'id'>[],
+): Record<string, CharTag> {
+  const итог: Record<string, CharTag> = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return итог
+  const живые = chars ? new Set(chars.map((c) => c.id)) : null
+  for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!id || id.length > 120) continue
+    if (живые && !живые.has(id)) continue
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue
+    const v = value as { text?: unknown; color?: unknown }
+    const text =
+      typeof v.text === 'string'
+        ? [...v.text.replace(/\s+/g, ' ').trim()].slice(0, CHAR_TAG_MAX).join('').trim()
+        : ''
+    if (!text) continue
+    const color = CHAR_TAG_COLORS.includes(v.color as CharTagColor)
+      ? (v.color as CharTagColor)
+      : CHAR_TAG_COLORS[0]
+    итог[id] = { text, color }
   }
   return итог
 }
@@ -516,6 +558,7 @@ function normalizeDb(raw: unknown): Db {
     market: normalizeMarket((d as { market?: unknown }).market),
     composition: нормализоватьСостав((d as { composition?: unknown }).composition),
     main: normalizeMain((d as { main?: unknown }).main),
+    charTags: normalizeCharTags((d as { charTags?: unknown }).charTags, chars),
   }
 }
 
@@ -1361,7 +1404,46 @@ export function setCharContacts(id: string, contacts: Contacts | undefined): voi
 }
 
 export function removeChar(id: string): void {
-  commit({ ...db, chars: db.chars.filter((c) => c.id !== id) })
+  const charTags = { ...db.charTags }
+  delete charTags[id]
+  commit({
+    ...db,
+    chars: db.chars.filter((c) => c.id !== id),
+    charTags,
+  })
+}
+
+/**
+ * Тег персонажа: ставит, меняет или убирает мастер-токен.
+ *
+ * Сервер отдельно проверяет, что токен персонажа не трогает это поле: тег
+ * принадлежит мастеру и не должен меняться самим персонажем. Пустой текст
+ * означает «убрать тег», как и явный null.
+ */
+export function setCharTag(charId: string, tag: CharTag | null): void {
+  if (!db.chars.some((c) => c.id === charId)) return
+  const прежний = db.charTags[charId]
+  const charTags = { ...db.charTags }
+  if (!tag) {
+    if (!прежний) return
+    delete charTags[charId]
+  } else {
+    const норма = normalizeCharTags({ [charId]: tag }, db.chars)[charId]
+    if (!норма) {
+      if (!прежний) return
+      delete charTags[charId]
+    } else {
+      if (прежний && прежний.text === норма.text && прежний.color === норма.color) return
+      charTags[charId] = норма
+    }
+  }
+  commit({ ...db, charTags })
+}
+
+/** Перевыпуск мастер-токена отзывает все токены персонажей — и их теги. */
+export function clearCharTags(): void {
+  if (Object.keys(db.charTags).length === 0) return
+  commit({ ...db, charTags: {} })
 }
 
 /* ---------------------------------------------------------- основная и сабы */

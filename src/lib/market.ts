@@ -60,6 +60,8 @@ export interface MarketItem {
   url?: string
   /** Стоимость продажи NPC из выкачанных карточек вики; null/нет — данных нет. */
   npcPrice?: number | null
+  /** «Кол-во кристаллов» из карточки вики: сколько кристаллов даёт предмет. */
+  crystalCount?: number | null
   top: string
   group: string
   sub: string | null

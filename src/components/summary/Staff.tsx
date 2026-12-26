@@ -52,7 +52,7 @@ import {
   primeOf,
 } from '@/lib/schedule'
 import { dayShiftBetween, formatZoneWindow, instantOfWallTime, PARTY_TIME_ZONE, userWindow } from '@/lib/timezone'
-import { AFFILIATIONS, affiliationLabel, type Affiliation, type Char, type Db } from '@/types'
+import { AFFILIATIONS, affiliationLabel, type Affiliation, type Char, type CharTag, type Db } from '@/types'
 import { plural } from '@/lib/util'
 import {
   деньСловами,
@@ -66,6 +66,7 @@ import { Kpi, ОсьПрайма, Повод } from './bits'
 import { собратьВнимание, type ПоводВнимания } from './attention'
 import { SegPill } from '../SegPill'
 import { ChecklistModal } from '../ChecklistModal'
+import { ПлашкаТега } from '../CharTag'
 
 /* ------------------------------------------------------------- «Штаб» */
 
@@ -483,6 +484,8 @@ interface ПаспортСаба {
 interface ПаспортПерсонажа {
   id: string
   name: string
+  /** Тег мастера: живёт в базе пати отдельно от персонажа. */
+  tag?: CharTag | null
   cls: string
   level: number
   role: Роль
@@ -1059,6 +1062,7 @@ function СтрокаПаспорта({
         <div className="vc-who-t">
           <div className="vc-nick-row">
             <span className="vc-nick">{c.name}</span>
+            <ПлашкаТега tag={c.tag} className="vc-char-tag" />
             <span className="vc-role-tag" title={`Роль: ${РОЛЬ_ПОДПИСЬ[c.role]}`}>
               {РОЛЬ_ПОДПИСЬ[c.role]}
             </span>
@@ -1264,6 +1268,7 @@ export function Штаб({
       return {
         id: c.id,
         name: c.name || 'Без имени',
+        tag: db.charTags[c.id],
         cls: c.cls.trim(),
         level: Number(c.level) || 0,
         role: roleOfClass(c.cls),
@@ -1277,7 +1282,7 @@ export function Штаб({
         subs,
       }
     })
-  }, [db.chars, справочник])
+  }, [db.chars, db.charTags, справочник])
   const паспортМодель = useMemo(() => построитьМодельПаспорта(паспорт), [паспорт])
 
   const следующий = следующийПрайм(db.schedule, сейчас.getTime())
@@ -2026,6 +2031,7 @@ export function Штаб({
                           title={`${c.cls} · ${affiliationLabel(c.affil)}`}
                         >
                           {c.name}
+                          <ПлашкаТега tag={c.tag} className="vc-role-name-tag" />
                           {i < r.mains.length - 1 && <i className="vc-role-sep">,</i>}
                         </span>
                       ))}

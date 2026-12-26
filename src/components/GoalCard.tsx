@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { PRIORITY_LABEL, type Priority } from '@/types'
+import { PRIORITY_LABEL, type CharTag, type Priority } from '@/types'
 import type { CatalogApi } from '@/lib/catalog'
 import {
   можетВестиЦель,
@@ -19,6 +19,7 @@ import {
 import { formatAgo } from '@/lib/util'
 import { findVariant } from './ItemPicker'
 import { ItemIcon } from './ItemIcon'
+import { ПлашкаТега } from './CharTag'
 
 /** Приоритет — не строчка текста, а цвет левой полосы карточки. */
 const ЦВЕТ_ПРИОРИТЕТА: Record<Priority, string> = {
@@ -55,6 +56,7 @@ export function GoalCard({
   цель,
   прогресс,
   для,
+  тег,
   заголовок,
   catalog,
   onEdit,
@@ -62,6 +64,8 @@ export function GoalCard({
   цель: Goal
   прогресс: ReturnType<typeof прогрессЦели>
   для?: string
+  /** Тег создателя цели: ищется по цель.создателю, а не по нику. */
+  тег?: CharTag | null
   заголовок: string
   catalog: CatalogApi
   onEdit: () => void
@@ -158,7 +162,10 @@ export function GoalCard({
       </ul>
 
       <div className="goal-meta">
-        <span>ищет: {цель.seeker || '—'}</span>
+        <span className="goal-author">
+          <span>ищет: {цель.seeker || '—'}</span>
+          <ПлашкаТега tag={тег} className="goal-tag" />
+        </span>
         {цель.note && <span className="note">{цель.note}</span>}
         {закрытаВремя && (
           <span className="muted">

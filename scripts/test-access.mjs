@@ -497,6 +497,62 @@ const игрок = выдан.json.token
 )
 шаг(!файл().tokens[0].lastUsedAt, 'у нового токена ещё нет отметки о входе')
 
+/* ------------------------------------------------- теги персонажей */
+
+/** Правка базы мастером поверх свежей версии — метка не должна отставать. */
+const мастерПравка = async (правка) => {
+  const чтение = await call('/api/party/data', { token: мастер })
+  const копия = structuredClone(чтение.json)
+  правка(копия)
+  return call('/api/party/data', {
+    method: 'PUT',
+    token: мастер,
+    body: { db: копия, baseUpdatedAt: чтение.json.updatedAt },
+  })
+}
+
+const тегиЗаписаны = await мастерПравка((db) => {
+  db.charTags = {
+    charTwo: { text: '  Разведка   луны  ', color: 'rainbow' },
+    charOne: { text: 'Без токена', color: 'green' },
+    нетТакого: { text: 'Призрак', color: 'blue' },
+  }
+})
+шаг(
+  тегиЗаписаны.status === 200 &&
+    JSON.stringify(файл().db.charTags) ===
+      JSON.stringify({ charTwo: { text: 'Разведка л', color: 'gold' } }),
+  'теги нормализуются: до 10 символов, назначенный цвет, только персонаж с токеном',
+  JSON.stringify(файл().db.charTags),
+)
+
+const тегБезПоля = await мастерПравка((db) => {
+  delete db.charTags
+})
+шаг(
+  тегБезПоля.status === 200 &&
+    файл().db.charTags?.charTwo?.text === 'Разведка л',
+  'запись старого клиента без поля не стирает уже поставленные теги',
+  JSON.stringify(файл().db.charTags),
+)
+
+const тегиСамому = await (async () => {
+  const чтение = await call('/api/party/data', { token: игрок })
+  const копия = structuredClone(чтение.json)
+  копия.charTags = { charTwo: { text: 'Сам себе', color: 'red' } }
+  return call('/api/party/data', {
+    method: 'PUT',
+    token: игрок,
+    body: { db: копия, baseUpdatedAt: чтение.json.updatedAt },
+  })
+})()
+шаг(
+  тегиСамому.status === 403 &&
+    файл().db.charTags?.charTwo?.text === 'Разведка л',
+  'токен персонажа не может менять теги',
+  `${тегиСамому.status} ${JSON.stringify(файл().db.charTags)}`,
+)
+
 /*
  * Отметка о входе ставится только по явному входу. Проверка сохранённой
  * сессии при открытии страницы идёт без touch и не должна переписывать файл
@@ -573,6 +629,23 @@ const метаИ = await call('/api/party/meta', { token: игрок })
   'токен персонажа список токенов не получает',
 )
 шаг(метаИ.json?.ownCharId === 'charTwo', 'сервер сообщает, чей это персонаж', метаИ.json?.ownCharId)
+
+const свояПравкаСТегами = await (async () => {
+  const чтение = await call('/api/party/data', { token: игрок })
+  const копия = structuredClone(чтение.json)
+  копия.chars.find((c) => c.id === 'charTwo').level = 81
+  return call('/api/party/data', {
+    method: 'PUT',
+    token: игрок,
+    body: { db: копия, baseUpdatedAt: чтение.json.updatedAt },
+  })
+})()
+шаг(
+  свояПравкаСТегами.status === 200 &&
+    файл().db.charTags?.charTwo?.text === 'Разведка л',
+  'теги с сервера не мешают персонажу править своего героя',
+  `${свояПравкаСТегами.status} ${свояПравкаСТегами.json?.error ?? ''}`,
+)
 
 /* -------------------------------------------------------------- переименование */
 
@@ -1162,25 +1235,59 @@ const спор = await call('/api/party/data', {
 
 /* ------------------------------------------------------- перевыпуск и отзыв */
 
+const теговыйТокен = await call('/api/party/tokens', {
+  method: 'POST',
+  token: мастер,
+  body: { charId: 'charTwo' },
+})
+шаг(
+  теговыйТокен.status === 200 && файл().tokens.length === 1,
+  'перед проверкой тега токен персонажа выпущен заново',
+  `${теговыйТокен.status} ${файл().tokens.length}`,
+)
+
+const тегПередПеревыпуском = await мастерПравка((db) => {
+  db.charTags = { charTwo: { text: 'Танк', color: 'red' } }
+})
+шаг(
+  тегПередПеревыпуском.status === 200 &&
+    файл().db.charTags?.charTwo?.text === 'Танк',
+  'тег персонажа записан мастером',
+  JSON.stringify(файл().db.charTags),
+)
+
 const перевыпуск = await call('/api/party/tokens', {
   method: 'POST',
   token: мастер,
   body: { charId: 'charTwo' },
 })
 шаг(
-  перевыпуск.status === 200 && перевыпуск.json.token !== игрок,
+  перевыпуск.status === 200 && перевыпуск.json.token !== теговыйТокен.json.token,
   'перевыпуск токена персонажа выдал новый',
 )
 шаг(файл().tokens.length === 1, 'прежний токен того же персонажа не копится рядом', файл().tokens.length)
+шаг(
+  файл().db.charTags?.charTwo?.text === 'Танк' && файл().db.charTags.charTwo.color === 'red',
+  'перевыпуск токена сохраняет тег персонажа',
+  JSON.stringify(файл().db.charTags),
+)
 
 const мёртвый = await call('/api/session', { method: 'POST', body: { token: игрок } })
 шаг(мёртвый.status === 401, 'прежний токен персонажа перестал работать', мёртвый.json?.error)
 
+const передОтзывом = файл().db.updatedAt
 const отзыв = await call(`/api/party/tokens?id=${файл().tokens[0].id}`, {
   method: 'DELETE',
   token: мастер,
 })
 шаг(отзыв.status === 200 && файл().tokens.length === 0, 'отзыв убирает токен из списка', отзыв.status)
+шаг(
+  JSON.stringify(файл().db.charTags) === '{}' &&
+    файл().db.updatedBy === 'Мастер' &&
+    файл().db.updatedAt > передОтзывом,
+  'отзыв токена убирает тег персонажа и сдвигает метку базы',
+  JSON.stringify(файл().db.charTags),
+)
 const отозванный = await call('/api/session', {
   method: 'POST',
   body: { token: перевыпуск.json.token },
@@ -1191,13 +1298,34 @@ const отозванный = await call('/api/session', {
 
 await call('/api/party/tokens', { method: 'POST', token: мастер, body: { charId: 'charOne' } })
 шаг(файл().tokens.length === 1, 'токен персонажа выпущен заново перед сменой мастер-токена')
+const тегПередРотацией = await мастерПравка((db) => {
+  db.charTags = {
+    charOne: { text: 'Хил', color: 'green' },
+    charTwo: { text: 'Без токена', color: 'red' },
+  }
+})
+шаг(
+  тегПередРотацией.status === 200 &&
+    JSON.stringify(файл().db.charTags) ===
+      JSON.stringify({ charOne: { text: 'Хил', color: 'green' } }),
+  'тег без активного токена отбрасывается при записи',
+  JSON.stringify(файл().db.charTags),
+)
 
+const передРотацией = файл().db.updatedAt
 const новаяРотация = await call('/api/party/rotate', { method: 'POST', token: мастер })
 шаг(
   новаяРотация.status === 200 && новаяРотация.json.token !== мастер,
   'мастер-токен перевыпущен',
 )
 шаг(файл().tokens.length === 0, 'смена мастер-токена отозвала все токены персонажей', файл().tokens.length)
+шаг(
+  JSON.stringify(файл().db.charTags) === '{}' &&
+    файл().db.updatedBy === 'Мастер' &&
+    файл().db.updatedAt > передРотацией,
+  'смена мастер-токена убирает все теги персонажей',
+  JSON.stringify(файл().db.charTags),
+)
 
 const старыйМастер = await call('/api/session', { method: 'POST', body: { token: мастер } })
 шаг(старыйМастер.status === 401, 'прежний мастер-токен перестал работать')

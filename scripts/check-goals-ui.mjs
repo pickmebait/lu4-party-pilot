@@ -121,6 +121,24 @@ const карточка = renderToStaticMarkup(
 есть('кнопка «Всё добыто» на месте', карточка, '>Всё добыто</button>')
 есть('кнопка удаления на месте', карточка, 'title="Удалить цель"')
 
+const карточкаТег = renderToStaticMarkup(
+  <GoalCard
+    цель={цель}
+    прогресс={прогрессЦели(цель)}
+    для="PickMe"
+    тег={{ text: 'Танк', color: 'red' }}
+    заголовок="Кольцо Печати и ещё 1"
+    catalog={каталог}
+    onEdit={() => {}}
+  />,
+)
+есть(
+  'тег создателя цели стоит рядом с ищущим',
+  карточкаТег,
+  '<span class="goal-author"><span>ищет: PickMe</span><span class="char-tag char-tag--red goal-tag" title="Тег мастера: Танк (красный)" data-char-tag-color="red">Танк</span></span>',
+)
+нет('без тега плашка у цели не рисуется', карточка, 'goal-tag')
+
 const выполнена = normalizeGoals([{
   id: 'g2', priority: 2, seeker: 'PickMe', создатель: 'c1',
   items: [{ itemId: 100, count: 1, готово: true, готовоAt: '2026-10-02T00:00:00.000Z' }],
@@ -268,10 +286,13 @@ const база = emptyDb()
   slots: {}, subs: [], subUnlocked: false, contacts: {}, away: {},
 }]
 база.goals = [цель]
+база.charTags = { c1: { text: 'Разведка', color: 'blue' } }
 replaceDb(база)
 
 const вкладка = renderToStaticMarkup(<GoalsView catalog={каталог} />)
 есть('раздел целей отрисован', вкладка, 'class="view"')
+есть('тег создателя цели виден во вкладке', вкладка, 'class="char-tag char-tag--blue goal-tag"')
+есть('во вкладке написан текст тега создателя', вкладка, '>Разведка</span>')
 есть('счётчик активных на месте', вкладка, '1 активных')
 есть('срез «Активные» выбран', вкладка, 'class="on" data-label="Активные">Активные</button>')
 есть('кнопки срезов резервируют ширину', вкладка, 'data-label="Завершённые"')

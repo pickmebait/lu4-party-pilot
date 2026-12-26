@@ -10,6 +10,7 @@ import './market-analytics.css'
 import './newyear.css'
 import './farm.css'
 import './party-settings.css'
+import './schedule-pult.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

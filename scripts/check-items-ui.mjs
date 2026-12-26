@@ -640,6 +640,26 @@ const карточкаРынка = readFileSync('src/components/Market.tsx', 'ut
   карточкаРынка,
   'if (!list.length && pairedRoot && pairedRoot.id !== item.id)',
 )
+есть(
+  'в карточке предмета кристаллы подписаны грейдом предмета',
+  карточкаРынка,
+  'Crystal (',
+)
+есть(
+  'грейд кристалла берётся у грейда предмета',
+  карточкаРынка,
+  'itemGrade(item)}-Grade)',
+)
+есть(
+  'в карточке предмета кристаллы вынесены в факты',
+  карточкаРынка,
+  "facts.push(['Кристаллизация',",
+)
+const крафтРынка = readFileSync('src/components/MarketCraft.tsx', 'utf8')
+есть('в виде «Крафт» есть фильтр «Алхимия»', крафтРынка, "{ id: 'alchemy', label: 'Алхимия' }")
+есть('в виде «Крафт» алхимия относится к своей категории', крафтРынка, "if (group === 'Алхимия') return 'alchemy'")
+есть('в ценах вкладка «Куски/Рецепты» знает алхимию', карточкаРынка, "{ key: 'alchemy', label: 'Алхимия' }")
+есть('рецепт алхимии попадает во вкладку «Алхимия»', карточкаРынка, "target?.top === 'alchemy' || target?.group === 'Алхимия'")
 
 /* --- Эпические скиллбуки в «Умениях». --- */
 
@@ -731,7 +751,146 @@ const сундукиРеагентов = рынок.items.filter((i) => i.top ==
     (i) => !i.hidden && i.group === 'Алхимия' && i.icon && existsSync('public/' + i.icon),
   ),
 )
-равно('счётчик алхимии с сундуками', рынок.groupCounts?.['alchemy/Алхимия'], 189)
+равно('счётчик алхимии с сундуками', рынок.groupCounts?.['alchemy/Алхимия'], 221)
+
+/* --- Алхимия: крафтящиеся предметы, недостающие ингредиенты и рецепты. --- */
+
+const рынокПоИд = new Map(рынок.items.map((i) => [i.id, i]))
+const алхимияСРецептом = рынок.items.filter((i) => i.top === 'alchemy' && i.recipe)
+равно('крафтящихся предметов алхимии — сто двадцать девять', алхимияСРецептом.length, 129)
+for (const [id, рецепт] of [
+  [39503, 39813],
+  [39536, 39840],
+  [39609, 39871],
+  [39688, 39903],
+  [39602, 39860],
+  [39610, 39872],
+  [39593, 39851],
+  [39471, 39784],
+  [39465, 39778],
+  [39600, 39858],
+]) {
+  const item = рынокПоИд.get(id)
+  правда(
+    'рецепт алхимии ' + id + ' ведёт на страницу ' + рецепт,
+    Boolean(item?.recipe) && item.recipe.source?.id === рецепт,
+    JSON.stringify({ recipe: item?.recipe?.source }),
+  )
+}
+for (const id of [
+  39750, 39752, 39747, 39735, 39733, 39736, 39746, 39767,
+  39726, 39730, 39737, 39749, 39759,
+  39728, 39727, 39732, 39729, 39731, 39743, 39738, 39740, 39741,
+  39755, 39753, 39764, 39760, 39762,
+  40200, 40201, 40202, 40203, 40204,
+]) {
+  const item = рынокПоИд.get(id)
+  правда(
+    'ингредиент алхимии ' + id + ' есть в рынке',
+    Boolean(item) &&
+      item.top === 'alchemy' &&
+      item.group === 'Алхимия' &&
+      /^Tier [A-Z]$/.test(item.sub || '') &&
+      Boolean(item.icon) &&
+      existsSync('public/' + item.icon),
+    JSON.stringify({ name: item?.name, sub: item?.sub, icon: item?.icon }),
+  )
+}
+равно(
+  'у всех страниц рецептов есть состав',
+  рынок.items.filter((i) => (i.kind === 'recipe' || i.kind === 'recipe-other') && !i.recipe).length,
+  0,
+)
+
+/*
+ * Рецепты алхимии на страницах-рецептах: все они должны быть видны в
+ * «Крафте» и «Ценах», а состав — ссылаться на существующие предметы с
+ * локальными иконками. Иерархия важнее счётчиков: раньше страницы рецептов
+ * алхимии не все попадали в рынок, и дерево показывало одни листья.
+ */
+const рецептыАлхимии = рынок.items.filter(
+  (i) =>
+    (i.kind === 'recipe' || i.kind === 'recipe-other') &&
+    !i.hidden &&
+    i.recipe?.result?.id != null &&
+    рынокПоИд.get(Number(i.recipe.result.id))?.top === 'alchemy',
+)
+равно('видимых страниц рецептов алхимии', рецептыАлхимии.length, 128)
+правда(
+  'у каждого рецепта алхимии есть состав и иконки',
+  рецептыАлхимии.every(
+    (i) =>
+      (i.recipe?.ingredients ?? []).length > 0 &&
+      Boolean(i.icon) &&
+      existsSync('public/' + i.icon) &&
+      (i.recipe.ingredients ?? []).every(
+        (g) => g.id != null && рынокПоИд.has(Number(g.id)),
+      ),
+  ),
+)
+правда(
+  'каждый рецепт алхимии привязан к своему результату',
+  рецептыАлхимии.every((r) => {
+    const out = рынокПоИд.get(Number(r.recipe.result.id))
+    return [out?.recipe, ...(out?.recipeVariants ?? [])]
+      .filter(Boolean)
+      .some((x) => x.source?.id === r.id)
+  }),
+)
+равно(
+  'иконки состава алхимии локальные',
+  рецептыАлхимии.reduce(
+    (n, r) =>
+      n +
+      (r.recipe.ingredients ?? []).filter(
+        (g) => !g.icon || !String(g.icon).startsWith('icons-mw/'),
+      ).length,
+    0,
+  ),
+  0,
+)
+правда(
+  'у ингредиентов алхимии локальные иконки',
+  рынок.items
+    .filter((i) => i.top === 'alchemy')
+    .every((i) => Boolean(i.icon) && String(i.icon).startsWith('icons-mw/') && existsSync('public/' + i.icon)),
+)
+const идИнгредиентов = new Set()
+for (const i of алхимияСРецептом) {
+  for (const g of i.recipe.ingredients ?? []) if (g.id != null) идИнгредиентов.add(Number(g.id))
+}
+const вложенные = [...идИнгредиентов].filter((id) => {
+  const item = рынокПоИд.get(id)
+  return item?.top === 'alchemy' && Boolean(item.recipe)
+})
+равно('ингредиентов алхимии с собственным рецептом', вложенные.length, 64)
+правда(
+  'цепочка алхимии вложена: зелье → рецепт → база',
+  (() => {
+    const зелье = рынокПоИд.get(39593)
+    const настой = рынокПоИд.get(39600)
+    const база = рынокПоИд.get(39728)
+    return (
+      зелье?.recipe?.source?.id === 39851 &&
+      (настой?.recipe?.ingredients ?? []).some((g) => Number(g.id) === 39593) &&
+      база?.recipe === undefined &&
+      база?.sub === 'Tier D'
+    )
+  })(),
+)
+
+/* --- Кол-во кристаллов из карточек вики. --- */
+
+const сКристаллами = рынок.items.filter((i) => typeof i.crystalCount === 'number' && i.crystalCount > 0)
+равно('предметов с кол-вом кристаллов', сКристаллами.length, 1553)
+правда(
+  'кол-во кристаллов только у экипировки D–A',
+  сКристаллами.every(
+    (i) => i.top === 'equipment' && ['D', 'C', 'B', 'A'].includes(i.grade) && i.crystalCount > 0,
+  ),
+)
+равно('кристаллы кожаных ботинок D', рынок.items.find((i) => i.id === 40)?.crystalCount, 30)
+равно('кристаллы кольца Adamantite B', рынок.items.find((i) => i.id === 887)?.crystalCount, 41)
 
 const proofOfLoyalty = рынок.items.find((i) => i.id === 9910)
 правда(

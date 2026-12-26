@@ -142,6 +142,7 @@ const CRAFT_GROUP_TABS = [
   { key: 'weapon', label: 'Оружие' },
   { key: 'armor', label: 'Броня' },
   { key: 'jewelry', label: 'Бижутерия' },
+  { key: 'alchemy', label: 'Алхимия' },
   { key: 'other', label: 'Другое' },
 ] as const
 // У оружия «Готовое» — это все группы: внутри каждой раскрываются SA-,
@@ -320,6 +321,13 @@ function craftGroupOf(item: MarketItem, byId: Map<number, MarketItem>): CraftGro
   if (group === 'Оружие') return 'weapon'
   if (group === 'Броня') return 'armor'
   if (group === 'Бижутерия') return 'jewelry'
+  // Рецепты алхимии не привязаны к targetId (результат — не экипировка),
+  // поэтому смотрим на предмет-результат в самом рецепте.
+  const resultId = item.recipe?.result?.id
+  const target = resultId != null ? byId.get(Number(resultId)) : null
+  if (group === 'Алхимия' || target?.top === 'alchemy' || target?.group === 'Алхимия') {
+    return 'alchemy'
+  }
   return 'other'
 }
 
@@ -2904,12 +2912,20 @@ function MarketDetailModal({
     if (item.group !== 'Оружие') railStats.push({ label: 'Тип', value: kindType })
     railStats.push({ label: 'Слот', value: slotValue || '—' })
     railStats.push({ label: 'Грейд', value: itemGrade(item) })
+    const crystalCount = item.crystalCount != null && item.crystalCount > 0 ? item.crystalCount : null
+    const crystalLabel = crystalCount != null ? `Crystal (${itemGrade(item)}-Grade)` : null
+    if (crystalLabel) {
+      railStats.push({ label: crystalLabel, value: formatPrice(crystalCount as number) })
+    }
     railStats.push({ label: 'ID', value: `#${item.id}` })
 
     facts.push(['Категория', item.group || '—'], ['Тип', kindType])
     facts.push(['Слот', slotValue || '—'], ['Грейд', itemGrade(item)])
     if (item.set) facts.push(['Сет', item.set])
     else if (item.group === 'Оружие') facts.push(['Источник', sourceLabel(item)])
+    if (crystalLabel) {
+      facts.push(['Кристаллизация', `${crystalLabel} × ${formatPrice(crystalCount as number)}`])
+    }
     facts.push(['ID', `#${item.id}`])
   } else if (item.top === 'consumable') {
     railStats.push({ label: 'Группа', value: item.group || '—', accent: true })
@@ -5084,6 +5100,7 @@ function MarketBody({ data }: { data: MarketData }) {
       weapon: 0,
       armor: 0,
       jewelry: 0,
+      alchemy: 0,
       other: 0,
     }
     if (categoryInfo.top === 'craft' && !categoryInfo.favorites) {

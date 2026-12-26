@@ -119,6 +119,63 @@ function nameOfChar(db, charId) {
   return db.chars?.find((row) => row.id === charId)?.name?.trim() || 'Персонаж'
 }
 
+const CHAR_TAG_MAX = 10
+const CHAR_TAG_COLORS = ['gold', 'red', 'blue', 'green', 'purple', 'gray']
+
+/**
+ * Теги персонажей: та же нормализация, что у Worker и клиента. Тег живёт
+ * только у существующего персонажа с активным токеном; текст — до 10 символов,
+ * цвет — один из шести.
+ */
+function normalizeCharTags(raw, db, tokens) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const alive = new Set(
+    (db.chars || []).map((c) => c?.id).filter((id) => typeof id === 'string'),
+  )
+  const withTokens = new Set((tokens || []).map((t) => t.charId))
+  const out = {}
+  for (const [id, value] of Object.entries(raw)) {
+    if (!id || id.length > 120 || !alive.has(id) || !withTokens.has(id)) continue
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue
+    const text =
+      typeof value.text === 'string'
+        ? [...value.text.replace(/\s+/g, ' ').trim()]
+            .slice(0, CHAR_TAG_MAX)
+            .join('')
+            .trim()
+        : ''
+    if (!text) continue
+    const color = CHAR_TAG_COLORS.includes(value.color) ? value.color : CHAR_TAG_COLORS[0]
+    out[id] = { text, color }
+  }
+  return out
+}
+
+const sameTags = (a, b) =>
+  JSON.stringify(Object.entries(a).sort(([x], [y]) => x.localeCompare(y))) ===
+  JSON.stringify(Object.entries(b).sort(([x], [y]) => x.localeCompare(y)))
+
+/** Снимает теги отозванных персонажей (или все, если ids === null). */
+function clearCharTags(party, ids) {
+  const tags = party.db.charTags
+  if (!tags || typeof tags !== 'object' || Array.isArray(tags)) return
+  const next = {}
+  let changed = false
+  for (const [id, tag] of Object.entries(tags)) {
+    if (ids === null || ids.has(id)) {
+      changed = true
+      continue
+    }
+    next[id] = tag
+  }
+  if (!changed) return
+  const now = new Date().toISOString()
+  const was = typeof party.db.updatedAt === 'string' ? party.db.updatedAt : ''
+  const updatedAt = now > was ? now : new Date(new Date(was || now).getTime() + 1).toISOString()
+  party.db = { ...party.db, charTags: next, updatedAt, updatedBy: 'Мастер' }
+  party.updatedAt = updatedAt
+}
+
 function tokenList(party) {
   return (party.tokens || []).map((t) => ({
     id: t.id,
@@ -229,7 +286,29 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
           return json(res, { error: 'demo: в запросе нет db' }, 400)
         }
 
-        party.db = { ...next, updatedAt: new Date().toISOString() }
+        const currentTags = normalizeCharTags(party.db.charTags, party.db, party.tokens)
+        const incomingTags = next.charTags
+        const sourceTags =
+          incomingTags && typeof incomingTags === 'object' && !Array.isArray(incomingTags)
+            ? incomingTags
+            : currentTags
+        const charTags = normalizeCharTags(sourceTags, next, party.tokens)
+        if (
+          auth.role !== 'master' &&
+          !sameTags(charTags, normalizeCharTags(party.db.charTags, next, party.tokens))
+        ) {
+          return json(
+            res,
+            {
+              error: 'В пати есть более свежая версия. Твои изменения подставлены в неё.',
+              forbidden: true,
+              db: party.db,
+            },
+            403,
+          )
+        }
+
+        party.db = { ...next, charTags, updatedAt: new Date().toISOString() }
         party.updatedAt = party.db.updatedAt
         if (auth.entry) auth.entry.lastUsedAt = party.db.updatedAt
         saveParty(party)
@@ -283,6 +362,10 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
         if (auth.role !== 'master') {
           return json(res, { error: 'Мастер-токен перевыпускает только мастер' }, 403)
         }
+        // Как настоящий Worker: перевыпуск мастер-токена отзывает токены
+        // персонажей, а вместе с ними уходят и их теги.
+        clearCharTags(party, null)
+        saveParty(party)
         return json(res, { token: DEMO_TOKEN, partyId: DEMO_PARTY_ID, name: party.name })
       }
 
@@ -318,7 +401,9 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
           return json(res, { error: 'Токены отзывает только мастер-токен' }, 403)
         }
         const id = url.searchParams.get('id') || ''
+        const removed = (party.tokens || []).find((t) => t.id === id)
         party.tokens = (party.tokens || []).filter((t) => t.id !== id)
+        if (removed) clearCharTags(party, new Set([removed.charId]))
         saveParty(party)
         return json(res, { ok: true })
       }

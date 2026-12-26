@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url'
 
 const ТЕСТ = `
 import { слитьБазы } from '@/lib/dbMerge.ts'
-import { одноИТоЖе, слитьСвое } from '@/lib/merge.ts'
+import { одноИТоЖе, слитьСвое, ктоЗатронут } from '@/lib/merge.ts'
 import { принятьЗапись } from '@/lib/syncDecision.ts'
 import { TALENTS } from '@/lib/talents.ts'
 
@@ -1771,6 +1771,118 @@ const вещиОружия = (sets) =>
     'снятый сундучок не возвращается, чужая цена на месте',
     итог2.db.market.prices['10'].map((e) => e.id),
     ['a', 'd'],
+  )
+}
+
+/* ------------------------------------------------------ теги персонажей */
+
+{
+  /* Разные персонажи: теги независимы, как пресеты талантов. */
+  const б = база({
+    chars: [персонаж('a', 'Аня', 80), персонаж('b', 'Боря', 70), персонаж('c', 'Вася', 60)],
+    charTags: { a: { text: 'Танк', color: 'red' } },
+  })
+  const м = structuredClone(б)
+  м.charTags.b = { text: 'Хил', color: 'green' }
+  const с = structuredClone(б)
+  с.charTags.c = { text: 'Лук', color: 'blue' }
+  const итог = слитьБазы(б, м, с)
+  правда('теги разных персонажей сливаются без конфликта', итог.конфликты.length === 0)
+  равно('теги обоих добавлены', итог.db.charTags, {
+    a: { text: 'Танк', color: 'red' },
+    b: { text: 'Хил', color: 'green' },
+    c: { text: 'Лук', color: 'blue' },
+  })
+}
+
+{
+  /* Один тег, изменённый с двух сторон по-разному, — спор. */
+  const б = база({
+    chars: [персонаж('a', 'Аня', 80)],
+    charTags: { a: { text: 'Танк', color: 'red' } },
+  })
+  const м = structuredClone(б)
+  м.charTags.a = { text: 'Танк', color: 'blue' }
+  const с = structuredClone(б)
+  с.charTags.a = { text: 'Хил', color: 'red' }
+  const итог = слитьБазы(б, м, с)
+  правда('разные правки одного тега — конфликт', итог.конфликты.includes('база.charTags.a'))
+  равно('при конфликте тега остаётся серверный', итог.db.charTags.a, {
+    text: 'Хил',
+    color: 'red',
+  })
+}
+
+{
+  /* Старая основа без поля: два разных тега не выглядят спором добавлений. */
+  const б = база({ chars: [персонаж('a', 'Аня', 80), персонаж('b', 'Боря', 70)] })
+  const м = structuredClone(б)
+  м.charTags = { a: { text: 'Танк', color: 'red' } }
+  const с = structuredClone(б)
+  с.charTags = { b: { text: 'Хил', color: 'green' } }
+  const итог = слитьБазы(б, м, с)
+  правда('старая основа без тегов не даёт конфликта', итог.конфликты.length === 0)
+  равно('оба тега из старой основы сохранены', итог.db.charTags, {
+    a: { text: 'Танк', color: 'red' },
+    b: { text: 'Хил', color: 'green' },
+  })
+
+  const одинаковые = structuredClone(б)
+  одинаковые.charTags = { a: { text: 'Танк', color: 'green' } }
+  const такиеЖе = structuredClone(одинаковые)
+  const совпало = слитьБазы(б, одинаковые, такиеЖе)
+  правда('одинаковая правка тега с двух сторон не конфликтует', совпало.конфликты.length === 0)
+  равно('совпавший тег на месте', совпало.db.charTags.a, { text: 'Танк', color: 'green' })
+}
+
+{
+  /* Снятие тега против чужой правки другого тега; снятие против правки того же — спор. */
+  const б = база({
+    chars: [персонаж('a', 'Аня', 80), персонаж('b', 'Боря', 70)],
+    charTags: {
+      a: { text: 'Танк', color: 'red' },
+      b: { text: 'Хил', color: 'green' },
+    },
+  })
+  const м = structuredClone(б)
+  delete м.charTags.a
+  const с = structuredClone(б)
+  с.charTags.c = { text: 'Лук', color: 'blue' }
+  const итог = слитьБазы(б, м, с)
+  правда('снятие своего тега не спорит с чужим добавлением', итог.конфликты.length === 0)
+  равно('снятый тег не вернулся, чужие на месте', итог.db.charTags, {
+    b: { text: 'Хил', color: 'green' },
+    c: { text: 'Лук', color: 'blue' },
+  })
+
+  const сПравкой = structuredClone(б)
+  сПравкой.charTags.a = { text: 'Танк', color: 'blue' }
+  const спор = слитьБазы(б, м, сПравкой)
+  правда('снятие тега против его правки — конфликт', спор.конфликты.includes('база.charTags.a'))
+  равно('при споре снятия остаётся серверный тег', спор.db.charTags.a, {
+    text: 'Танк',
+    color: 'blue',
+  })
+}
+
+{
+  /* Токен персонажа тегов не правит: при слиянии остаются серверные. */
+  const б = база({
+    chars: [персонаж('a', 'Аня', 80), персонаж('b', 'Боря', 70)],
+    charTags: { b: { text: 'Танк', color: 'red' } },
+  })
+  const м = structuredClone(б)
+  м.chars[0].level = 81
+  м.charTags = { b: { text: 'Своё', color: 'blue' } }
+  const с = structuredClone(б)
+  с.charTags.b = { text: 'Мастер', color: 'green' }
+  const итог = слитьСвое(м, с, 'a', 'Аня', false, б)
+  равно('слияние своего токена берёт теги с сервера', итог.db.charTags, {
+    b: { text: 'Мастер', color: 'green' },
+  })
+  правда(
+    'подтянутые теги названы в списке изменений',
+    ктоЗатронут(м, с, 'a', б).includes('теги персонажей'),
   )
 }
 

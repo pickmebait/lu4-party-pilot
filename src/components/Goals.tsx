@@ -107,6 +107,7 @@ export function GoalsView({ catalog }: { catalog: CatalogApi }) {
         цель,
         прогресс: прогрессЦели(цель),
         для: db.chars.find((c) => c.id === цель.forCharId),
+        тег: цель.создатель ? db.charTags[цель.создатель] : undefined,
         заголовок: заголовокЦели(цель, catalog),
       }))
       .filter(
@@ -127,7 +128,7 @@ export function GoalsView({ catalog }: { catalog: CatalogApi }) {
       // сравнений сортировки, то есть O(n log n) лишних обращений.
       return а.заголовок.localeCompare(б.заголовок, 'ru')
     })
-  }, [db.goals, db.chars, срез, q, catalog])
+  }, [db.goals, db.chars, db.charTags, срез, q, catalog])
 
   const активных = db.goals.filter((цель) => статусЦели(цель) === 'активная').length
 
@@ -267,12 +268,13 @@ export function GoalsView({ catalog }: { catalog: CatalogApi }) {
       )}
 
       <div className="goal-grid">
-        {карточки.map(({ цель, прогресс, для, заголовок }) => (
+        {карточки.map(({ цель, прогресс, для, тег, заголовок }) => (
           <GoalCard
             key={цель.id}
             цель={цель}
             прогресс={прогресс}
             для={для?.name}
+            тег={тег}
             заголовок={заголовок}
             catalog={catalog}
             onEdit={() => изменить(цель)}
