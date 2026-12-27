@@ -18,7 +18,7 @@
       "charId": "cmy0cma8t3relac",
       "charName": "MGR",
       "createdAt": "2026-12-24T05:45:29.572Z",
-      "lastUsedAt": "2026-12-27T20:05:27.742Z"
+      "lastUsedAt": "2026-12-27T20:28:16.376Z"
     },
     {
       "id": "ji59xykf86",
@@ -61,7 +61,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-27T20:05:27.742Z",
+    "updatedAt": "2026-12-27T20:28:16.376Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -2363,21 +2363,6 @@
           "public": false,
           "description": "Дейли пвп ToI против пака StG клан Shpana",
           "authorCharId": "cmy0cma8t3relac"
-        },
-        {
-          "id": "mvmy5xxlnl17ztyt",
-          "youtubeId": "XWGz7Q4a_U8",
-          "title": "Так правильно лечить простатит! — врач-уролог #здоровье #рекомендации #простатит",
-          "tags": [
-            "daily",
-            "fun",
-            "guides"
-          ],
-          "authorName": "MGR",
-          "addedAt": "2026-12-27T14:25:35.457Z",
-          "public": false,
-          "authorCharId": "cmy0cma8t3relac",
-          "watched": true
         },
         {
           "id": "mvmy6a2mwp1im1nm",
