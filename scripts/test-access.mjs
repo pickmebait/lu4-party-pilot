@@ -955,6 +955,7 @@ await попыткаЧужого((db) => { db.sets.push({ id: 's', name: 'Ком
         authorCharId: 'charTwo',
         authorName: 'Второй',
         addedAt: '2026-12-27T10:00:00.000Z',
+        public: true,
       },
     ],
   }
@@ -967,6 +968,70 @@ await попыткаЧужого((db) => { db.sets.push({ id: 's', name: 'Ком
   шаг(
     файл().db?.media?.videos?.[0]?.title === 'Осада Гирана',
     'медиатека персонажа сохранилась в пати',
+    JSON.stringify(файл().db?.media),
+  )
+  шаг(
+    файл().db?.media?.videos?.[0]?.public === true,
+    'отметка «публичный» сохраняется вместе с роликом',
+    JSON.stringify(файл().db?.media),
+  )
+}
+
+// Клиент прежней версии не знает отметку «публичный» и выбрасывает её из
+// роликов при чтении. Сервер обязан сохранить прежние «да» по id ролика.
+{
+  await call('/api/party/data', { token: мастер })
+  await call('/api/party/data', { token: мастер })
+  const состояние = structuredClone(файл().db)
+  const старыйКлиент = structuredClone(состояние)
+  const прежний = { ...старыйКлиент.media.videos[0] }
+  delete прежний.public
+  старыйКлиент.media.videos = [
+    прежний,
+    {
+      id: 'mv2',
+      youtubeId: '9bZkp7q19f0',
+      title: 'Второй ролик',
+      tags: ['daily'],
+      authorName: 'Мастер',
+      addedAt: '2026-12-27T11:00:00.000Z',
+      public: 'да',
+    },
+  ]
+  const res = await call('/api/party/data', {
+    method: 'PUT',
+    token: мастер,
+    body: { db: старыйКлиент, baseUpdatedAt: состояние.updatedAt },
+  })
+  шаг(res.status === 200, 'запись старого клиента с роликами принимается', res.json?.error)
+  шаг(
+    файл().db?.media?.videos?.find((v) => v.id === 'mv1')?.public === true,
+    'старый клиент не обнуляет чужую отметку «публичный»',
+    JSON.stringify(файл().db?.media),
+  )
+  шаг(
+    файл().db?.media?.videos?.find((v) => v.id === 'mv2')?.public === false,
+    'ролик без отметки или с мусором считается непубличным',
+    JSON.stringify(файл().db?.media),
+  )
+}
+
+// Новый клиент вправе снять отметку: явное false не заменяется прежним true.
+{
+  await call('/api/party/data', { token: мастер })
+  await call('/api/party/data', { token: мастер })
+  const состояние = structuredClone(файл().db)
+  const копия = structuredClone(состояние)
+  копия.media.videos[0].public = false
+  const res = await call('/api/party/data', {
+    method: 'PUT',
+    token: мастер,
+    body: { db: копия, baseUpdatedAt: состояние.updatedAt },
+  })
+  шаг(res.status === 200, 'снятие отметки «публичный» сохраняется', res.json?.error)
+  шаг(
+    файл().db?.media?.videos?.find((v) => v.id === 'mv1')?.public === false,
+    'явное «нет» не подменяется прежним «да»',
     JSON.stringify(файл().db?.media),
   )
 }

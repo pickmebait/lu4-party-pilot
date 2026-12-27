@@ -100,6 +100,9 @@ import {
 } from './talents'
 
 /**
+ * Версия 21: у ролика медиатеки появилась отметка «публичный» (public) —
+ * да или нет. У старых роликов поля нет, при чтении это «нет».
+ *
  * Версия 20: у базы появилась медиатека пати — ссылки на YouTube-ролики
  * с тегами, автором и отметками. У старых баз поля нет, при чтении это
  * пустой список.
@@ -146,7 +149,7 @@ import {
  * необязательно — но её рост виден в базе, и по нему понятно, какие данные
  * приложение уже умеет читать.
  */
-export const DB_VERSION = 20
+export const DB_VERSION = 21
 
 /**
  * Сколько записей об изменении хранится.
@@ -2848,6 +2851,7 @@ export function addMediaVideo(input: {
   description?: string
   tags: MediaTag[]
   duration?: number
+  public?: boolean
 }): string | null {
   const parsed = parseYouTube(input.youtubeId)
   if (!parsed) return null
@@ -2864,6 +2868,7 @@ export function addMediaVideo(input: {
     tags,
     authorName: авторПравки() || 'Мастер',
     addedAt: new Date().toISOString(),
+    public: input.public === true,
   }
   if (authorCharId) raw.authorCharId = authorCharId
   const description = (input.description ?? '').trim()
@@ -2873,14 +2878,20 @@ export function addMediaVideo(input: {
   }
   const video = mediaVideoClean(raw)
   if (!video) return null
-  commit({ ...db, media: { videos: [...(db.media?.videos ?? []), video] } })
-  return video.id
+  // Заодно держим медиатеку в пределах лимита: normalizeMedia оставляет
+  // самые свежие ролики и не даёт списку расти бесконечно.
+  const media = normalizeMedia({ videos: [...(db.media?.videos ?? []), video] })
+  commit({ ...db, media })
+  return media.videos.some((v) => v.id === video.id) ? video.id : null
 }
 
-/** Изменить ролик: ссылку, название, описание или теги. Отметки не трогаются. */
+/**
+ * Изменить ролик: ссылку, название, описание, теги или отметку «публичный».
+ * Отметки «в избранном» и «просмотрено» не трогаются.
+ */
 export function updateMediaVideo(
   id: string,
-  patch: Partial<Pick<MediaVideo, 'youtubeId' | 'title' | 'description' | 'tags'>>,
+  patch: Partial<Pick<MediaVideo, 'youtubeId' | 'title' | 'description' | 'tags' | 'public'>>,
 ): boolean {
   const index = (db.media?.videos ?? []).findIndex((v) => v.id === id)
   if (index < 0) return false
@@ -2896,6 +2907,7 @@ export function updateMediaVideo(
     youtubeId: nextYoutube,
     title: nextTitle,
     tags: nextTags,
+    public: patch.public !== undefined ? patch.public === true : prev.public === true,
   }
   if (patch.description !== undefined) {
     const desc = patch.description.replace(/\r\n/g, '\n').trim()

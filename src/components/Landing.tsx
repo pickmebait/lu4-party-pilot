@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AuthMode } from '@/lib/partyAuth'
 import { LandingFeatures } from './LandingFeatures'
+import { LandingFaq, LandingGuides } from './LandingReference'
 import {
   LandingCta,
   LandingFooter,
@@ -27,8 +28,10 @@ export function Landing() {
       <main id="top">
         <LandingHero mode={mode} onModeChange={setMode} />
         <LandingFeatures />
+        <LandingGuides />
         <LandingStart />
         <LandingRoadmap />
+        <LandingFaq />
         <LandingCta onEnter={setMode} />
       </main>
       <LandingFooter />

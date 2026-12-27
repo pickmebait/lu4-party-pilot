@@ -967,6 +967,7 @@ function MediaDrawer({
   const [title, setTitle] = useState(video?.title ?? '')
   const [description, setDescription] = useState(video?.description ?? '')
   const [formTags, setFormTags] = useState<MediaTag[]>(video?.tags ?? [])
+  const [formPublic, setFormPublic] = useState(video?.public === true)
   const [error, setError] = useState('')
   const [oembedTitle, setOembedTitle] = useState<string | null>(null)
   const [oembedState, setOembedState] = useState<'idle' | 'loading' | 'ok' | 'fail'>('idle')
@@ -1071,6 +1072,7 @@ function MediaDrawer({
         title: cleanTitle,
         description,
         tags: formTags,
+        public: formPublic,
       })
       if (!ok) {
         setError('Не удалось сохранить ролик. Проверьте ссылку, название и теги.')
@@ -1083,6 +1085,7 @@ function MediaDrawer({
         title: cleanTitle,
         description,
         tags: formTags,
+        public: formPublic,
       })
       if (!id) {
         setError('Не удалось добавить ролик. Проверьте ссылку, название и теги.')
@@ -1112,8 +1115,8 @@ function MediaDrawer({
             <h3 id="media-drawer-title">{isEdit ? 'Редактировать ролик' : 'Добавить ролик'}</h3>
             <p>
               {isEdit
-                ? 'Поправьте ссылку, название, теги или описание — изменения увидят все.'
-                : 'Вставьте ссылку на YouTube — название и теги добавите ниже.'}
+                ? 'Поправьте ссылку, название, теги, описание или отметку «публичный» — изменения увидят все.'
+                : 'Вставьте ссылку на YouTube — название, теги и отметку «публичный» добавите ниже.'}
             </p>
           </div>
           <button type="button" className="icon-btn media-drawer-close" onClick={onClose} aria-label="Закрыть">
@@ -1242,6 +1245,47 @@ function MediaDrawer({
             <small>
               Можно выбрать от 1 до {MEDIA_MAX_TAGS} тегов — по ним работают фильтр и поиск.
             </small>
+          </div>
+
+          <div className="media-field">
+            <span className="media-label" id="media-public-label">
+              Публичный
+            </span>
+            <div
+              className="media-choice-row"
+              role="radiogroup"
+              aria-labelledby="media-public-label"
+            >
+              <button
+                type="button"
+                role="radio"
+                aria-checked={formPublic}
+                className={`media-choice${formPublic ? ' is-on' : ''}`}
+                style={{ '--c': '#3fbf7f' } as CSSProperties}
+                onClick={() => {
+                  setFormPublic(true)
+                  setError('')
+                }}
+              >
+                {formPublic && <MediaIcon name="check" size={12} />}
+                Да
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={!formPublic}
+                className={`media-choice${formPublic ? '' : ' is-on'}`}
+                style={{ '--c': '#8fa0b8' } as CSSProperties}
+                onClick={() => {
+                  setFormPublic(false)
+                  setError('')
+                }}
+              >
+                {!formPublic && <MediaIcon name="check" size={12} />}
+                Нет
+              </button>
+            </div>
+            <small>Отметка сохраняется в базе пати.</small>
           </div>
 
           <div className="media-field">

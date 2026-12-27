@@ -12,6 +12,15 @@
   font-display: swap;
 }
 
+.app-boot {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 14px;
+}
+
 :root {
   --bg: #0d1017;
   --bg-2: #141925;

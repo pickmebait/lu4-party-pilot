@@ -918,6 +918,12 @@ export interface MediaVideo {
   duration?: number
   favorite?: boolean
   watched?: boolean
+  /**
+   * Публичный ролик — «да» или «нет». Пока только хранится в базе пати:
+   * на видимость, права и ленту не влияет. У старых роликов поля нет —
+   * при чтении это «нет».
+   */
+  public: boolean
 }
 
 /** Медиатека пати. */

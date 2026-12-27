@@ -1613,6 +1613,36 @@ async function readMetaLight(request: Request, env: Env, cors: Cors): Promise<Re
   })
 }
 
+/**
+ * Медиатека из записи клиента с сохранением отметки «публичный».
+ *
+ * Клиент прежних версий не знает поля public и при чтении выбрасывает его
+ * из всех роликов. Если принять такую запись как есть, отметки «да» молча
+ * стали бы «нет» даже у роликов, которых человек не касался. Поэтому при
+ * отсутствующем или небулевом public берём прежнее значение по id ролика;
+ * у остальных ставим false — раз отметки нет, значит «нет».
+ */
+function медиаДляЗаписи(
+  пришло: Record<string, unknown>,
+  текущая: unknown,
+): Record<string, unknown> {
+  const старые =
+    этословарь(текущая) && Array.isArray(текущая.videos) ? текущая.videos : []
+  const было = new Map<string, boolean>()
+  for (const v of старые) {
+    if (этословарь(v) && typeof v.id === 'string' && typeof v.public === 'boolean') {
+      было.set(v.id, v.public)
+    }
+  }
+  const videos = (пришло.videos as unknown[]).map((v) => {
+    if (!этословарь(v)) return v
+    const id = typeof v.id === 'string' ? v.id : ''
+    const pub = typeof v.public === 'boolean' ? v.public : id ? было.get(id) === true : false
+    return { ...v, public: pub }
+  })
+  return { ...пришло, videos }
+}
+
 async function writeData(request: Request, env: Env, cors: Cors): Promise<Response> {
   const access = await authorize(env, request)
   if (!access.ok) return json({ error: access.error }, access.status, cors)
@@ -1675,16 +1705,20 @@ async function writeData(request: Request, env: Env, cors: Cors): Promise<Respon
    * он поля не знает и не прислал бы его. Если пришёл не объект с массивом
    * роликов (старый клиент или мусор), подставляем текущую медиатеку.
    * Пустой список videos: [] — это настоящее удаление и остаётся как есть.
+   *
+   * Если же ролики пришли, но без новой отметки «публичный» (клиент прежней
+   * версии её не знает и выбрасывает при чтении), сохраняем прежние значения
+   * по id: иначе одна чужая правка молча обнулила бы все «да».
    */
-  const текущаяМедиа = current.media as { videos?: unknown } | undefined
-  if (текущаяМедиа && typeof текущаяМедиа === 'object' && !Array.isArray(текущаяМедиа)) {
-    const пришло = incomingDb.media
-    const медиаВалидна =
-      !!пришло &&
-      typeof пришло === 'object' &&
-      !Array.isArray(пришло) &&
-      Array.isArray((пришло as { videos?: unknown }).videos)
-    if (!медиаВалидна) incomingDb.media = current.media
+  const текущаяМедиа = current.media
+  const пришлаМедиа = incomingDb.media
+  if (этословарь(пришлаМедиа) && Array.isArray(пришлаМедиа.videos)) {
+    incomingDb.media = медиаДляЗаписи(пришлаМедиа, текущаяМедиа)
+  } else if (
+    этословарь(текущаяМедиа) &&
+    Array.isArray(текущаяМедиа.videos)
+  ) {
+    incomingDb.media = current.media
   }
   /*
    * Настройки «Основного» (часовые пояса токенов), как и рынок, не должны

@@ -1084,6 +1084,95 @@
   font-size: 9px;
 }
 
+/* ------------------------------------------------ справочник и частые вопросы */
+
+.landing .guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.landing .guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    var(--bg-2),
+    color-mix(in srgb, var(--bg-2) 55%, transparent)
+  );
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.landing .guide-card:hover {
+  border-color: var(--accent-line);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-3) 82%, var(--bg-2)),
+    color-mix(in srgb, var(--bg-2) 62%, transparent)
+  );
+}
+
+.landing .guide-kicker {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.landing .guide-card h3 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.landing .guide-card p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.landing .guide-more {
+  margin-top: 4px;
+  color: var(--accent-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.landing .faq-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.landing .faq-item {
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-2) 72%, transparent);
+}
+
+.landing .faq-item h3 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.landing .faq-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
 /* ------------------------------------------------------------------- CTA */
 
 .landing .cta {
@@ -1165,6 +1254,10 @@
   .landing .feature.flip .feature-copy {
     order: 0;
   }
+
+  .landing .guide-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 760px) {
@@ -1224,7 +1317,8 @@
 
   .landing .module-grid,
   .landing .steps,
-  .landing .roadmap {
+  .landing .roadmap,
+  .landing .faq-list {
     grid-template-columns: 1fr;
   }
 

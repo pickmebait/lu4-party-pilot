@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import './market.css'
+import './market-craft.css'
+import './market-analytics.css'
+import './farm.css'
+import './party-settings.css'
+import './schedule-pult.css'
+import './media.css'
 import { CharsView } from './components/Chars'
-import { Landing } from './components/Landing'
 import { PaletteMenu } from './components/PaletteMenu'
 import { DbStatus } from './components/DbStatus'
 import { SyncBar } from './components/SyncBar'
@@ -19,8 +25,7 @@ import { Screensaver } from './components/Screensaver'
 import { TelegramLink } from './components/TelegramLink'
 import { startCatalogLoad, useCatalog } from './lib/catalog'
 import { computeSummary, usedItemIds, type Summary } from './lib/derived'
-import { openSession } from './lib/api'
-import { migrateGear, signOut, updateSession, useDb, useSession } from './lib/store'
+import { migrateGear, useDb, useSession } from './lib/store'
 import type { Db } from './types'
 import { applyPalette, loadPalette } from './lib/palette'
 import { useBackdropDismiss } from './lib/modal'
@@ -319,51 +324,9 @@ export default function App() {
     migrateGear(items)
   }, [items, db, session?.role, session?.lastSyncedAt])
 
-  /*
-   * Сохранённая сессия проверяется, а не принимается на веру.
-   *
-   * Токен мог быть перевыпущен, отозван или достаться из другой пати — и
-   * приложение молча открывалось с чужим токеном: все запросы отбивались, а
-   * до экрана входа было не добраться. Теперь отказ по токену выбрасывает
-   * сессию и открывает вход.
-   *
-   * Отказ по связи сессию не трогает: человек просто без интернета, и
-   * выбрасывать его из пати на этом основании нельзя.
-   */
-  useEffect(() => {
-    if (!session) return
-    let отменено = false
-
-    openSession(session.apiUrl, session.token).then((res) => {
-      if (отменено) return
-      if (res.ok || res.статус !== 401) {
-        /*
-         * Название пати подтягиваем вместе с проверкой.
-         *
-         * Сесия хранит копию названия, и без этого переименование было видно
-         * только в той вкладке, где его сделали: переименовал на телефоне —
-         * на компьютере по-прежнему старое имя, пока не выйдешь и не войдёшь
-         * заново. Сервер ответил свежим именем, значит и в сессии должно
-         * стоять свежее.
-         *
-         * Только когда оно разное: обновление создаёт новый объект сессии,
-         * эффект перезапустится и пошёл бы по второму кругу.
-         */
-        if (res.ok && res.value.name && res.value.name !== session.name) {
-          updateSession({ name: res.value.name })
-        }
-        return
-      }
-      signOut()
-    })
-
-    return () => {
-      отменено = true
-    }
-  }, [session])
-
   // Без токена пати приложением пользоваться нельзя: вся база живёт на сервере.
-  if (!session) return <Landing />
+  // Гостя сюда не пускает Root, но на случай выхода посреди кадра — пустой экран.
+  if (!session) return null
 
   return (
     <div className={`app${tab === 'schedule' ? ' app-schedule' : ''}${tab === 'farm' ? ' app-farm' : ''}`}>

@@ -31,6 +31,7 @@ import type {
 } from '@/types'
 import { MAX_ARMOR_SETS, MAX_WEAPON_SETS, SLOT_KEYS, TALENT_PRESETS } from '@/types'
 import { TALENT_KINDS, characterTalentPoints, presetSpentPoints } from './talents'
+import { normalizeMedia } from './media'
 
 /** Ячейки экипировки: место в массиве — номер ячейки, а не элемент множества. */
 const ЯЧЕЙКИ = new Set<string>(SLOT_KEYS)
@@ -216,28 +217,40 @@ export function слитьРынок(
 }
 
 /**
- * Слияние медиатеки: ролики складываются по id.
+ * Слияние медиатеки: ролики складываются по id, а поля одного ролика —
+ * по отдельности.
  *
- * Ролики общие для пати, их добавляют и мастер, и токены персонажей. Как и
- * цены рынка, записи неизменяемы по id: добавленное одной стороной не
- * пропадает, если другая правила свой ролик. Если обе стороны поменяли один
- * и тот же ролик по-разному, остаётся локальная версия — последнее действие
- * этого токена. Порядок фиксируется по времени добавления, чтобы одинаковые
- * базы сравнивались одинаково.
+ * Ролики общие для пати, их добавляют и мастер, и токены персонажей. Если
+ * один поправил название, а другой отметил ролик просмотренным или поменял
+ * «публичный», это не спор: изменения касаются разных полей, и терять одно
+ * из-за другого нельзя. Поэтому каждое поле ролика сливается отдельно от
+ * основы: меняла одна сторона — берём её значение; обе поменяли одно поле
+ * по-разному — остаётся локальное. Добавленное одной стороной не пропадает,
+ * удаление с одной стороны отменяется правкой с другой, а если ролик не
+ * меняли, но удалили — он исчезает.
+ *
+ * Результат всегда приводится к каноническому виду: старые ролики без
+ * отметки «публичный» получают «нет», порядок и лимит — как в normalizeMedia.
  */
 export function слитьМедиа(
   база: MediaState | null | undefined,
   моя: MediaState | null | undefined,
   сервер: MediaState | null | undefined,
 ): MediaState {
-  const какСписок = (value: MediaState | null | undefined): MediaVideo[] =>
-    Array.isArray(value?.videos) ? value!.videos : []
-  const б = какСписок(база)
-  const м = какСписок(моя)
-  const с = какСписок(сервер)
-  const бКарта = new Map(б.map((v) => [v.id, v]))
-  const мКарта = new Map(м.map((v) => [v.id, v]))
-  const сКарта = new Map(с.map((v) => [v.id, v]))
+  const известна = (value: MediaState | null | undefined): value is MediaState =>
+    !!value && typeof value === 'object' && Array.isArray(value.videos)
+  /*
+   * Пропущенное поле (старый клиент) — не то же самое, что явный пустой
+   * список: пустой список означает «удалили все ролики», а пропуск — «этот
+   * клиент медиатеку не знает и не трогал».
+   */
+  if (!известна(моя) && !известна(сервер)) return normalizeMedia(база)
+  if (!известна(моя)) return normalizeMedia(сервер)
+  if (!известна(сервер)) return normalizeMedia(моя)
+
+  const бКарта = new Map(normalizeMedia(база).videos.map((v) => [v.id, v]))
+  const мКарта = new Map(normalizeMedia(моя).videos.map((v) => [v.id, v]))
+  const сКарта = new Map(normalizeMedia(сервер).videos.map((v) => [v.id, v]))
   const ids = new Set([...бКарта.keys(), ...мКарта.keys(), ...сКарта.keys()])
   const итог: MediaVideo[] = []
 
@@ -248,10 +261,7 @@ export function слитьМедиа(
     let выбрано: MediaVideo | undefined
 
     if (моё && чужое) {
-      if (равно(моё, чужое)) выбрано = моё
-      else if (равно(моё, было)) выбрано = чужое
-      else if (равно(чужое, было)) выбрано = моё
-      else выбрано = моё
+      выбрано = слитьРолик(было, моё, чужое)
     } else if (моё) {
       // На сервере ролика нет: если он был в основе и я его не менял —
       // значит, его удалили; иначе оставляем свою новую или правленую запись.
@@ -263,8 +273,37 @@ export function слитьМедиа(
     if (выбрано) итог.push(выбрано)
   }
 
-  итог.sort((a, b) => a.addedAt.localeCompare(b.addedAt) || a.id.localeCompare(b.id))
-  return { videos: итог.slice(-500) }
+  return normalizeMedia({ videos: итог })
+}
+
+/** Складывает одну и ту же запись ролика по полям, не теряя чужих правок. */
+function слитьРолик(
+  было: MediaVideo | undefined,
+  моё: MediaVideo,
+  чужое: MediaVideo,
+): MediaVideo {
+  if (равно(моё, чужое)) return моё
+  if (!было) return моё
+  if (равно(моё, было)) return чужое
+  if (равно(чужое, было)) return моё
+  /*
+   * Обе стороны поменяли ролик, но, возможно, разные поля. Если поле
+   * изменено только с одной стороны — берём её значение; если обе поменяли
+   * его по-разному — остаётся локальное, последнее действие этого токена.
+   */
+  const итог: Record<string, unknown> = {}
+  const былоПоля = было as unknown as Record<string, unknown>
+  const моиПоля = моё as unknown as Record<string, unknown>
+  const чужиеПоля = чужое as unknown as Record<string, unknown>
+  const ключи = new Set([...Object.keys(былоПоля), ...Object.keys(моиПоля), ...Object.keys(чужиеПоля)])
+  for (const ключ of ключи) {
+    const б = былоПоля[ключ]
+    const м = моиПоля[ключ]
+    const с = чужиеПоля[ключ]
+    const значение = равно(м, с) ? м : равно(м, б) ? с : м
+    if (значение !== undefined) итог[ключ] = значение
+  }
+  return итог as unknown as MediaVideo
 }
 
 /* --------------------------------------------------- рейды и пояс токена */

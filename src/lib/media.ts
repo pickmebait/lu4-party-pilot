@@ -142,6 +142,7 @@ function normalizeVideo(raw: unknown): MediaVideo | null {
     tags: cleanMediaTags(r.tags),
     authorName,
     addedAt: added.toISOString(),
+    public: r.public === true,
   }
   if (description) video.description = description
   if (authorCharId) video.authorCharId = authorCharId

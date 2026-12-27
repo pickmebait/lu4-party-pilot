@@ -105,10 +105,17 @@ const norm = normalizeMedia({
     { ...baseVideo, id: 'bad-yt', youtubeId: 'short' },
     { ...baseVideo, id: 'bad-date', addedAt: 'вчера' },
     { ...baseVideo, id: 'no-title', title: '   ' },
-    { ...baseVideo, id: 'v2', title: 'Второй', tags: ['fun'], authorName: '  ', authorCharId: 'c1', addedAt: '2026-12-28T10:00:00.000Z', duration: -5 },
+    { ...baseVideo, id: 'v2', title: 'Второй', tags: ['fun'], authorName: '  ', authorCharId: 'c1', addedAt: '2026-12-28T10:00:00.000Z', duration: -5, public: true },
   ],
 })
 равно('в медиатеке остались только пригодные ролики', norm.videos.map((v) => v.id), ['v0', 'v1', 'v2'])
+равно('старый ролик без отметки «публичный» считается непубличным', norm.videos[0].public, false)
+равно('отметка «публичный» сохраняется', norm.videos[2].public, true)
+равно(
+  'небулева отметка «публичный» читается как нет',
+  normalizeMedia({ videos: [{ ...baseVideo, id: 'p', public: 'да' }] }).videos[0].public,
+  false,
+)
 равно('теги ролика чистятся и ограничены тремя', norm.videos[1].tags, ['siege', 'epic', 'daily'])
 равно('название и описание обрезаются по краям', norm.videos[1].title, 'Осада Гирана')
 равно('пустое authorCharId не пишется', 'authorCharId' in norm.videos[1], false)
@@ -171,7 +178,7 @@ const video = (id, over = {}) => ({
   ...over,
 })
 const mbase = (over = {}) => ({
-  version: 20,
+  version: 21,
   updatedAt: '2026-12-27T10:00:00.000Z',
   updatedBy: 'Мастер',
   chars: [],
@@ -197,11 +204,53 @@ const mbase = (over = {}) => ({
   равно('ролики обеих сторон складываются по id', merged.videos.map((v) => v.id), ['v1', 'v2', 'v3'])
 }
 {
-  const A = video('v1')
+  const A = { ...video('v1'), public: false }
   const mineEdit = { ...A, title: 'Моё название' }
   const merged = слитьМедиа({ videos: [A] }, { videos: [mineEdit] }, { videos: [{ ...A, favorite: true }] })
-  равно('при споре правок одного ролика остаётся локальная', merged.videos[0].title, 'Моё название')
-  равно('при споре локальная версия сохраняется целиком', merged.videos[0].favorite, undefined)
+  равно('правки разных полей одного ролика не теряют друг друга', [merged.videos[0].title, merged.videos[0].favorite], ['Моё название', true])
+}
+{
+  const A = { ...video('v1'), public: false }
+  const merged = слитьМедиа(
+    { videos: [A] },
+    { videos: [{ ...A, title: 'Моё название' }] },
+    { videos: [{ ...A, public: true }] },
+  )
+  равно('отметка «публичный» сливается отдельно от названия', [merged.videos[0].title, merged.videos[0].public], ['Моё название', true])
+}
+{
+  const A = { ...video('v1'), public: false }
+  const merged = слитьМедиа(
+    { videos: [A] },
+    { videos: [{ ...A, title: 'Моё название' }] },
+    { videos: [{ ...A, title: 'Чужое название' }] },
+  )
+  равно('если одно поле ролика поменяли по-разному — остаётся локальное', [merged.videos[0].title, merged.videos[0].public], ['Моё название', false])
+}
+{
+  const A = video('v1')
+  const merged = слитьМедиа({ videos: [A] }, { videos: [A] }, { videos: [A] })
+  равно('слияние старого ролика без отметки проставляет «нет»', merged.videos[0].public, false)
+}
+{
+  const A = video('v1')
+  const edited = { ...A, title: 'Правка' }
+  равно(
+    'пропущенная медиатека с одной стороны не стирает ролики',
+    [
+      слитьМедиа({ videos: [A] }, undefined, { videos: [A] }).videos.map((v) => v.id),
+      слитьМедиа({ videos: [A] }, { videos: [A] }, undefined).videos.map((v) => v.id),
+    ],
+    [['v1'], ['v1']],
+  )
+  равно(
+    'явно пустая медиатека остаётся удалением',
+    [
+      слитьМедиа({ videos: [A] }, { videos: [] }, { videos: [A] }).videos.map((v) => v.id),
+      слитьМедиа({ videos: [A] }, { videos: [A] }, { videos: [] }).videos.map((v) => v.id),
+    ],
+    [[], []],
+  )
 }
 {
   const A = video('v1')
@@ -303,7 +352,16 @@ const worker = читать('worker/src/index.ts')
 есть('подпись Хихи-хаха', типы, "fun: 'Хихи-хаха'")
 есть('не больше трёх тегов', типы, 'export const MEDIA_MAX_TAGS = 3')
 есть('медиатека есть в базе', типы, 'media: MediaState')
-есть('версия базы поднята', стор, 'export const DB_VERSION = 20')
+есть('версия базы поднята', стор, 'export const DB_VERSION = 21')
+есть('у ролика есть отметка «публичный»', типы, 'public: boolean')
+есть('старые ролики получают «нет»', модель, 'public: r.public === true')
+есть('публичность принимается при добавлении', стор, 'public?: boolean')
+есть('публичность меняется при правке', стор, "'public'")
+есть('форма хранит отметку «публичный»', компонент, 'const [formPublic, setFormPublic] = useState(video?.public === true)')
+есть('в форме есть выбор «Да» / «Нет»', компонент, 'role="radiogroup"')
+есть('в форме подпись «Публичный»', компонент, 'Публичный')
+есть('выбор «публичный» уходит в добавление', компонент, 'public: formPublic')
+есть('worker сохраняет отметку старого клиента', worker, 'function медиаДляЗаписи(')
 есть('пустая медиатека в emptyDb', стор, 'media: { videos: [] }')
 есть('нормализация медиатеки при чтении', стор, 'media: normalizeMedia(')
 есть('добавление ролика в store', стор, 'export function addMediaVideo(')
@@ -339,8 +397,8 @@ const worker = читать('worker/src/index.ts')
 есть('значок вкладки медиа', приложение, "{name === 'media' && (")
 есть('заметка вкладки медиа', приложение, "case 'media': {")
 есть('раздел медиа отрисован', приложение, "{tab === 'media' && <MediaView />}")
-есть('стили медиа подключены', main, "import './media.css'")
-есть('стили медиа после мобильных', main.slice(main.indexOf("import './mobile.css'")), "import './media.css'")
+есть('стили медиа подключены к трекеру', приложение, "import './media.css'")
+нет('стили медиа не грузятся на лендинге', main, "import './media.css'")
 есть('worker разрешает персонажу менять медиатеку', worker, 'delete d.media')
 есть('worker сохраняет медиатеку от старого клиента', worker, 'incomingDb.media = current.media')
 есть('слияние медиатеки в dbMerge', читать('src/lib/dbMerge.ts'), 'export function слитьМедиа(')

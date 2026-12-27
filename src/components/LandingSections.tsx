@@ -6,9 +6,12 @@ import { NewYearLogo } from './NewYearLogo'
 
 const РАЗДЕЛЫ = [
   { href: '#features', label: 'Возможности' },
+  { href: '#guides', label: 'Справочник' },
   { href: '#start', label: 'Как начать' },
   { href: '#roadmap', label: 'Развитие' },
 ]
+
+const РАЗДЕЛЫ_ПОДВАЛА = [...РАЗДЕЛЫ, { href: '#faq', label: 'Вопросы' }]
 
 /** Шапка лендинга: название, разделы, палитра и вход. */
 export function LandingHeader({ onEnter }: { onEnter: () => void }) {
@@ -246,7 +249,7 @@ export function LandingFooter() {
       <div className="wrap">
         <span>{APP_NAME} · pre-alpha</span>
         <span className="links">
-          {РАЗДЕЛЫ.map((раздел) => (
+          {РАЗДЕЛЫ_ПОДВАЛА.map((раздел) => (
             <a href={раздел.href} key={раздел.href}>
               {раздел.label}
             </a>
