@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 20,
-    "updatedAt": "2026-12-27T07:16:40.174Z",
+    "updatedAt": "2026-12-27T07:16:44.597Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -14694,21 +14694,7 @@
       "favorites": []
     },
     "media": {
-      "videos": [
-        {
-          "id": "mvmy5ilgws1tjf3o",
-          "youtubeId": "w5hh2ML_cNE",
-          "title": "От привычки до диагноза: нарколог Василий Шуров об алкоголе, мухоморах, рилсах и антидепрессантах",
-          "tags": [
-            "siege",
-            "epic",
-            "olymp"
-          ],
-          "authorName": "PickMeBait",
-          "addedAt": "2026-12-27T07:16:15.196Z",
-          "authorCharId": "cmvjobl1z1pc1lm"
-        }
-      ]
+      "videos": []
     },
     "composition": [
       {
