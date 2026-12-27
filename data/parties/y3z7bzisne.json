@@ -57,13 +57,13 @@
       "charId": "cmvjobl1z1pc1lm",
       "charName": "PickMeBait",
       "createdAt": "2026-12-27T07:15:37.077Z",
-      "lastUsedAt": "2026-12-27T07:15:47.119Z"
+      "lastUsedAt": "2026-12-27T07:16:19.916Z"
     }
   ],
   "db": {
     "version": 20,
-    "updatedAt": "2026-12-27T07:15:17.508Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-27T07:16:19.916Z",
+    "updatedBy": "PickMeBait",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -14704,6 +14704,19 @@
           ],
           "authorName": "Мастер",
           "addedAt": "2026-12-27T07:15:13.133Z"
+        },
+        {
+          "id": "mvmy5ilgws1tjf3o",
+          "youtubeId": "w5hh2ML_cNE",
+          "title": "От привычки до диагноза: нарколог Василий Шуров об алкоголе, мухоморах, рилсах и антидепрессантах",
+          "tags": [
+            "siege",
+            "epic",
+            "olymp"
+          ],
+          "authorName": "PickMeBait",
+          "addedAt": "2026-12-27T07:16:15.196Z",
+          "authorCharId": "cmvjobl1z1pc1lm"
         }
       ]
     },
