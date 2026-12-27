@@ -18,7 +18,7 @@
       "charId": "cmy0cma8t3relac",
       "charName": "MGR",
       "createdAt": "2026-12-24T05:45:29.572Z",
-      "lastUsedAt": "2026-12-27T20:28:16.376Z"
+      "lastUsedAt": "2026-12-27T20:44:56.388Z"
     },
     {
       "id": "ji59xykf86",
@@ -61,8 +61,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-27T20:29:07.642Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-27T20:44:56.388Z",
+    "updatedBy": "MGR",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -780,7 +780,10 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-22T07:54:09.251Z"
+        "late": {
+          "2026-12-28": true
+        },
+        "updatedAt": "2026-12-27T20:44:53.927Z"
       },
       {
         "id": "cmy0clm1q1pwc7k",
