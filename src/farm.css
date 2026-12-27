@@ -18,6 +18,14 @@
 .farm-view .t-drop { color: var(--drop); }
 .farm-view .t-spoil { color: var(--spoil-2); }
 .farm-view .t-total { color: var(--total-2); }
+/* Шансы и пометки источников — те же цвета, что в легенде вида «Предметы»:
+   дроп золотой, спойл фиолетовый. */
+.farm-view .chance { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; white-space: nowrap; }
+.farm-view .chance.drop { color: var(--drop); }
+.farm-view .chance.spoil { color: var(--spoil-2); }
+.farm-view .chance.drop .badge.drop { color: var(--drop); }
+.farm-view .chance.spoil .badge.spoil { color: var(--spoil-2); }
+.farm-view .item-kind { display: inline-flex; align-items: center; gap: 4px; }
 .farm-view .btn {
   display: inline-flex;
   align-items: center;
@@ -108,6 +116,8 @@
 .farm-view .seg button.on[data-metric='drop'] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--drop); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
 .farm-view .seg button.on[data-metric='spoil'] { background: color-mix(in srgb, var(--spoil) 14%, transparent); color: var(--spoil-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--spoil) 35%, transparent); }
 .farm-view .seg button.on[data-metric='total'] { background: color-mix(in srgb, var(--total) 12%, transparent); color: var(--total-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--total) 32%, transparent); }
+.farm-view .seg button.on[data-ifilter='drop'] { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--drop); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.farm-view .seg button.on[data-ifilter='spoil'] { background: color-mix(in srgb, var(--spoil) 14%, transparent); color: var(--spoil-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--spoil) 35%, transparent); }
 .farm-view .chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .farm-view .chip {
   display: inline-flex;
@@ -512,7 +522,7 @@
 .farm-view .loot-item:disabled { cursor: default; }
 .farm-view .loot-item .ico { width: 28px; height: 28px; border-radius: 7px; }
 .farm-view .loot-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.farm-view .loot-main b { overflow: hidden; color: var(--text); font-size: 10.5px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.farm-view .loot-main b { color: var(--text); font-size: 10.5px; font-weight: 600; line-height: 1.3; white-space: normal; overflow-wrap: break-word; }
 .farm-view .loot-main small { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; color: var(--muted-2); font: 500 8.5px/1.4 var(--mono); }
 .farm-view .loot-val { flex: none; text-align: right; }
 .farm-view .loot-val b { display: block; color: var(--drop); font: 600 10px/1.3 var(--mono); white-space: nowrap; }
@@ -526,6 +536,25 @@
 .farm-view .item-price-big span { color: var(--muted); font-size: 10px; }
 .farm-view .item-price-big.none { border-color: var(--line); background: color-mix(in srgb, var(--panel-2) 30%, transparent); }
 .farm-view .item-price-big.none b { color: var(--muted); font-size: 12px; }
+
+/* Редактор цены продажи и сундучок в карточке предмета — как в «Рынке». */
+.farm-view .price-edit { margin-top: 7px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--panel-2) 34%, transparent); }
+.farm-view .price-edit-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.farm-view .price-edit-row { display: flex; align-items: center; gap: 6px; }
+.farm-view .price-edit-field { display: flex; align-items: center; flex: 1; min-width: 0; gap: 5px; height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--bg) 72%, transparent); transition: border-color 0.15s, box-shadow 0.15s; }
+.farm-view .price-edit-field:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+.farm-view .price-edit-ico { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent-2); font: 700 8px/1 var(--mono); }
+.farm-view .price-edit-input { flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0; border: 0; outline: 0; background: transparent; color: var(--accent-2); font: 700 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.farm-view .price-edit-input::placeholder { color: var(--muted-2); font-weight: 500; }
+.farm-view .price-edit-chest { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: none; height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 9.5px; font-weight: 600; white-space: nowrap; transition: border-color 0.15s, background 0.15s, color 0.15s; }
+.farm-view .price-edit-chest svg { width: 14px; height: 14px; flex: none; }
+.farm-view .price-edit-chest:hover:not(:disabled) { border-color: var(--accent-line); color: var(--text); }
+.farm-view .price-edit-chest.is-on { border-color: var(--accent-line); background: var(--accent-deep); color: var(--accent-2); }
+.farm-view .price-edit-chest:disabled { opacity: 0.45; cursor: not-allowed; }
+.farm-view .price-edit-hint,
+.farm-view .price-edit-error { display: block; margin-top: 5px; font-size: 8.5px; line-height: 1.4; }
+.farm-view .price-edit-hint { color: var(--muted-2); }
+.farm-view .price-edit-error { color: var(--err-text, #ffb3b3); }
 
 /* Цена/денежная сумма: цвет как у .item-price-big и значок «А» (адена). */
 .farm-view .farm-price.farm-price {
@@ -663,10 +692,10 @@
 }
 .farm-view .zone-mon:hover { background: color-mix(in srgb, var(--bg-3) 62%, transparent); }
 .farm-view .zone-mon .ico { width: 25px; height: 25px; border-radius: 6px; }
-.farm-view .zone-mon .zm-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; font-weight: 600; }
-.farm-view .zone-mon .zm-main small { margin-left: 4px; color: var(--muted-2); font: 500 9px/1 var(--mono); }
-.farm-view .zone-mon .zm-val { flex: none; text-align: right; font: 600 9.5px/1.35 var(--mono); color: var(--text-2); white-space: nowrap; }
-.farm-view .zone-mon .zm-val small { display: block; color: var(--muted-2); font-size: 8.5px; font-weight: 500; }
+.farm-view .zone-mon .zm-main { flex: 1; min-width: 0; white-space: normal; overflow-wrap: break-word; font-size: 10.5px; font-weight: 600; line-height: 1.3; }
+.farm-view .zone-mon .zm-main small { margin-left: 4px; color: var(--muted-2); font: 500 9px/1 var(--mono); white-space: nowrap; }
+.farm-view .zone-mon .zm-val { flex: none; max-width: 58%; text-align: right; font: 600 9.5px/1.35 var(--mono); color: var(--text-2); }
+.farm-view .zone-mon .zm-val small { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px 6px; color: var(--muted-2); font-size: 8.5px; font-weight: 500; }
 .farm-view .zone-mon .zm-val em { margin-left: 4px; color: var(--spoil-2); font-style: normal; }
 
 /* --- карта-обозреватель (farm-c-explorer.css) --- */
@@ -687,7 +716,8 @@
   --ex-right: calc(var(--ex-right-w) + 12px);
 }
 .farm-view .ex-stage.left-closed { --ex-left: 12px; }
-.farm-view .ex-stage.right-closed { --ex-right: 12px; }
+/* Место под правую карточку зарезервировано всегда: её скрытие не двигает
+   легенду, пилюли и кнопки масштаба — карта и оверлеи остаются на месте. */
 .farm-view .glass {
   border: 1px solid color-mix(in srgb, var(--line-2) 72%, transparent);
   background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 88%, transparent), color-mix(in srgb, var(--panel-2) 88%, transparent));
@@ -885,11 +915,11 @@
 .farm-view .ex-rank.top { color: var(--accent-2); }
 .farm-view .ex-row .ico { width: 32px; height: 32px; border-radius: 8px; }
 .farm-view .ex-row-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
-.farm-view .ex-row-name { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--text); font-size: 11.5px; font-weight: 700; line-height: 1.28; }
-.farm-view .ex-row-name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.farm-view .ex-row-name { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; min-width: 0; color: var(--text); font-size: 11.5px; font-weight: 700; line-height: 1.28; }
+.farm-view .ex-row-name > span:first-child { white-space: normal; overflow-wrap: break-word; }
 .farm-view .ex-row-name .grade { flex: none; }
 .farm-view .ex-lvl { flex: none; padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); font: 700 8px/1.35 var(--mono); }
-.farm-view .ex-row-meta { overflow: hidden; color: var(--muted); font-size: 9.5px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.farm-view .ex-row-meta { color: var(--muted); font-size: 9.5px; line-height: 1.35; white-space: normal; overflow-wrap: break-word; }
 .farm-view .ex-row-sub { display: flex; flex-wrap: wrap; gap: 0 7px; overflow: hidden; max-height: 14px; color: var(--muted-2); font: 500 8.5px/1.45 var(--mono); white-space: nowrap; }
 .farm-view .ex-row-val { flex: none; max-width: 96px; text-align: right; }
 .farm-view .ex-row-val b { display: block; color: var(--drop); font: 700 11px/1.25 var(--mono); white-space: nowrap; }
@@ -936,31 +966,33 @@
 }
 .farm-view .ex-spot-zone-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 .farm-view .ex-spot-zone-name {
-  overflow: hidden;
   color: var(--text);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.28;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .farm-view .ex-spot-zone-meta {
-  overflow: hidden;
   color: var(--muted);
   font-size: 8.5px;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
-.farm-view .ex-spot-zone-stats { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 2px; }
+/* Столбец статистики всегда одной ширины и в три строки (третья — место под
+   коэффициент урона): при смене фильтров шапка локации не меняет размер. */
+.farm-view .ex-spot-zone-stats { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 1px; width: 108px; min-width: 108px; }
 .farm-view .ex-spot-zone-sum,
-.farm-view .ex-spot-zone-cnt { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; white-space: nowrap; }
-.farm-view .ex-spot-zone-sum b { color: var(--accent-2); font: 700 10px/1.15 var(--mono); }
+.farm-view .ex-spot-zone-cnt { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; height: 12px; line-height: 12px; white-space: nowrap; overflow: hidden; }
+.farm-view .ex-spot-zone-sum .farm-price { height: 12px; align-items: center; line-height: 1; }
+.farm-view .ex-spot-zone-sum b { color: var(--accent-2); font: 700 10px/12px var(--mono); }
 .farm-view .ex-spot-zone-sum small,
-.farm-view .ex-spot-zone-cnt small { color: var(--muted-2); font-size: 7.5px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
-.farm-view .ex-spot-zone-cnt b { color: var(--muted); font: 600 9px/1.15 var(--mono); white-space: nowrap; }
-.farm-view .ex-spot-zone-compat { display: inline-flex; align-items: baseline; justify-content: flex-end; white-space: nowrap; }
-.farm-view .ex-spot-zone-compat b { color: var(--accent-2); font: 700 8.5px/1.15 var(--mono); }
+.farm-view .ex-spot-zone-cnt small { color: var(--muted-2); font-size: 7.5px; font-weight: 600; letter-spacing: 0.02em; line-height: 12px; white-space: nowrap; }
+.farm-view .ex-spot-zone-cnt b { color: var(--muted); font: 600 9px/12px var(--mono); white-space: nowrap; }
+.farm-view .ex-spot-zone-compat { display: inline-flex; align-items: center; justify-content: flex-end; height: 10px; line-height: 10px; white-space: nowrap; overflow: hidden; }
+.farm-view .ex-spot-zone-compat.is-empty { visibility: hidden; }
+.farm-view .ex-spot-zone-compat b { color: var(--accent-2); font: 700 8.5px/10px var(--mono); }
 .farm-view .chip-damage.kdl { border-color: color-mix(in srgb, var(--spoil) 50%, var(--line)); color: var(--spoil-2); }
 .farm-view .ex-spot-rows {
   display: flex;
@@ -1307,7 +1339,7 @@
   --xp-2: #9bceff;
   --drop: #f0d264;
   --spoil: #b79cff;
-  --spoil-2: #d6c5ff;
+  --spoil-2: #c4a8ff;
   --total: #5fe0a4;
   --total-2: #9ff0c8;
   --muted-2: color-mix(in srgb, var(--muted) 70%, var(--bg));

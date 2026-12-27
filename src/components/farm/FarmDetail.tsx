@@ -5,7 +5,10 @@
  * эффективные опыт, дроп, спойл и итог по штрафам masterwork.wiki (пост 498).
  * В «Предметах» и «Локациях» остаются базовые значения и EV по рынку пати.
  */
-import { useMemo, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { chestPrice, npcSalePrice } from '@/lib/chestPrice'
+import { formatPrice, formatPriceField, maskPrice, parsePrice, priceSideOf } from '@/lib/market'
+import { setMarketPrice, toggleMarketChestPrice, useDb } from '@/lib/store'
 import {
   effectiveSpot,
   fmt,
@@ -83,14 +86,14 @@ function LootRow({
         <b>{item.name}</b>
         <small>
           {row.drop ? (
-            <>
+            <span className="chance drop">
               <span className="badge drop">дроп</span> {fmtChance(row.drop.chance)}
-            </>
+            </span>
           ) : null}
           {row.spoil ? (
-            <>
+            <span className="chance spoil">
               <span className="badge spoil">спойл</span> {fmtChance(row.spoil.chance)}
-            </>
+            </span>
           ) : null}
           <span>~{fmtQty(row.qty)} шт</span>
         </small>
@@ -280,11 +283,13 @@ export function MonsterDetail({
             <div className="rev-legend">
               <span>
                 <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
-                дроп <Price chest={monster.dropChest}>{fmtCompact(dropM)}</Price> · {Math.round(dropShare)}%
+                <span className="t-drop">дроп</span>{' '}
+                <Price chest={monster.dropChest}>{fmtCompact(dropM)}</Price> · {Math.round(dropShare)}%
               </span>
               <span>
                 <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
-                спойл <Price chest={monster.spoilChest}>{fmtCompact(spoil)}</Price> · {Math.round(spoilShare)}%
+                <span className="t-spoil">спойл</span>{' '}
+                <Price chest={monster.spoilChest}>{fmtCompact(spoil)}</Price> · {Math.round(spoilShare)}%
               </span>
             </div>
           </>
@@ -295,7 +300,7 @@ export function MonsterDetail({
           <div className="rev-row">
             <span className="lbl">
               <i style={{ '--c': 'var(--drop)' } as CSSProperties} />
-              Дроп предметов{' '}
+              <span className="t-drop">Дроп</span> предметов{' '}
               <small>по ценам{baseMoneyNote(monster.dropM, monster.dropChest)}</small>
             </span>
             <span className="amount t-drop">
@@ -317,7 +322,8 @@ export function MonsterDetail({
           <div className="rev-row">
             <span className="lbl">
               <i style={{ '--c': 'var(--spoil)' } as CSSProperties} />
-              Спойл <small>по ценам{baseMoneyNote(monster.spoil, monster.spoilChest)}</small>
+              <span className="t-spoil">Спойл</span>{' '}
+              <small>по ценам{baseMoneyNote(monster.spoil, monster.spoilChest)}</small>
             </span>
             <span className="amount t-spoil">
               <Price chest={monster.spoilChest}>{fmt(spoil)}</Price>
@@ -450,9 +456,6 @@ function ZoneBlock({
       </div>
       {rows.map((row) => {
         const m = row.monster
-        const ch: string[] = []
-        if (row.drop) ch.push(`дроп ${fmtChance(row.drop.chance)}`)
-        if (row.spoil) ch.push(`спойл ${fmtChance(row.spoil.chance)}`)
         return (
           <button
             key={m.id}
@@ -468,7 +471,14 @@ function ZoneBlock({
             </span>
             <span className="zm-val">
               {priced ? <Price chest={item.priceChest}>{fmtVal(row.value)}</Price> : '—'}
-              <small>{ch.join(' · ')}</small>
+              <small>
+                {row.drop ? (
+                  <span className="chance drop">дроп {fmtChance(row.drop.chance)}</span>
+                ) : null}
+                {row.spoil ? (
+                  <span className="chance spoil">спойл {fmtChance(row.spoil.chance)}</span>
+                ) : null}
+              </small>
             </span>
           </button>
         )
@@ -490,6 +500,195 @@ function ZoneBlock({
 
 function infoOf(model: FarmModel, item: FarmItemModel): FarmItemInfo | undefined {
   return model.itemInfo.get(item.id)
+}
+
+/**
+ * Цена продажи и сундучок в карточке предмета — те же правила, что в «Рынке».
+ *
+ * Введённая цена пишется в историю продаж базы пати и сразу пересчитывает
+ * выручку фарма; сундучок ставит цену продажи NPC (в фарме она берётся как
+ * четверть NPC) и снимается повторным нажатием.
+ */
+function ItemPriceEditor({ item }: { item: FarmItemModel }) {
+  const db = useDb()
+  const entries = db.market.prices[String(item.id)] ?? []
+  const latestSale = useMemo(() => {
+    let best: (typeof entries)[number] | null = null
+    for (const entry of entries) {
+      if (priceSideOf(entry) !== 'sale') continue
+      const price = Number(entry.price)
+      if (!Number.isFinite(price) || price <= 0) continue
+      const at = Number(entry.at) || 0
+      if (!best || at >= (Number(best.at) || 0)) best = entry
+    }
+    return best
+  }, [entries])
+  const chestOn = latestSale?.source === 'chest'
+  const npc = npcSalePrice(item.npcPrice)
+  const [value, setValue] = useState(() => formatPriceField(latestSale?.price))
+  const [error, setError] = useState<string | null>(null)
+  const cancelRef = useRef(false)
+  const focusedRef = useRef(false)
+
+  useEffect(() => {
+    if (focusedRef.current) return
+    setValue(formatPriceField(latestSale?.price))
+  }, [item.id, latestSale?.id, latestSale?.price])
+
+  const commit = () => {
+    const raw = value.trim()
+    if (!raw) {
+      setValue(formatPriceField(latestSale?.price))
+      return
+    }
+    const parsed = parsePrice(raw)
+    if (parsed == null) {
+      setValue(formatPriceField(latestSale?.price))
+      setError('Введите цену числом: от 1 до 999 999 999 999')
+      return
+    }
+    setError(null)
+    if (latestSale && parsed === latestSale.price && !chestOn) {
+      setValue(formatPriceField(latestSale.price))
+      return
+    }
+    setMarketPrice(item.id, parsed, 'sale')
+    setValue(formatPriceField(parsed))
+  }
+
+  const toggleChest = () => {
+    if (npc == null) return
+    setError(null)
+    toggleMarketChestPrice(item.id, npc)
+  }
+
+  const chestTitle =
+    npc == null
+      ? 'Сундучок недоступен: у предмета нет цены продажи NPC'
+      : chestOn
+        ? `Сундучок включён: цена продажи ${formatPrice(npc)} адены (NPC). Нажмите, чтобы снять`
+        : `Сундучок: поставить цену продажи ${formatPrice(npc)} адены (NPC)`
+
+  const hint =
+    npc == null
+      ? 'у предмета нет цены продажи NPC — сундучок недоступен'
+      : chestOn
+        ? `сундучок: ${formatPrice(npc)} NPC → в фарме ${formatPrice(item.price)} (¼ NPC)`
+        : `сундучок: ${formatPrice(npc)} NPC → в фарме ¼ = ${formatPrice(chestPrice(npc))}`
+
+  const applyMask = (input: HTMLInputElement) => {
+    const caret = input.selectionStart ?? input.value.length
+    const digitsBefore = input.value.slice(0, caret).replace(/\D+/g, '').length
+    const suffix = /[a-zа-яё]/i.test(input.value)
+    const next = maskPrice(input.value)
+    setValue(next)
+    window.requestAnimationFrame(() => {
+      if (document.activeElement !== input) return
+      let pos = next.length
+      if (!suffix) {
+        if (!digitsBefore) pos = 0
+        else {
+          let seen = 0
+          pos = next.length
+          for (let i = 0; i < next.length; i += 1) {
+            if (/\d/.test(next[i])) {
+              seen += 1
+              if (seen === digitsBefore) {
+                pos = i + 1
+                break
+              }
+            }
+          }
+        }
+      }
+      input.setSelectionRange(pos, pos)
+    })
+  }
+
+  return (
+    <div className="price-edit">
+      <label className="price-edit-label" htmlFor={`farm-price-${item.id}`}>
+        Цена продажи
+      </label>
+      <div className="price-edit-row">
+        <span className="price-edit-field">
+          <span className="price-edit-ico" aria-hidden="true">
+            A
+          </span>
+          <input
+            id={`farm-price-${item.id}`}
+            className="price-edit-input"
+            type="text"
+            inputMode="decimal"
+            value={value}
+            placeholder="—"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label={`Цена продажи в Adena: ${item.name}`}
+            onFocus={(event) => {
+              focusedRef.current = true
+              setError(null)
+              event.currentTarget.select()
+            }}
+            onBlur={() => {
+              focusedRef.current = false
+              if (cancelRef.current) {
+                cancelRef.current = false
+                return
+              }
+              commit()
+            }}
+            onChange={(event) => applyMask(event.currentTarget)}
+            onKeyDown={(event) => {
+              event.stopPropagation()
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                event.currentTarget.blur()
+              }
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                cancelRef.current = true
+                setValue(formatPriceField(latestSale?.price))
+                event.currentTarget.blur()
+              }
+            }}
+          />
+        </span>
+        <button
+          type="button"
+          className={`price-edit-chest${chestOn ? ' is-on' : ''}`}
+          disabled={npc == null}
+          aria-pressed={chestOn}
+          aria-label={`Сундучок: ${item.name}`}
+          title={chestTitle}
+          onClick={toggleChest}
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2.2 6.2h11.6v6.6H2.2z" />
+            <path d="M1.8 6.2 2.8 3.2h10.4l1 3" />
+            <path d="M6.3 6.2v1.4h3.4V6.2" />
+            <circle cx="8" cy="9.1" r="0.8" fill="currentColor" stroke="none" />
+          </svg>
+          <span>Сундучок</span>
+        </button>
+      </div>
+      {error ? (
+        <span className="price-edit-error" role="alert">
+          {error}
+        </span>
+      ) : (
+        <span className="price-edit-hint">{hint}</span>
+      )}
+    </div>
+  )
 }
 
 export function ItemDetail({
@@ -514,7 +713,6 @@ export function ItemDetail({
   const priced = item.price != null
   const totalPts = info.rows.reduce((acc, r) => acc + r.monster.pts.length, 0)
   const backMonster = backMonsterId != null ? model.monsterById.get(backMonsterId) : undefined
-  const kind = item.drop && item.spoil ? 'дроп и спойл' : item.drop ? 'дроп' : item.spoil ? 'спойл' : 'лут'
   const priceMeta = [
     item.priceChest === 'off' ? 'цена' : 'последняя цена',
     item.priceSrc || '—',
@@ -539,7 +737,11 @@ export function ItemDetail({
             <span className={`grade ${gradeClass(item.grade)}`}>{item.grade || 'NG'}</span>
             <span>ID {item.id}</span>
             <span className="dim">·</span>
-            <span>{kind}</span>
+            <span className="item-kind">
+              {item.drop ? <span className="badge drop">дроп</span> : null}
+              {item.spoil ? <span className="badge spoil">спойл</span> : null}
+              {!item.drop && !item.spoil ? 'лут' : null}
+            </span>
           </div>
         </div>
       </div>
@@ -557,14 +759,20 @@ export function ItemDetail({
         </span>
       </div>
 
+      <ItemPriceEditor item={item} />
+
       <div className="item-facts">
         <div className="item-fact drop">
           <b>{info.dropN}</b>
-          <small>монстров · дроп</small>
+          <small>
+            монстров · <span className="t-drop">дроп</span>
+          </small>
         </div>
         <div className="item-fact spoil">
           <b>{info.spoilN}</b>
-          <small>монстров · спойл</small>
+          <small>
+            монстров · <span className="t-spoil">спойл</span>
+          </small>
         </div>
         <div className="item-fact zone">
           <b>{info.zones.length}</b>

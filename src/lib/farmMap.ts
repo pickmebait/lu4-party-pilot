@@ -410,20 +410,16 @@ export class FarmMap {
     this.apply()
   }
 
-  /** Видимая часть карты с учётом открытых боковых панелей. */
+  /**
+   * Рабочая область карты.
+   *
+   * Камера и ограничения перетаскивания считаются от всего поля карты и не
+   * зависят от того, открыты ли боковые панели: панели — плавающие
+   * оверлеи, а их появление и скрытие не должно сдвигать или перекадрировать
+   * карту. Центр экрана карты — всегда геометрический центр поля.
+   */
   visibleArea(): FarmMapViewport {
-    const mr = this.root.getBoundingClientRect()
-    let left = 0
-    let right = 0
-    if (window.innerWidth > 1180) {
-      const stage = this.root.closest('.ex-stage')
-      const l = stage?.querySelector<HTMLElement>('#left')
-      if (l && !l.hidden) left = Math.max(0, l.getBoundingClientRect().right - mr.left + 14)
-      const r = stage?.querySelector<HTMLElement>('#right')
-      if (r && !r.hidden) right = Math.max(0, mr.right - r.getBoundingClientRect().left + 14)
-    }
-    const width = Math.max(200, this.vw - left - right)
-    return { left, right, width, height: this.vh, cx: left + width / 2, cy: this.vh / 2 }
+    return { left: 0, right: 0, width: this.vw, height: this.vh, cx: this.vw / 2, cy: this.vh / 2 }
   }
 
   /** Центрирует карту на выбранном наборе точек, сохраняя текущий масштаб. */
@@ -661,8 +657,14 @@ export class FarmMap {
         }
       }
       if (!pos) {
-        out[i] = { x: 0, y: 0, hidden: true }
-        continue
+        if (p.shape === 'hex' || p.big) {
+          // Пины локаций не прячем даже в плотном кадре: они всегда видны,
+          // пока не скрыты легендой или фильтрами.
+          pos = { x: desiredX, y: desiredY }
+        } else {
+          out[i] = { x: 0, y: 0, hidden: true }
+          continue
+        }
       }
       out[i] = pos
       const gx = Math.floor(pos.x / cell)

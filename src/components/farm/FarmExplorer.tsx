@@ -20,11 +20,13 @@ import {
   buildFarmModel,
   fmt,
   fmtDate,
+  levelBand,
   loadFarmData,
   metricOf,
   plural,
   type FarmData,
   type FarmModel,
+  type FarmMonsterModel,
   type MetricKey,
   type SpotDamageMode,
 } from '@/lib/farm'
@@ -51,6 +53,7 @@ import { FarmList } from './FarmList'
 import { SpotCalc } from './SpotCalc'
 import {
   ITEM_FILTERS,
+  ITEM_GRADES,
   ZONE_BANDS,
   clampLevel,
   effectiveMap,
@@ -59,9 +62,12 @@ import {
   filterZones,
   resolveSelection,
   selectionKey,
+  sortedZones,
   type ExplorerState,
   type ItemFilter,
+  type ItemGrade,
   type Mode,
+  type Selection,
   type ZoneBand,
 } from './logic'
 import { buildMapView, type FarmMapActions } from './mapView'
@@ -77,17 +83,43 @@ const MODES: { id: Mode; icon: string; label: string; sub: string }[] = [
 /* ------------------------------------------- сохранение состояния в браузере */
 
 /*
- * Снимок калькулятора привязан к пати: ключ без пати остался от прежней
- * версии и читается один раз как запасной, а затем стирается, иначе состояние
- * одной пати переезжало бы в следующую.
+ * Снимок раздела привязан к пати: ключ без пати остался от прежней версии и
+ * читается один раз как запасной, а затем стирается, иначе состояние одной
+ * пати переезжало бы в следующую.
+ *
+ * В снимке лежит не только калькулятор, но и состояние каждого вида
+ * («Споты», «Предметы», «Локации»): фильтры, выбранная строка, раскрытые
+ * группы и скрытые в легенде цвета. Поэтому переход на другую вкладку
+ * приложения или в другой вид и обратно не сбрасывает экран.
  */
 const FARM_STATE_KEY = 'pp:farm:calc'
 const FARM_STATE_KEY_PREFIX = 'pp:farm:calc:'
-const FARM_STATE_VERSION = 2
+const FARM_STATE_VERSION = 3
 const FARM_MODES: Mode[] = ['spots', 'items', 'zones', 'calc']
+type ViewMode = 'spots' | 'items' | 'zones'
+const VIEW_MODES: ViewMode[] = ['spots', 'items', 'zones']
+const ITEM_GRADE_IDS: ItemGrade[] = ITEM_GRADES.map((grade) => grade.id)
+const ZONE_BAND_IDS: ZoneBand[] = ZONE_BANDS.map((band) => band.id)
 
 function farmStateKey(partyId: string): string {
   return partyId ? `${FARM_STATE_KEY_PREFIX}${partyId}` : FARM_STATE_KEY
+}
+
+/** Состояние одного вида «Фарма»: фильтры, выбор, легенда и раскрытые группы. */
+interface SavedView {
+  metric: MetricKey
+  query: string
+  zone: string
+  itemQuery: string
+  itemFilter: ItemFilter
+  itemGrade: ItemGrade
+  zoneQuery: string
+  zoneBand: ZoneBand
+  glowOff: string[]
+  glowMasterOff: boolean
+  sel: Selection | null
+  expandedZones: string[]
+  expandedSpots: string[]
 }
 
 interface FarmSnapshot {
@@ -95,6 +127,9 @@ interface FarmSnapshot {
   spotState: SpotState
   windowSec: number
   damage: SpotDamageMode
+  leftOpen: boolean
+  rightOpen: boolean
+  views: Partial<Record<ViewMode, SavedView>>
 }
 
 const clampNum = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v))
@@ -188,6 +223,175 @@ function sanitizeSpotState(
   return { zoneId, playerLvl, rows, horizonH, revMode, group, premium, overhitPct }
 }
 
+/** Проверяет выбор из снимка: id должны существовать в текущей модели. */
+function sanitizeSelection(model: FarmModel, mode: ViewMode, raw: unknown): Selection | null {
+  if (!raw || typeof raw !== 'object') return null
+  const rec = raw as Record<string, unknown>
+  const num = (v: unknown): number | null => {
+    const n = Number(v)
+    return Number.isFinite(n) ? n : null
+  }
+  if (mode === 'spots') {
+    if (rec.type !== 'monster') return null
+    const id = num(rec.id)
+    return id != null && model.monsterById.has(id) ? { type: 'monster', id } : null
+  }
+  if (mode === 'items') {
+    if (rec.type === 'monster') {
+      const id = num(rec.id)
+      const fromItem = num(rec.fromItem)
+      if (id == null || fromItem == null) return null
+      if (!model.monsterById.has(id) || !model.itemById.has(fromItem)) return null
+      return { type: 'monster', id, fromItem }
+    }
+    if (rec.type === 'item') {
+      const id = num(rec.id)
+      if (id == null || !model.itemById.has(id)) return null
+      const sel: Extract<Selection, { type: 'item' }> = { type: 'item', id }
+      const fromMonster = num(rec.fromMonster)
+      if (fromMonster != null && model.monsterById.has(fromMonster)) {
+        sel.fromMonster = fromMonster
+        if (rec.fromMode === 'spots' || rec.fromMode === 'items' || rec.fromMode === 'zones') {
+          sel.fromMode = rec.fromMode
+        }
+        if (typeof rec.fromZone === 'string' && model.zoneById.has(rec.fromZone)) {
+          sel.fromZone = rec.fromZone
+        }
+        const fromItem = num(rec.fromItem)
+        if (fromItem != null && model.itemById.has(fromItem)) sel.fromItem = fromItem
+      }
+      return sel
+    }
+    return null
+  }
+  if (rec.type === 'zone') {
+    return typeof rec.id === 'string' && model.zoneById.has(rec.id)
+      ? { type: 'zone', id: rec.id }
+      : null
+  }
+  if (rec.type === 'monster') {
+    const id = num(rec.id)
+    const fromZone =
+      typeof rec.fromZone === 'string' && model.zoneById.has(rec.fromZone) ? rec.fromZone : null
+    if (id == null || fromZone == null || !model.monsterById.has(id)) return null
+    return { type: 'monster', id, fromZone }
+  }
+  return null
+}
+
+function sanitizeSavedView(model: FarmModel, mode: ViewMode, raw: unknown): SavedView | null {
+  if (!raw || typeof raw !== 'object') return null
+  const rec = raw as Record<string, unknown>
+  const text = (v: unknown) => (typeof v === 'string' ? v : '')
+  const list = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  const metric: MetricKey = METRIC_KEYS.includes(rec.metric as MetricKey)
+    ? (rec.metric as MetricKey)
+    : 'xp'
+  const zoneRaw = text(rec.zone)
+  const zone = zoneRaw && model.zoneById.has(zoneRaw) ? zoneRaw : ''
+  const itemFilter: ItemFilter =
+    rec.itemFilter === 'priced' || rec.itemFilter === 'drop' || rec.itemFilter === 'spoil'
+      ? rec.itemFilter
+      : 'all'
+  const itemGrade: ItemGrade = ITEM_GRADE_IDS.includes(rec.itemGrade as ItemGrade)
+    ? (rec.itemGrade as ItemGrade)
+    : 'all'
+  const zoneBand: ZoneBand = ZONE_BAND_IDS.includes(rec.zoneBand as ZoneBand)
+    ? (rec.zoneBand as ZoneBand)
+    : 'all'
+  return {
+    metric,
+    query: text(rec.query),
+    zone,
+    itemQuery: text(rec.itemQuery),
+    itemFilter,
+    itemGrade,
+    zoneQuery: text(rec.zoneQuery),
+    zoneBand,
+    glowOff: list(rec.glowOff),
+    glowMasterOff: rec.glowMasterOff === true,
+    sel: sanitizeSelection(model, mode, rec.sel),
+    expandedZones: list(rec.expandedZones).filter((id) => model.zoneById.has(id)),
+    expandedSpots: list(rec.expandedSpots).filter((id) => model.zoneById.has(id)),
+  }
+}
+
+type ViewFields = Pick<
+  ExplorerState,
+  | 'metric'
+  | 'query'
+  | 'zone'
+  | 'itemQuery'
+  | 'itemFilter'
+  | 'itemGrade'
+  | 'zoneQuery'
+  | 'zoneBand'
+  | 'glowOff'
+  | 'glowMasterOff'
+  | 'sel'
+  | 'expandedZones'
+  | 'expandedSpots'
+>
+
+/** Значения вида по умолчанию: «Споты» открываются на «Опыт» и «Все». */
+function defaultViewFields(): ViewFields {
+  return {
+    metric: 'xp',
+    query: '',
+    zone: '',
+    itemQuery: '',
+    itemFilter: 'all',
+    itemGrade: 'all',
+    zoneQuery: '',
+    zoneBand: 'all',
+    glowOff: new Set<string>(),
+    glowMasterOff: false,
+    sel: null,
+    expandedZones: new Set<string>(),
+    expandedSpots: new Set<string>(),
+  }
+}
+
+function viewFields(view: SavedView | undefined): ViewFields {
+  if (!view) return defaultViewFields()
+  return {
+    metric: view.metric,
+    query: view.query,
+    zone: view.zone,
+    itemQuery: view.itemQuery,
+    itemFilter: view.itemFilter,
+    itemGrade: view.itemGrade,
+    zoneQuery: view.zoneQuery,
+    zoneBand: view.zoneBand,
+    glowOff: new Set(view.glowOff),
+    glowMasterOff: view.glowMasterOff,
+    sel: view.sel,
+    expandedZones: new Set(view.expandedZones),
+    expandedSpots: new Set(view.expandedSpots),
+  }
+}
+
+/** Снимок текущего вида для карты сохранённых состояний. */
+function pickView(s: ExplorerState, mode: Mode): SavedView | null {
+  if (mode === 'calc') return null
+  return {
+    metric: s.metric,
+    query: s.query,
+    zone: s.zone,
+    itemQuery: s.itemQuery,
+    itemFilter: s.itemFilter,
+    itemGrade: s.itemGrade,
+    zoneQuery: s.zoneQuery,
+    zoneBand: s.zoneBand,
+    glowOff: [...s.glowOff],
+    glowMasterOff: s.glowMasterOff,
+    sel: s.sel,
+    expandedZones: [...s.expandedZones],
+    expandedSpots: [...s.expandedSpots],
+  }
+}
+
 function loadFarmSnapshot(
   model: FarmModel,
   initialLevel: number,
@@ -210,16 +414,27 @@ function loadFarmSnapshot(
       : SPOT_DEFAULT_WINDOW_SEC
     // Снимки до пересчёта респаунов получают секунды из актуальных данных.
     const version = Number(rec.v) || 0
-    const refreshResp = version < FARM_STATE_VERSION
+    const refreshResp = version < 2
     const damage: SpotDamageMode =
       rec.damage === 'phys' || rec.damage === 'magic' || rec.damage === 'kdl'
         ? rec.damage
         : 'all'
+    const views: Partial<Record<ViewMode, SavedView>> = {}
+    if (rec.views && typeof rec.views === 'object') {
+      const rawViews = rec.views as Record<string, unknown>
+      for (const viewMode of VIEW_MODES) {
+        const view = sanitizeSavedView(model, viewMode, rawViews[viewMode])
+        if (view) views[viewMode] = view
+      }
+    }
     return {
       mode,
       spotState: sanitizeSpotState(model, rec.spotState, fallbackSpot, refreshResp),
       windowSec,
       damage,
+      leftOpen: rec.leftOpen !== false,
+      rightOpen: rec.rightOpen !== false,
+      views,
     }
   } catch {
     return null
@@ -410,7 +625,10 @@ function FarmBody({ data }: { data: FarmData }) {
     [data, db.market.prices],
   )
   const lv = data.counts.levels
-  const initialLevel = clampLevel(db.chars[0]?.level ?? lv.max, lv)
+  // Уровень по умолчанию — уровень основы: своего персонажа, а если его нет,
+  // первого персонажа пати (именно основа, а не саб-класс).
+  const ownChar = session?.charId ? db.chars.find((c) => c.id === session.charId) : undefined
+  const initialLevel = clampLevel(ownChar?.level ?? db.chars[0]?.level ?? lv.max, lv)
   // Ключ по пати: при смене пати снимок калькулятора читается заново.
   return <FarmExplorer key={partyId} model={model} initialLevel={initialLevel} partyId={partyId} />
 }
@@ -426,28 +644,23 @@ function FarmExplorer({
   initialLevel: number
   partyId: string
 }) {
-  // Снимок читаем один раз при открытии раздела: режим, состояние калькулятора
-  // и выбранное окно ленты переживают перезагрузку и возврат на вкладку «Фарм».
+  // Снимок читаем один раз при открытии раздела: режим, состояние калькулятора,
+  // выбранное окно ленты и состояния видов переживают перезагрузку и возврат
+  // на вкладку «Фарм».
   const [restored] = useState(() => loadFarmSnapshot(model, initialLevel, partyId))
-  const [state, setState] = useState<ExplorerState>(() => ({
-    mode: restored?.mode ?? 'spots',
-    metric: 'total',
-    damage: restored?.damage ?? 'all',
-    query: '',
-    playerLvl: restored?.spotState.playerLvl ?? initialLevel,
-    zone: '',
-    itemQuery: '',
-    itemFilter: 'all',
-    zoneQuery: '',
-    zoneBand: 'all',
-    glowOff: new Set<string>(), glowMasterOff: false,
-    sel: null,
-    expandedZones: new Set<string>(),
-    expandedSpots: new Set<string>(),
-    leftOpen: true,
-    rightOpen: true,
-    detailsClosed: false,
-  }))
+  const viewsRef = useRef<Partial<Record<ViewMode, SavedView>>>(restored?.views ?? {})
+  const [state, setState] = useState<ExplorerState>(() => {
+    const mode = restored?.mode ?? 'spots'
+    const view = mode === 'calc' ? undefined : restored?.views?.[mode]
+    return {
+      mode,
+      damage: restored?.damage ?? 'all',
+      playerLvl: restored?.spotState.playerLvl ?? initialLevel,
+      ...viewFields(view),
+      leftOpen: restored?.leftOpen ?? true,
+      rightOpen: restored?.rightOpen ?? true,
+    }
+  })
 
   const levels = model.data.counts.levels
   const counts = model.data.counts
@@ -461,12 +674,25 @@ function FarmExplorer({
   )
   const isCalc = state.mode === 'calc'
 
+  // Сохраняем снимок при любом изменении: фильтры видов, выбранные строки,
+  // раскрытые группы и состояние калькулятора переживают уход с вкладки.
   useEffect(() => {
+    const views = { ...viewsRef.current }
+    const current = pickView(state, state.mode)
+    if (current && state.mode !== 'calc') views[state.mode as ViewMode] = current
     saveFarmSnapshot(
-      { mode: state.mode, spotState, windowSec, damage: state.damage },
+      {
+        mode: state.mode,
+        spotState,
+        windowSec,
+        damage: state.damage,
+        leftOpen: state.leftOpen,
+        rightOpen: state.rightOpen,
+        views,
+      },
       partyId,
     )
-  }, [state.mode, spotState, windowSec, state.damage, partyId])
+  }, [state, spotState, windowSec, partyId])
 
   /* --------------------------------------------------------------- выборки */
 
@@ -476,8 +702,8 @@ function FarmExplorer({
     [model, state.query, state.zone, state.metric, state.playerLvl, effMap],
   )
   const itemList = useMemo(
-    () => filterItems(model, state.itemQuery, state.itemFilter),
-    [model, state.itemQuery, state.itemFilter],
+    () => filterItems(model, state.itemQuery, state.itemFilter, state.itemGrade),
+    [model, state.itemQuery, state.itemFilter, state.itemGrade],
   )
   const zoneList = useMemo(
     () => filterZones(model, state.zoneQuery, state.zoneBand),
@@ -502,6 +728,7 @@ function FarmExplorer({
   const prevScrollRef = useRef(0)
   const resetListScrollRef = useRef(false)
   const revealSelRef = useRef(false)
+  const firstListPassRef = useRef(true)
   const lastListSigRef = useRef('')
   const lastDetailKeyRef = useRef('')
   const skipRevealRef = useRef(false)
@@ -568,11 +795,31 @@ function FarmExplorer({
     state.zone,
     state.itemQuery,
     state.itemFilter,
+    state.itemGrade,
     state.zoneQuery,
     state.zoneBand,
     state.metric,
     state.damage,
   ].join('|')
+
+  const gradeOptions = useMemo(
+    () =>
+      ITEM_GRADES.filter(
+        (grade) => grade.id === 'all' || model.items.some((it) => (it.grade || 'NG') === grade.id),
+      ),
+    [model],
+  )
+  const zoneOptions = useMemo(() => sortedZones(model), [model])
+  // Правая панель открыта только когда что-то выбрано: пустая карточка не занимает место.
+  const rightVisible = sel != null && state.rightOpen
+
+  // Фильтр или легенда могли скрыть выбранную строку — снимаем выбор,
+  // чтобы карточка закрылась и не висела с чужими данными.
+  useEffect(() => {
+    if (state.mode === 'calc' || !state.sel) return
+    if (sel) return
+    setState((s) => (s.sel ? { ...s, sel: null } : s))
+  }, [state.mode, state.sel, sel])
 
   const leftMeta = useMemo(() => {
     if (state.mode === 'spots') {
@@ -613,7 +860,7 @@ function FarmExplorer({
     state.mode === 'spots'
       ? Boolean(state.query.trim() || state.zone)
       : state.mode === 'items'
-        ? Boolean(state.itemQuery.trim() || state.itemFilter !== 'all')
+        ? Boolean(state.itemQuery.trim() || state.itemFilter !== 'all' || state.itemGrade !== 'all')
         : Boolean(state.zoneQuery.trim() || state.zoneBand !== 'all')
 
   const searchValue =
@@ -627,22 +874,31 @@ function FarmExplorer({
 
   /* ------------------------------------------------------------- действия */
 
+  /**
+   * Переход в другой вид: состояние текущего вида остаётся в памяти раздела,
+   * а целевой вид получает свои прежние фильтры, выбор и легенду.
+   */
+  function applyTargetView(s: ExplorerState, mode: ViewMode): ExplorerState {
+    if (s.mode !== 'calc') {
+      const cur = pickView(s, s.mode)
+      if (cur) viewsRef.current = { ...viewsRef.current, [s.mode]: cur }
+    }
+    if (s.mode === mode) return s
+    return { ...s, ...viewFields(viewsRef.current[mode]), mode }
+  }
+
   function setMode(mode: Mode) {
     if (state.mode === mode) return
     resetListScrollRef.current = true
     if (rootRef.current) rootRef.current.scrollTop = 0
     setState((s) => {
       if (s.mode === mode) return s
-      return {
-        ...s,
-        mode,
-        sel: null,
-        expandedZones: new Set<string>(),
-        expandedSpots: new Set<string>(),
-        glowOff: new Set<string>(), glowMasterOff: false,
-        ...(mode === 'items' ? { itemQuery: '', itemFilter: 'all' as ItemFilter } : {}),
-        ...(mode === 'zones' ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
+      if (s.mode !== 'calc') {
+        const cur = pickView(s, s.mode)
+        if (cur) viewsRef.current = { ...viewsRef.current, [s.mode]: cur }
       }
+      if (mode === 'calc') return { ...s, mode, sel: null }
+      return { ...s, ...viewFields(viewsRef.current[mode]), mode }
     })
   }
 
@@ -704,6 +960,17 @@ function FarmExplorer({
     })
   }
 
+  function handleItemGrade(itemGrade: ItemGrade) {
+    resetListScrollRef.current = true
+    setState((s) => {
+      const cur = s.sel
+      let nextSel = cur
+      if (cur?.type === 'monster' && cur.fromItem != null) nextSel = { type: 'item', id: cur.fromItem }
+      else if (cur?.type === 'item') nextSel = { type: 'item', id: cur.id }
+      return { ...s, itemGrade, sel: nextSel }
+    })
+  }
+
   function handleZoneBand(zoneBand: ZoneBand) {
     resetListScrollRef.current = true
     setState((s) => {
@@ -720,7 +987,6 @@ function FarmExplorer({
       ...s,
       sel: { type: 'monster', id },
       rightOpen: true,
-      detailsClosed: false,
     }))
   }
 
@@ -730,7 +996,6 @@ function FarmExplorer({
       expandedZones: new Set<string>(),
       sel: { type: 'item', id },
       rightOpen: true,
-      detailsClosed: false,
     }))
   }
 
@@ -739,7 +1004,6 @@ function FarmExplorer({
       ...s,
       sel: { type: 'zone', id },
       rightOpen: true,
-      detailsClosed: false,
     }))
   }
 
@@ -750,7 +1014,7 @@ function FarmExplorer({
 
   function resetItems() {
     resetListScrollRef.current = true
-    setState((s) => ({ ...s, itemQuery: '', itemFilter: 'all' }))
+    setState((s) => ({ ...s, itemQuery: '', itemFilter: 'all', itemGrade: 'all' }))
   }
 
   function resetZones() {
@@ -758,12 +1022,53 @@ function FarmExplorer({
     setState((s) => ({ ...s, zoneQuery: '', zoneBand: 'all' }))
   }
 
+  /**
+   * Группа легенды, к которой относится выбранный монстр:
+   * в «Спотах» и «Локациях» — полоса уровней, в «Предметах» — тон строки
+   * добычи (дроп / спойл / оба).
+   */
+  function selectedMonsterGroup(s: ExplorerState, m: FarmMonsterModel): string | null {
+    if (s.mode === 'items') {
+      const selNow = s.sel
+      const itemId =
+        selNow?.type === 'item' ? selNow.id : selNow?.type === 'monster' ? selNow.fromItem ?? null : null
+      if (itemId == null) return null
+      const row = model.itemInfo.get(itemId)?.rows.find((r) => r.monster.id === m.id)
+      if (!row) return null
+      return row.both ? 'both' : row.drop ? 'drop' : 'spoil'
+    }
+    return levelBand(m.lvl).id
+  }
+
   function toggleGlowGroup(group: string) {
     setState((s) => {
       const next = new Set(s.glowOff)
-      if (next.has(group)) next.delete(group)
-      else next.add(group)
-      return { ...s, glowOff: next }
+      const turningOff = !next.has(group)
+      if (turningOff) next.add(group)
+      else next.delete(group)
+      let nextSel = s.sel
+      if (turningOff && nextSel) {
+        if (s.mode === 'items' && nextSel.type === 'monster' && nextSel.fromItem != null) {
+          // Скрыли выбранный пин монстра — карточка возвращается к предмету.
+          const m = model.monsterById.get(nextSel.id)
+          if (m && selectedMonsterGroup(s, m) === group) {
+            nextSel = { type: 'item', id: nextSel.fromItem }
+          }
+        } else if (s.mode === 'spots' && nextSel.type === 'monster') {
+          const m = model.monsterById.get(nextSel.id)
+          if (m && levelBand(m.lvl).id === group) nextSel = null
+        } else if (s.mode === 'zones') {
+          if (nextSel.type === 'zone') {
+            if (model.zoneBand.get(nextSel.id) === group) nextSel = null
+          } else if (nextSel.type === 'monster') {
+            const m = model.monsterById.get(nextSel.id)
+            if (m && levelBand(m.lvl).id === group) nextSel = null
+          }
+        }
+      }
+      const selChanged = nextSel !== s.sel
+      if (selChanged) skipRevealRef.current = true
+      return { ...s, glowOff: next, sel: nextSel }
     })
   }
 
@@ -786,24 +1091,24 @@ function FarmExplorer({
     if (!model.itemById.has(itemId)) return
     revealSelRef.current = true
     resetListScrollRef.current = true
-    setState((s) => ({
-      ...s,
-      mode: 'items',
-      itemQuery: '',
-      itemFilter: 'all',
-      expandedZones: new Set<string>(),
-      glowOff: new Set<string>(), glowMasterOff: false,
-      sel: {
-        type: 'item',
-        id: itemId,
-        fromMonster: ctx.monsterId,
-        fromMode: ctx.mode,
-        fromZone: ctx.fromZone,
-        fromItem: ctx.fromItem,
-      },
-      rightOpen: true,
-      detailsClosed: false,
-    }))
+    setState((s) => {
+      const next = applyTargetView(s, 'items')
+      return {
+        ...next,
+        // Подсветку легенды сбрасываем, чтобы пины открытого предмета были видны.
+        glowOff: new Set<string>(),
+        glowMasterOff: false,
+        sel: {
+          type: 'item',
+          id: itemId,
+          fromMonster: ctx.monsterId,
+          fromMode: ctx.mode,
+          fromZone: ctx.fromZone,
+          fromItem: ctx.fromItem,
+        },
+        rightOpen: true,
+      }
+    })
   }
 
   function openMonsterFromItem(monsterId: number): boolean {
@@ -814,7 +1119,6 @@ function FarmExplorer({
       ...s,
       sel: { type: 'monster', id: monsterId, fromItem: itemId },
       rightOpen: true,
-      detailsClosed: false,
     }))
     return true
   }
@@ -832,7 +1136,6 @@ function FarmExplorer({
       ...s,
       sel: { type: 'monster', id: monsterId, fromZone: zoneId },
       rightOpen: true,
-      detailsClosed: false,
     }))
     return true
   }
@@ -844,43 +1147,46 @@ function FarmExplorer({
       ...s,
       sel: { type: 'zone', id: zoneId },
       rightOpen: true,
-      detailsClosed: false,
     }))
   }
 
   function openZone(zoneId: string) {
     if (!model.zoneById.has(zoneId)) return
-    const zones = filterZones(model, state.zoneQuery, state.zoneBand)
-    const clears = !zones.some((z) => z.id === zoneId)
     revealSelRef.current = true
     resetListScrollRef.current = true
-    setState((s) => ({
-      ...s,
-      mode: 'zones',
-      ...(clears ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
-      glowOff: new Set<string>(), glowMasterOff: false,
-      sel: { type: 'zone', id: zoneId },
-      expandedZones: new Set<string>(),
-      rightOpen: true,
-      detailsClosed: false,
-    }))
+    setState((s) => {
+      const next = applyTargetView(s, 'zones')
+      const zones = filterZones(model, next.zoneQuery, next.zoneBand)
+      const clears = !zones.some((z) => z.id === zoneId)
+      return {
+        ...next,
+        ...(clears ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
+        glowOff: new Set<string>(),
+        glowMasterOff: false,
+        sel: { type: 'zone', id: zoneId },
+        expandedZones: new Set<string>(),
+        rightOpen: true,
+      }
+    })
   }
 
   function enterZoneSpots(zoneId: string) {
     if (!model.zoneById.has(zoneId)) return
     resetListScrollRef.current = true
-    setState((s) => ({
-      ...s,
-      mode: 'spots',
-      zone: zoneId,
-      query: '',
-      expandedZones: new Set<string>(),
-      expandedSpots: new Set<string>([zoneId]),
-      glowOff: new Set<string>(), glowMasterOff: false,
-      sel: null,
-      rightOpen: true,
-      detailsClosed: false,
-    }))
+    setState((s) => {
+      const next = applyTargetView(s, 'spots')
+      return {
+        ...next,
+        zone: zoneId,
+        query: '',
+        expandedZones: new Set<string>(),
+        expandedSpots: new Set<string>([zoneId]),
+        glowOff: new Set<string>(),
+        glowMasterOff: false,
+        sel: null,
+        rightOpen: true,
+      }
+    })
   }
 
   function backToItem(itemId: number) {
@@ -890,7 +1196,6 @@ function FarmExplorer({
       expandedZones: new Set<string>(),
       sel: { type: 'item', id: itemId },
       rightOpen: true,
-      detailsClosed: false,
     }))
   }
 
@@ -901,7 +1206,6 @@ function FarmExplorer({
       ...s,
       sel: { type: 'zone', id: zoneId },
       rightOpen: true,
-      detailsClosed: false,
     }))
   }
 
@@ -937,68 +1241,69 @@ function FarmExplorer({
     if (!cur || cur.type !== 'item' || cur.fromMonster == null) return
     const m = model.monsterById.get(cur.fromMonster)
     if (!m) return
-    const fromMode: Mode =
+    const fromMode: ViewMode =
       cur.fromMode === 'zones' ? 'zones' : cur.fromMode === 'items' ? 'items' : 'spots'
     const fromZone = cur.fromZone
     const fromItem = cur.fromItem
+    revealSelRef.current = true
     if (fromMode === 'spots') {
-      const spots = filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap)
-      const hidden = !spots.some((x) => x.id === m.id)
-      revealSelRef.current = true
       setState((s) => {
-        const expandedSpots = new Set(s.expandedSpots)
+        const next = applyTargetView(s, 'spots')
+        const spots = filterSpots(model, next.query, next.zone, next.metric, next.playerLvl, effMap)
+        const hidden = !spots.some((x) => x.id === m.id)
+        const expandedSpots = new Set(next.expandedSpots)
         expandedSpots.add(m.zone)
         return {
-          ...s,
-          mode: 'spots',
+          ...next,
           ...(hidden ? { query: '', zone: '' } : {}),
           expandedSpots,
-          glowOff: new Set<string>(), glowMasterOff: false,
+          glowOff: new Set<string>(),
+          glowMasterOff: false,
           sel: { type: 'monster', id: m.id },
           rightOpen: true,
-          detailsClosed: false,
         }
       })
     } else if (fromMode === 'zones') {
-      revealSelRef.current = true
-      setState((s) => ({
-        ...s,
-        mode: 'zones',
-        glowOff: new Set<string>(), glowMasterOff: false,
-        sel: { type: 'monster', id: m.id, fromZone: fromZone ?? m.zone },
-        rightOpen: true,
-        detailsClosed: false,
-      }))
+      setState((s) => {
+        const next = applyTargetView(s, 'zones')
+        const zoneId = fromZone && model.zoneById.has(fromZone) ? fromZone : m.zone
+        const zones = filterZones(model, next.zoneQuery, next.zoneBand)
+        const clears = !zones.some((z) => z.id === zoneId)
+        return {
+          ...next,
+          ...(clears ? { zoneQuery: '', zoneBand: 'all' as ZoneBand } : {}),
+          glowOff: new Set<string>(),
+          glowMasterOff: false,
+          sel: { type: 'monster', id: m.id, fromZone: zoneId },
+          rightOpen: true,
+        }
+      })
     } else {
-      setState((s) => ({
-        ...s,
-        mode: 'items',
-        glowOff: new Set<string>(), glowMasterOff: false,
-        sel: { type: 'monster', id: m.id, fromItem: fromItem ?? undefined },
-        rightOpen: true,
-        detailsClosed: false,
-      }))
+      setState((s) => {
+        const next = applyTargetView(s, 'items')
+        return {
+          ...next,
+          glowOff: new Set<string>(),
+          glowMasterOff: false,
+          sel: { type: 'monster', id: m.id, fromItem: fromItem ?? undefined },
+          rightOpen: true,
+        }
+      })
     }
   }
 
   function closePanel(which: 'left' | 'right') {
-    setState((s) =>
-      which === 'left'
-        ? { ...s, leftOpen: false }
-        : { ...s, rightOpen: false, detailsClosed: false },
-    )
+    setState((s) => (which === 'left' ? { ...s, leftOpen: false } : { ...s, rightOpen: false }))
   }
 
   function closeDetails() {
-    setState((s) => ({ ...s, sel: null, rightOpen: false, detailsClosed: true }))
+    // Закрытие карточки крестиком не двигает карту: камера остаётся на месте.
+    skipRevealRef.current = true
+    setState((s) => ({ ...s, sel: null, rightOpen: false }))
   }
 
   function openPanel(which: 'left' | 'right') {
-    setState((s) =>
-      which === 'left'
-        ? { ...s, leftOpen: true }
-        : { ...s, rightOpen: true, detailsClosed: false },
-    )
+    setState((s) => (which === 'left' ? { ...s, leftOpen: true } : { ...s, rightOpen: true }))
   }
 
   /* ---------------------------------------------------------------- эффекты */
@@ -1074,7 +1379,6 @@ function FarmExplorer({
             expandedSpots: expanded,
             sel: { type: 'monster', id },
             rightOpen: true,
-            detailsClosed: false,
           }
         })
       } else if (state.mode === 'items') {
@@ -1099,6 +1403,11 @@ function FarmExplorer({
   useLayoutEffect(() => {
     const el = listRef.current
     if (!el) return
+    if (firstListPassRef.current) {
+      firstListPassRef.current = false
+      // После возврата на вкладку «Фарм» прокручиваем список к восстановленной строке.
+      if (selKey) revealSelRef.current = true
+    }
     const keep = listSig === lastListSigRef.current
     lastListSigRef.current = listSig
     const reset = resetListScrollRef.current
@@ -1219,7 +1528,7 @@ function FarmExplorer({
       aria-label="Фарм"
     >
       <div
-        className={`ex-stage${isCalc ? ' ex-stage-calc' : ''}${state.leftOpen ? '' : ' left-closed'}${state.rightOpen ? '' : ' right-closed'}`}
+        className={`ex-stage${isCalc ? ' ex-stage-calc' : ''}${state.leftOpen ? '' : ' left-closed'}`}
       >
         <div className="ex-map-wrap">
           <div id="map" className="ex-map" ref={mapRootRef} />
@@ -1260,7 +1569,7 @@ function FarmExplorer({
                   className={`lg${on ? '' : ' off'}`}
                   data-glow-group={g.id}
                   aria-pressed={on}
-                  title={`${g.label}: свечение и пины ${on ? 'включены' : 'скрыты'} — клик, чтобы ${on ? 'скрыть' : 'показать'}`}
+                  title={`${g.label}: свечение, пины и точки респауна ${on ? 'включены' : 'скрыты'} — клик, чтобы ${on ? 'скрыть' : 'показать'}`}
                   onClick={() => toggleGlowGroup(g.id)}
                 >
                   <i style={{ '--c': g.color } as CSSProperties} />
@@ -1276,10 +1585,10 @@ function FarmExplorer({
             ) : null}
             <span className="ex-note">
               {state.mode === 'items'
-                ? 'свечение — где выгоднее добывать; клик по группе скрывает свечение и пины этого цвета, подсветка выбранного остаётся'
+                ? 'свечение — где выгоднее добывать; клик по группе скрывает свечение, пины монстров этого цвета и их точки респауна; карточка монстра вернётся к предмету'
                 : state.mode === 'zones'
-                  ? 'свечение — плотность точек в зоне; клик по группе скрывает свечение и пины монстров этого цвета, пульсация выбранной зоны остаётся'
-                  : 'свечение — плотность и выгода монстров; клик по группе скрывает свечение и пины монстров этого цвета, пульсация выбранного спота остаётся'}
+                  ? 'свечение — плотность точек в зоне; клик по группе скрывает пины локаций и монстров этого цвета и их точки респауна, выбранная карточка закрывается'
+                  : 'свечение — плотность и выгода монстров; клик по группе скрывает пины монстров этого цвета и их точки респауна, выбранный спот закрывается'}
             </span>
           </div>
             </>
@@ -1397,7 +1706,7 @@ function FarmExplorer({
                     onChange={(e) => handleZoneChange(e.target.value)}
                   >
                     <option value="">Все локации · {counts.zones}</option>
-                    {model.data.zones.map((z) => (
+                    {zoneOptions.map((z) => (
                       <option key={z.id} value={z.id}>
                         {z.name} · {z.monsters}
                       </option>
@@ -1408,17 +1717,41 @@ function FarmExplorer({
             </div>
 
             <div className="ex-fset" id="items-filters" hidden={state.mode !== 'items'}>
-              <div className="chips" id="item-chips" role="group" aria-label="Фильтр предметов">
+              <div
+                className="seg ex-metric"
+                id="item-chips"
+                role="group"
+                aria-label="Фильтр предметов"
+              >
                 {ITEM_FILTERS.map((f) => (
                   <button
                     key={f.id}
                     type="button"
-                    className={`chip${state.itemFilter === f.id ? ' on' : ''}`}
                     data-ifilter={f.id}
+                    className={state.itemFilter === f.id ? 'on' : undefined}
                     aria-pressed={state.itemFilter === f.id}
                     onClick={() => handleItemFilter(f.id)}
                   >
                     {f.label}
+                  </button>
+                ))}
+              </div>
+              <div
+                className="seg ex-metric ex-damage"
+                id="item-grades"
+                role="group"
+                aria-label="Грейд предметов"
+              >
+                {gradeOptions.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    data-igrade={g.id}
+                    className={state.itemGrade === g.id ? 'on' : undefined}
+                    aria-pressed={state.itemGrade === g.id}
+                    onClick={() => handleItemGrade(g.id)}
+                  >
+                    {g.label}
                   </button>
                 ))}
               </div>
@@ -1499,7 +1832,7 @@ function FarmExplorer({
           className="ex-panel ex-right glass"
           id="right"
           aria-label="Карточка"
-          hidden={!state.rightOpen}
+          hidden={!rightVisible}
         >
           <div className="ex-p-head">
             <div>
@@ -1536,7 +1869,7 @@ function FarmExplorer({
           type="button"
           className="ex-reopen ex-reopen-right glass"
           data-panel-open="right"
-          hidden={state.rightOpen || state.detailsClosed}
+          hidden={sel == null || state.rightOpen}
           onClick={() => openPanel('right')}
         >
           <span aria-hidden="true">‹</span> Детали

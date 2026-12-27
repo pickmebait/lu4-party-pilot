@@ -150,6 +150,12 @@ function addMonsterPins(
   })
 }
 
+function strHash(text: string): number {
+  let hash = 0
+  for (let i = 0; i < text.length; i += 1) hash = (Math.imul(hash, 31) + text.charCodeAt(i)) >>> 0
+  return hash
+}
+
 export function buildMapView(
   model: FarmModel,
   mode: Mode,
@@ -235,7 +241,10 @@ export function buildMapView(
     if (m) {
       const zone = model.zoneById.get(m.zone)
       const eff = effectiveSpot(m, playerLvl)
-      highlights = monsterHighlight(m, 'selected', levelColor(m.lvl))
+      highlights = monsterHighlight(m, 'selected', levelColor(m.lvl)).map((h) => ({
+        ...h,
+        group: levelBand(m.lvl).id,
+      }))
       fitPoints = highlights
       pills.push(
         pill(
@@ -274,25 +283,37 @@ export function buildMapView(
       clusters = itemClustersFor(model, item.id)
       pickIds = info.rows.map((r) => r.monster.id)
       const metric = metricOf(metricKey)
+      const activeMonster = monster
+      // Группа выбранного монстра в легенде предметов: дроп / спойл / оба.
+      const activeRow = monster ? info.rows.find((r) => r.monster.id === monster.id) : undefined
+      const activeTone = activeRow ? (activeRow.both ? 'both' : activeRow.drop ? 'drop' : 'spoil') : null
       if (monster) {
-        highlights = monsterHighlight(monster, 'selected', levelColor(monster.lvl))
+        highlights = monsterHighlight(monster, 'selected', levelColor(monster.lvl)).map((h) => ({
+          ...h,
+          group: activeTone ?? undefined,
+        }))
         fitPoints = highlights
       } else {
         highlights = itemHighlight(info)
         fitPoints = highlights
       }
-      const activeMonster = monster
       // Метки: только монстры выбранного предмета (все строки его добычи),
       // цвет — как в легенде предметов, по одному пину на локацию.
       for (const row of info.rows) {
         const mm = row.monster
         const tone = row.both ? 'both' : row.drop ? 'drop' : 'spoil'
-        const chanceText = [
-          row.drop ? `дроп ${fmtChance(row.drop.chance)}` : '',
-          row.spoil ? `спойл ${fmtChance(row.spoil.chance)}` : '',
-        ]
-          .filter(Boolean)
-          .join(' · ')
+        const chancePlain: string[] = []
+        const chanceHtml: string[] = []
+        if (row.drop) {
+          const text = `дроп ${fmtChance(row.drop.chance)}`
+          chancePlain.push(text)
+          chanceHtml.push(`<span class="t-drop">${esc(text)}</span>`)
+        }
+        if (row.spoil) {
+          const text = `спойл ${fmtChance(row.spoil.chance)}`
+          chancePlain.push(text)
+          chanceHtml.push(`<span class="t-spoil">${esc(text)}</span>`)
+        }
         const active = activeMonster != null && mm.id === activeMonster.id
         addMonsterPins(
           pins,
@@ -302,8 +323,10 @@ export function buildMapView(
           tone,
           active,
           (g) =>
-            `L${mm.lvl} · ${chanceText}${g.zone ? ` · ${g.zone.name}` : ''}`,
+            `L${mm.lvl} · ${chancePlain.join(' · ')}${g.zone ? ` · ${g.zone.name}` : ''}`,
           () => actions.pickMonster(mm.id),
+          (g) =>
+            `L${mm.lvl} · ${chanceHtml.join(' · ')}${g.zone ? ` · ${esc(g.zone.name)}` : ''}`,
         )
       }
       const totalPts = info.rows.reduce((acc, r) => acc + r.monster.pts.length, 0)
@@ -361,36 +384,55 @@ export function buildMapView(
     const zone = activeZoneId != null ? model.zoneById.get(activeZoneId) : undefined
     if (activeZoneId) pickIds = [...(model.zonePointIds.get(activeZoneId) ?? [])]
 
+    const anchorOf = (zoneId: string, fallback?: FarmZone) => {
+      const raw = model.zonePts.get(zoneId) ?? []
+      if (raw.length > 0) {
+        return {
+          x: raw.reduce((sum, p) => sum + p.x, 0) / raw.length,
+          y: raw.reduce((sum, p) => sum + p.y, 0) / raw.length,
+        }
+      }
+      const zz = fallback ?? model.zoneById.get(zoneId)
+      return { x: zz?.x ?? 50, y: zz?.y ?? 50 }
+    }
+
+    // Пины локаций: на карте всегда видны все локации из отфильтрованного
+    // списка, пока их не скрыли легендой (полоса уровней) или фильтрами.
+    for (const zz of zoneList) {
+      const anchor = anchorOf(zz.id, zz)
+      const avgLvl = Math.round((zz.levelMin + zz.levelMax) / 2)
+      const tone = model.zoneBand.get(zz.id) || levelBand(avgLvl).id
+      const color = model.zoneColor.get(zz.id) || levelBand(avgLvl).color
+      const active = activeZoneId === zz.id
+      pins.push({
+        x: anchor.x,
+        y: anchor.y,
+        tone,
+        color,
+        shape: 'hex',
+        big: active,
+        label: zz.name,
+        sub: `${fmt(zz.pts)} т. · L${zz.levelMin}${zz.levelMax !== zz.levelMin ? `–${zz.levelMax}` : ''}`,
+        active,
+        zoneId: zz.id,
+        avoid: (model.zonePts.get(zz.id) ?? []).map((p) => [p.x, p.y] as [number, number]),
+        onClick: () => actions.selectZone(zz.id),
+      })
+    }
+
     if (zone) {
       const activeMonster = m && activeZoneId === zone.id ? m : undefined
-      const zoneHighlights = zoneHighlight(model, zone.id)
       const zonePointsRaw = model.zonePts.get(zone.id) ?? []
-      const zonePts = zonePointsRaw.map((p) => [p.x, p.y] as [number, number])
-      const zoneAnchor =
-        zonePointsRaw.length > 0
-          ? {
-              x: zonePointsRaw.reduce((sum, p) => sum + p.x, 0) / zonePointsRaw.length,
-              y: zonePointsRaw.reduce((sum, p) => sum + p.y, 0) / zonePointsRaw.length,
-            }
-          : { x: zone.x, y: zone.y }
-      pins.push({
-        x: zoneAnchor.x,
-        y: zoneAnchor.y,
-        tone: 'zone',
-        color: CANVAS_TONES.selected,
-        shape: 'hex',
-        big: true,
-        label: zone.name,
-        sub: `${fmt(zone.pts)} т. · L${zone.levelMin}${zone.levelMax !== zone.levelMin ? `–${zone.levelMax}` : ''}`,
-        active: z != null && zone.id === z.id,
-        zoneId: zone.id,
-        avoid: zonePts,
-        onClick: () => actions.selectZone(zone.id),
-      })
+      // Точки респауна выбранной зоны красим по полосе уровней монстра:
+      // скрытая в легенде полоса убирает и свои точки.
+      const zoneHighlights = zoneHighlight(model, zone.id).map((h, i) => ({
+        ...h,
+        group: levelBand(zonePointsRaw[i]?.lvl ?? zone.levelMax).id,
+      }))
       const zoneMons = (model.zoneMonsters.get(zone.id) ?? [])
         .slice()
         .sort((a, b) => metric.get(b) - metric.get(a) || b.xp - a.xp)
-      // Метки: все монстры выбранной локации, цвет — полоса уровней.
+      // Метки монстров — только у выбранной локации; цвет — полоса уровней.
       const money = metric.key !== 'xp'
       for (const mm of zoneMons) {
         const active = activeMonster != null && mm.id === activeMonster.id
@@ -424,7 +466,10 @@ export function buildMapView(
         fitKey = `zn:${z.id}`
       } else if (m) {
         clusters = (clusters ?? []).map((c) => ({ ...c, intensity: c.intensity * 0.3 }))
-        highlights = monsterHighlight(m, 'selected', levelColor(m.lvl))
+        highlights = monsterHighlight(m, 'selected', levelColor(m.lvl)).map((h) => ({
+          ...h,
+          group: levelBand(m.lvl).id,
+        }))
         fitPoints = highlights
         pills.push(pill(zone.name, `L${zone.levelMin}${zone.levelMax !== zone.levelMin ? `–${zone.levelMax}` : ''}`, 'zone'))
         pills.push(
@@ -439,27 +484,28 @@ export function buildMapView(
         pills.push(pill('Опыт', fmtCompact(m.xp), 'xp'))
         pills.push(pill('Точек', m.pts.length))
         fitKey = `znm:${m.id}:${zone.id}`
-      } else {
-        fitKey = 'zn:none'
-        if (!zoneList.length) pills.push(pill('Локации не найдены', 'сбросьте фильтры'))
       }
-    } else {
+    } else if (!zoneList.length) {
       fitKey = 'zn:none'
-      if (!zoneList.length) pills.push(pill('Локации не найдены', 'сбросьте фильтры'))
+      pills.push(pill('Локации не найдены', 'сбросьте фильтры'))
+    } else {
+      // Без выбора показываем на карте все локации выборки и кадрируем по ним.
+      fitPoints = zoneList.map((zz) => ({ ...anchorOf(zz.id, zz), tone: 'zone' }))
+      fitKey = `zn:fit:${zoneList.length}:${strHash(zoneList.map((zz) => zz.id).join(','))}`
     }
   }
 
-  // Группы легенды гасят свои кластеры и скрывают пины монстров этого цвета
-  // (hex-пин локации и подсветка/пульсация выбранного остаются). Общий
-  // переключатель «Свечение» управляет только кластерами.
+  // Группы легенды гасят свои кластеры, скрывают пины монстров и локаций
+  // этого цвета, а также их точки респауна. Общий переключатель «Свечение»
+  // управляет только кластерами.
   const hiddenGroup = (group: string | undefined) =>
     Boolean(group && glowOff && glowOff.has(group))
   if (glowOff && glowOff.size) {
     for (let i = pins.length - 1; i >= 0; i--) {
       const p = pins[i]
-      if (p.shape === 'hex' || p.tone === 'zone') continue
       if (p.tone && glowOff.has(p.tone)) pins.splice(i, 1)
     }
+    highlights = highlights.filter((h) => !hiddenGroup(h.group))
   }
   if (clusters && (glowMasterOff || (glowOff && glowOff.size))) {
     const visible = clusters.filter((c) => !(glowMasterOff || hiddenGroup(c.group)))

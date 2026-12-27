@@ -258954,7 +258954,8 @@
       "weaponType": "Двуручные мечи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32322,
@@ -258984,7 +258985,8 @@
       "atkMag": 99,
       "weaponType": "Мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32323,
@@ -259014,7 +259016,8 @@
       "atkMag": 107,
       "weaponType": "Мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32324,
@@ -259045,7 +259048,8 @@
       "weaponType": "Двуручные мечи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32325,
@@ -259075,7 +259079,8 @@
       "atkMag": 91,
       "weaponType": "Топоры",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32326,
@@ -259106,7 +259111,8 @@
       "weaponType": "Копья",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32327,
@@ -259137,7 +259143,8 @@
       "weaponType": "Копья",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32328,
@@ -259167,7 +259174,8 @@
       "atkMag": 91,
       "weaponType": "Мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32329,
@@ -259197,7 +259205,8 @@
       "atkMag": 122,
       "weaponType": "Магические мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32330,
@@ -259227,7 +259236,8 @@
       "atkMag": 143,
       "weaponType": "Магические мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32331,
@@ -259257,7 +259267,8 @@
       "atkMag": 152,
       "weaponType": "Магические мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32332,
@@ -259287,7 +259298,8 @@
       "atkMag": 114,
       "weaponType": "Топоры",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32333,
@@ -259317,7 +259329,8 @@
       "atkMag": 99,
       "weaponType": "Топоры",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32334,
@@ -259347,7 +259360,8 @@
       "atkMag": 99,
       "weaponType": "Топоры",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32335,
@@ -259377,7 +259391,8 @@
       "atkMag": 91,
       "weaponType": "Кинжалы",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32336,
@@ -259407,7 +259422,8 @@
       "atkMag": 99,
       "weaponType": "Кинжалы",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32337,
@@ -259437,7 +259453,8 @@
       "atkMag": 107,
       "weaponType": "Кинжалы",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32338,
@@ -259467,7 +259484,8 @@
       "atkMag": 114,
       "weaponType": "Кинжалы",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32339,
@@ -259497,7 +259515,8 @@
       "atkMag": 122,
       "weaponType": "Магические кинжалы",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32340,
@@ -259528,7 +259547,8 @@
       "weaponType": "Кастеты",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32341,
@@ -259559,7 +259579,8 @@
       "weaponType": "Кастеты",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32342,
@@ -259590,7 +259611,8 @@
       "weaponType": "Кастеты",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32343,
@@ -259621,7 +259643,8 @@
       "weaponType": "Кастеты",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32344,
@@ -259652,7 +259675,8 @@
       "weaponType": "Луки",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32345,
@@ -259683,7 +259707,8 @@
       "weaponType": "Луки",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32346,
@@ -259714,7 +259739,8 @@
       "weaponType": "Луки",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32347,
@@ -259745,7 +259771,8 @@
       "weaponType": "Луки",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32348,
@@ -259776,7 +259803,8 @@
       "weaponType": "Копья",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32349,
@@ -259807,7 +259835,8 @@
       "weaponType": "Копья",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32350,
@@ -259837,7 +259866,8 @@
       "armorItemType": "top",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 798000
     },
     {
       "id": 32351,
@@ -259867,7 +259897,8 @@
       "armorItemType": "top",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1237500
     },
     {
       "id": 32352,
@@ -259897,7 +259928,8 @@
       "armorItemType": "bottom",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 498850
     },
     {
       "id": 32353,
@@ -259927,7 +259959,8 @@
       "armorItemType": "bottom",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 498850
     },
     {
       "id": 32354,
@@ -259957,7 +259990,8 @@
       "armorItemType": "bottom",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 773550
     },
     {
       "id": 32355,
@@ -259988,7 +260022,8 @@
       "armorType": "heavy",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 2011000
     },
     {
       "id": 32356,
@@ -260018,7 +260053,8 @@
       "armorItemType": "top",
       "armorType": "light",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 598500
     },
     {
       "id": 32357,
@@ -260048,7 +260084,8 @@
       "armorItemType": "bottom",
       "armorType": "light",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 374150
     },
     {
       "id": 32358,
@@ -260079,7 +260116,8 @@
       "armorType": "light",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 973000
     },
     {
       "id": 32359,
@@ -260110,7 +260148,8 @@
       "armorType": "light",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1508500
     },
     {
       "id": 32360,
@@ -260141,7 +260180,8 @@
       "armorType": "light",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1508500
     },
     {
       "id": 32361,
@@ -260172,7 +260212,8 @@
       "armorItemType": "bottom",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 374150
     },
     {
       "id": 32362,
@@ -260203,7 +260244,8 @@
       "armorItemType": "bottom",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 580150
     },
     {
       "id": 32363,
@@ -260234,7 +260276,8 @@
       "armorItemType": "bottom",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 580150
     },
     {
       "id": 32364,
@@ -260263,7 +260306,8 @@
       "physDef": 62,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 299300
     },
     {
       "id": 32365,
@@ -260292,7 +260336,8 @@
       "physDef": 66,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 464150
     },
     {
       "id": 32366,
@@ -260321,7 +260366,8 @@
       "physDef": 66,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 464150
     },
     {
       "id": 32367,
@@ -260351,7 +260397,8 @@
       "atkMag": 114,
       "weaponType": "Мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32368,
@@ -260381,7 +260428,8 @@
       "atkMag": 107,
       "weaponType": "Топоры",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32369,
@@ -260411,7 +260459,8 @@
       "armorItemType": "top",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1335500
     },
     {
       "id": 32370,
@@ -260441,7 +260490,8 @@
       "armorItemType": "bottom",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 835000
     },
     {
       "id": 32371,
@@ -260470,7 +260520,8 @@
       "physDef": 69,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 668000
     },
     {
       "id": 32372,
@@ -260500,7 +260551,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 445000
     },
     {
       "id": 32373,
@@ -260530,7 +260582,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 445000
     },
     {
       "id": 32374,
@@ -260559,7 +260612,8 @@
       "physDef": 243,
       "armorItemType": "shield",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 467500
     },
     {
       "id": 32375,
@@ -260590,7 +260644,8 @@
       "armorType": "heavy",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 2170500
     },
     {
       "id": 32376,
@@ -260619,7 +260674,8 @@
       "physDef": 69,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 668000
     },
     {
       "id": 32377,
@@ -260649,7 +260705,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 445000
     },
     {
       "id": 32378,
@@ -260679,7 +260736,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 445000
     },
     {
       "id": 32379,
@@ -260709,7 +260767,8 @@
       "armorItemType": "top",
       "armorType": "light",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1335500
     },
     {
       "id": 32380,
@@ -260739,7 +260798,8 @@
       "armorItemType": "bottom",
       "armorType": "light",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 835000
     },
     {
       "id": 32381,
@@ -260770,7 +260830,8 @@
       "armorType": "light",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 2170500
     },
     {
       "id": 32382,
@@ -260801,7 +260862,8 @@
       "armorItemType": "top",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1335500
     },
     {
       "id": 32383,
@@ -260832,7 +260894,8 @@
       "armorItemType": "bottom",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 835000
     },
     {
       "id": 32384,
@@ -260864,7 +260927,8 @@
       "armorType": "magic",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 2170500
     },
     {
       "id": 32385,
@@ -260895,7 +260959,8 @@
       "armorType": "heavy",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3301500
     },
     {
       "id": 32386,
@@ -260924,7 +260989,8 @@
       "physDef": 73,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1016000
     },
     {
       "id": 32387,
@@ -260954,7 +261020,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 677500
     },
     {
       "id": 32388,
@@ -260984,7 +261051,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 677500
     },
     {
       "id": 32389,
@@ -261013,7 +261081,8 @@
       "physDef": 256,
       "armorItemType": "shield",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 711000
     },
     {
       "id": 32390,
@@ -261044,7 +261113,8 @@
       "armorType": "heavy",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3301500
     },
     {
       "id": 32391,
@@ -261073,7 +261143,8 @@
       "physDef": 73,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 1016000
     },
     {
       "id": 32392,
@@ -261103,7 +261174,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 677500
     },
     {
       "id": 32393,
@@ -261133,7 +261205,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 677500
     },
     {
       "id": 32394,
@@ -261164,7 +261237,8 @@
       "armorType": "light",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3301500
     },
     {
       "id": 32395,
@@ -261195,7 +261269,8 @@
       "armorType": "light",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3301500
     },
     {
       "id": 32396,
@@ -261227,7 +261302,8 @@
       "armorType": "magic",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3301500
     },
     {
       "id": 32397,
@@ -261259,7 +261335,8 @@
       "armorType": "magic",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3301500
     },
     {
       "id": 32398,
@@ -261289,7 +261366,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 199550
     },
     {
       "id": 32399,
@@ -261319,7 +261397,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 199550
     },
     {
       "id": 32400,
@@ -261349,7 +261428,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 309400
     },
     {
       "id": 32401,
@@ -261379,7 +261459,8 @@
       "armorItemType": "gloves",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 309400
     },
     {
       "id": 32402,
@@ -261409,7 +261490,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 199550
     },
     {
       "id": 32403,
@@ -261439,7 +261521,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 199550
     },
     {
       "id": 32404,
@@ -261469,7 +261552,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 309400
     },
     {
       "id": 32405,
@@ -261499,7 +261583,8 @@
       "armorItemType": "boots",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 309400
     },
     {
       "id": 32430,
@@ -261530,7 +261615,8 @@
       "weaponType": "Двуручные мечи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32431,
@@ -261561,7 +261647,8 @@
       "weaponType": "Двуручные мечи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32432,
@@ -261591,7 +261678,8 @@
       "atkMag": 132,
       "weaponType": "Магические мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32433,
@@ -261621,7 +261709,8 @@
       "atkMag": 122,
       "weaponType": "Магические посохи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32434,
@@ -261651,7 +261740,8 @@
       "atkMag": 132,
       "weaponType": "Магические посохи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32435,
@@ -261681,7 +261771,8 @@
       "atkMag": 143,
       "weaponType": "Магические посохи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32436,
@@ -261711,7 +261802,8 @@
       "atkMag": 152,
       "weaponType": "Магические посохи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32437,
@@ -261742,7 +261834,8 @@
       "weaponType": "Двуручные топоры",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32438,
@@ -261773,7 +261866,8 @@
       "weaponType": "Двуручные топоры",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32439,
@@ -261804,7 +261898,8 @@
       "weaponType": "Двуручные топоры",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32440,
@@ -261835,7 +261930,8 @@
       "weaponType": "Двуручные топоры",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32441,
@@ -261865,7 +261961,8 @@
       "atkMag": 121,
       "weaponType": "Мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32442,
@@ -261896,7 +261993,8 @@
       "weaponType": "Двуручные мечи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32443,
@@ -261926,7 +262024,8 @@
       "atkMag": 121,
       "weaponType": "Топоры",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32444,
@@ -261957,7 +262056,8 @@
       "weaponType": "Двуручные топоры",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32445,
@@ -261987,7 +262087,8 @@
       "atkMag": 121,
       "weaponType": "Кинжалы",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32446,
@@ -262018,7 +262119,8 @@
       "weaponType": "Копья",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32447,
@@ -262049,7 +262151,8 @@
       "weaponType": "Луки",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32448,
@@ -262080,7 +262183,8 @@
       "weaponType": "Кастеты",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32449,
@@ -262110,7 +262214,8 @@
       "atkMag": 161,
       "weaponType": "Магические мечи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32450,
@@ -262140,7 +262245,8 @@
       "atkMag": 161,
       "weaponType": "Магические посохи",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32533,
@@ -262171,7 +262277,8 @@
       "weaponType": "Двуручные посохи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 3340250
     },
     {
       "id": 32534,
@@ -262202,7 +262309,8 @@
       "weaponType": "Двуручные посохи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 5045700
     },
     {
       "id": 32535,
@@ -262233,7 +262341,8 @@
       "weaponType": "Двуручные посохи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 7049000
     },
     {
       "id": 32536,
@@ -262264,7 +262373,8 @@
       "weaponType": "Двуручные посохи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 10370500
     },
     {
       "id": 32537,
@@ -262295,7 +262405,8 @@
       "weaponType": "Двуручные посохи",
       "twoHanded": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 13484200
     },
     {
       "id": 32587,
@@ -262326,7 +262437,8 @@
       "armorItemType": "top",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 598500
     },
     {
       "id": 32588,
@@ -262357,7 +262469,8 @@
       "armorItemType": "top",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 928500
     },
     {
       "id": 32589,
@@ -262388,7 +262501,8 @@
       "armorItemType": "top",
       "armorType": "magic",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 928500
     },
     {
       "id": 32590,
@@ -262420,7 +262534,8 @@
       "armorType": "magic",
       "fullbody": true,
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 973000
     },
     {
       "id": 32591,
@@ -262449,7 +262564,8 @@
       "physDef": 216,
       "armorItemType": "shield",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 209500
     },
     {
       "id": 32592,
@@ -262478,7 +262594,8 @@
       "physDef": 230,
       "armorItemType": "shield",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 324900
     },
     {
       "id": 32593,
@@ -262507,7 +262624,8 @@
       "physDef": 216,
       "armorItemType": "shield",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 209500
     },
     {
       "id": 32594,
@@ -262537,7 +262655,8 @@
       "armorItemType": "top",
       "armorType": "heavy",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 798000
     },
     {
       "id": 32595,
@@ -262566,7 +262685,8 @@
       "physDef": 62,
       "armorItemType": "helmet",
       "hidden": true,
-      "hiddenReason": "Unidentified-предметы не продаются на рынке"
+      "hiddenReason": "Unidentified-предметы не продаются на рынке",
+      "npcPrice": 299300
     },
     {
       "id": 33152,

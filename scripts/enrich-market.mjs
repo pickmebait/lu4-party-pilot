@@ -2182,6 +2182,24 @@ for (const item of market.items) {
   }
 }
 
+// Unidentified-предметы — те же вещи до опознания, но своей цены NPC в
+// карточке вики у них нет. Берём стоимость такого же предмета без приставки
+// «Unidentified»: иначе сундучок и авто-цена ¼ NPC для них не работают.
+const npcPriceByName = new Map(
+  market.items
+    .filter((item) => item.npcPrice != null && !/^Unidentified\s+/i.test(item.name || ''))
+    .map((item) => [item.name, item.npcPrice]),
+)
+let unidentifiedNpcFilled = 0
+for (const item of market.items) {
+  if (item.npcPrice != null || !/^Unidentified\s+/i.test(item.name || '')) continue
+  const analog = npcPriceByName.get(item.name.replace(/^Unidentified\s+/i, ''))
+  if (analog != null) {
+    item.npcPrice = analog
+    unidentifiedNpcFilled += 1
+  }
+}
+
 recalcSets()
 
 // ------------------------------------------------------------------ счётчики
@@ -2257,6 +2275,7 @@ console.log('SA-вариантов добавлено:', soulStats.added, 'об�
 console.log('Тип брони восстановлен у кусков и рецептов:', craftTypes)
 console.log('Запечатанных вещей добавлено:', sealed.added, 'обновлено:', sealed.updated)
 console.log('Unidentified добавлено:', unidentified)
+console.log('Unidentified с ценой NPC по аналогу:', unidentifiedNpcFilled)
 console.log('Редких бонусов оружия из поста:', rareWeaponEffects.size)
 console.log('Relic of the Saints исправлен:', relicFixed)
 console.log('«Предметное» убрано из rareEffects (изменений):', cleanedEffects)

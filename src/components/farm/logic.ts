@@ -24,6 +24,7 @@ import {
 
 export type Mode = 'spots' | 'items' | 'zones' | 'calc'
 export type ItemFilter = 'all' | 'priced' | 'drop' | 'spoil'
+export type ItemGrade = 'all' | 'NG' | 'D' | 'C' | 'B' | 'A' | 'S'
 export type ZoneBand = 'all' | LevelBandId
 
 export type Selection =
@@ -48,6 +49,7 @@ export interface ExplorerState {
   zone: string
   itemQuery: string
   itemFilter: ItemFilter
+  itemGrade: ItemGrade
   zoneQuery: string
   zoneBand: ZoneBand
   /** Отключённые группы свечения (id из легенды текущего режима). */
@@ -60,8 +62,6 @@ export interface ExplorerState {
   expandedSpots: Set<string>
   leftOpen: boolean
   rightOpen: boolean
-  /** Блок «Детали» закрыт полностью (кнопка ×), без плашки повторного открытия. */
-  detailsClosed: boolean
 }
 
 export const LIST_LIMIT = 120
@@ -89,6 +89,14 @@ export const ITEM_FILTERS: { id: ItemFilter; label: string }[] = [
   { id: 'priced', label: 'С ценой' },
   { id: 'drop', label: 'Дроп' },
   { id: 'spoil', label: 'Спойл' },
+]
+
+/** Порядок грейдов в фильтре предметов: от младшего к старшему. */
+export const ITEM_GRADE_ORDER: Exclude<ItemGrade, 'all'>[] = ['NG', 'D', 'C', 'B', 'A', 'S']
+
+export const ITEM_GRADES: { id: ItemGrade; label: string }[] = [
+  { id: 'all', label: 'Все' },
+  ...ITEM_GRADE_ORDER.map((grade) => ({ id: grade as ItemGrade, label: grade })),
 ]
 
 export const ZONE_BANDS: { id: ZoneBand; label: string }[] = [
@@ -246,10 +254,12 @@ export function filterItems(
   model: FarmModel,
   itemQuery: string,
   itemFilter: ItemFilter,
+  itemGrade: ItemGrade = 'all',
 ): FarmItemModel[] {
   const iq = itemQuery.trim().toLowerCase()
   const key = itemFilter === 'drop' ? 'drop' : itemFilter === 'spoil' ? 'spoil' : 'total'
   const out = model.items.filter((it) => {
+    if (itemGrade !== 'all' && (it.grade || 'NG') !== itemGrade) return false
     if (itemFilter === 'priced' && it.price == null) return false
     if (itemFilter === 'drop' && !it.drop) return false
     if (itemFilter === 'spoil' && !it.spoil) return false
@@ -280,6 +290,13 @@ export function filterZones(
     if (!zq) return true
     return `${z.name} ${z.hint} ${z.id}`.toLowerCase().includes(zq)
   })
+}
+
+/** Локации для выпадающего фильтра: по алфавиту, «Все локации» остаётся первой опцией. */
+export function sortedZones(model: FarmModel): FarmZone[] {
+  return model.data.zones
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' }))
 }
 
 export function selectionKey(sel: Selection | null | undefined): string {
@@ -333,7 +350,8 @@ export function resolveSelection(
     sel?.type === 'monster' &&
     sel.fromZone != null &&
     model.zoneById.has(sel.fromZone) &&
-    model.monsterById.has(sel.id)
+    model.monsterById.has(sel.id) &&
+    zoneList.some((z) => z.id === sel.fromZone)
   ) {
     return sel
   }

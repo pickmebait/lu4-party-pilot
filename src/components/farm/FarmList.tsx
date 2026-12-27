@@ -120,10 +120,10 @@ function SpotRow({
         <span className="ex-row-sub">
           <span className="t-xp">XP {fmtCompact(eff.xp)}</span>
           <span>
-            дроп <Price chest={m.dropChest}>{fmtCompact(eff.drop)}</Price>
+            <span className="t-drop">дроп</span> <Price chest={m.dropChest}>{fmtCompact(eff.drop)}</Price>
           </span>
           <span>
-            спойл <Price chest={m.spoilChest}>{fmtCompact(eff.spoil)}</Price>
+            <span className="t-spoil">спойл</span> <Price chest={m.spoilChest}>{fmtCompact(eff.spoil)}</Price>
           </span>
         </span>
       </span>
@@ -189,14 +189,17 @@ function ItemRow({
           ) : null}
         </span>
         <span className="ex-row-meta">
-          ID {it.id} · дроп {it.drop} · спойл {it.spoil}
+          ID {it.id} · <span className="t-drop">дроп {it.drop}</span> ·{' '}
+          <span className="t-spoil">спойл {it.spoil}</span>
         </span>
         <span className="ex-row-sub">
-          <span className="t-drop">
-            дроп <Price chest={it.priceChest}>{fmtCompact(ev.drop)}</Price>
+          <span>
+            <span className="t-drop">дроп</span>{' '}
+            <Price chest={it.priceChest}>{fmtCompact(ev.drop)}</Price>
           </span>
-          <span className="t-spoil">
-            спойл <Price chest={it.priceChest}>{fmtCompact(ev.spoil)}</Price>
+          <span>
+            <span className="t-spoil">спойл</span>{' '}
+            <Price chest={it.priceChest}>{fmtCompact(ev.spoil)}</Price>
           </span>
         </span>
       </span>
@@ -422,13 +425,15 @@ function SpotGroups({
                         : `${metric.short.toLowerCase()} / точка в час`}
                   </small>
                 </span>
-                {damage !== 'all' ? (
-                  <span className={`ex-spot-zone-compat ${damage}`} title={compatHint}>
-                    <b>
-                      {damageLabel} ×{compat.toFixed(2).replace('.', ',')}
-                    </b>
-                  </span>
-                ) : null}
+                <span
+                  className={`ex-spot-zone-compat${damage === 'all' ? ' is-empty' : ` ${damage}`}`}
+                  title={damage === 'all' ? undefined : compatHint}
+                  aria-hidden={damage === 'all'}
+                >
+                  <b>
+                    {damageLabel} ×{compat.toFixed(2).replace('.', ',')}
+                  </b>
+                </span>
                 <span
                   className="ex-spot-zone-cnt"
                   aria-label={`${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')}`}
