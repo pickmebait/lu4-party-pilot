@@ -18,7 +18,7 @@
       "charId": "cmy0cma8t3relac",
       "charName": "MGR",
       "createdAt": "2026-12-24T05:45:29.572Z",
-      "lastUsedAt": "2026-12-27T20:04:56.811Z"
+      "lastUsedAt": "2026-12-27T20:05:27.742Z"
     },
     {
       "id": "ji59xykf86",
@@ -61,7 +61,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-27T20:04:56.811Z",
+    "updatedAt": "2026-12-27T20:05:27.742Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -2378,6 +2378,18 @@
           "public": false,
           "authorCharId": "cmy0cma8t3relac",
           "watched": true
+        },
+        {
+          "id": "mvmy6a2mwp1im1nm",
+          "youtubeId": "bRKwCjnvDug",
+          "title": "LU4_ABG vs Kos",
+          "tags": [
+            "daily"
+          ],
+          "authorName": "MGR",
+          "addedAt": "2026-12-27T20:05:25.753Z",
+          "public": false,
+          "authorCharId": "cmy0cma8t3relac"
         }
       ]
     },
