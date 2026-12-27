@@ -62,8 +62,8 @@
   ],
   "db": {
     "version": 20,
-    "updatedAt": "2026-12-27T07:16:19.916Z",
-    "updatedBy": "PickMeBait",
+    "updatedAt": "2026-12-27T07:16:40.174Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -14695,16 +14695,6 @@
     },
     "media": {
       "videos": [
-        {
-          "id": "mvmy5ik50t1dcexe",
-          "youtubeId": "hQjCBvarvCA",
-          "title": "Что происходит, когда бросаешь курить?",
-          "tags": [
-            "fun"
-          ],
-          "authorName": "Мастер",
-          "addedAt": "2026-12-27T07:15:13.133Z"
-        },
         {
           "id": "mvmy5ilgws1tjf3o",
           "youtubeId": "w5hh2ML_cNE",
