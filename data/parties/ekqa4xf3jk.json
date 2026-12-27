@@ -18,7 +18,7 @@
       "charId": "cmy0cma8t3relac",
       "charName": "MGR",
       "createdAt": "2026-12-24T05:45:29.572Z",
-      "lastUsedAt": "2026-12-27T14:24:35.654Z"
+      "lastUsedAt": "2026-12-27T14:25:39.260Z"
     },
     {
       "id": "ji59xykf86",
@@ -61,8 +61,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-27T09:30:46.063Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-27T14:25:39.260Z",
+    "updatedBy": "MGR",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -2291,6 +2291,20 @@
           "authorName": "Мастер",
           "addedAt": "2026-12-26T22:24:03.868Z",
           "public": false
+        },
+        {
+          "id": "mvmy5xxlnl17ztyt",
+          "youtubeId": "XWGz7Q4a_U8",
+          "title": "Так правильно лечить простатит! — врач-уролог #здоровье #рекомендации #простатит",
+          "tags": [
+            "daily",
+            "fun",
+            "guides"
+          ],
+          "authorName": "MGR",
+          "addedAt": "2026-12-27T14:25:35.457Z",
+          "public": false,
+          "authorCharId": "cmy0cma8t3relac"
         }
       ]
     },
