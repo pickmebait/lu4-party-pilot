@@ -61,8 +61,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-27T20:28:16.376Z",
-    "updatedBy": "MGR",
+    "updatedAt": "2026-12-27T20:29:07.642Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -2286,18 +2286,6 @@
     },
     "media": {
       "videos": [
-        {
-          "id": "mvmy4zl2jg1zchgh",
-          "youtubeId": "E8LiBp57eyM",
-          "title": "LU4 One Day in TOI",
-          "tags": [
-            "daily"
-          ],
-          "authorName": "Мастер",
-          "addedAt": "2026-12-26T22:24:03.868Z",
-          "public": false,
-          "watched": true
-        },
         {
           "id": "mvmy5l4fb61r0809",
           "youtubeId": "XzrrjTZIjy8",
