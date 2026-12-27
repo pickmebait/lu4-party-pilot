@@ -61,8 +61,8 @@
     }
   ],
   "db": {
-    "version": 20,
-    "updatedAt": "2026-12-27T07:43:58.808Z",
+    "version": 21,
+    "updatedAt": "2026-12-27T15:36:59.690Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -436,7 +436,7 @@
           {
             "id": "smvjom2r34az0e1",
             "cls": "Destroyer",
-            "level": 68,
+            "level": 69,
             "slots": {
               "rhand": [
                 {
@@ -580,7 +580,7 @@
           "from": "2026-12-13",
           "days": 100
         },
-        "updatedAt": "2026-12-24T10:28:06.868Z"
+        "updatedAt": "2026-12-27T15:36:55.201Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
