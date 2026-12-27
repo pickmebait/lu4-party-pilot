@@ -174,6 +174,22 @@ try {
   const robots = читать('public/robots.txt')
   есть('robots разрешает обход', robots, 'Allow: /')
   есть('robots ведёт на sitemap', robots, `Sitemap: ${SITE_URL}sitemap.xml`)
+  const indexNowKey = readdirSync(fileURLToPath(new URL('../public', import.meta.url))).find((file) =>
+    /^[a-f0-9]{16,128}\.txt$/.test(file),
+  )
+  правда(
+    'ключ IndexNow лежит в public и совпадает с именем файла',
+    Boolean(indexNowKey) &&
+      readFileSync(
+        fileURLToPath(new URL(`../public/${indexNowKey}`, import.meta.url)),
+        'utf8',
+      ).trim() === indexNowKey.slice(0, -4),
+  )
+  есть(
+    'уведомление IndexNow входит в деплой',
+    читать('.github/workflows/deploy.yml'),
+    'node scripts/indexnow.mjs',
+  )
   const seoStyles = читать('public/seo.css')
   for (const кусок of ['.entity-head', '.card-grid', '.piece-list', '@media (max-width: 680px)']) {
     есть('стили справочника содержат ' + кусок, seoStyles, кусок)

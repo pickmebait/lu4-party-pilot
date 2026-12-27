@@ -57,3 +57,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  indexnow:
+    # После успешного деплоя сообщаем Яндексу, Bing и другим участникам
+    # IndexNow, что адреса из sitemap.xml обновились. Google в IndexNow не
+    # участвует — ему хватает sitemap.xml и Search Console.
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Уведомить поисковики (IndexNow)
+        run: node scripts/indexnow.mjs
