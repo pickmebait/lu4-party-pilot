@@ -1,5 +1,5 @@
 /*
- * Лендинг для неавторизованного посетителя.
+ * Лендинг для неавторизованного посетителя — вариант «Штаб пати».
  *
  * Стили собраны под общим корнем .landing: в приложении уже есть свои
  * .brand, .btn, .tabs и .input, и без области видимости одноимённые правила
@@ -10,14 +10,13 @@
 .landing {
   min-height: 100vh;
   background:
-    radial-gradient(1200px 620px at 76% -12%, var(--glow), transparent 62%),
-    radial-gradient(
-      900px 500px at 6% 34%,
-      color-mix(in srgb, var(--accent) 3.5%, transparent),
-      transparent 60%
-    ),
+    radial-gradient(1100px 560px at 82% -8%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%),
+    radial-gradient(900px 500px at 4% 30%, color-mix(in srgb, var(--accent) 4.5%, transparent), transparent 60%),
     var(--bg);
   color: var(--text);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-x: clip;
 }
 
 .landing a {
@@ -30,16 +29,31 @@
   flex: none;
 }
 
+.landing img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.landing ul,
+.landing ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .landing .wrap {
   width: min(1200px, calc(100% - 48px));
   margin: 0 auto;
 }
 
-.landing .hero,
-.landing .section,
-.landing .cta,
-.landing .auth-slot {
-  scroll-margin-top: 84px;
+.landing .gold {
+  color: var(--accent-2);
+}
+
+.landing ::selection {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: #fff;
 }
 
 /* ---------------------------------------------------------------- шапка */
@@ -47,26 +61,24 @@
 .landing .site-head {
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 60;
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
   backdrop-filter: blur(16px);
 }
 
-.landing .site-head .wrap {
-  height: 68px;
+.landing .head-in {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: 26px;
+  min-height: 68px;
 }
 
 .landing .brand {
-  flex: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 11px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  flex: none;
 }
 
 .landing .brand .logo {
@@ -76,42 +88,49 @@
   display: grid;
   place-items: center;
   color: var(--accent-2);
+  filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent));
 }
 
-.landing .brand small {
-  display: block;
-  margin-top: 1px;
+.landing .brand .logo .logo-mark {
+  width: 34px;
+  height: 34px;
+}
+
+.landing .brand-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.landing .brand-name b {
+  font-family: 'Unbounded', var(--sans, system-ui), sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.landing .brand-name small {
+  margin-top: 3px;
   color: var(--muted);
   font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.01em;
-}
-
-.landing .brand .stage {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 5px;
-  border: 1px solid var(--accent-line);
-  border-radius: 4px;
-  background: var(--accent-deep);
-  color: var(--accent-2);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  vertical-align: 2px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 .landing .nav {
   display: flex;
   align-items: center;
-  gap: 25px;
+  gap: 24px;
   margin-left: auto;
   color: var(--muted);
   font-size: 13px;
 }
 
 .landing .nav a {
-  transition: color 0.12s;
+  padding: 6px 0;
+  transition: color 0.15s;
 }
 
 .landing .nav a:hover {
@@ -124,25 +143,42 @@
   flex: none;
 }
 
+.landing .head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- кнопки */
+
 .landing .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 14px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
   border: 1px solid var(--line-2);
-  border-radius: 8px;
-  background: var(--bg-3);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-3) 82%, transparent);
   color: var(--text);
-  font-size: 12px;
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  transition: border-color 0.15s, background 0.15s, filter 0.15s, transform 0.15s;
 }
 
 .landing .btn:hover:not(:disabled) {
   border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--bg-3) 92%, var(--accent) 8%);
+}
+
+.landing .btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .landing .btn:disabled {
@@ -153,57 +189,62 @@
 .landing .btn.primary {
   border-color: transparent;
   background: linear-gradient(180deg, var(--accent-2), var(--accent));
-  color: #211c09;
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--on-accent, #17130a);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .landing .btn.primary:hover:not(:disabled) {
-  filter: brightness(1.05);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  filter: brightness(1.06);
+}
+
+.landing .btn.ghost {
+  background: transparent;
+}
+
+.landing .btn.ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-3) 58%, transparent);
 }
 
 .landing .btn.wide {
   width: 100%;
 }
 
-.landing .head-login {
-  flex: none;
+.landing .btn.big {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 14px;
 }
 
-/* ---------------------------------------------------------------- герой */
+/* ------------------------------------------------------------ типографика */
 
-.landing .hero {
-  position: relative;
-  overflow: hidden;
-  padding: 82px 0 74px;
-}
-
-.landing .hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(180deg, #000 0%, transparent 82%);
-}
-
-.landing .hero .wrap {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.06fr 0.94fr;
-  gap: 58px;
+.landing .eyebrow {
+  display: inline-flex;
   align-items: center;
+  gap: 9px;
+  color: var(--accent-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.landing .eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  background: var(--accent);
 }
 
 .landing .kicker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   color: var(--accent-2);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -215,76 +256,228 @@
   background: var(--accent);
 }
 
-.landing h1 {
-  margin: 17px 0 20px;
-  font-size: clamp(42px, 4.8vw, 64px);
-  line-height: 0.99;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+.landing .section-head h2 {
+  margin: 12px 0 0;
+  font-size: clamp(27px, 3.2vw, 41px);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
 }
 
-.landing h1 .gold {
-  color: var(--accent-2);
-}
-
-.landing .lead {
-  max-width: 555px;
+.landing .section-head p {
+  max-width: 430px;
   margin: 0;
+  padding-bottom: 4px;
   color: var(--muted);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 14.5px;
+  line-height: 1.6;
 }
 
-.landing .points {
+/* ------------------------------------------------------------------ чипы */
+
+.landing .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 26px;
+  gap: 7px;
 }
 
-.landing .point {
-  padding: 7px 11px;
+.landing .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: color-mix(in srgb, var(--bg-2) 72%, transparent);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.landing .point b {
+.landing .chip b {
   color: var(--text);
   font-weight: 600;
 }
 
-.landing .hero-note {
-  margin-top: 22px;
-  color: var(--muted);
-  font-size: 11px;
+.landing .chip .dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
-.landing .hero-note b {
+.landing .chip.accent {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
   color: var(--accent-2);
-  font-weight: 600;
+}
+
+.landing .chip.ok {
+  border-color: color-mix(in srgb, var(--ok) 40%, var(--line));
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  color: var(--ok-text, #9ee7c0);
+}
+
+.landing .chip.ok .dot {
+  background: var(--ok);
+}
+
+/* ------------------------------------------------------------------ герой */
+
+.landing .hero {
+  position: relative;
+  overflow: hidden;
+  padding: 74px 0 30px;
+}
+
+.landing .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--lift, #fff) 3%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--lift, #fff) 3%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(180deg, #000 0%, transparent 76%);
+}
+
+.landing .hero-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  grid-template-areas:
+    'lead auth'
+    'extra auth';
+  column-gap: 56px;
+  row-gap: 26px;
+  align-items: center;
+}
+
+.landing .hero-lead {
+  grid-area: lead;
+  align-self: end;
+  min-width: 0;
+}
+
+.landing .hero-extra {
+  grid-area: extra;
+  align-self: start;
+  min-width: 0;
+}
+
+.landing .hero-lead h1 {
+  margin: 18px 0 20px;
+  font-size: clamp(42px, 4.7vw, 64px);
+  line-height: 0.99;
+  letter-spacing: -0.035em;
+  font-weight: 760;
+}
+
+.landing .hero-lead .lead {
+  max-width: 555px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+.landing .hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.landing .hero-ticks {
+  display: grid;
+  gap: 7px;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.landing .hero-ticks li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.landing .hero-ticks li::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1px solid var(--accent-line);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent-2) 0 2.2px, transparent 2.5px),
+    color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.landing .hero-stats {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 58px 0 0;
+  padding: 18px 10px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-2) 62%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.landing .hero-stats div {
+  padding: 2px 18px;
+  border-left: 1px solid var(--line);
+}
+
+.landing .hero-stats div:first-child {
+  border-left: 0;
+}
+
+.landing .hero-stats dt {
+  color: var(--accent-2);
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing .hero-stats dd {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
 }
 
 /* ------------------------------------------------------------ вход в пати */
 
 .landing .auth-slot {
+  grid-area: auth;
+  align-self: center;
+  justify-self: end;
+  width: min(100%, 470px);
   min-width: 0;
+  scroll-margin-top: 100px;
 }
 
 .landing .auth-card {
   position: relative;
   width: 100%;
+  min-width: 0;
   padding: 25px;
   border: 1px solid var(--line-2);
-  border-radius: 18px;
+  border-radius: 20px;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--bg-3) 94%, transparent),
+    color-mix(in srgb, var(--bg-3) 94%, var(--accent) 6%),
     color-mix(in srgb, var(--bg-2) 97%, transparent)
   );
-  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.045);
 }
 
 .landing .auth-card::before {
@@ -292,13 +485,13 @@
   position: absolute;
   inset: -1px;
   z-index: -1;
-  border-radius: 19px;
+  border-radius: 21px;
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--accent) 24%, transparent),
-    transparent 38%,
-    transparent 65%,
-    color-mix(in srgb, var(--accent) 8%, transparent)
+    color-mix(in srgb, var(--accent) 30%, transparent),
+    transparent 36%,
+    transparent 66%,
+    color-mix(in srgb, var(--accent) 10%, transparent)
   );
 }
 
@@ -310,14 +503,15 @@
 
 .landing .auth-head h2 {
   margin: 0;
-  font-size: 19px;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .landing .auth-head p {
-  margin: 3px 0 0;
+  margin: 4px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 11.5px;
 }
 
 .landing .auth-badge {
@@ -328,41 +522,55 @@
   background: var(--accent-deep);
   color: var(--accent-2);
   font-size: 9px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
 /*
  * Переключатель режима — две карточки, а не две подписи.
  *
- * Раньше это была полоса с текстом, и выбранный режим отличался только
- * фоном. Значок и вторая строка объясняют выбор до нажатия, а общая сетка
- * держит карточки одной высоты, даже когда подпись переносится на телефоне.
+ * Значок и вторая строка объясняют выбор до нажатия, а общая сетка держит
+ * карточки одной высоты, даже когда подпись переносится на телефоне.
+ */
+/*
+ * В приложении .tabs на телефоне превращается в нижнюю навигацию
+ * (position: fixed, пять колонок). Лендингу это не нужно: переключатель
+ * входа остаётся обычной карточкой в потоке, поэтому явно возвращаем
+ * недостающие свойства, которые иначе утекают из mobile.css.
  */
 .landing .tabs {
+  position: static;
+  inset: auto;
+  z-index: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
+  width: auto;
   margin: 18px 0 15px;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg) 76%, transparent);
-  overflow: visible;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 .landing .tabs button {
   display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: flex-start;
   gap: 9px;
   min-width: 0;
-  min-height: 52px;
+  min-height: 54px;
   padding: 7px 9px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
   color: var(--muted);
   font: inherit;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
   transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
@@ -374,93 +582,101 @@
 }
 
 .landing .tabs button.on {
-  border-color: color-mix(in srgb, var(--accent) 38%, var(--line-2));
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line-2));
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--accent) 13%, var(--bg-3)),
-    color-mix(in srgb, var(--bg-3) 92%, var(--bg))
+    color-mix(in srgb, var(--bg-3) 92%, var(--accent) 8%),
+    color-mix(in srgb, var(--bg-2) 94%, var(--accent) 6%)
   );
   color: var(--text);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 .landing .tab-icon {
   flex: none;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--line-2);
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--bg-2);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
   color: var(--muted);
   transition: color 0.15s, background 0.15s, border-color 0.15s;
 }
 
 .landing .tabs button.on .tab-icon {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2));
+  border-color: var(--accent-line);
   background: var(--accent-deep);
   color: var(--accent-2);
 }
 
 .landing .tab-copy {
-  display: grid;
-  gap: 1px;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  line-height: 1.2;
 }
 
 .landing .tab-title {
   color: inherit;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .landing .tab-hint {
+  margin-top: 2px;
   color: var(--muted);
-  font-size: 9px;
-  line-height: 1.2;
+  font-size: 10px;
+  white-space: nowrap;
 }
 
 .landing .tabs button.on .tab-hint {
-  color: var(--accent-2);
-  opacity: 0.8;
+  color: var(--muted);
 }
 
 .landing .field {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 12px;
+  display: block;
+  margin-bottom: 0;
 }
 
 .landing .field label {
+  display: block;
+  margin-bottom: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 .landing .field .input {
   display: block;
   width: 100%;
-  min-height: 38px;
-  padding: 8px 12px;
+  height: 44px;
+  padding: 0 13px;
   border: 1px solid var(--line-2);
-  border-radius: 8px;
-  background: var(--bg);
+  border-radius: 10px;
+  outline: none;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
-}
-
-.landing .field .input:focus {
-  outline: none;
-  border-color: var(--accent);
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .landing .field .input.mono {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  letter-spacing: 0.3px;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+}
+
+.landing .field .input::placeholder {
+  color: color-mix(in srgb, var(--muted) 72%, transparent);
+}
+
+.landing .field .input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .landing .auth-body {
@@ -469,8 +685,9 @@
 }
 
 .landing .auth-card .btn.wide {
-  min-height: 40px;
-  padding: 10px 14px;
+  margin-top: 11px;
+  min-height: 44px;
+  font-size: 13.5px;
 }
 
 /*
@@ -481,7 +698,7 @@
  */
 .landing .auth-notes {
   display: grid;
-  margin-top: 10px;
+  margin-top: 0;
 }
 
 .landing .auth-notes .auth-note {
@@ -494,10 +711,10 @@
 }
 
 .landing .auth-note {
-  margin: 10px 0 0;
+  margin: 11px 0 0;
   color: var(--muted);
-  font-size: 10px;
-  line-height: 1.45;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .landing .auth-note code {
@@ -510,10 +727,10 @@
 .landing .auth-error {
   margin-top: 12px;
   padding: 8px 10px;
-  border: 1px solid #5a2a2a;
+  border: 1px solid color-mix(in srgb, var(--err) 46%, var(--line));
   border-radius: 8px;
   background: color-mix(in srgb, var(--err) 8%, transparent);
-  color: #ffb3b3;
+  color: var(--err-text, #ffb3b3);
   font-size: 10.5px;
   line-height: 1.45;
 }
@@ -521,11 +738,11 @@
 .landing .auth-warning {
   margin-top: 12px;
   padding: 8px 10px;
-  border: 1px solid var(--accent-line);
+  border: 1px dashed var(--accent-line);
   border-radius: 8px;
-  background: var(--accent-deep);
+  background: color-mix(in srgb, var(--accent-deep) 55%, transparent);
   color: var(--accent-2);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.45;
 }
 
@@ -537,7 +754,7 @@
   margin: 14px 0;
   padding: 10px;
   border: 1px solid var(--line-2);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--bg);
 }
 
@@ -553,710 +770,1189 @@
 .landing .auth-foot {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 14px;
-  padding-top: 12px;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .landing .auth-foot .lock {
-  color: var(--ok);
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: transparent;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  overflow: hidden;
 }
 
 /* ---------------------------------------------------------------- секции */
 
 .landing .section {
-  padding: 78px 0;
-  border-top: 1px solid var(--line);
+  padding: 86px 0 0;
+  scroll-margin-top: 86px;
 }
 
 .landing .section-head {
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 30px;
+  gap: 32px;
   margin-bottom: 34px;
 }
 
-.landing .eyebrow {
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
+/* ----------------------------------------------------------------- бенто */
 
-.landing h2 {
-  margin: 8px 0 10px;
-  font-size: clamp(28px, 3.2vw, 42px);
-  line-height: 1.07;
-  letter-spacing: -0.025em;
-}
-
-.landing .section-head p {
-  max-width: 530px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.landing .section-head > p {
-  text-align: right;
-}
-
-.landing .feature {
+.landing .bento {
   display: grid;
-  grid-template-columns: 0.82fr 1.18fr;
-  gap: 48px;
-  align-items: center;
-  padding: 34px 0;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
 }
 
-.landing .feature + .feature {
-  border-top: 1px solid var(--line);
+.landing .span-8 {
+  grid-column: span 8;
 }
 
-.landing .feature.flip {
-  grid-template-columns: 1.18fr 0.82fr;
+.landing .span-7 {
+  grid-column: span 7;
 }
 
-.landing .feature.flip .feature-copy {
-  order: 2;
+.landing .span-6 {
+  grid-column: span 6;
 }
 
-.landing .feature-copy h3 {
-  margin: 0 0 11px;
-  font-size: 27px;
-  letter-spacing: -0.02em;
+.landing .span-5 {
+  grid-column: span 5;
 }
 
-.landing .feature-copy p {
-  margin: 0 0 17px;
-  color: var(--muted);
-  font-size: 14px;
+.landing .span-4 {
+  grid-column: span 4;
 }
 
-.landing .checklist {
-  display: grid;
-  gap: 9px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.landing .checklist li {
+.landing .card {
+  position: relative;
   display: flex;
-  gap: 9px;
-  align-items: start;
-  color: var(--muted);
-  font-size: 12.5px;
-}
-
-.landing .checklist li::before {
-  content: '✓';
-  flex: none;
-  margin-top: 1px;
-  color: var(--ok);
-  font-weight: 700;
-}
-
-.landing .feature-copy,
-.landing .feature-shot,
-.landing .module-card {
+  flex-direction: column;
   min-width: 0;
-}
-
-/* ---------------------------------------------------- рамка «приложение» */
-
-.landing .browser {
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background:
+    radial-gradient(520px 220px at 100% 0%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-2) 88%, transparent), color-mix(in srgb, var(--bg) 90%, transparent));
   overflow: hidden;
-  max-width: 100%;
-  border: 1px solid var(--line-2);
-  border-radius: 14px;
-  background: var(--bg-2);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
+  transition: border-color 0.2s;
 }
 
-.landing .browser-bar {
+.landing .card:hover {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line-2));
+}
+
+.landing .card-copy {
+  margin-bottom: 18px;
+}
+
+.landing .card-top {
   display: flex;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 10px;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-3);
+  gap: 9px;
+  margin-bottom: 12px;
 }
 
-.landing .browser-bar i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--line-2);
-}
-
-.landing .browser-bar .address {
-  display: flex;
-  align-items: center;
-  width: 290px;
-  max-width: 58%;
-  height: 17px;
-  margin-left: 8px;
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--bg);
-  color: var(--muted);
-  font-size: 8px;
-}
-
-.landing .browser-bar .live {
-  margin-left: auto;
-  color: var(--ok);
-  font-size: 7px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.landing .app {
-  display: block;
-  height: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  background: var(--bg);
-}
-
-.landing .app-shot {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: var(--bg);
-}
-
-.landing .shot-caption {
-  margin: 8px 2px 0;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.landing .shot-caption b {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.landing .app-body {
-  padding: 12px;
-}
-
-/* -------------------------------------------------------- сводка и казна */
-
-.landing .stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-
-.landing .stat {
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--bg-2);
-}
-
-.landing .stat b {
-  display: block;
+.landing .card-num {
   color: var(--accent-2);
-  font-size: 16px;
-  line-height: 1.1;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
 }
 
-.landing .stat span {
-  color: var(--muted);
-  font-size: 6px;
-}
-
-.landing .summary-row {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.landing .panel {
-  padding: 8px;
+.landing .card-tag {
+  padding: 3px 8px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--bg-2);
-}
-
-.landing .panel h4 {
-  margin: 0 0 6px;
-  font-size: 7px;
+  background: color-mix(in srgb, var(--bg-3) 62%, transparent);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-.landing .bar-row {
-  display: grid;
-  grid-template-columns: 56px 1fr 20px;
-  gap: 5px;
-  align-items: center;
-  margin: 4px 0;
+.landing .card h3 {
+  margin: 0;
+  font-size: clamp(19px, 1.6vw, 23px);
+  font-weight: 720;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+}
+
+.landing .card-copy p {
+  max-width: 640px;
+  margin: 9px 0 0;
   color: var(--muted);
-  font-size: 6px;
+  font-size: 13px;
+  line-height: 1.58;
 }
 
-.landing .bar {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--bg);
+.landing .card-copy .chips {
+  margin-top: 13px;
 }
 
-.landing .bar i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-}
-
-.landing .warehouse-row {
-  display: flex;
-  align-items: center;
+.landing .card-list {
+  display: grid;
   gap: 6px;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 7px;
+  margin-top: 14px;
 }
 
-.landing .warehouse-row:last-child {
-  border-bottom: 0;
-}
-
-.landing .item-ico {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  border: 1px solid var(--line-2);
-  border-radius: 3px;
-  background: radial-gradient(circle at 40% 35%, var(--line), var(--bg-2));
-}
-
-.landing .warehouse-row .name {
-  flex: 1;
-  color: var(--text);
-}
-
-.landing .warehouse-row .qty {
-  color: var(--accent-2);
-  font-weight: 700;
-}
-
-.landing .set-line {
-  margin: 7px 0;
-}
-
-.landing .set-line .top {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 6px;
-}
-
-.landing .set-line .bar {
-  margin-top: 3px;
-  height: 5px;
-}
-
-.landing .goal-row {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.landing .goal-row:last-child {
-  border-bottom: 0;
-}
-
-.landing .goal-top {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 7px;
-}
-
-.landing .goal-top .name {
-  flex: 1;
-  color: var(--text);
-}
-
-.landing .goal-top .count {
-  color: var(--accent-2);
-}
-
-.landing .goal-row .bar {
-  margin-top: 4px;
-}
-
-.landing .goal-row .bar i {
-  background: var(--ok);
-}
-
-/* --------------------------------------------------------- карточки модулей */
-
-.landing .module-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.landing .module-card {
+.landing .card-list li {
   position: relative;
-  overflow: hidden;
-  padding: 15px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    var(--bg-2),
-    color-mix(in srgb, var(--bg-2) 55%, transparent)
-  );
-}
-
-.landing .module-card .status-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
+  padding-left: 15px;
   color: var(--muted);
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
-.landing .module-card .status-tag::before {
+.landing .card-list li::before {
   content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
 }
 
-.landing .module-card h3 {
-  margin: 9px 0 4px;
-  font-size: 17px;
-}
+/* --------------------------------------------------- рамка «браузера» */
 
-.landing .module-card p {
-  min-height: 34px;
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.landing .module-card .browser {
-  border-radius: 8px;
-  box-shadow: none;
-}
-
-.landing .module-card .browser-bar {
-  height: 20px;
-}
-
-.landing .module-card .browser-bar .address {
-  height: 12px;
-  font-size: 6px;
-}
-
-.landing .module-card .app-body {
-  padding: 7px;
-}
-
-/* ------------------------------------------------------------- как начать */
-
-.landing .steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  counter-reset: step;
-}
-
-.landing .step {
-  position: relative;
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg-2);
-}
-
-.landing .step::before {
-  counter-increment: step;
-  content: counter(step, decimal-leading-zero);
-  color: var(--accent-2);
-  font: 700 11px/1 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.12em;
-}
-
-.landing .step h3 {
-  margin: 13px 0 6px;
-  font-size: 17px;
-}
-
-.landing .step p {
+.landing .frame {
   margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.landing .step .mini-note {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 4px 7px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--muted);
-  font-size: 9px;
-}
-
-/* ---------------------------------------------------------------- развитие */
-
-.landing .roadmap {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.landing .road-col {
-  padding: 20px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-2);
   border-radius: 14px;
   background: var(--bg-2);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.landing .road-col h3 {
-  margin: 0 0 12px;
+.landing .frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-3) 82%, transparent);
+}
+
+.landing .frame-dots {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+
+.landing .frame-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+
+.landing .frame-dots i:first-child {
+  background: color-mix(in srgb, var(--accent) 72%, var(--line-2));
+}
+
+.landing .frame-url {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   color: var(--muted);
   font-size: 10px;
-  letter-spacing: 0.13em;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landing .frame-url b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.landing .frame-live {
+  flex: none;
+  color: var(--accent-2);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
-.landing .road-item {
-  display: flex;
-  gap: 8px;
-  padding: 10px 0;
+.landing .frame-body {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.landing .frame-body img {
+  width: 100%;
+  height: auto;
+}
+
+.landing .frame-body.crop {
+  aspect-ratio: 16 / 10;
+}
+
+.landing .frame-body.crop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.landing .frame figcaption {
+  padding: 9px 13px;
   border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.landing .frame figcaption b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.landing .card > .frame,
+.landing .card > .ui,
+.landing .card > .market-demo,
+.landing .card > .phone-col {
+  margin-top: auto;
+}
+
+.landing .card .frame {
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+}
+
+.landing .card .frame-bar {
+  height: 30px;
+  padding: 0 10px;
+}
+
+.landing .card .frame-url {
+  height: 18px;
+  line-height: 18px;
+  font-size: 9.5px;
+}
+
+.landing .card .frame figcaption {
+  padding: 8px 11px;
+  font-size: 10.5px;
+}
+
+/* ------------------------------------------------------- вкладки рынка */
+
+.landing .tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.landing .tab {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.landing .tab:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.landing .tab.on {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
+
+.landing .tab-panel[hidden] {
+  display: none;
+}
+
+.landing .market-demo .frame {
+  margin-top: 0;
+}
+
+/* --------------------------------------------------- телефон в карточке */
+
+.landing .phone-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.landing .phone {
+  position: relative;
+  width: min(252px, 100%);
+  margin: 0 auto;
+  padding: 7px;
+  border: 1px solid var(--line-2);
+  border-radius: 34px;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--line-2) 84%, var(--bg-3)),
+    color-mix(in srgb, var(--bg) 90%, #000) 62%
+  );
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.landing .phone::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  z-index: 2;
+  width: 62px;
+  height: 13px;
+  border-radius: 999px;
+  background: #080b11;
+  transform: translateX(-50%);
+}
+
+.landing .phone-screen {
+  overflow: hidden;
+  border-radius: 27px;
+  background: var(--bg);
+}
+
+.landing .phone img {
+  width: 100%;
+  height: auto;
+}
+
+.landing .phone.cut {
+  width: min(236px, 100%);
+}
+
+.landing .phone.cut .phone-screen {
+  position: relative;
+  max-height: 432px;
+}
+
+.landing .phone.cut .phone-screen::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 54px;
+  background: linear-gradient(180deg, transparent, var(--bg));
+  pointer-events: none;
+}
+
+.landing .phone-col .shot-note {
+  margin-top: 11px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.landing .shot-note b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------- мини-превью разделов */
+
+.landing .ui {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg-2) 94%, var(--bg-3)), var(--bg));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.landing .ui-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-3) 70%, transparent);
+}
+
+.landing .ui-head b {
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.landing .ui-head small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.landing .ui-warehouse {
+  padding: 12px 12px 13px;
+}
+
+.landing .wh-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.landing .wh-row + .wh-row {
+  margin-top: 6px;
+}
+
+.landing .wh-row img {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--bg);
+  object-fit: contain;
+}
+
+.landing .wh-name {
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.landing .wh-meta {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 400;
+}
+
+.landing .wh-qty {
+  margin-left: auto;
+  flex: none;
+  color: var(--accent-2);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing .wh-grade {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 4px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+
+.landing .wh-sets {
+  display: grid;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+}
+
+.landing .wh-set-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.landing .wh-set-top b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.landing .wh-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 80%, #000);
+  overflow: hidden;
+}
+
+.landing .wh-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 78%, #000), var(--accent-2));
+}
+
+.landing .ui-goals {
+  padding: 10px;
+}
+
+.landing .goal {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.landing .goal + .goal {
+  margin-top: 7px;
+}
+
+.landing .goal-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
   font-size: 12px;
 }
 
-.landing .road-item:first-of-type {
-  border-top: 0;
-  padding-top: 0;
+.landing .goal-badge {
+  padding: 1px 5px;
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
-.landing .road-item .status {
-  width: 7px;
-  height: 7px;
+.landing .goal-badge.need {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+}
+
+.landing .goal-for {
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.landing .goal-top .goal-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing .goal h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.landing .goal-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+}
+
+.landing .goal-item img {
+  width: 22px;
+  height: 22px;
   flex: none;
-  margin-top: 5px;
-  border-radius: 50%;
+  border-radius: 5px;
+  background: var(--bg);
+  object-fit: contain;
 }
 
-.landing .status.done {
-  background: var(--ok);
+.landing .goal-item span {
+  min-width: 0;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.landing .status.wip {
-  background: var(--accent);
+.landing .goal-item em {
+  margin-left: auto;
+  flex: none;
+  color: var(--accent-2);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 650;
 }
 
-.landing .status.next {
-  background: var(--muted);
-}
-
-.landing .road-item span {
-  display: block;
-  margin-top: 2px;
+.landing .goal-foot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
   color: var(--muted);
   font-size: 9px;
 }
 
-/* ------------------------------------------------ справочник и частые вопросы */
+.landing .goal-foot span {
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg-2) 70%, transparent);
+  white-space: nowrap;
+}
+
+.landing .goal-foot .goal-cta {
+  margin-left: auto;
+  border-color: var(--accent-line);
+  color: var(--accent-2);
+}
+
+.landing .ui-progress {
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 80%, #000);
+  overflow: hidden;
+}
+
+.landing .ui-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 78%, #000), var(--accent-2));
+}
+
+/* ------------------------------------------------------ справочник-полоса */
+
+.landing .guides-band {
+  position: relative;
+  margin-top: 88px;
+  padding: 78px 0 68px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(820px 380px at 88% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-2) 72%, var(--bg)), var(--bg) 62%);
+  overflow: hidden;
+  scroll-margin-top: 0;
+}
+
+.landing .guides-band .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.landing .guides-art {
+  position: absolute;
+  top: -10px;
+  right: 0;
+  z-index: 0;
+  display: flex;
+  gap: 14px;
+  pointer-events: none;
+  opacity: 0.5;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 72%, transparent 100%);
+}
+
+.landing .guides-art img {
+  width: 176px;
+  height: 222px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 18px;
+  object-fit: cover;
+  filter: saturate(0.82) brightness(0.9);
+}
+
+.landing .guides-art img:nth-child(2) {
+  margin-top: 26px;
+}
+
+.landing .guides-art img:nth-child(3) {
+  margin-top: 10px;
+}
+
+.landing .guides-head {
+  display: block;
+  max-width: 620px;
+  margin-bottom: 30px;
+}
+
+.landing .guides-head p {
+  max-width: 530px;
+  margin-top: 12px;
+  padding-bottom: 0;
+}
 
 .landing .guide-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .landing .guide-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-width: 0;
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    var(--bg-2),
-    color-mix(in srgb, var(--bg-2) 55%, transparent)
-  );
-  transition: border-color 0.15s, background 0.15s;
+  min-height: 286px;
+  padding: 24px;
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  background:
+    radial-gradient(320px 180px at 100% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-2) 92%, transparent), color-mix(in srgb, var(--bg) 94%, transparent));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+  transition: transform 0.18s, border-color 0.18s;
 }
 
 .landing .guide-card:hover {
-  border-color: var(--accent-line);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--bg-3) 82%, var(--bg-2)),
-    color-mix(in srgb, var(--bg-2) 62%, transparent)
-  );
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2));
+  transform: translateY(-3px);
 }
 
 .landing .guide-kicker {
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 600;
+  color: var(--accent-2);
+  font-size: 10.5px;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.landing .guide-card h3 {
-  margin: 0;
-  font-size: 20px;
-  line-height: 1.15;
+.landing .guide-num {
+  display: block;
+  margin: 13px 0 9px;
+  color: var(--text);
+  font-size: clamp(46px, 4.6vw, 62px);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 34px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .landing .guide-card p {
-  flex: 1;
   margin: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.55;
+}
+
+.landing .guide-ex {
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  color: color-mix(in srgb, var(--muted) 86%, transparent);
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .landing .guide-more {
-  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 16px;
   color: var(--accent-2);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
-.landing .faq-list {
+.landing .guide-more span {
+  transition: transform 0.15s;
+}
+
+.landing .guide-card:hover .guide-more span {
+  transform: translateX(3px);
+}
+
+.landing .guides-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 22px;
+}
+
+.landing .guides-foot-note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ------------------------------------------------------------------ шаги */
+
+.landing .steps {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.landing .step {
+  position: relative;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-2) 82%, transparent),
+    color-mix(in srgb, var(--bg) 86%, transparent)
+  );
+  overflow: hidden;
+}
+
+.landing .step::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 42px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.landing .step-n {
+  color: var(--accent-2);
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.landing .step h3 {
+  margin: 14px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.landing .step p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.58;
+}
+
+.landing .mini-note {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.landing .trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* ------------------------------------------------------------------- FAQ */
+
+.landing .faq-section {
+  padding-top: 78px;
+}
+
+.landing .faq-wrap {
+  display: grid;
+  grid-template-columns: 0.78fr 1.22fr;
+  gap: 46px;
+  align-items: start;
+}
+
+.landing .faq-intro h2 {
+  margin: 12px 0 0;
+  font-size: clamp(27px, 3vw, 38px);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.landing .faq-intro p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.landing .faq {
+  display: grid;
+  gap: 10px;
 }
 
 .landing .faq-item {
-  min-width: 0;
-  padding: 18px 20px;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-2) 72%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-2) 62%, transparent);
+  transition: border-color 0.15s, background 0.15s;
 }
 
-.landing .faq-item h3 {
-  margin: 0 0 7px;
-  font-size: 15px;
-  line-height: 1.3;
+.landing .faq-item[open] {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  background: color-mix(in srgb, var(--bg-2) 86%, transparent);
 }
 
-.landing .faq-item p {
-  margin: 0;
+.landing .faq-item summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.landing .faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing .faq-item summary::after {
+  content: '+';
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-left: auto;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.landing .faq-item[open] summary::after {
+  content: '−';
+  border-color: var(--accent-line);
+  color: var(--accent-2);
+}
+
+.landing .faq-a {
+  margin: 0;
+  padding: 0 18px 17px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
 }
 
 /* ------------------------------------------------------------------- CTA */
 
 .landing .cta {
-  padding: 82px 0;
-  border-top: 1px solid var(--line);
-  text-align: center;
+  padding: 86px 0 26px;
+  scroll-margin-top: 86px;
 }
 
-.landing .cta h2 {
-  margin-bottom: 12px;
+.landing .cta-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 38px 42px;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, var(--line-2));
+  border-radius: 24px;
+  background:
+    radial-gradient(560px 260px at 90% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 68%),
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, var(--bg-2)), var(--bg-2) 58%);
+  overflow: hidden;
 }
 
-.landing .cta p {
-  max-width: 540px;
-  margin: 0 auto 24px;
+.landing .cta-card::after {
+  content: '';
+  position: absolute;
+  right: -60px;
+  bottom: -90px;
+  width: 300px;
+  height: 300px;
+  border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 34px color-mix(in srgb, var(--accent) 4.5%, transparent),
+    0 0 0 70px color-mix(in srgb, var(--accent) 2.8%, transparent);
+  pointer-events: none;
+}
+
+.landing .cta-card h2 {
+  margin: 12px 0 0;
+  font-size: clamp(27px, 3vw, 39px);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.landing .cta-card p {
+  max-width: 470px;
+  margin: 12px 0 0;
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.58;
 }
 
-.landing .cta .actions {
+.landing .cta-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
-  justify-content: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 250px;
 }
 
-.landing .cta .note {
-  margin-top: 15px;
+.landing .cta-actions small {
+  margin-top: 2px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-align: center;
 }
 
 /* ---------------------------------------------------------------- подвал */
 
 .landing .footer {
-  padding: 24px 0;
+  margin-top: 40px;
   border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-2) 52%, transparent);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
-.landing .footer .wrap {
+.landing .foot-in {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 18px 28px;
+  padding: 26px 0 30px;
 }
 
-.landing .footer .links {
+.landing .foot-brand {
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.landing .foot-links {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
 
-.landing .footer a:hover {
+.landing .foot-links a {
+  transition: color 0.15s;
+}
+
+.landing .foot-links a:hover {
   color: var(--text);
 }
 
-/* ------------------------------------------------------------ мобильный */
+.landing .foot-note {
+  margin-left: auto;
+  color: color-mix(in srgb, var(--muted) 80%, transparent);
+  font-size: 11px;
+}
 
-@media (max-width: 1020px) {
-  .landing .hero .wrap {
-    grid-template-columns: 1fr;
-    gap: 36px;
+/* --------------------------------------------------------------- адаптив */
+
+@media (max-width: 1060px) {
+  .landing .hero-in {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'lead'
+      'auth'
+      'extra';
+    row-gap: 28px;
   }
 
-  .landing .hero-copy {
-    max-width: 680px;
+  .landing .hero-lead .lead {
+    max-width: 640px;
   }
 
-  .landing .auth-card {
-    max-width: 520px;
+  .landing .auth-slot {
+    align-self: start;
+    justify-self: start;
+    width: min(100%, 480px);
   }
 
-  .landing .feature,
-  .landing .feature.flip {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  .landing .hero-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 0;
   }
 
-  .landing .feature.flip .feature-copy {
-    order: 0;
+  .landing .hero-stats div:nth-child(4) {
+    border-left: 0;
+  }
+
+  .landing .span-8,
+  .landing .span-7 {
+    grid-column: span 12;
+  }
+
+  .landing .span-6,
+  .landing .span-5,
+  .landing .span-4 {
+    grid-column: span 6;
   }
 
   .landing .guide-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing .guide-card {
+    min-height: 0;
+  }
+
+  .landing .guides-art {
+    opacity: 0.16;
+  }
+
+  .landing .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing .faq-wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .landing .nav {
+    display: none;
+  }
+
+  .landing .head-palette {
+    margin-left: auto;
+  }
+
+  .landing .section-head {
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .landing .section-head p {
+    max-width: 560px;
   }
 }
 
@@ -1265,109 +1961,18 @@
     width: min(100% - 32px, 1200px);
   }
 
-  .landing .site-head .wrap {
-    height: 60px;
-    gap: 14px;
-  }
-
-  .landing .nav {
-    display: none;
-  }
-
-  .landing .head-palette {
-    display: none;
-  }
-
-  .landing .head-login {
-    margin-left: auto;
-  }
-
-  .landing .hero {
-    padding: 48px 0 44px;
-  }
-
-  .landing h1 {
-    font-size: 42px;
-  }
-
-  .landing .lead {
-    font-size: 15px;
-  }
-
-  .landing .section {
-    padding: 52px 0;
-  }
-
-  .landing .section-head {
-    display: block;
-  }
-
-  .landing .section-head > p {
-    margin-top: 10px;
-    text-align: left;
-  }
-
-  .landing .feature {
-    padding: 24px 0;
-  }
-
-  .landing .feature-copy h3 {
-    font-size: 23px;
-  }
-
-  .landing .module-grid,
-  .landing .steps,
-  .landing .roadmap,
-  .landing .faq-list {
-    grid-template-columns: 1fr;
-  }
-
-  .landing .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .landing .summary-row {
-    grid-template-columns: 1fr;
-  }
-
-  .landing .cta {
-    padding: 54px 0;
-  }
-
-  .landing .cta .actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .landing .footer .wrap {
-    display: block;
-  }
-
-  .landing .footer .links {
-    margin-top: 8px;
-  }
-}
-
-/* --------------------------------------------------- мобильная шапка лендинга */
-
-@media (max-width: 760px) {
-  .landing .site-head .wrap {
-    height: 56px;
-    gap: 10px;
+  .landing .head-in {
+    min-height: 60px;
+    gap: 12px;
   }
 
   .landing .brand {
-    flex: 1 1 auto;
-    min-width: 0;
     gap: 8px;
-    font-size: 13px;
-    letter-spacing: 0;
   }
 
   .landing .brand .logo {
-    flex: none;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .landing .brand .logo .logo-mark {
@@ -1375,26 +1980,161 @@
     height: 27px;
   }
 
-  .landing .brand > span:last-child {
-    overflow: hidden;
-    min-width: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .landing .brand-name b {
+    font-size: 13px;
   }
 
-  .landing .brand small {
+  .landing .brand-name small {
     display: none;
   }
 
-  .landing .brand .stage {
-    margin-left: 4px;
-    padding: 1px 4px;
-    font-size: 8px;
+  .landing .head-palette {
+    display: none;
   }
 
-  .landing .head-login {
-    min-height: 32px;
+  .landing .head-actions {
+    margin-left: auto;
+  }
+
+  .landing .head-actions .btn {
+    min-height: 36px;
     padding: 0 12px;
-    font-size: 11.5px;
+    font-size: 12px;
+  }
+
+  .landing .head-create {
+    display: none;
+  }
+
+  .landing .hero {
+    padding: 50px 0 26px;
+  }
+
+  .landing .hero-lead h1 {
+    font-size: clamp(36px, 11vw, 48px);
+  }
+
+  .landing .hero-stats {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 40px;
+    padding: 14px 6px;
+  }
+
+  .landing .hero-stats div {
+    padding: 4px 14px;
+    border-left: 0;
+  }
+
+  .landing .hero-stats div:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+
+  .landing .hero-stats dt {
+    font-size: 18px;
+  }
+
+  .landing .auth-card {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .landing .tabs button {
+    gap: 7px;
+    min-height: 50px;
+    padding: 6px 7px;
+  }
+
+  .landing .tab-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .landing .tab-title {
+    font-size: 11px;
+  }
+
+  .landing .tab-hint {
+    font-size: 9.5px;
+  }
+
+  .landing .section {
+    padding-top: 62px;
+  }
+
+  .landing .section-head {
+    margin-bottom: 28px;
+  }
+
+  .landing .bento {
+    gap: 14px;
+  }
+
+  .landing .span-8,
+  .landing .span-7,
+  .landing .span-6,
+  .landing .span-5,
+  .landing .span-4 {
+    grid-column: span 12;
+  }
+
+  .landing .card {
+    padding: 18px 16px 16px;
+    border-radius: 18px;
+  }
+
+  .landing .guides-band {
+    margin-top: 62px;
+    padding: 56px 0 52px;
+  }
+
+  .landing .guides-art {
+    display: none;
+  }
+
+  .landing .guide-card {
+    padding: 20px;
+  }
+
+  .landing .faq-section {
+    padding-top: 58px;
+  }
+
+  .landing .cta {
+    padding: 62px 0 10px;
+  }
+
+  .landing .cta-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 24px;
+    padding: 26px 22px;
+  }
+
+  .landing .cta-actions {
+    min-width: 0;
+  }
+
+  .landing .foot-note {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .landing .tabs button {
+    min-height: 46px;
+    padding: 6px 8px;
+  }
+
+  .landing .tab-icon {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing *,
+  .landing *::before,
+  .landing *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

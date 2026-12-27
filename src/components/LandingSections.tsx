@@ -5,27 +5,26 @@ import { PaletteBar } from './PaletteBar'
 import { NewYearLogo } from './NewYearLogo'
 
 const РАЗДЕЛЫ = [
-  { href: '#features', label: 'Возможности' },
+  { href: '#features', label: 'Разделы' },
   { href: '#guides', label: 'Справочник' },
   { href: '#start', label: 'Как начать' },
-  { href: '#roadmap', label: 'Развитие' },
+  { href: '#faq', label: 'Вопросы' },
 ]
 
-const РАЗДЕЛЫ_ПОДВАЛА = [...РАЗДЕЛЫ, { href: '#faq', label: 'Вопросы' }]
+const РАЗДЕЛЫ_ПОДВАЛА = [...РАЗДЕЛЫ, { href: '#login', label: 'Вход' }]
 
-/** Шапка лендинга: название, разделы, палитра и вход. */
-export function LandingHeader({ onEnter }: { onEnter: () => void }) {
+/** Шапка лендинга: название, разделы, палитра, вход и создание пати. */
+export function LandingHeader({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
   return (
     <header className="site-head">
-      <div className="wrap">
+      <div className="wrap head-in">
         <a className="brand" href="#top" aria-label={`${APP_NAME} — наверх`}>
           <span className="logo">
             <NewYearLogo />
           </span>
-          <span>
-            {APP_NAME}
-            <span className="stage">pre-alpha</span>
-            <small>состав · экипировка · расписание</small>
+          <span className="brand-name">
+            <b>{APP_NAME}</b>
+            <small>трекер пати · Lu4: Gamma</small>
           </span>
         </a>
         <nav className="nav" aria-label="Разделы страницы">
@@ -38,19 +37,30 @@ export function LandingHeader({ onEnter }: { onEnter: () => void }) {
         <div className="head-palette">
           <PaletteBar />
         </div>
-        <a className="btn primary head-login" href="#login" onClick={onEnter}>
-          Войти
-        </a>
+        <div className="head-actions">
+          <a className="btn ghost head-login" href="#login" onClick={() => onEnter('enter')}>
+            Войти
+          </a>
+          <a
+            className="btn primary head-create"
+            href="#login"
+            onClick={() => onEnter('create')}
+          >
+            Создать пати
+          </a>
+        </div>
       </div>
     </header>
   )
 }
 
 /**
- * Первый экран: обещание и вход.
+ * Первый экран: обещание, цифры и вход.
  *
  * Карточка входа стоит рядом с заголовком, а не на отдельной странице:
- * иначе человеку пришлось бы искать кнопку входа по меню.
+ * иначе человеку пришлось бы искать кнопку входа по меню. На узком экране
+ * она поднимается сразу под лид — до преимуществ и цифр, чтобы вход был
+ * виден без долгой прокрутки.
  */
 export function LandingHero({
   mode,
@@ -61,37 +71,65 @@ export function LandingHero({
 }) {
   return (
     <section className="hero">
-      <div className="wrap">
-        <div className="hero-copy">
-          <span className="kicker">Трекер пати для LU4.org</span>
+      <div className="wrap hero-in">
+        <div className="hero-lead">
+          <span className="kicker">Трекер пати · Lineage 2 Lu4: Gamma</span>
           <h1>
-            Вся пати
+            Вся пати —
             <br />
-            <span className="gold">на одном экране</span>
+            <span className="gold">от прайма до осады</span>
           </h1>
           <p className="lead">
-            Состав, экипировка, прайм, казна и цели. Общий токен вместо аккаунтов, данные — в вашем
-            репозитории.
+            Девять разделов вместо таблиц в Discord и скриншотов в чате: состав с экипировкой,
+            расписание, рынок с крафтом и аналитикой, фарм, рейд-боссы, казна, цели и кинозал
+            пати. Вход по токену — без почты, паролей и платных тарифов.
           </p>
-          <div className="points">
-            <span className="point">
-              <b>Без регистрации</b> — только токен
+        </div>
+
+        <div className="hero-extra">
+          <div className="hero-points">
+            <span className="chip accent">
+              <span className="dot" aria-hidden="true" /> 9 разделов
             </span>
-            <span className="point">
-              <b>Токен</b> хранится в браузере
-            </span>
-            <span className="point">
-              <b>Без платных</b> тарифов
-            </span>
+            <span className="chip">Вход по токену</span>
+            <span className="chip">Без регистрации</span>
+            <span className="chip">Бесплатно</span>
           </div>
-          <p className="hero-note">
-            Уже работает: <b>персонажи</b> и <b>расписание</b>. Дальше — сводка, казна и цели.
-          </p>
+          <ul className="hero-ticks">
+            <li>Данные — в вашем GitHub-репозитории</li>
+            <li>Синхронизация между участниками</li>
+            <li>Работает на телефоне и десктопе</li>
+          </ul>
         </div>
 
         <div className="auth-slot" id="login">
           <Login mode={mode} onModeChange={onModeChange} />
         </div>
+      </div>
+
+      <div className="wrap">
+        <dl className="hero-stats">
+          <div>
+            <dt>9</dt>
+            <dd>разделов приложения</dd>
+          </div>
+          <div>
+            <dt>2&nbsp;961</dt>
+            <dd>позиция на рынке</dd>
+          </div>
+          <div>
+            <dt>13&nbsp;034</dt>
+            <dd>точки фарма на карте</dd>
+          </div>
+          <div>
+            <dt>159</dt>
+            <dd>рейд-боссов Lu4</dd>
+          </div>
+          <div>
+            <dt>0&nbsp;₽</dt>
+            <dd>без тарифов</dd>
+          </div>
+        </dl>
       </div>
     </section>
   )
@@ -115,6 +153,14 @@ const ШАГИ = [
   },
 ]
 
+const ДОВЕРИЕ = [
+  'Без почты и паролей',
+  'Токен хранится в браузере',
+  'Правки синхронизируются',
+  'Данные — в вашем репозитории',
+  '8 палитр оформления',
+]
+
 /** Как начать: три шага от создания пати до игроков внутри. */
 export function LandingStart() {
   return (
@@ -130,90 +176,23 @@ export function LandingStart() {
             персонажа.
           </p>
         </div>
-        <div className="steps">
-          {ШАГИ.map((шаг) => (
-            <article className="step" key={шаг.title}>
+        <ol className="steps">
+          {ШАГИ.map((шаг, i) => (
+            <li className="step" key={шаг.title}>
+              <span className="step-n" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <h3>{шаг.title}</h3>
               <p>{шаг.text}</p>
               <span className="mini-note">{шаг.note}</span>
-            </article>
+            </li>
           ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-interface RoadmapColumn {
-  title: string
-  status: 'done' | 'wip' | 'next'
-  items: { title: string; note: string }[]
-}
-
-/*
- * Развитие честно делится на три состояния: что уже в игре, что в работе и
- * что только планируется. Пункт, переехавший из «дальше» в «в игре», должен
- * менять только состояние — текст остаётся тем же.
- */
-const РАЗВИТИЕ: RoadmapColumn[] = [
-  {
-    title: 'Уже в игре',
-    status: 'done',
-    items: [
-      { title: 'Персонажи', note: 'экипировка, сабы, ПА, контакты' },
-      { title: 'Расписание', note: 'прайм, выходные, явка' },
-      { title: 'Токены пати', note: 'мастер и персонажи, отзыв и перевыпуск' },
-    ],
-  },
-  {
-    title: 'В работе',
-    status: 'wip',
-    items: [
-      { title: 'Сводка', note: 'главные цифры пати на одном экране' },
-      { title: 'Общая казна', note: 'склад, комплекты и история' },
-      { title: 'Цели', note: 'хотелки, приоритеты и прогресс' },
-    ],
-  },
-  {
-    title: 'Дальше',
-    status: 'next',
-    items: [
-      { title: 'Уведомления', note: 'прайм и изменения без ручной проверки' },
-      { title: 'Статистика', note: 'посещаемость и активность по неделям' },
-      { title: 'Мобильный вид', note: 'быстрый доступ с телефона' },
-    ],
-  },
-]
-
-/** Развитие: что уже работает, что в работе и что дальше. */
-export function LandingRoadmap() {
-  return (
-    <section className="section" id="roadmap">
-      <div className="wrap">
-        <div className="section-head">
-          <div>
-            <span className="eyebrow">Развитие</span>
-            <h2>Приложение растёт вместе с пати</h2>
-          </div>
-          <p>
-            Сначала — состав и расписание. Теперь добавляем сводку, казну и цели. Дальше — то, что
-            попросят сами игроки.
-          </p>
-        </div>
-        <div className="roadmap">
-          {РАЗВИТИЕ.map((колонка) => (
-            <article className="road-col" key={колонка.title}>
-              <h3>{колонка.title}</h3>
-              {колонка.items.map((item) => (
-                <div className="road-item" key={item.title}>
-                  <span className={`status ${колонка.status}`} />
-                  <div>
-                    {item.title}
-                    <span>{item.note}</span>
-                  </div>
-                </div>
-              ))}
-            </article>
+        </ol>
+        <div className="trust-row">
+          {ДОВЕРИЕ.map((пункт) => (
+            <span className="chip" key={пункт}>
+              {пункт}
+            </span>
           ))}
         </div>
       </div>
@@ -224,19 +203,30 @@ export function LandingRoadmap() {
 /** Нижний призыв: те же два входа, что и на первом экране. */
 export function LandingCta({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
   return (
-    <section className="cta">
+    <section className="cta" id="cta">
       <div className="wrap">
-        <h2>Соберите пати в одном месте</h2>
-        <p>Войдите по токену или создайте новую пати. Без регистрации и платных тарифов.</p>
-        <div className="actions">
-          <a className="btn primary" href="#login" onClick={() => onEnter('enter')}>
-            Войти по токену
-          </a>
-          <a className="btn" href="#login" onClick={() => onEnter('create')}>
-            Создать пати
-          </a>
+        <div className="cta-card">
+          <div>
+            <span className="eyebrow">Готовы собрать пати?</span>
+            <h2>
+              Соберите пати
+              <br />в одном месте
+            </h2>
+            <p>
+              Войдите по токену или создайте новую пати — без регистрации, почты и платных
+              тарифов.
+            </p>
+          </div>
+          <div className="cta-actions">
+            <a className="btn primary big" href="#login" onClick={() => onEnter('enter')}>
+              Войти по токену
+            </a>
+            <a className="btn big" href="#login" onClick={() => onEnter('create')}>
+              Создать пати
+            </a>
+            <small>Токен хранится в браузере. Данные — в вашем репозитории.</small>
+          </div>
         </div>
-        <p className="note">Токен хранится в браузере. Данные — в вашем репозитории.</p>
       </div>
     </section>
   )
@@ -246,15 +236,16 @@ export function LandingCta({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
 export function LandingFooter() {
   return (
     <footer className="footer">
-      <div className="wrap">
-        <span>{APP_NAME} · pre-alpha</span>
-        <span className="links">
+      <div className="wrap foot-in">
+        <span className="foot-brand">{APP_NAME} · pre-alpha</span>
+        <span className="foot-links">
           {РАЗДЕЛЫ_ПОДВАЛА.map((раздел) => (
             <a href={раздел.href} key={раздел.href}>
               {раздел.label}
             </a>
           ))}
         </span>
+        <span className="foot-note">трекер пати · Lineage 2 Lu4: Gamma</span>
       </div>
     </footer>
   )

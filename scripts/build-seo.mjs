@@ -22,7 +22,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build as esbuild } from 'esbuild'
 
@@ -1385,17 +1385,39 @@ export function generateReferencePages({
 /* ------------------------------------------------------- рендер главной и HTML */
 
 /**
+ * Картинки лендинга из src/assets/landing.
+ *
+ * Список один для сборки и проверок: renderLandingMarkup подменяет импорты на
+ * переданные адреса, prerenderLanding ищет собранные файлы в dist/assets, а
+ * check-seo сверяет, что каждая картинка попала в готовую разметку.
+ */
+export const LANDING_IMAGES = [
+  'party-pigs-summary.png',
+  'party-pigs-chars-mobile.png',
+  'party-pigs-schedule.png',
+  'party-pigs-market-prices.png',
+  'party-pigs-market-craft.png',
+  'party-pigs-market-analytics.png',
+  'party-pigs-market-deals.png',
+  'party-pigs-farm.png',
+  'party-pigs-raids.png',
+  'party-pigs-media-mobile.png',
+  'landing-boss-queen-ant.jpg',
+  'landing-boss-core.jpg',
+  'landing-boss-orfen.jpg',
+]
+
+/**
  * Рендерит лендинг в строку. В сборке картинки заменяются на реальные файлы
  * из dist/assets; в проверке можно передать свои адреса.
  */
 export async function renderLandingMarkup({ assetUrls = {} } = {}) {
-  const images = {
-    'party-pigs-chars-row.png':
-      assetUrls['party-pigs-chars-row.png'] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
-    'party-pigs-schedule-upcoming.png':
-      assetUrls['party-pigs-schedule-upcoming.png'] ||
-      'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
-  }
+  const images = Object.fromEntries(
+    LANDING_IMAGES.map((file) => [
+      file,
+      assetUrls[file] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+    ]),
+  )
   const result = await esbuild({
     stdin: {
       contents: `
@@ -1421,7 +1443,7 @@ export async function renderLandingMarkup({ assetUrls = {} } = {}) {
         name: 'landing-built-images',
         setup(build) {
           build.onLoad(
-            { filter: /party-pigs-(chars-row|schedule-upcoming)\.png$/ },
+            { filter: /[\\/]assets[\\/]landing[\\/][^\\/]+\.(png|jpg)$/ },
             (args) => ({
               contents: `export default ${JSON.stringify(images[basename(args.path)] || '')}`,
               loader: 'js',
@@ -1447,16 +1469,18 @@ export async function renderLandingMarkup({ assetUrls = {} } = {}) {
   }
 }
 
-function findBuiltAsset(outDir, stem) {
+function findBuiltAsset(outDir, file) {
   const assetsDir = join(outDir, 'assets')
   if (!existsSync(assetsDir)) {
     throw new Error(`Нет папки ${assetsDir}: сначала выполните vite build`)
   }
+  const ext = extname(file)
+  const stem = basename(file, ext)
   const files = readdirSync(assetsDir)
   const found =
-    files.find((file) => file.startsWith(`${stem}-`) && file.endsWith('.png')) ||
-    files.find((file) => file === `${stem}.png`)
-  if (!found) throw new Error(`В ${assetsDir} не найден файл ${stem}-*.png`)
+    files.find((entry) => entry.startsWith(`${stem}-`) && entry.endsWith(ext)) ||
+    files.find((entry) => entry === file)
+  if (!found) throw new Error(`В ${assetsDir} не найден файл ${stem}-*${ext}`)
   return `./assets/${found}`
 }
 
@@ -1472,15 +1496,10 @@ export async function prerenderLanding({ outDir = DEFAULT_DIST } = {}) {
   if (!/<div id="root">\s*<\/div>/.test(html)) {
     throw new Error('В dist/index.html не найден пустой <div id="root"></div>')
   }
-  const markup = await renderLandingMarkup({
-    assetUrls: {
-      'party-pigs-chars-row.png': findBuiltAsset(outDir, 'party-pigs-chars-row'),
-      'party-pigs-schedule-upcoming.png': findBuiltAsset(
-        outDir,
-        'party-pigs-schedule-upcoming',
-      ),
-    },
-  })
+  const assetUrls = Object.fromEntries(
+    LANDING_IMAGES.map((file) => [file, findBuiltAsset(outDir, file)]),
+  )
+  const markup = await renderLandingMarkup({ assetUrls })
   html = html.replace(/<div id="root">\s*<\/div>/, () => `<div id="root">${markup}</div>`)
   writeFileSync(indexPath, html, 'utf8')
   return markup.length

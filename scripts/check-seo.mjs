@@ -25,6 +25,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import {
+  LANDING_IMAGES,
   SITE_URL,
   generateReferencePages,
   prerenderLanding,
@@ -133,6 +134,7 @@ try {
     write: false,
     jsx: 'automatic',
     packages: 'external',
+    loader: { '.png': 'dataurl', '.jpg': 'dataurl' },
     logLevel: 'silent',
   })
   const faqФайл = join(tempRoot, 'faq-source.mjs')
@@ -355,17 +357,19 @@ try {
 
   /* --------------------------------------------------- лендинг без браузера */
 
-  const assetUrls = {
-    'party-pigs-chars-row.png': './assets/party-pigs-chars-row-тест.png',
-    'party-pigs-schedule-upcoming.png': './assets/party-pigs-schedule-upcoming-тест.png',
-  }
+  const assetUrls = Object.fromEntries(
+    LANDING_IMAGES.map((file) => [
+      file,
+      `./assets/${file.replace(/\.(png|jpg)$/, '-тест.$1')}`,
+    ]),
+  )
   const landing = await renderLandingMarkup({ assetUrls })
   есть('лендинг рендерится в разметку', landing, '<div class="landing">')
   равно('на лендинге один h1', (landing.match(/<h1\b/g) ?? []).length, 1)
   for (const href of ['./raids/', './monsters/', './sets/']) {
     есть('лендинг ведёт в справочник: ' + href, landing, `href="${href}"`)
   }
-  for (const id of ['top', 'login', 'features', 'guides', 'modules', 'start', 'roadmap', 'faq']) {
+  for (const id of ['top', 'login', 'features', 'guides', 'start', 'faq']) {
     есть('на лендинге есть якорь #' + id, landing, `id="${id}"`)
   }
   равно('на лендинге три карточки справочника', (landing.match(/class="guide-card"/g) ?? []).length, 3)
@@ -374,9 +378,14 @@ try {
     есть('вопрос на лендинге: ' + вопрос, landing, вопрос)
     есть('ответ на лендинге: ' + вопрос, landing, ответ)
   }
-  for (const url of Object.values(assetUrls)) {
-    есть('скриншот ссылается на файл сборки: ' + url, landing, `src="${url}"`)
+  for (const [file, url] of Object.entries(assetUrls)) {
+    есть('картинка лендинга ссылается на файл сборки: ' + file, landing, `src="${url}"`)
   }
+  равно(
+    'в лендинге все картинки из списка',
+    LANDING_IMAGES.length,
+    (landing.match(/src="\.\/assets\/[^"]+/g) ?? []).length,
+  )
   нет('в лендинге нет встроенных base64-картинок', landing, 'data:image')
   нет('в лендинге нет внешних картинок', landing, '<img src="http')
   нет('в лендинге нет каталога рынка', landing, 'market.json')
@@ -395,14 +404,20 @@ try {
     '<!doctype html><html><head><title>т</title></head><body><div id="root"></div><script type="module" src="./assets/index-тест.js"></script></body></html>',
     'utf8',
   )
-  writeFileSync(join(fakeDist, 'assets', 'party-pigs-chars-row-AAA.png'), 'png', 'utf8')
-  writeFileSync(join(fakeDist, 'assets', 'party-pigs-schedule-upcoming-BBB.png'), 'png', 'utf8')
+  const собранныеКартинки = LANDING_IMAGES.map((file) => {
+    const ext = file.slice(file.lastIndexOf('.'))
+    const stem = file.slice(0, -ext.length)
+    const built = `${stem}-AAA${ext}`
+    writeFileSync(join(fakeDist, 'assets', built), 'asset', 'utf8')
+    return `./assets/${built}`
+  })
   await prerenderLanding({ outDir: fakeDist })
   const собранный = readFileSync(join(fakeDist, 'index.html'), 'utf8')
   есть('лендинг вклеен в index.html', собранный, '<div id="root"><div class="landing">')
   нет('пустая точка монтирования заменена', собранный, '<div id="root"></div>')
-  есть('скриншот ссылается на собранный файл', собранный, './assets/party-pigs-chars-row-AAA.png')
-  есть('второй скриншот ссылается на собранный файл', собранный, './assets/party-pigs-schedule-upcoming-BBB.png')
+  for (const [i, url] of собранныеКартинки.entries()) {
+    есть(`картинка ${i + 1} ссылается на собранный файл`, собранный, `src="${url}"`)
+  }
   нет('в собранной главной нет встроенных base64-картинок', собранный, 'data:image')
   есть('скрипт приложения сохранён', собранный, '<script type="module" src="./assets/index-тест.js"></script>')
   равно('в собранной главной одна точка монтирования', (собранный.match(/<div id="root">/g) ?? []).length, 1)
