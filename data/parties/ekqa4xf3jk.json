@@ -60,8 +60,8 @@
     }
   ],
   "db": {
-    "version": 18,
-    "updatedAt": "2026-12-26T10:57:13.069Z",
+    "version": 21,
+    "updatedAt": "2026-12-27T09:30:46.063Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -148,7 +148,9 @@
               }
             ],
             "lhand": [
-              null
+              {
+                "itemId": 641
+              }
             ]
           },
           {
@@ -405,13 +407,15 @@
         "away": {
           "2026-12-11": true,
           "2026-12-12": true,
-          "2026-12-16": true
+          "2026-12-16": true,
+          "2026-12-31": true,
+          "2027-01-01": true
         },
         "pa": {
           "from": "2026-10-21",
           "days": 100
         },
-        "updatedAt": "2026-12-25T08:28:50.933Z"
+        "updatedAt": "2026-12-26T22:21:19.256Z"
       },
       {
         "id": "cmy0cma8t3relac",
@@ -1993,8 +1997,15 @@
     "sets": [],
     "customNames": {},
     "schedule": {
-      "prime": {},
-      "primeTheme": {},
+      "prime": {
+        "2026-12-29": {
+          "from": 480,
+          "to": 660
+        }
+      },
+      "primeTheme": {
+        "2026-12-29": "РБ"
+      },
       "offs": [],
       "checklist": []
     },
@@ -2036,6 +2047,24 @@
             "sa": "Acumen"
           }
         ]
+      },
+      {
+        "ts": "2026-12-26T22:18:33.445Z",
+        "кто": "Мастер",
+        "charId": "cmwq61oy41h41b9",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": null,
+        "weaponSet": 1,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 641,
+            "mod": 0
+          }
+        ]
       }
     ],
     "raids": {
@@ -2057,6 +2086,14 @@
     },
     "market": {
       "prices": {
+        "1460": [
+          {
+            "id": "mpmy4zxvn72ie6rr",
+            "price": 28000,
+            "at": 1798324441459,
+            "side": "sale"
+          }
+        ],
         "1870": [
           {
             "id": "mpmy4aw0lghxc4wd",
@@ -2242,6 +2279,21 @@
       },
       "favorites": []
     },
+    "media": {
+      "videos": [
+        {
+          "id": "mvmy4zl2jg1zchgh",
+          "youtubeId": "E8LiBp57eyM",
+          "title": "LU4 One Day in TOI",
+          "tags": [
+            "daily"
+          ],
+          "authorName": "Мастер",
+          "addedAt": "2026-12-26T22:24:03.868Z",
+          "public": false
+        }
+      ]
+    },
     "composition": [
       {
         "role": "dd"
@@ -2277,6 +2329,7 @@
         "zone": ""
       },
       "charTz": {}
-    }
+    },
+    "charTags": {}
   }
 }
