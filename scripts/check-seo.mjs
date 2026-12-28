@@ -210,9 +210,10 @@ try {
   равно('все комплекты попали в справочник', result.counts.sets, market.sets.length)
   равно('в справочнике три хаба', result.counts.hubs, 3)
   const ожидаемоАдресов =
-    1 + 3 + raidsData.bosses.length + monstersIndex.monsters.length + market.sets.length
-  равно('в sitemap все страницы и главная', result.urls.length, ожидаемоАдресов)
+    1 + 1 + 3 + raidsData.bosses.length + monstersIndex.monsters.length + market.sets.length
+  равно('в sitemap все страницы, главная и Писькамер', result.urls.length, ожидаемоАдресов)
   равно('sitemap начинается с главной', result.urls[0], SITE_URL)
+  правда('в sitemap есть публичный Писькамер', result.urls.includes(`${SITE_URL}schlongoscope/`))
   правда('все адреса с https и подпапкой сайта', result.urls.every((url) => url.startsWith(SITE_URL)))
   равно('адреса в sitemap не повторяются', new Set(result.urls).size, result.urls.length)
 
@@ -264,6 +265,9 @@ try {
 
   for (const url of result.urls) {
     if (url === SITE_URL) continue
+    // Писькамер (/schlongoscope/) — отдельный вход Vite со своим скриптом,
+    // а не статическая страница справочника: его проверяет check-piskamer.
+    if (url === `${SITE_URL}schlongoscope/`) continue
     const route = url.slice(SITE_URL.length)
     const файл = join(tempDist, route, 'index.html')
     if (!existsSync(файл)) {

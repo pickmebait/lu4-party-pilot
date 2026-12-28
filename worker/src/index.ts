@@ -21,6 +21,33 @@
  *   рейды; остальное — только мастер. Проверка идёт на сервере, по всему
  *   документу целиком, а не по нажатой кнопке.
  */
+import {
+  PISKAMER_FEED_PATH,
+  PISKAMER_RATE_LIMIT_MESSAGE,
+  PISKAMER_REACT_PATH,
+  PISKAMER_TOKEN_INVALID_MESSAGE,
+  PISKAMER_VOTES_FILE,
+  applyPiskamerVote,
+  buildPiskamerFeed,
+  emptyPiskamerVoteState,
+  extractPublicVideos,
+  hitPiskamerRateLimit,
+  isPiskamerReaction,
+  issuePiskamerVoterToken,
+  markPiskamerLineup,
+  normalizePiskamerVoteState,
+  piskamerBattleId,
+  piskamerErrorStatus,
+  piskamerIpKey,
+  piskamerPhase,
+  piskamerVoteBlockedMessage,
+  piskamerVoterKey,
+  pickPiskamerLineup,
+  verifyPiskamerVoterToken,
+  type PiskamerVideo,
+  type PiskamerVoteState,
+} from '../../shared/piskamer'
+
 export interface Env {
   /** Секрет: fine-grained токен с правом Contents: Read and write. */
   GITHUB_TOKEN?: string
@@ -31,6 +58,8 @@ export interface Env {
   DATA_DIR?: string
   /** С какого адреса разрешены запросы. Пусто = любой. */
   ALLOWED_ORIGIN?: string
+  /** Секрет для подписи токенов зрителей Писькамера и хешей адресов. */
+  PISKAMER_SECRET?: string
 }
 
 /** Выпущенный токен персонажа. Сам токен в файле не лежит — только хеш. */
@@ -106,6 +135,14 @@ export default {
       if (путь === '/api/stats') {
         if (request.method !== 'GET') return json({ error: 'Нужен GET' }, 405, cors)
         return await readStats(env, cors)
+      }
+      if (путь === PISKAMER_FEED_PATH) {
+        if (request.method !== 'GET') return json({ error: 'Нужен GET' }, 405, cors)
+        return await readPiskamerFeed(request, env, cors)
+      }
+      if (путь === PISKAMER_REACT_PATH) {
+        if (request.method !== 'POST') return json({ error: 'Нужен POST' }, 405, cors)
+        return await writePiskamerReaction(request, env, cors)
       }
       if (путь === '/api/party/data') {
         return request.method === 'PUT'
@@ -364,6 +401,383 @@ async function readStats(env: Env, cors: Cors): Promise<Response> {
 
   счётчикКеш = { ключ, пати: parties, когда: сейчас }
   return json({ parties }, 200, headers)
+}
+
+/* ------------------------------------------------------------- писькамер */
+
+/**
+ * Публичный «Писькамер»: доска почёта и батл публичных роликов.
+ *
+ * Наружу уходят только ролики с отметкой `public: true`; имена, состав и
+ * остальная медиатека пати остаются внутри. Голоса лежат отдельным файлом
+ * в репозитории, а не в файлах пати: иначе каждый клик зрителя переписывал
+ * бы базу пати и будил синхронизацию у её участников.
+ *
+ * Список публичных роликов кешируется на полминуты: без кеша каждая
+ * загрузка страницы перебирала бы все файлы пати и ела лимит GitHub.
+ * Голоса читаются свежими, а после своей записи снимок голосов
+ * придерживается несколько секунд, чтобы отставание ветки GitHub не
+ * вернуло зрителю счётчики до его клика.
+ */
+const ПИСЬКАМЕР_КЕШ_МС = 30_000
+const ПИСЬКАМЕР_ГОЛОСА_КЕШ_МС = 5_000
+
+let piskamerVideosCache: { key: string; videos: PiskamerVideo[]; until: number } | null = null
+const piskamerVotesCache = new Map<string, { state: PiskamerVoteState; until: number }>()
+/** Окна частоты голосования с одного адреса: живут в памяти изолята. */
+const piskamerRate = new Map<string, number[]>()
+
+/**
+ * Секрет для токенов зрителей и хешей адресов. Отдельный PISKAMER_SECRET
+ * надёжнее; если его не задали, берём GITHUB_TOKEN, который всё равно есть
+ * у Worker'а. Смена секрета просто выдаёт зрителям новые токены.
+ */
+function piskamerSecret(env: Env): string {
+  return env.PISKAMER_SECRET?.trim() || env.GITHUB_TOKEN?.trim() || 'lu4-piskamer-local-secret'
+}
+
+function piskamerClientIp(request: Request): string {
+  const cf = request.headers.get('CF-Connecting-IP')?.trim()
+  if (cf) return cf
+  const forwarded = request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim()
+  return forwarded || 'unknown'
+}
+
+/** Запрос пришёл с чужого Origin, хотя ALLOWED_ORIGIN задан. */
+function originDenied(request: Request, env: Env): boolean {
+  const allowed = env.ALLOWED_ORIGIN?.trim()
+  if (!allowed) return false
+  const origin = request.headers.get('Origin')?.trim()
+  return Boolean(origin) && origin !== allowed
+}
+
+function piskamerRepoKey(env: Env): string {
+  const r = repo(env)
+  return `${r.owner}/${r.name}@${r.branch}`
+}
+
+async function listPartyIds(env: Env): Promise<string[]> {
+  const r = repo(env)
+  const folder = dir(env)
+  const res = await githubFetch(
+    env,
+    `${apiBase(env)}/${folder}?ref=${encodeURIComponent(r.branch)}`,
+    {},
+    8_000,
+  )
+  if (res.status === 404) return []
+  if (!res.ok) throw new Error(await describe(res))
+  const entries = (await res.json()) as unknown
+  if (!Array.isArray(entries)) return []
+  const ids: string[] = []
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object') continue
+    const row = entry as { name?: unknown; type?: unknown }
+    if (row.type !== 'file' || typeof row.name !== 'string') continue
+    if (!row.name.endsWith('.json') || row.name === 'demo-local.json') continue
+    const id = row.name.slice(0, -5)
+    if (/^[A-Za-z0-9_-]+$/.test(id)) ids.push(id)
+  }
+  return ids
+}
+
+async function readPublicVideos(env: Env): Promise<PiskamerVideo[]> {
+  const r = repo(env)
+  const key = `${piskamerRepoKey(env)}:${dir(env)}`
+  const cached = piskamerVideosCache
+  if (cached && cached.key === key && cached.until > Date.now()) return cached.videos
+
+  try {
+    const ids = await listPartyIds(env)
+    const parts = await Promise.all(
+      ids.map(async (id): Promise<PiskamerVideo[]> => {
+        const res = await githubFetch(
+          env,
+          `${apiBase(env)}/${filePath(env, id)}?ref=${encodeURIComponent(r.branch)}`,
+          {},
+          8_000,
+        )
+        if (res.status === 404) return []
+        if (!res.ok) throw new Error(await describe(res))
+        const body = (await res.json()) as { content?: string }
+        if (!body.content) return []
+        try {
+          const raw = JSON.parse(decodeBase64(body.content)) as StoredPartyFile
+          const party = normalizeParty(raw, id)
+          return extractPublicVideos(id, party.name, party.db)
+        } catch {
+          // Один битый файл пати не должен прятать ролики остальных.
+          return []
+        }
+      }),
+    )
+    const videos = parts.flat()
+    piskamerVideosCache = { key, videos, until: Date.now() + ПИСЬКАМЕР_КЕШ_МС }
+    return videos
+  } catch (error) {
+    // GitHub временно недоступен — лучше показать чуть устаревшую ленту, чем пустоту.
+    if (cached && cached.key === key) return cached.videos
+    throw error
+  }
+}
+
+interface RepoTextFile {
+  sha: string
+  text: string
+}
+
+async function readRepoText(env: Env, path: string): Promise<RepoTextFile | null> {
+  const r = repo(env)
+  const res = await githubFetch(
+    env,
+    `${apiBase(env)}/${path}?ref=${encodeURIComponent(r.branch)}`,
+    {},
+    8_000,
+  )
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(await describe(res))
+  const body = (await res.json()) as { sha?: string; content?: string }
+  return {
+    sha: body.sha ?? '',
+    text: body.content ? decodeBase64(body.content) : '',
+  }
+}
+
+async function writeRepoText(
+  env: Env,
+  path: string,
+  text: string,
+  sha: string,
+  message: string,
+): Promise<{ ok: true; sha: string } | { ok: false; error: string; conflict?: boolean }> {
+  const r = repo(env)
+  const body: Record<string, unknown> = {
+    message,
+    content: encodeBase64(text),
+    branch: r.branch,
+  }
+  if (sha) body.sha = sha
+  const res = await githubFetch(env, `${apiBase(env)}/${path}`, {
+    method: 'PUT',
+    body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json' },
+  })
+  if (res.status === 409 || res.status === 422) {
+    return { ok: false, error: 'Голоса изменились прямо сейчас. Повтори.', conflict: true }
+  }
+  if (!res.ok) return { ok: false, error: await describe(res) }
+  const ответ = (await res.json()) as { content?: { sha?: string } }
+  return { ok: true, sha: ответ.content?.sha ?? '' }
+}
+
+async function readPiskamerVotesFromRepo(
+  env: Env,
+): Promise<{ sha: string; state: PiskamerVoteState }> {
+  const file = await readRepoText(env, PISKAMER_VOTES_FILE)
+  if (!file) return { sha: '', state: emptyPiskamerVoteState() }
+  try {
+    return { sha: file.sha, state: normalizePiskamerVoteState(JSON.parse(file.text)) }
+  } catch {
+    // Битый файл голосов лечится следующей же записью: начнём с чистого счёта.
+    return { sha: file.sha, state: emptyPiskamerVoteState() }
+  }
+}
+
+async function readPiskamerVotesForFeed(env: Env): Promise<PiskamerVoteState> {
+  const key = piskamerRepoKey(env)
+  const cached = piskamerVotesCache.get(key)
+  if (cached && cached.until > Date.now()) return cached.state
+  const fresh = await readPiskamerVotesFromRepo(env)
+  piskamerVotesCache.set(key, { state: fresh.state, until: Date.now() + ПИСЬКАМЕР_ГОЛОСА_КЕШ_МС })
+  return fresh.state
+}
+
+/**
+ * Отмечает ролики, попавшие в состав текущего игрового дня, и сохраняет это
+ * в файл голосов. Пока клуб закрыт (04:00–15:00), состав ещё не выходит и
+ * ничего не отмечается. Если запись не удалась из-за конфликта, пробуем ещё
+ * раз; при прочих ошибках отдаём ленту по тому, что успели прочитать.
+ */
+async function ensurePiskamerParticipation(
+  env: Env,
+  videos: PiskamerVideo[],
+  now: Date,
+): Promise<PiskamerVoteState> {
+  const battleId = piskamerBattleId(now)
+  const phase = piskamerPhase(now)
+  if (phase === 'closed') return readPiskamerVotesForFeed(env)
+
+  const cacheKey = piskamerRepoKey(env)
+  const cached = piskamerVotesCache.get(cacheKey)
+  if (cached && cached.until > Date.now()) {
+    const lineup = pickPiskamerLineup(videos, battleId, {
+      participated: cached.state.participated,
+      now,
+    })
+    const need = lineup?.videos ?? []
+    if (need.every((video) => cached.state.participated[video.id] === battleId)) {
+      return cached.state
+    }
+  }
+
+  let lastState: PiskamerVoteState | null = null
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const file = await readPiskamerVotesFromRepo(env)
+    const lineup = pickPiskamerLineup(videos, battleId, {
+      participated: file.state.participated,
+      now,
+    })
+    const changed = markPiskamerLineup(file.state, battleId, lineup?.videos ?? [])
+    if (!changed) {
+      piskamerVotesCache.set(cacheKey, {
+        state: file.state,
+        until: Date.now() + ПИСЬКАМЕР_ГОЛОСА_КЕШ_МС,
+      })
+      return file.state
+    }
+    const saved = await writeRepoText(
+      env,
+      PISKAMER_VOTES_FILE,
+      `${JSON.stringify(file.state, null, 2)}\n`,
+      file.sha,
+      'Писькамер: состав батла',
+    )
+    if (saved.ok) {
+      piskamerVotesCache.set(cacheKey, {
+        state: file.state,
+        until: Date.now() + ПИСЬКАМЕР_ГОЛОСА_КЕШ_МС,
+      })
+      return file.state
+    }
+    lastState = file.state
+    if (!saved.conflict) return file.state
+  }
+  return lastState ?? readPiskamerVotesForFeed(env)
+}
+
+async function readPiskamerFeed(request: Request, env: Env, cors: Cors): Promise<Response> {
+  const url = new URL(request.url)
+  const now = new Date()
+  const secret = piskamerSecret(env)
+  const presented = (url.searchParams.get('token') ?? '').trim()
+  const verified = await verifyPiskamerVoterToken(presented, secret, now)
+  // Валидный токен подтверждаем как есть, иначе выдаём новый: id зрителя
+  // придумывает сервер, а не браузер.
+  const token = verified
+    ? { token: presented, id: verified.id }
+    : await issuePiskamerVoterToken(secret, now)
+  const voterKey = await piskamerVoterKey(token.id)
+  const videos = await readPublicVideos(env)
+  const state = await ensurePiskamerParticipation(env, videos, now)
+  const feed = buildPiskamerFeed({
+    videos,
+    state,
+    now,
+    voterKey,
+    voterToken: token.token,
+  })
+  return json(feed, 200, { ...cors, 'Cache-Control': 'no-store' })
+}
+
+async function writePiskamerReaction(request: Request, env: Env, cors: Cors): Promise<Response> {
+  if (originDenied(request, env)) {
+    return json({ error: 'Запросы с чужого адреса запрещены' }, 403, cors)
+  }
+  const body = await readJson(request)
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return json({ error: 'Нужен JSON с реакцией' }, 400, cors)
+  }
+  const raw = body as Record<string, unknown>
+  const battleId = typeof raw.battleId === 'string' ? raw.battleId.trim() : ''
+  const videoId = typeof raw.videoId === 'string' ? raw.videoId.trim() : ''
+  const tokenRaw = typeof raw.voterToken === 'string' ? raw.voterToken.trim() : ''
+  const reaction = raw.reaction
+
+  if (!battleId || battleId.length > 40) return json({ error: 'Не указан батл' }, 400, cors)
+  if (!videoId || videoId.length > 160) return json({ error: 'Не указан ролик' }, 400, cors)
+  if (!isPiskamerReaction(reaction)) return json({ error: 'Неизвестная реакция' }, 400, cors)
+  if (!tokenRaw) return json({ error: PISKAMER_TOKEN_INVALID_MESSAGE }, 401, cors)
+
+  const now = new Date()
+  // Голосование идёт только с 18:00 до 23:00 по Москве.
+  const phase = piskamerPhase(now)
+  if (phase !== 'battle') {
+    return json({ error: piskamerVoteBlockedMessage(phase) || 'Голосование закрыто' }, 409, cors)
+  }
+  if (battleId !== piskamerBattleId(now)) {
+    return json({ error: 'Батл уже сменился. Обнови страницу.' }, 409, cors)
+  }
+
+  const secret = piskamerSecret(env)
+  const verified = await verifyPiskamerVoterToken(tokenRaw, secret, now)
+  if (!verified) return json({ error: PISKAMER_TOKEN_INVALID_MESSAGE }, 401, cors)
+  const voterKey = await piskamerVoterKey(verified.id)
+
+  const ipKey = await piskamerIpKey(secret, battleId, piskamerClientIp(request))
+  if (!hitPiskamerRateLimit(piskamerRate, ipKey, now.getTime())) {
+    return json({ error: PISKAMER_RATE_LIMIT_MESSAGE }, 429, cors)
+  }
+
+  const videos = await readPublicVideos(env)
+  const cacheKey = piskamerRepoKey(env)
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const file = await readPiskamerVotesFromRepo(env)
+    const lineup = pickPiskamerLineup(videos, battleId, {
+      participated: file.state.participated,
+      now,
+    })
+    if (!lineup?.videos.some((video) => video.id === videoId)) {
+      return json({ error: 'Этот ролик не участвует в текущем батле' }, 400, cors)
+    }
+    markPiskamerLineup(file.state, battleId, lineup.videos)
+    let result
+    try {
+      result = applyPiskamerVote(
+        file.state,
+        { battleId, videoId, reaction, voterKey },
+        { ipKey },
+      )
+    } catch (error) {
+      return json(
+        { error: error instanceof Error ? error.message : 'Голос не принят' },
+        piskamerErrorStatus(error),
+        cors,
+      )
+    }
+    const saved = await writeRepoText(
+      env,
+      PISKAMER_VOTES_FILE,
+      `${JSON.stringify(file.state, null, 2)}\n`,
+      file.sha,
+      'Писькамер: реакция зрителя',
+    )
+    if (saved.ok) {
+      piskamerVotesCache.set(cacheKey, {
+        state: file.state,
+        until: Date.now() + ПИСЬКАМЕР_ГОЛОСА_КЕШ_МС,
+      })
+      const feed = buildPiskamerFeed({
+        videos,
+        state: file.state,
+        now,
+        voterKey,
+        voterToken: tokenRaw,
+      })
+      return json(
+        { voted: result.voted, reaction, videoId, feed },
+        200,
+        { ...cors, 'Cache-Control': 'no-store' },
+      )
+    }
+    if (!saved.conflict) return json({ error: saved.error }, 500, cors)
+  }
+
+  return json(
+    { error: 'Голоса не сохранились: файл слишком часто меняется. Попробуй ещё раз.' },
+    409,
+    cors,
+  )
 }
 
 /** Пауза перед повторной попыткой. */

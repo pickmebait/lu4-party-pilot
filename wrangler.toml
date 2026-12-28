@@ -8,14 +8,18 @@ compatibility_date = "2025-01-01"
 #   npx wrangler secret put GITHUB_TOKEN
 #     fine-grained токен с правом Contents: Read and write на репозиторий ниже.
 #     В браузер он не попадает: им подписывает запросы только Worker.
+#   npx wrangler secret put PISKAMER_SECRET
+#     необязательный секрет для подписи токенов зрителей Писькамера и хешей
+#     адресов. Если его нет, Worker берёт GITHUB_TOKEN.
 #
 # Переменные (можно в этом файле или через окружение):
 #   REPO_OWNER / REPO_NAME / REPO_BRANCH / DATA_DIR
-#   Ограничить запросы своим доменом (по умолчанию любой — доступ защищён токеном):
-#   ALLOWED_ORIGIN = "https://<ник>.github.io"
+#   ALLOWED_ORIGIN — с какого адреса разрешены запросы (домен сайта). Голосовать
+#   в Писькамере с чужих Origin нельзя.
 
 [vars]
 REPO_OWNER = "pickmebait"
 REPO_NAME = "lu4-party-pilot"
 REPO_BRANCH = "main"
 DATA_DIR = "data/parties"
+ALLOWED_ORIGIN = "https://pickmebait.github.io"

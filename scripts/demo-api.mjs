@@ -10,15 +10,39 @@
  * выпуск, перевыпуск, отзыв и вход по токену персонажа.
  */
 import { createServer } from 'node:http'
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { gunzipSync } from 'node:zlib'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { build as bundle } from 'esbuild'
 import { countPartyFiles } from './party-count.mjs'
+import { buildDemoPiskamerVideos, seedDemoPiskamerRaw } from './demo-piskamer.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SEED_FILE = join(ROOT, 'data', 'parties', 'y3z7bzisne.json')
 const STATE_FILE = join(ROOT, 'data', 'parties', 'demo-local.json')
+const PISKAMER_STATE_FILE = join(ROOT, 'data', 'parties', 'demo-piskamer.json')
+
+/*
+ * Общие правила Писькамера лежат в TypeScript рядом с приложением. Демо-API
+ * запускается обычным Node без сборщика, поэтому на старте собираем этот
+ * маленький модуль esbuild'ом во временную папку и импортируем как ESM.
+ * Так у страницы, Worker'а и демо один и тот же алгоритм батла.
+ */
+const piskamerTmp = mkdtempSync(join(tmpdir(), 'pp-piskamer-'))
+const piskamerOut = join(piskamerTmp, 'piskamer.mjs')
+await bundle({
+  entryPoints: [join(ROOT, 'shared', 'piskamer.ts')],
+  bundle: true,
+  format: 'esm',
+  platform: 'neutral',
+  target: 'es2022',
+  outfile: piskamerOut,
+  logLevel: 'silent',
+})
+const pk = await import(pathToFileURL(piskamerOut).href)
+rmSync(piskamerTmp, { recursive: true, force: true })
 
 /** Токен, который видит только локальная демо-сборка. */
 export const DEMO_TOKEN = 'demo-master-token'
@@ -28,6 +52,9 @@ export const DEMO_PARTY_ID = 'demo-local'
 
 /** Название в шапке приложения. */
 export const DEMO_NAME = 'Поросята · локально'
+
+/** Секрет подписи токенов зрителей Писькамера в локальном демо. */
+const PISKAMER_SECRET = 'lu4-piskamer-demo-secret'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -65,6 +92,29 @@ async function readJson(req) {
 
 function readJsonFile(file) {
   return JSON.parse(readFileSync(file, 'utf8'))
+}
+
+/**
+ * Демо-время для Писькамера.
+ *
+ * Параметр `at` (ISO-дата) позволяет локально посмотреть любую фазу дня:
+ * подготовку, батл или раздачу камшотов. Сдвиг запоминается по значению
+ * `at`, чтобы часы шли дальше от выбранного момента, а не стояли на месте.
+ * Боевой Worker этот параметр не читает: там время только настоящее.
+ */
+const demoClockOffsets = new Map()
+function demoNow(atRaw) {
+  if (typeof atRaw !== 'string' || !atRaw.trim()) return new Date()
+  const ms = Date.parse(atRaw.trim())
+  if (!Number.isFinite(ms)) return new Date()
+  const key = String(ms)
+  let offset = demoClockOffsets.get(key)
+  if (offset === undefined) {
+    offset = ms - Date.now()
+    demoClockOffsets.set(key, offset)
+    if (demoClockOffsets.size > 50) demoClockOffsets.delete(demoClockOffsets.keys().next().value)
+  }
+  return new Date(Date.now() + offset)
 }
 
 function clone(value) {
@@ -217,6 +267,93 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
   let party = loadParty({ reset })
   let actualPort = port
 
+  /* ---------------------------------------------------------- писькамер */
+
+  function loadPiskamerState() {
+    const battleId = pk.piskamerBattleId(new Date())
+    if (existsSync(PISKAMER_STATE_FILE)) {
+      try {
+        const saved = pk.normalizePiskamerVoteState(readJsonFile(PISKAMER_STATE_FILE))
+        if (!saved.battles[battleId]) {
+          const seeded = pk.normalizePiskamerVoteState(seedDemoPiskamerRaw(battleId))
+          saved.battles[battleId] = seeded.battles[battleId]
+        }
+        if (Object.keys(saved.totals).length === 0) {
+          const seeded = pk.normalizePiskamerVoteState(seedDemoPiskamerRaw(battleId))
+          saved.totals = seeded.totals
+        }
+        return saved
+      } catch {
+        // Битый локальный файл голосов не должен ронять демо: начнём с демо-счётчиков.
+      }
+    }
+    return pk.normalizePiskamerVoteState(seedDemoPiskamerRaw(battleId))
+  }
+
+  function savePiskamerState() {
+    mkdirSync(dirname(PISKAMER_STATE_FILE), { recursive: true })
+    writeFileSync(PISKAMER_STATE_FILE, `${JSON.stringify(piskamerState, null, 2)}\n`, 'utf8')
+  }
+
+  function ensurePiskamerBattle(battleId) {
+    if (piskamerState.battles[battleId]) return
+    const seeded = pk.normalizePiskamerVoteState(seedDemoPiskamerRaw(battleId))
+    piskamerState.battles[battleId] = seeded.battles[battleId]
+    savePiskamerState()
+  }
+
+  function demoPiskamerVideos(now = new Date()) {
+    const own = pk.extractPublicVideos(DEMO_PARTY_ID, party.name, party.db)
+    return [...own, ...buildDemoPiskamerVideos(now)]
+  }
+
+  function demoPiskamerSession(tokenRaw, realNow = new Date()) {
+    return pk.verifyPiskamerVoterToken(tokenRaw, PISKAMER_SECRET, realNow)
+  }
+
+  async function demoPiskamerToken(tokenRaw, realNow = new Date()) {
+    const presented = typeof tokenRaw === 'string' ? tokenRaw.trim() : ''
+    const verified = await demoPiskamerSession(presented, realNow)
+    // Валидный токен подтверждаем, иначе выдаём новый: id зрителя
+    // придумывает сервер, а не браузер.
+    if (verified) return { token: presented, id: verified.id }
+    return pk.issuePiskamerVoterToken(PISKAMER_SECRET, realNow)
+  }
+
+  async function demoPiskamerFeed(tokenRaw, now = new Date()) {
+    const battleId = pk.piskamerBattleId(now)
+    const phase = pk.piskamerPhase(now)
+    // Демо-заготовка голосов нужна только там, где голоса видны: в батле и результатах.
+    if (phase === 'battle' || phase === 'results') ensurePiskamerBattle(battleId)
+    const videos = demoPiskamerVideos(now)
+    // С 15:00 до 04:00 состав батла уже вышел на шест: запоминаем его,
+    // чтобы ролики не попали в заявки следующих дней.
+    if (phase !== 'closed') {
+      const lineup = pk.pickPiskamerLineup(videos, battleId, {
+        participated: piskamerState.participated,
+        now,
+      })
+      if (pk.markPiskamerLineup(piskamerState, battleId, lineup?.videos ?? [])) {
+        savePiskamerState()
+      }
+    }
+    const session = await demoPiskamerToken(tokenRaw)
+    const voterKey = await pk.piskamerVoterKey(session.id)
+    return pk.buildPiskamerFeed({
+      videos,
+      state: piskamerState,
+      now,
+      voterKey,
+      voterToken: session.token,
+      demo: true,
+    })
+  }
+
+  if (reset && existsSync(PISKAMER_STATE_FILE)) unlinkSync(PISKAMER_STATE_FILE)
+  let piskamerState = loadPiskamerState()
+  savePiskamerState()
+  const piskamerRate = new Map()
+
   const server = createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://127.0.0.1:${actualPort}`)
 
@@ -249,6 +386,85 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
       // Публичный счётчик пати для лендинга: файлы data/parties без демо-копии.
       if (url.pathname === '/api/stats' && req.method === 'GET') {
         return json(res, { parties: countPartyFiles(ROOT) }, 200, { 'Cache-Control': 'no-store' })
+      }
+
+      // Публичный Писькамер: лента, батл и реакции, без токена и регистрации.
+      if (url.pathname === pk.PISKAMER_FEED_PATH && req.method === 'GET') {
+        const feed = await demoPiskamerFeed(
+          url.searchParams.get('token'),
+          demoNow(url.searchParams.get('at')),
+        )
+        return json(res, feed, 200, { 'Cache-Control': 'no-store' })
+      }
+
+      if (url.pathname === pk.PISKAMER_REACT_PATH && req.method === 'POST') {
+        const body = await readJson(req)
+        const now = demoNow(
+          typeof body?.at === 'string' ? body.at : url.searchParams.get('at'),
+        )
+        const realNow = new Date()
+        const battleId = typeof body?.battleId === 'string' ? body.battleId.trim() : ''
+        const videoId = typeof body?.videoId === 'string' ? body.videoId.trim() : ''
+        const reaction = body?.reaction
+        const tokenRaw = typeof body?.voterToken === 'string' ? body.voterToken.trim() : ''
+
+        if (!pk.isPiskamerReaction(reaction)) {
+          return json(res, { error: 'Неизвестная реакция' }, 400)
+        }
+        if (!tokenRaw) {
+          return json(res, { error: pk.PISKAMER_TOKEN_INVALID_MESSAGE }, 401)
+        }
+        const phase = pk.piskamerPhase(now)
+        if (phase !== 'battle') {
+          return json(
+            res,
+            { error: pk.piskamerVoteBlockedMessage(phase) || 'Голосование закрыто' },
+            409,
+          )
+        }
+        if (!battleId || battleId !== pk.piskamerBattleId(now)) {
+          return json(res, { error: 'Батл уже сменился. Обнови страницу.' }, 409)
+        }
+        const session = await demoPiskamerSession(tokenRaw, realNow)
+        if (!session) {
+          return json(res, { error: pk.PISKAMER_TOKEN_INVALID_MESSAGE }, 401)
+        }
+        const ip = req.socket.remoteAddress || '127.0.0.1'
+        const ipKey = await pk.piskamerIpKey(PISKAMER_SECRET, battleId, ip)
+        if (!pk.hitPiskamerRateLimit(piskamerRate, ipKey, realNow.getTime())) {
+          return json(res, { error: pk.PISKAMER_RATE_LIMIT_MESSAGE }, 429)
+        }
+        ensurePiskamerBattle(battleId)
+        const videos = demoPiskamerVideos(now)
+        const lineup = pk.pickPiskamerLineup(videos, battleId, {
+          participated: piskamerState.participated,
+          now,
+        })
+        if (!lineup || !lineup.videos.some((video) => video.id === videoId)) {
+          return json(res, { error: 'Этот ролик не участвует в текущем батле' }, 400)
+        }
+        if (pk.markPiskamerLineup(piskamerState, battleId, lineup.videos)) {
+          savePiskamerState()
+        }
+        const voterKey = await pk.piskamerVoterKey(session.id)
+        let result
+        try {
+          result = pk.applyPiskamerVote(
+            piskamerState,
+            { battleId, videoId, reaction, voterKey },
+            { ipKey },
+          )
+        } catch (error) {
+          return json(res, { error: error.message }, pk.piskamerErrorStatus(error))
+        }
+        savePiskamerState()
+        const feed = await demoPiskamerFeed(tokenRaw, now)
+        return json(
+          res,
+          { voted: result.voted, reaction, videoId, feed },
+          200,
+          { 'Cache-Control': 'no-store' },
+        )
       }
 
       if (url.pathname === '/api/session' && req.method === 'POST') {

@@ -1359,6 +1359,8 @@ export function generateReferencePages({
 
   const urls = [
     SITE_URL,
+    // Публичный Писькамер живёт по адресу /schlongoscope/ — отдельный вход Vite.
+    `${SITE_URL}schlongoscope/`,
     `${SITE_URL}raids/`,
     ...raidEntries.map((entry) => entry.canonical),
     `${SITE_URL}monsters/`,

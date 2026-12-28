@@ -6,14 +6,25 @@ import { Login } from './Login'
 import { PaletteBar } from './PaletteBar'
 import { NewYearLogo } from './NewYearLogo'
 
-const РАЗДЕЛЫ = [
+interface РазделНавигации {
+  href: string
+  label: string
+  /** Открывать в новой вкладке: публичный Писькамер живёт без входа в пати. */
+  newTab?: boolean
+}
+
+const РАЗДЕЛЫ: РазделНавигации[] = [
   { href: '#features', label: 'Разделы' },
   { href: '#guides', label: 'Справочник' },
   { href: '#start', label: 'Как начать' },
   { href: '#faq', label: 'Вопросы' },
+  { href: './schlongoscope', label: 'Писькамер', newTab: true },
 ]
 
-const РАЗДЕЛЫ_ПОДВАЛА = [...РАЗДЕЛЫ, { href: '#login', label: 'Вход' }]
+const РАЗДЕЛЫ_ПОДВАЛА: РазделНавигации[] = [
+  ...РАЗДЕЛЫ,
+  { href: '#login', label: 'Вход' },
+]
 
 /** Шапка лендинга: название, разделы, палитра, вход и создание пати. */
 export function LandingHeader({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
@@ -31,8 +42,16 @@ export function LandingHeader({ onEnter }: { onEnter: (mode: AuthMode) => void }
         </a>
         <nav className="nav" aria-label="Разделы страницы">
           {РАЗДЕЛЫ.map((раздел) => (
-            <a href={раздел.href} key={раздел.href}>
+            <a
+              href={раздел.href}
+              key={раздел.href}
+              className={раздел.newTab ? 'nav-piskamer' : undefined}
+              {...(раздел.newTab
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
+            >
               {раздел.label}
+              {раздел.newTab ? <span aria-hidden="true"> ↗</span> : null}
             </a>
           ))}
         </nav>
@@ -285,6 +304,29 @@ export function LandingCta({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
               Создать пати
             </a>
             <small>Токен хранится в браузере. Данные — в вашем репозитории.</small>
+            <a
+              className="cta-piskamer"
+              href="./schlongoscope"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                className="cta-piskamer-logo"
+                src="./schlongoscope.svg"
+                alt=""
+                width="34"
+                height="34"
+                loading="lazy"
+              />
+              <span className="cta-piskamer-copy">
+                <b>
+                  Писькамер <span aria-hidden="true">↗</span>
+                </b>
+                <small>
+                  доска почёта публичных видео пати · без токена и регистрации
+                </small>
+              </span>
+            </a>
           </div>
         </div>
       </div>
@@ -300,8 +342,16 @@ export function LandingFooter() {
         <span className="foot-brand">{APP_NAME} · pre-alpha</span>
         <span className="foot-links">
           {РАЗДЕЛЫ_ПОДВАЛА.map((раздел) => (
-            <a href={раздел.href} key={раздел.href}>
+            <a
+              href={раздел.href}
+              key={раздел.href}
+              className={раздел.newTab ? 'foot-piskamer' : undefined}
+              {...(раздел.newTab
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
+            >
               {раздел.label}
+              {раздел.newTab ? <span aria-hidden="true"> ↗</span> : null}
             </a>
           ))}
         </span>

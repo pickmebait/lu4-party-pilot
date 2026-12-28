@@ -44,10 +44,32 @@ export default defineConfig({
         })
       },
     },
+    {
+      /*
+       * Адрес /schlongoscope (без .html) — публичный Писькамер.
+       *
+       * В сборке это каталог schlongoscope/index.html, и GitHub Pages сам
+       * отдаёт его по /schlongoscope/. В dev-режиме Vite не ищет index.html
+       * по адресу без хвостового слэша, поэтому переписываем запрос сюда.
+       */
+      name: 'schlongoscope-route',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const url = req.url || ''
+          const queryAt = url.indexOf('?')
+          const pathname = queryAt === -1 ? url : url.slice(0, queryAt)
+          if (pathname === '/schlongoscope' || pathname === '/schlongoscope/') {
+            req.url = `/schlongoscope/index.html${queryAt === -1 ? '' : url.slice(queryAt)}`
+          }
+          next()
+        })
+      },
+    },
   ],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@shared': fileURLToPath(new URL('./shared', import.meta.url)),
     },
   },
   server: {
@@ -69,5 +91,17 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsDir: 'assets',
+    rollupOptions: {
+      /*
+       * Две страницы: основное приложение (лендинг + трекер) и публичный
+       * «Писькамер» по адресу /schlongoscope/. Отдельный вход нужен, чтобы
+       * тяжёлый трекер не попадал в сборку Писькамера, а ссылка с лендинга
+       * открывалась новой вкладкой без токена и без входа в пати.
+       */
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        schlongoscope: fileURLToPath(new URL('./schlongoscope/index.html', import.meta.url)),
+      },
+    },
   },
 })

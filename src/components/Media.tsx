@@ -48,6 +48,8 @@ import {
 import { useAccess } from '@/lib/access'
 import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { plural } from '@/lib/util'
+import type { PiskamerFeed } from '@shared/piskamer'
+import { fetchPiskamerFeed, resolvePiskamerApi } from '@/piskamer/api'
 
 /* ------------------------------------------------------------------ значки */
 
@@ -291,11 +293,56 @@ export function MediaView() {
   const [drawerVideo, setDrawerVideo] = useState<MediaVideo | null>(null)
   const [deleteVideo, setDeleteVideo] = useState<MediaVideo | null>(null)
   const [toast, setToast] = useState<string | null>(null)
+  /* Писькамер: нужен только чтобы помечать ролики в батлах и запрещать их удаление. */
+  const [pkFeed, setPkFeed] = useState<PiskamerFeed | null>(null)
 
   const searchRef = useRef<HTMLInputElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
 
   const showToast = (text: string) => setToast(text)
+
+  useEffect(() => {
+    let alive = true
+    const load = async () => {
+      try {
+        const next = await fetchPiskamerFeed(resolvePiskamerApi())
+        if (alive) setPkFeed(next)
+      } catch {
+        // Писькамер недоступен — просто не показываем метки батла.
+      }
+    }
+    void load()
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void load()
+    }, 60_000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+
+  const partyId = session?.partyId ?? ''
+  const pkStatus = useMemo(() => {
+    const map = new Map<string, { status: 'current' | 'passed'; battleId: string }>()
+    if (!pkFeed) return map
+    const active = pkFeed.phase !== 'closed'
+    const currentIds = new Set(active ? pkFeed.battle.contenders.map((v) => v.id) : [])
+    for (const [id, day] of Object.entries(pkFeed.participated ?? {})) {
+      map.set(id, { status: currentIds.has(id) ? 'current' : 'passed', battleId: day })
+    }
+    for (const id of currentIds) {
+      if (!map.has(id)) map.set(id, { status: 'current', battleId: pkFeed.battle.id })
+    }
+    return map
+  }, [pkFeed])
+
+  const battleOf = (video: MediaVideo) =>
+    partyId ? pkStatus.get(`${partyId}:${video.id}`) : undefined
 
   useEffect(() => {
     if (!toast) return
@@ -321,6 +368,7 @@ export function MediaView() {
 
   const current = visible.find((v) => v.id === selectedId) ?? visible[0] ?? null
   const currentId = current?.id ?? null
+  const currentBattle = current ? battleOf(current) : undefined
 
   useEffect(() => {
     if (!visible.length) {
@@ -441,6 +489,16 @@ export function MediaView() {
 
   const confirmDelete = () => {
     if (!deleteVideo) return
+    const battle = battleOf(deleteVideo)
+    if (battle) {
+      setDeleteVideo(null)
+      showToast(
+        battle.status === 'current'
+          ? 'Ролик участвует в батле — удалить его нельзя'
+          : 'Ролик уже прошёл батл — удалить его нельзя',
+      )
+      return
+    }
     const id = deleteVideo.id
     removeMediaVideo(id)
     if (playingId === id) setPlayingId(null)
@@ -501,6 +559,23 @@ export function MediaView() {
               {' · '}
               {authorsCount} {plural(authorsCount, 'автор', 'автора', 'авторов')}
             </span>
+            <a
+              className="btn media-piskamer"
+              href="./schlongoscope"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Открыть Писькамер в новом окне"
+            >
+              <img
+                className="media-piskamer-logo"
+                src="./schlongoscope.svg"
+                alt=""
+                width="18"
+                height="18"
+              />
+              Писькамер
+              <MediaIcon name="external" size={12} />
+            </a>
             <button type="button" className="btn primary media-add" onClick={openAdd}>
               <MediaIcon name="plus" size={15} />
               Добавить ссылку
@@ -686,6 +761,18 @@ export function MediaView() {
                         {formatMediaDuration(current.duration)}
                       </span>
                     ) : null}
+                    {currentBattle ? (
+                      <span
+                        className={`media-battle-pill is-${currentBattle.status}`}
+                        title={
+                          currentBattle.status === 'current'
+                            ? 'Ролик в текущем составе батла'
+                            : `Ролик прошёл батл${currentBattle.battleId ? ` ${currentBattle.battleId}` : ''}`
+                        }
+                      >
+                        {currentBattle.status === 'current' ? 'в батле' : 'прошёл батл'}
+                      </span>
+                    ) : null}
                   </div>
                   <div className="media-actions">
                     <a
@@ -730,14 +817,28 @@ export function MediaView() {
                           <MediaIcon name="edit" size={14} />
                           Редактировать
                         </button>
-                        <button
-                          type="button"
-                          className="btn danger"
-                          onClick={() => setDeleteVideo(current)}
-                        >
-                          <MediaIcon name="trash" size={14} />
-                          Удалить
-                        </button>
+                        {currentBattle ? (
+                          <span
+                            className={`media-battle-lock is-${currentBattle.status}`}
+                            title={
+                              currentBattle.status === 'current'
+                                ? 'Ролик участвует в батле — удалить его нельзя'
+                                : 'Ролик прошёл батл — удалить его нельзя'
+                            }
+                          >
+                            <MediaIcon name="info" size={13} />
+                            {currentBattle.status === 'current' ? 'В батле' : 'Прошёл батл'} · удалить нельзя
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn danger"
+                            onClick={() => setDeleteVideo(current)}
+                          >
+                            <MediaIcon name="trash" size={14} />
+                            Удалить
+                          </button>
+                        )}
                       </>
                     )}
                   </div>
@@ -829,6 +930,7 @@ export function MediaView() {
             <div className="media-queue-list">
               {visible.map((video) => {
                 const active = video.id === currentId
+                const battle = battleOf(video)
                 return (
                   <div
                     key={video.id}
@@ -873,6 +975,11 @@ export function MediaView() {
                             {MEDIA_TAG_LABELS[t]}
                           </span>
                         ))}
+                        {battle ? (
+                          <span className={`media-qbattle is-${battle.status}`}>
+                            {battle.status === 'current' ? 'в батле' : 'прошёл батл'}
+                          </span>
+                        ) : null}
                         <span>{mediaDateLabel(video.addedAt)}</span>
                       </span>
                     </div>
