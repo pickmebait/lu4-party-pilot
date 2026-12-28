@@ -6,47 +6,77 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T22:01:32.489Z",
+    "updatedAt": "2026-12-28T22:01:49.465Z",
     "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmy7thmus1kyh0l",
         "name": "Staya",
-        "cls": "Warlord",
-        "level": 75,
+        "cls": "",
+        "level": 0,
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 305,
+              "mod": 1,
+              "sa": "Health"
+            }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 305,
+              "mod": 1,
+              "spans": true,
+              "sa": "Health"
+            }
           ],
           "head": [
-            null
+            {
+              "itemId": 547
+            }
           ],
           "chest": [
-            null
+            {
+              "itemId": 2382
+            }
           ],
           "legs": [
-            null
+            {
+              "itemId": 2382,
+              "spans": true
+            }
           ],
           "gloves": [
-            null
+            {
+              "itemId": 5768
+            }
           ],
           "feet": [
-            null
+            {
+              "itemId": 5780
+            }
           ],
           "neck": [
-            null
+            {
+              "itemId": 924
+            }
           ],
           "ear": [
-            null,
-            null
+            {
+              "itemId": 862
+            },
+            {
+              "itemId": 871
+            }
           ],
           "ring": [
-            null,
-            null
+            {
+              "itemId": 893
+            },
+            {
+              "itemId": 893
+            }
           ]
         },
         "talents": [
@@ -68,7 +98,7 @@
           }
         ],
         "tattoos": [
-          null,
+          4614,
           null,
           null
         ],
@@ -76,70 +106,40 @@
         "subs": [
           {
             "id": "smy7thyz03qj0uq",
-            "cls": "",
-            "level": 0,
+            "cls": "Warlord",
+            "level": 75,
             "slots": {
               "rhand": [
-                {
-                  "itemId": 305,
-                  "mod": 1,
-                  "sa": "Health"
-                }
+                null
               ],
               "lhand": [
-                {
-                  "itemId": 305,
-                  "mod": 1,
-                  "spans": true,
-                  "sa": "Health"
-                }
+                null
               ],
               "head": [
-                {
-                  "itemId": 547
-                }
+                null
               ],
               "chest": [
-                {
-                  "itemId": 2382
-                }
+                null
               ],
               "legs": [
-                {
-                  "itemId": 2382,
-                  "spans": true
-                }
+                null
               ],
               "gloves": [
-                {
-                  "itemId": 5768
-                }
+                null
               ],
               "feet": [
-                {
-                  "itemId": 5780
-                }
+                null
               ],
               "neck": [
-                {
-                  "itemId": 924
-                }
+                null
               ],
               "ear": [
-                {
-                  "itemId": 862
-                },
-                {
-                  "itemId": 871
-                }
+                null,
+                null
               ],
               "ring": [
-                {
-                  "itemId": 893
-                },
-                {
-                  "itemId": 893
-                }
+                null,
+                null
               ]
             },
             "talents": [
@@ -161,14 +161,14 @@
               }
             ],
             "tattoos": [
-              4614,
+              null,
               null,
               null
             ]
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-28T22:01:30.673Z"
+        "updatedAt": "2026-12-28T22:01:47.374Z"
       }
     ],
     "warehouse": {
