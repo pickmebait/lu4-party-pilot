@@ -62,8 +62,6 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T17:43:16.302Z",
-    "updatedBy": "Sargor",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -416,7 +414,10 @@
               },
               {
                 "name": "",
-                "talents": {}
+                "talents": {
+                  "24911": 3,
+                  "24913": 3
+                }
               },
               {
                 "name": "",
@@ -581,7 +582,7 @@
           "from": "2026-12-13",
           "days": 100
         },
-        "updatedAt": "2026-12-28T12:03:37.429Z"
+        "updatedAt": "2026-12-28T18:58:05.966Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
@@ -14861,6 +14862,8 @@
       },
       "charTz": {}
     },
-    "charTags": {}
+    "charTags": {},
+    "updatedAt": "2026-12-28T18:58:07.876Z",
+    "updatedBy": "Мастер"
   }
 }
