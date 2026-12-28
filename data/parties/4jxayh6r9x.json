@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T21:59:25.196Z",
+    "updatedAt": "2026-12-28T21:59:28.340Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -82,14 +82,16 @@
               "rhand": [
                 {
                   "itemId": 305,
+                  "mod": 1,
                   "sa": "Health"
                 }
               ],
               "lhand": [
                 {
                   "itemId": 305,
-                  "sa": "Health",
-                  "spans": true
+                  "mod": 1,
+                  "spans": true,
+                  "sa": "Health"
                 }
               ],
               "head": [
@@ -145,7 +147,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-28T21:59:23.347Z"
+        "updatedAt": "2026-12-28T21:59:25.812Z"
       }
     ],
     "warehouse": {
@@ -194,6 +196,50 @@
           {
             "itemId": 305,
             "mod": 0,
+            "sa": "Health"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-28T21:59:25.812Z",
+        "кто": "Мастер",
+        "charId": "cmy7thmus1kyh0l",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": "smy7thyz03qj0uq",
+        "было": [
+          {
+            "itemId": 305,
+            "mod": 0,
+            "sa": "Health"
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 305,
+            "mod": 1,
+            "sa": "Health"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-28T21:59:25.812Z",
+        "кто": "Мастер",
+        "charId": "cmy7thmus1kyh0l",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": "smy7thyz03qj0uq",
+        "было": [
+          {
+            "itemId": 305,
+            "mod": 0,
+            "sa": "Health"
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 305,
+            "mod": 1,
             "sa": "Health"
           }
         ]
