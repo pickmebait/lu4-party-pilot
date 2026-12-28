@@ -5,10 +5,79 @@
   "masterHash": "9bc4672bb60bbb0bd4431d1d25792973e63c0eac4b83103b2700039d68fe17b6",
   "tokens": [],
   "db": {
-    "version": 1,
-    "updatedAt": "2026-12-28T21:56:04.647Z",
-    "updatedBy": "",
-    "chars": [],
+    "version": 21,
+    "updatedAt": "2026-12-28T21:56:46.255Z",
+    "updatedBy": "Мастер",
+    "chars": [
+      {
+        "id": "cmy7thmus1kyh0l",
+        "name": "Staya",
+        "cls": "Warlord",
+        "level": 75,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-28T21:56:44.404Z"
+      }
+    ],
     "warehouse": {
       "stacks": [],
       "log": []
@@ -16,6 +85,19 @@
     "goals": [],
     "sets": [],
     "customNames": {},
+    "schedule": {
+      "prime": {},
+      "primeTheme": {},
+      "offs": [],
+      "checklist": []
+    },
+    "history": [],
+    "raids": {
+      "kills": {},
+      "accounts": {},
+      "favorites": [],
+      "queueHidden": []
+    },
     "market": {
       "prices": {},
       "favorites": []
