@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { APP_NAME } from '@/lib/brand'
+import { API_URL, CONFIGURED } from '@/lib/config'
 import type { AuthMode } from '@/lib/partyAuth'
 import { Login } from './Login'
 import { PaletteBar } from './PaletteBar'
@@ -55,6 +57,63 @@ export function LandingHeader({ onEnter }: { onEnter: (mode: AuthMode) => void }
 }
 
 /**
+ * Число пати для счётчика на первом экране.
+ *
+ * Стартовое значение посчитано при сборке по файлам data/parties — оно же
+ * попадает в статическую разметку для поисковика. После загрузки страницы
+ * число уточняется у публичного /api/stats: новая база пати появляется в
+ * репозитории без пересборки сайта, и зашитая цифра быстро отстаёт. Если
+ * сервер не ответил, остаётся число из сборки — счётчик не пропадает.
+ */
+function usePartyCount(): number {
+  const [parties, setParties] = useState(__PARTY_COUNT__)
+
+  useEffect(() => {
+    if (!CONFIGURED) return
+    const отмена = new AbortController()
+    void (async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/stats`, {
+          headers: { Accept: 'application/json' },
+          signal: отмена.signal,
+        })
+        if (!res.ok) return
+        const data = (await res.json()) as { parties?: unknown }
+        if (typeof data.parties === 'number' && Number.isFinite(data.parties) && data.parties >= 0) {
+          setParties(Math.floor(data.parties))
+        }
+      } catch {
+        // Нет связи — показываем число, посчитанное при сборке.
+      }
+    })()
+    return () => отмена.abort()
+  }, [])
+
+  return parties
+}
+
+/** Счётчик пати: крупное число и подпись, что оно значит. */
+function PartyCounter() {
+  const parties = usePartyCount()
+  const число = String(parties).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0')
+  return (
+    <div className="party-counter">
+      <span className="pc-label">
+        <i className="pc-dot" aria-hidden="true" />
+        Счётчик пати
+      </span>
+      <span className="pc-value">
+        <b className="pc-num">{число}</b>
+        <span className="pc-copy">
+          <span className="pc-title">пати уже пользуются приложением</span>
+          <span className="pc-note">состав, рынок, фарм и рейды — в одном месте</span>
+        </span>
+      </span>
+    </div>
+  )
+}
+
+/**
  * Первый экран: обещание, цифры и вход.
  *
  * Карточка входа стоит рядом с заголовком, а не на отдельной странице:
@@ -84,6 +143,7 @@ export function LandingHero({
             расписание, рынок с крафтом и аналитикой, фарм, рейд-боссы, казна, цели и кинозал
             пати. Вход по токену — без почты, паролей и платных тарифов.
           </p>
+          <PartyCounter />
         </div>
 
         <div className="hero-extra">

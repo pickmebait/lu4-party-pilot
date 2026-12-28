@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
+import { countPartyFiles } from './scripts/party-count.mjs'
 
 /*
  * Номер сборки.
@@ -16,6 +17,12 @@ export default defineConfig({
   base: './',
   define: {
     __BUILD_ID__: JSON.stringify(buildId),
+    /*
+     * Стартовое число пати для лендинга: файлы data/parties/*.json без
+     * локальной демо-копии. На сайте его уточняет публичный /api/stats, а эта
+     * цифра нужна, чтобы счётчик был виден сразу и в статической разметке.
+     */
+    __PARTY_COUNT__: JSON.stringify(countPartyFiles()),
   },
   plugins: [
     react(),

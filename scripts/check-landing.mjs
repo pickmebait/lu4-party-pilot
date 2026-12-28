@@ -15,6 +15,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
+import { countPartyFiles } from './party-count.mjs'
 
 const ТЕСТ = `
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -67,6 +68,7 @@ try {
     define: {
       'import.meta.env.VITE_API_URL': JSON.stringify('https://api.example.test'),
       'import.meta.env.BASE_URL': JSON.stringify('/'),
+      __PARTY_COUNT__: JSON.stringify(countPartyFiles()),
     },
   })
   данные = (await import(pathToFileURL(выход).href)).данные
@@ -97,6 +99,10 @@ const штук = (подпись, текст, образец, ждём) => {
   const получили = (текст.match(образец) ?? []).length
   if (получили !== ждём) ошибки.push(подпись + ': получили ' + получили + ', ждём ' + ждём)
 }
+
+/* Счётчик пати считается по файлам data/parties, поэтому ждём именно их число. */
+const партийВФайлах = countPartyFiles()
+const партийЧислом = String(партийВФайлах).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0')
 
 /* ------------------------------------------------------------- каркас страницы */
 
@@ -146,6 +152,10 @@ const меню = landing.match(/<nav class="nav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? 
 есть('в цифрах есть 159 боссов', landing, '<dt>159</dt><dd>рейд-боссов Lu4</dd>')
 есть('цена 0 ₽', landing, '<dt>0\u00A0₽</dt><dd>без тарифов</dd>')
 нет('без «навсегда» в цифрах', landing, 'навсегда')
+есть('счётчик пати на первом экране', landing, 'class="party-counter"')
+есть('в счётчике число пати из файлов', landing, `<b class="pc-num">${партийЧислом}</b>`)
+есть('подпись счётчика пати', landing, 'пати уже пользуются приложением')
+есть('пояснение счётчика пати', landing, 'состав, рынок, фарм и рейды — в одном месте')
 for (const пункт of [
   'Данные — в вашем GitHub-репозитории',
   'Синхронизация между участниками',

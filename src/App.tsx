@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './market.css'
 import './market-craft.css'
 import './market-analytics.css'
@@ -61,6 +61,22 @@ const ОСНОВНЫЕ: Tab[] = ['summary', 'chars', 'schedule', 'raids']
 
 /** Куда открывается приложение после входа. */
 const НАЧАЛЬНАЯ_ВКЛАДКА: Tab = 'summary'
+
+/**
+ * Как шапка показывает разделы при текущей ширине.
+ *
+ * Ширина колонки под вкладки зависит не только от окна, но и от длины
+ * названия пати и подписей инструментов, поэтому пороги в CSS не успевали
+ * за реальной раскладкой. Режим выбирает замер: подписи, плотные подписи,
+ * значки или значки с кнопкой «Ещё» для тех разделов, что не поместились.
+ */
+type РежимВкладок = 'labels' | 'compact' | 'icons' | 'overflow' | 'mobile'
+
+interface ПодгонкаВкладок {
+  режим: РежимВкладок
+  /** Сколько первых вкладок остаётся в строке в режиме «overflow». */
+  лимит: number
+}
 
 /**
  * Вкладка переживает перезагрузку страницы.
@@ -249,6 +265,135 @@ export default function App() {
   const [менюРазделов, setМенюРазделов] = useState(false)
   const естьСессия = Boolean(session)
   const sheetBackdrop = useBackdropDismiss(() => setМенюРазделов(false))
+  const вкладкиRef = useRef<HTMLElement>(null)
+  const [подгонка, setПодгонка] = useState<ПодгонкаВкладок>(() => ({
+    режим:
+      typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
+        ? 'mobile'
+        : 'labels',
+    лимит: TABS.length,
+  }))
+  const подгонкаСейчас = useRef(подгонка)
+  подгонкаСейчас.current = подгонка
+  const пересчитатьВкладки = useRef<() => void>(() => {})
+
+  /*
+   * Подгоняем вкладки под свободное место до отрисовки и при каждом
+   * изменении ширины. Замер идёт по живой строке: набор data-fit на навигации
+   * включает нужные правила, а getBoundingClientRect показывает, поместились
+   * ли кнопки в границы .tabs. В конце возвращаем сохранённый режим, чтобы
+   * React сам обновил атрибуты, если режим действительно сменился.
+   */
+  useLayoutEffect(() => {
+    const nav = вкладкиRef.current
+    if (!nav) return
+
+    const помещается = () => {
+      const рамка = nav.getBoundingClientRect()
+      let левый = Infinity
+      let правый = -Infinity
+      for (const кнопка of nav.querySelectorAll<HTMLButtonElement>(':scope > button')) {
+        if (getComputedStyle(кнопка).display === 'none') continue
+        const r = кнопка.getBoundingClientRect()
+        if (r.width === 0) continue
+        левый = Math.min(левый, r.left)
+        правый = Math.max(правый, r.right)
+      }
+      return левый >= рамка.left - 0.5 && правый <= рамка.right + 0.5
+    }
+
+    const кнопки = () =>
+      Array.from(nav.querySelectorAll<HTMLButtonElement>(':scope > button:not(.tabs-more)'))
+
+    const применить = (режим: РежимВкладок, лимит: number) => {
+      if (режим === 'mobile') delete nav.dataset.fit
+      else nav.dataset.fit = режим
+      кнопки().forEach((кнопка, индекс) => {
+        кнопка.classList.toggle('tab-fit-hidden', режим === 'overflow' && индекс >= лимит)
+      })
+    }
+
+    const пересчитать = () => {
+      if (!nav.isConnected) return
+      const текущая = подгонкаСейчас.current
+
+      if (window.matchMedia('(max-width: 760px)').matches) {
+        применить(текущая.режим, текущая.лимит)
+        if (текущая.режим !== 'mobile') setПодгонка({ режим: 'mobile', лимит: TABS.length })
+        return
+      }
+
+      const пробовать = (режим: 'labels' | 'compact' | 'icons') => {
+        применить(режим, TABS.length)
+        return помещается()
+      }
+
+      let следующая: ПодгонкаВкладок
+      if (пробовать('labels')) {
+        следующая = { режим: 'labels', лимит: TABS.length }
+      } else if (пробовать('compact')) {
+        следующая = { режим: 'compact', лимит: TABS.length }
+      } else if (пробовать('icons')) {
+        следующая = { режим: 'icons', лимит: TABS.length }
+      } else {
+        let лимит = 1
+        for (let n = TABS.length - 1; n >= 1; n--) {
+          применить('overflow', n)
+          if (помещается()) {
+            лимит = n
+            break
+          }
+        }
+        следующая = { режим: 'overflow', лимит }
+      }
+
+      применить(текущая.режим, текущая.лимит)
+      if (текущая.режим !== следующая.режим || текущая.лимит !== следующая.лимит) {
+        setПодгонка(следующая)
+      }
+    }
+
+    пересчитатьВкладки.current = пересчитать
+    пересчитать()
+
+    const наблюдатель =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => пересчитать()) : null
+    наблюдатель?.observe(nav)
+    window.addEventListener('resize', пересчитать)
+    const медиа = window.matchMedia('(max-width: 760px)')
+    медиа.addEventListener?.('change', пересчитать)
+    const шрифты = typeof document !== 'undefined' ? document.fonts : undefined
+    шрифты?.addEventListener?.('loadingdone', пересчитать)
+    шрифты?.ready?.then(() => пересчитать()).catch(() => undefined)
+
+    return () => {
+      наблюдатель?.disconnect()
+      window.removeEventListener('resize', пересчитать)
+      медиа.removeEventListener?.('change', пересчитать)
+      шрифты?.removeEventListener?.('loadingdone', пересчитать)
+      пересчитатьВкладки.current = () => {}
+    }
+  }, [])
+
+  // Пометки «new», «WIP» и «!» меняют ширину вкладок, поэтому пересчитываем
+  // раскладку и после обновления базы.
+  useLayoutEffect(() => {
+    пересчитатьВкладки.current()
+  }, [db])
+
+  // На широком экране лист разделов существует только ради «Ещё»: если
+  // вкладки снова помещаются целиком, лист закрывается сам.
+  useEffect(() => {
+    if (!менюРазделов) return
+    if (подгонка.режим !== 'mobile' && подгонка.режим !== 'overflow') setМенюРазделов(false)
+  }, [менюРазделов, подгонка.режим])
+
+  const вкладкаВЛисте =
+    подгонка.режим === 'overflow'
+      ? TABS.findIndex((t) => t.key === tab) >= подгонка.лимит
+      : подгонка.режим === 'mobile'
+        ? !ОСНОВНЫЕ.includes(tab)
+        : false
 
   /*
    * Переключение вкладки начинается сверху.
@@ -349,13 +494,19 @@ export default function App() {
           </div>
         </div>
 
-        <nav className="tabs" aria-label="Разделы">
-          {TABS.map((t) => {
+        <nav
+          ref={вкладкиRef}
+          className="tabs"
+          aria-label="Разделы"
+          data-fit={подгонка.режим === 'mobile' ? undefined : подгонка.режим}
+        >
+          {TABS.map((t, индекс) => {
             const пометка = бейдж(t, db)
+            const скрыта = подгонка.режим === 'overflow' && индекс >= подгонка.лимит
             return (
               <button
                 key={t.key}
-                className={`${tab === t.key ? 'on' : ''}${ОСНОВНЫЕ.includes(t.key) ? '' : ' tab-extra'}`}
+                className={`${tab === t.key ? 'on' : ''}${ОСНОВНЫЕ.includes(t.key) ? '' : ' tab-extra'}${скрыта ? ' tab-fit-hidden' : ''}`}
                 aria-current={tab === t.key ? 'page' : undefined}
                 title={`${t.label} — ${заметка(t.key, sum, db)}`}
                 onClick={() => сменитьВкладку(t.key)}
@@ -373,9 +524,10 @@ export default function App() {
           })}
           <button
             type="button"
-            className={`tabs-more${ОСНОВНЫЕ.includes(tab) ? '' : ' on'}`}
+            className={`tabs-more${вкладкаВЛисте ? ' on' : ''}`}
             aria-expanded={менюРазделов}
             aria-controls="tabs-sheet"
+            title="Ещё разделы"
             onClick={() => setМенюРазделов(true)}
           >
             <span className="tab-icon" aria-hidden="true">

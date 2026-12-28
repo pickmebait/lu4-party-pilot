@@ -25,6 +25,7 @@ import {
 import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build as esbuild } from 'esbuild'
+import { countPartyFiles } from './party-count.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DEFAULT_PUBLIC = join(ROOT, 'public')
@@ -1455,6 +1456,7 @@ export async function renderLandingMarkup({ assetUrls = {} } = {}) {
     define: {
       'import.meta.env.VITE_API_URL': JSON.stringify('https://api.example.test'),
       'import.meta.env.BASE_URL': JSON.stringify('/'),
+      __PARTY_COUNT__: JSON.stringify(countPartyFiles(ROOT)),
     },
   })
   const tempDir = join(ROOT, 'node_modules')

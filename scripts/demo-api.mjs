@@ -14,6 +14,7 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from '
 import { gunzipSync } from 'node:zlib'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { countPartyFiles } from './party-count.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SEED_FILE = join(ROOT, 'data', 'parties', 'y3z7bzisne.json')
@@ -35,8 +36,8 @@ const CORS = {
   'Access-Control-Expose-Headers': 'ETag',
 }
 
-const json = (res, body, status = 200) => {
-  res.writeHead(status, { ...CORS, 'Content-Type': 'application/json; charset=utf-8' })
+const json = (res, body, status = 200, extra = {}) => {
+  res.writeHead(status, { ...CORS, 'Content-Type': 'application/json; charset=utf-8', ...extra })
   res.end(JSON.stringify(body))
 }
 
@@ -243,6 +244,11 @@ export function startDemoApi({ port = Number(process.env.DEMO_API_PORT || 8787),
 
       if (url.pathname === '/demo/seed') {
         return json(res, sessionBody(party, actualPort))
+      }
+
+      // Публичный счётчик пати для лендинга: файлы data/parties без демо-копии.
+      if (url.pathname === '/api/stats' && req.method === 'GET') {
+        return json(res, { parties: countPartyFiles(ROOT) }, 200, { 'Cache-Control': 'no-store' })
       }
 
       if (url.pathname === '/api/session' && req.method === 'POST') {

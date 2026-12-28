@@ -1714,8 +1714,12 @@ main {
 }
 
 /*
- * «Ещё» и лист разделов — только телефон. На широком экране все разделы
- * помещаются в строку, поэтому кнопка скрыта, а лист не может открыться.
+ * «Ещё» и лист разделов.
+ *
+ * На широком экране кнопка «Ещё» появляется только тогда, когда разделы не
+ * помещаются даже значками: в строке остаются первые поместившиеся значки,
+ * а остальные открываются в листе. На телефоне кнопка и лист включаются
+ * правилами mobile.css.
  */
 .tabs .tabs-more {
   display: none;
@@ -1727,49 +1731,216 @@ main {
 }
 
 /*
- * На планшете подписи уступают место значкам: до 1180 px шесть названий
- * ещё помещаются между брендом и инструментами, а ниже начинают их
- * выдавливать. Пометки остаются точками у значка, чтобы «new» и «!» не
- * исчезали вместе с подписью.
+ * Режимы строки разделов.
+ *
+ * Какой из них включить, решает замер в App.tsx: ширина колонки зависит от
+ * названия пати, подписей инструментов и загруженного шрифта, поэтому одних
+ * брейкпоинтов по окну не хватало. data-fit ставится на .tabs:
+ *   labels   — обычные подписи;
+ *   compact  — те же подписи, но с плотными отступами;
+ *   icons    — только значки с точками-пометками;
+ *   overflow — первые поместившиеся значки и кнопка «Ещё».
+ * На телефоне data-fit снимается, и работают правила mobile.css.
  */
-@media (max-width: 1180px) and (min-width: 761px) {
-  .tab-label {
-    display: none;
+.tabs .tab-fit-hidden {
+  display: none;
+}
+
+.tabs[data-fit='compact'] {
+  gap: 0;
+}
+
+.tabs[data-fit='compact'] button {
+  gap: 2px;
+  padding: 8px 5px;
+}
+
+.tabs[data-fit='icons'] .tab-label,
+.tabs[data-fit='overflow'] button:not(.tabs-more) .tab-label {
+  display: none;
+}
+
+.tabs[data-fit='icons'] button,
+.tabs[data-fit='overflow'] button:not(.tabs-more) {
+  width: 33px;
+  padding: 8px 7px;
+  justify-content: center;
+}
+
+.tabs[data-fit='icons'] .tab-icon,
+.tabs[data-fit='overflow'] .tab-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+
+.tabs[data-fit='icons'] .tab-badge,
+.tabs[data-fit='overflow'] .tab-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  font-size: 0;
+  line-height: 0;
+}
+
+.tabs[data-fit='icons'] .tab-badge.warn,
+.tabs[data-fit='overflow'] .tab-badge.warn {
+  background: var(--warn);
+}
+
+.tabs[data-fit='icons'] .tab-badge.new,
+.tabs[data-fit='icons'] .tab-badge.wip,
+.tabs[data-fit='overflow'] .tab-badge.new,
+.tabs[data-fit='overflow'] .tab-badge.wip {
+  background: var(--accent);
+  font-size: 0;
+  line-height: 0;
+}
+
+.tabs[data-fit='overflow'] .tabs-more {
+  display: inline-flex;
+  gap: 4px;
+  width: auto;
+  padding: 8px 8px;
+  justify-content: center;
+}
+
+.tabs[data-fit='overflow'] .tabs-more .tab-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.tabs[data-fit='overflow'] .tabs-more .tab-short {
+  display: inline;
+}
+
+/*
+ * Лист всех разделов на широком экране.
+ *
+ * Открывается кнопкой «Ещё», когда часть разделов не поместилась в строку.
+ * На узком экране тот же лист выезжает снизу — им занимается mobile.css.
+ */
+@media screen and (min-width: 761px) {
+  .tabs-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 89;
+    display: block;
+    background: color-mix(in srgb, var(--bg) 52%, transparent);
+    backdrop-filter: blur(2px);
   }
 
-  .tabs button {
-    width: 33px;
-    padding: 8px 7px;
-    justify-content: center;
+  .tabs-sheet {
+    position: fixed;
+    top: 74px;
+    right: max(18px, calc((100vw - 1720px) / 2 + 18px));
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    width: min(430px, calc(100vw - 36px));
+    max-height: min(72vh, 560px);
+    padding: 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg-2) 98%, transparent);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(16px);
+    overflow: auto;
   }
 
-  .tab-icon {
-    display: inline-flex;
-    width: 16px;
-    height: 16px;
+  .tabs-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 1px 3px 9px;
   }
 
-  .tab-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 6px;
-    height: 6px;
+  .tabs-sheet-head b {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .tabs-sheet-close {
+    width: 27px;
+    height: 27px;
     padding: 0;
-    border: 0;
-    font-size: 0;
-    line-height: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg-3);
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
   }
 
-  .tab-badge.warn {
-    background: var(--warn);
+  .tabs-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
   }
 
-  .tab-badge.new,
-  .tab-badge.wip {
-    background: var(--accent);
-    font-size: 0;
-    line-height: 0;
+  .tabs-sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: var(--bg-2);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tabs-sheet-item:hover {
+    border-color: var(--line-2);
+    background: var(--bg-3);
+  }
+
+  .tabs-sheet-item.on {
+    border-color: var(--accent-line);
+    background: var(--accent-deep);
+    color: var(--accent-2);
+  }
+
+  .tabs-sheet-item > .tab-icon {
+    display: inline-flex;
+    flex: none;
+    width: 17px;
+    height: 17px;
+    color: currentColor;
+    opacity: 0.8;
+  }
+
+  .tabs-sheet-item > span:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+  }
+
+  .tabs-sheet-item b {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tabs-sheet-item small {
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .tabs-sheet-item .tab-badge {
+    margin-left: auto;
   }
 }
 
@@ -12600,65 +12771,6 @@ a.mx-link:hover {
 }
 
 /*
- * Девять разделов с подписями помещаются только начиная с ~1460 px.
- * На столе поуже (1181–1340) разделы, как на планшете, остаются значками
- * с точками-пометками, а на 1341–1460 подписи чуть поджимаются.
- * Стоит после правила для низкого экрана, чтобы сжатые отступы кнопок
- * не спорили со значками.
- */
-@media (min-width: 1181px) and (max-width: 1340px) {
-  .tab-label {
-    display: none;
-  }
-
-  .tabs button {
-    width: 33px;
-    padding: 8px 7px;
-    justify-content: center;
-  }
-
-  .tab-icon {
-    display: inline-flex;
-    width: 16px;
-    height: 16px;
-  }
-
-  .tab-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    width: 6px;
-    height: 6px;
-    padding: 0;
-    border: 0;
-    font-size: 0;
-    line-height: 0;
-  }
-
-  .tab-badge.warn {
-    background: var(--warn);
-  }
-
-  .tab-badge.new,
-  .tab-badge.wip {
-    background: var(--accent);
-    font-size: 0;
-    line-height: 0;
-  }
-}
-
-@media (min-width: 1341px) and (max-width: 1460px) {
-  .tabs {
-    gap: 0;
-  }
-
-  .tabs button {
-    gap: 2px;
-    padding: 8px 5px;
-  }
-}
-
-/*
  * Узкий или низкий экран: расписание перестаёт помещаться в один экран.
  *
  * В этом случае лучше честная прокрутка, чем клетки по сорок пикселей, в
@@ -16995,6 +17107,20 @@ a.mx-link:hover {
 }
 
 /* Карта и очередь не дёргаются при системном «меньше движения». */
+/* Расходящееся кольцо у точки «живого» счётчика пати на лендинге. */
+@keyframes pp-party-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .raids-marker::after,
   .raids-marker.epic.epic-pulse .raids-epic-halo,

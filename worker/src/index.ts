@@ -103,6 +103,10 @@ export default {
         if (request.method === 'POST') return await openSession(request, env, cors)
         return json({ error: 'Нужен POST' }, 405, cors)
       }
+      if (путь === '/api/stats') {
+        if (request.method !== 'GET') return json({ error: 'Нужен GET' }, 405, cors)
+        return await readStats(env, cors)
+      }
       if (путь === '/api/party/data') {
         return request.method === 'PUT'
           ? await writeData(request, env, cors)
@@ -309,6 +313,57 @@ function apiBase(env: Env): string {
 
 function filePath(env: Env, partyId: string): string {
   return `${dir(env)}/${partyId}.json`
+}
+
+/** Сколько живёт публичный счётчик пати: новая пати появится на лендинге в пределах минуты. */
+const СЧЁТЧИК_КЕШ_МС = 60_000
+
+let счётчикКеш: { ключ: string; пати: number; когда: number } | null = null
+
+/**
+ * Публичный счётчик пати для лендинга: сколько файлов data/parties/*.json
+ * лежит в репозитории. Отдаём только число, без имён и содержимого баз.
+ *
+ * Считать приходится по файлам, а не по зашитой цифре: базы пати появляются
+ * и удаляются без пересборки сайта. Ответ кешируется на минуту, чтобы
+ * посетители лендинга не тратили лимит запросов к GitHub.
+ */
+async function readStats(env: Env, cors: Cors): Promise<Response> {
+  const r = repo(env)
+  const folder = dir(env)
+  const ключ = `${r.owner}/${r.name}@${r.branch}:${folder}`
+  const сейчас = Date.now()
+  const headers = { ...cors, 'Cache-Control': 'public, max-age=60' }
+
+  if (счётчикКеш && счётчикКеш.ключ === ключ && сейчас - счётчикКеш.когда < СЧЁТЧИК_КЕШ_МС) {
+    return json({ parties: счётчикКеш.пати }, 200, headers)
+  }
+
+  const url = `${apiBase(env)}/${folder}?ref=${encodeURIComponent(r.branch)}`
+  const res = await githubFetch(env, url, {}, 8_000)
+
+  if (res.status === 404) {
+    счётчикКеш = { ключ, пати: 0, когда: сейчас }
+    return json({ parties: 0 }, 200, headers)
+  }
+  if (!res.ok) throw new Error(await describe(res))
+
+  const entries = (await res.json()) as unknown
+  const parties = Array.isArray(entries)
+    ? entries.filter((entry) => {
+        if (!entry || typeof entry !== 'object') return false
+        const row = entry as { name?: unknown; type?: unknown }
+        return (
+          row.type === 'file' &&
+          typeof row.name === 'string' &&
+          row.name.endsWith('.json') &&
+          row.name !== 'demo-local.json'
+        )
+      }).length
+    : 0
+
+  счётчикКеш = { ключ, пати: parties, когда: сейчас }
+  return json({ parties }, 200, headers)
 }
 
 /** Пауза перед повторной попыткой. */
