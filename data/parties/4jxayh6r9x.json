@@ -1,0 +1,64 @@
+{
+  "partyId": "4jxayh6r9x",
+  "name": "Goats",
+  "createdAt": "2026-12-28T21:56:04.647Z",
+  "masterHash": "9bc4672bb60bbb0bd4431d1d25792973e63c0eac4b83103b2700039d68fe17b6",
+  "tokens": [],
+  "db": {
+    "version": 1,
+    "updatedAt": "2026-12-28T21:56:04.647Z",
+    "updatedBy": "",
+    "chars": [],
+    "warehouse": {
+      "stacks": [],
+      "log": []
+    },
+    "goals": [],
+    "sets": [],
+    "customNames": {},
+    "market": {
+      "prices": {},
+      "favorites": []
+    },
+    "media": {
+      "videos": []
+    },
+    "composition": [
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "dd"
+      },
+      {
+        "role": "heal"
+      },
+      {
+        "role": "heal"
+      },
+      {
+        "role": "bard"
+      },
+      {
+        "role": "buff"
+      },
+      {
+        "role": "tank"
+      }
+    ],
+    "main": {
+      "masterTz": {
+        "mode": "auto",
+        "zone": ""
+      },
+      "charTz": {}
+    },
+    "charTags": {}
+  }
+}
