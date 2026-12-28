@@ -25,7 +25,7 @@
       "charId": "cmvjpcbwzbar5dm",
       "charName": "band1tos",
       "createdAt": "2026-10-22T15:34:51.134Z",
-      "lastUsedAt": "2026-12-28T21:12:58.651Z"
+      "lastUsedAt": "2026-12-28T21:14:19.280Z"
     },
     {
       "id": "7kbrbef2xw",
@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T21:12:58.651Z",
+    "updatedAt": "2026-12-28T21:14:19.280Z",
     "updatedBy": "band1tos",
     "chars": [
       {
@@ -1040,8 +1040,8 @@
       {
         "id": "cmvjpcbwzbar5dm",
         "name": "band1tos",
-        "cls": "Sorcerer",
-        "level": 64,
+        "cls": "Overlord",
+        "level": 75,
         "affil": "roster",
         "slots": {
           "rhand": [
@@ -1538,7 +1538,11 @@
           "from": "2026-11-13",
           "days": 100
         },
-        "updatedAt": "2026-12-28T21:12:56.807Z"
+        "autoloot": {
+          "from": "2027-01-05",
+          "days": 7
+        },
+        "updatedAt": "2026-12-28T21:14:16.058Z"
       },
       {
         "id": "cmvjpcx8wdx14b9",
