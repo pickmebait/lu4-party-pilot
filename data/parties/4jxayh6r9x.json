@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T22:04:26.087Z",
+    "updatedAt": "2026-12-28T22:04:43.092Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -230,8 +230,8 @@
           },
           {
             "id": "smy7tr6o93cksev",
-            "cls": "",
-            "level": 0,
+            "cls": "Silver Ranger",
+            "level": 56,
             "slots": {
               "rhand": [
                 null
@@ -292,7 +292,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-28T22:04:24.008Z"
+        "updatedAt": "2026-12-28T22:04:41.046Z"
       }
     ],
     "warehouse": {
