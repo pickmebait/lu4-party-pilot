@@ -23,6 +23,7 @@ import {
   levelBand,
   loadFarmData,
   metricOf,
+  monsterInZone,
   plural,
   type FarmData,
   type FarmModel,
@@ -60,6 +61,7 @@ import {
   filterItems,
   filterSpots,
   filterZones,
+  monsterSelectionZone,
   resolveSelection,
   selectionKey,
   sortedZones,
@@ -157,7 +159,7 @@ function sanitizeSpotRows(
     const rec = item as Record<string, unknown>
     const id = Number(rec.id)
     const m = Number.isFinite(id) ? model.monsterById.get(id) : undefined
-    if (!m || m.zone !== zoneId || seen.has(id)) continue
+    if (!m || !monsterInZone(m, zoneId) || seen.has(id)) continue
     seen.add(id)
     const count = clampNum(Math.round(Number(rec.count) || 1), 1, 99)
     const defaultResp = m.respSec ?? SPOT_ESTIMATED_RESP
@@ -234,7 +236,14 @@ function sanitizeSelection(model: FarmModel, mode: ViewMode, raw: unknown): Sele
   if (mode === 'spots') {
     if (rec.type !== 'monster') return null
     const id = num(rec.id)
-    return id != null && model.monsterById.has(id) ? { type: 'monster', id } : null
+    const m = id != null ? model.monsterById.get(id) : undefined
+    if (!m) return null
+    const fromZone =
+      typeof rec.fromZone === 'string' && model.zoneById.has(rec.fromZone) && monsterInZone(m, rec.fromZone)
+        ? rec.fromZone
+        : undefined
+    // Старый снимок без зоны открывает основную локацию монстра.
+    return { type: 'monster', id: m.id, fromZone: fromZone ?? m.zone }
   }
   if (mode === 'items') {
     if (rec.type === 'monster') {
@@ -416,7 +425,10 @@ function loadFarmSnapshot(
     const version = Number(rec.v) || 0
     const refreshResp = version < 2
     const damage: SpotDamageMode =
-      rec.damage === 'phys' || rec.damage === 'magic' || rec.damage === 'kdl'
+      rec.damage === 'phys' ||
+      rec.damage === 'magic' ||
+      rec.damage === 'kdl' ||
+      rec.damage === 'alchemy'
         ? rec.damage
         : 'all'
     const views: Partial<Record<ViewMode, SavedView>> = {}
@@ -698,8 +710,17 @@ function FarmExplorer({
 
   const effMap = useMemo(() => effectiveMap(model, state.playerLvl), [model, state.playerLvl])
   const spotList = useMemo(
-    () => filterSpots(model, state.query, state.zone, state.metric, state.playerLvl, effMap),
-    [model, state.query, state.zone, state.metric, state.playerLvl, effMap],
+    () =>
+      filterSpots(
+        model,
+        state.query,
+        state.zone,
+        state.metric,
+        state.playerLvl,
+        effMap,
+        state.damage,
+      ),
+    [model, state.query, state.zone, state.metric, state.playerLvl, effMap, state.damage],
   )
   const itemList = useMemo(
     () => filterItems(model, state.itemQuery, state.itemFilter, state.itemGrade),
@@ -710,8 +731,8 @@ function FarmExplorer({
     [model, state.zoneQuery, state.zoneBand],
   )
   const sel = useMemo(
-    () => resolveSelection(state.sel, state.mode, spotList, itemList, zoneList, model),
-    [state.sel, state.mode, spotList, itemList, zoneList, model],
+    () => resolveSelection(state.sel, state.mode, spotList, itemList, zoneList, model, state.zone),
+    [state.sel, state.mode, spotList, itemList, zoneList, model, state.zone],
   )
   const selKey = selectionKey(sel)
 
@@ -734,14 +755,14 @@ function FarmExplorer({
   const skipRevealRef = useRef(false)
   const lastMapKeyRef = useRef('')
 
-  const mapPickRef = useRef<(id: number) => void>(() => {})
+  const mapPickRef = useRef<(id: number, zoneId?: string) => void>(() => {})
   const actionsRef = useRef<FarmMapActions>({
     pickMonster: () => {},
     selectZone: () => {},
   })
   const mapActions = useMemo<FarmMapActions>(
     () => ({
-      pickMonster: (id) => actionsRef.current.pickMonster(id),
+      pickMonster: (id, zoneId) => actionsRef.current.pickMonster(id, zoneId),
       selectZone: (id) => actionsRef.current.selectZone(id),
     }),
     [],
@@ -769,6 +790,7 @@ function FarmExplorer({
         state.glowOff,
         state.glowMasterOff,
         isCalc ? { zoneId: spotState.zoneId, rows: spotState.rows } : undefined,
+        state.zone,
       ),
     [
       model,
@@ -785,6 +807,7 @@ function FarmExplorer({
       isCalc,
       spotState.zoneId,
       spotState.rows,
+      state.zone,
     ],
   )
 
@@ -828,13 +851,17 @@ function FarmExplorer({
       return {
         title: 'Споты фарма',
         sub:
-          spotList.length === model.monsters.length
-            ? `все ${fmt(model.monsters.length)} монстров`
-            : `${fmt(spotList.length)} из ${fmt(model.monsters.length)} · штрафы ниже 50%`,
+          state.damage === 'alchemy'
+            ? `${fmt(spotList.length)} из ${fmt(model.monsters.length)} · споты с Reagent Carrier · штрафы ниже 50%`
+            : spotList.length === model.monsters.length
+              ? `все ${fmt(model.monsters.length)} монстров`
+              : `${fmt(spotList.length)} из ${fmt(model.monsters.length)} · штрафы ниже 50%`,
         count:
           state.damage === 'all'
             ? `сортировка: ${metric.label.toLowerCase()}`
-            : `сортировка: ${damageMode?.label.toLowerCase() ?? ''} соответствие`,
+            : state.damage === 'alchemy'
+              ? 'сортировка: алхимия — кеши/ч × доля × простота'
+              : `сортировка: ${damageMode?.label.toLowerCase() ?? ''} соответствие`,
       }
     }
     if (state.mode === 'items') {
@@ -982,10 +1009,13 @@ function FarmExplorer({
     })
   }
 
-  function pickMonsterFromList(id: number) {
+  function pickMonsterFromList(id: number, zoneId?: string) {
+    const m = model.monsterById.get(id)
+    if (!m) return
+    const fromZone = monsterSelectionZone(model, m, zoneId)
     setState((s) => ({
       ...s,
-      sel: { type: 'monster', id },
+      sel: { type: 'monster', id, fromZone },
       rightOpen: true,
     }))
   }
@@ -1111,30 +1141,37 @@ function FarmExplorer({
     })
   }
 
-  function openMonsterFromItem(monsterId: number): boolean {
+  function openMonsterFromItem(monsterId: number, zoneId?: string): boolean {
     const cur = sel
     const itemId = cur?.type === 'item' ? cur.id : cur?.type === 'monster' ? cur.fromItem ?? null : null
-    if (itemId == null || !model.itemById.has(itemId) || !model.monsterById.has(monsterId)) return false
+    const m = model.monsterById.get(monsterId)
+    if (itemId == null || !model.itemById.has(itemId) || !m) return false
+    const fromZone =
+      zoneId && model.zoneById.has(zoneId) && monsterInZone(m, zoneId) ? zoneId : undefined
     setState((s) => ({
       ...s,
-      sel: { type: 'monster', id: monsterId, fromItem: itemId },
+      sel: {
+        type: 'monster',
+        id: monsterId,
+        fromItem: itemId,
+        ...(fromZone ? { fromZone } : {}),
+      },
       rightOpen: true,
     }))
     return true
   }
 
-  function openMonsterFromZone(monsterId: number): boolean {
+  function openMonsterFromZone(monsterId: number, zoneId?: string): boolean {
     const cur = sel
-    const zoneId =
-      cur?.type === 'zone'
-        ? cur.id
-        : cur?.type === 'monster'
-          ? (cur.fromZone ?? model.monsterById.get(cur.id)?.zone ?? null)
-          : null
-    if (zoneId == null || !model.zoneById.has(zoneId) || !model.monsterById.has(monsterId)) return false
+    const m = model.monsterById.get(monsterId)
+    if (!m) return false
+    const fallback =
+      cur?.type === 'zone' ? cur.id : cur?.type === 'monster' ? cur.fromZone : undefined
+    const chosen = monsterSelectionZone(model, m, zoneId ?? fallback)
+    if (!model.zoneById.has(chosen)) return false
     setState((s) => ({
       ...s,
-      sel: { type: 'monster', id: monsterId, fromZone: zoneId },
+      sel: { type: 'monster', id: monsterId, fromZone: chosen },
       rightOpen: true,
     }))
     return true
@@ -1249,24 +1286,34 @@ function FarmExplorer({
     if (fromMode === 'spots') {
       setState((s) => {
         const next = applyTargetView(s, 'spots')
-        const spots = filterSpots(model, next.query, next.zone, next.metric, next.playerLvl, effMap)
-        const hidden = !spots.some((x) => x.id === m.id)
+        const spots = filterSpots(
+          model,
+          next.query,
+          next.zone,
+          next.metric,
+          next.playerLvl,
+          effMap,
+          next.damage,
+        )
+        const zoneId = monsterSelectionZone(model, m, fromZone)
+        // Монстр виден, только если он проходит поиск и фильтр именно его локации.
+        const hidden = !spots.some((x) => x.id === m.id) || (Boolean(next.zone) && next.zone !== zoneId)
         const expandedSpots = new Set(next.expandedSpots)
-        expandedSpots.add(m.zone)
+        expandedSpots.add(zoneId)
         return {
           ...next,
           ...(hidden ? { query: '', zone: '' } : {}),
           expandedSpots,
           glowOff: new Set<string>(),
           glowMasterOff: false,
-          sel: { type: 'monster', id: m.id },
+          sel: { type: 'monster', id: m.id, fromZone: zoneId },
           rightOpen: true,
         }
       })
     } else if (fromMode === 'zones') {
       setState((s) => {
         const next = applyTargetView(s, 'zones')
-        const zoneId = fromZone && model.zoneById.has(fromZone) ? fromZone : m.zone
+        const zoneId = monsterSelectionZone(model, m, fromZone)
         const zones = filterZones(model, next.zoneQuery, next.zoneBand)
         const clears = !zones.some((z) => z.id === zoneId)
         return {
@@ -1281,11 +1328,17 @@ function FarmExplorer({
     } else {
       setState((s) => {
         const next = applyTargetView(s, 'items')
+        const zoneId = fromZone ? monsterSelectionZone(model, m, fromZone) : undefined
         return {
           ...next,
           glowOff: new Set<string>(),
           glowMasterOff: false,
-          sel: { type: 'monster', id: m.id, fromItem: fromItem ?? undefined },
+          sel: {
+            type: 'monster',
+            id: m.id,
+            fromItem: fromItem ?? undefined,
+            ...(zoneId ? { fromZone: zoneId } : {}),
+          },
           rightOpen: true,
         }
       })
@@ -1354,37 +1407,39 @@ function FarmExplorer({
   // Свежие обработчики для карты (она создана один раз и держит замыкание).
   useEffect(() => {
     actionsRef.current = {
-      pickMonster: (id) => mapPickRef.current(id),
+      pickMonster: (id, zoneId) => mapPickRef.current(id, zoneId),
       selectZone: (id) => {
         skipRevealRef.current = true
         selectZone(id)
       },
     }
-    mapPickRef.current = (id: number) => {
+    mapPickRef.current = (id: number, zoneId?: string) => {
       if (state.mode === 'calc') return
       if (state.mode === 'spots') {
         if (!spotList.some((m) => m.id === id)) return
+        const m = model.monsterById.get(id)
+        if (!m) return
         revealSelRef.current = true
         skipRevealRef.current = true
-        const zoneId = model.monsterById.get(id)?.zone
+        const selectedZone = monsterSelectionZone(model, m, zoneId)
         setState((s) => {
           let expanded = s.expandedSpots
-          if (zoneId && !expanded.has(zoneId)) {
+          if (!expanded.has(selectedZone)) {
             const next = new Set(expanded)
-            next.add(zoneId)
+            next.add(selectedZone)
             expanded = next
           }
           return {
             ...s,
             expandedSpots: expanded,
-            sel: { type: 'monster', id },
+            sel: { type: 'monster', id, fromZone: selectedZone },
             rightOpen: true,
           }
         })
       } else if (state.mode === 'items') {
-        if (openMonsterFromItem(id)) skipRevealRef.current = true
+        if (openMonsterFromItem(id, zoneId)) skipRevealRef.current = true
       } else {
-        if (openMonsterFromZone(id)) skipRevealRef.current = true
+        if (openMonsterFromZone(id, zoneId)) skipRevealRef.current = true
       }
     }
   })
@@ -1670,7 +1725,7 @@ function FarmExplorer({
                 className="seg ex-metric ex-damage"
                 id="damage-seg"
                 role="group"
-                aria-label="Тип урона"
+                aria-label="Режим рейтинга спотов"
               >
                 {SPOT_DAMAGE_MODES.map((mode) => (
                   <button
@@ -1790,6 +1845,7 @@ function FarmExplorer({
             spotList={spotList}
             itemList={itemList}
             zoneList={zoneList}
+            zoneFilter={state.zone}
             effMap={effMap}
             sel={sel}
             listRef={listRef}

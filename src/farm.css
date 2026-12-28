@@ -343,6 +343,35 @@
   display: block;
   color: var(--muted);
 }
+/* Круглая иконка свойства монстра рядом с пином (Reagent Carrier → Reagent Cache). */
+.farm-view .fmap-pin-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 4;
+  display: block;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid color-mix(in srgb, #000 62%, transparent);
+  border-radius: 50%;
+  background: #1c1f2b;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, #000 30%, transparent),
+    0 1px 3px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  pointer-events: none;
+}
+.farm-view .fmap-pin-badge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.farm-view .fmap-pin-tip .fmap-pin-reagent {
+  color: var(--accent-2);
+}
 .farm-view .fmap-pin:hover .fmap-pin-tip,
 .farm-view .fmap-pin:focus-visible .fmap-pin-tip {
   display: block;
@@ -408,6 +437,13 @@
   height: 11px;
   border-width: 1.5px;
 }
+.farm-view .fmap.low-zoom .fmap-pin-badge {
+  top: -6px;
+  right: -6px;
+  width: 12px;
+  height: 12px;
+  border-width: 1px;
+}
 .farm-view .fmap.low-zoom .fmap-pin.pin-zone {
   width: 20px;
   height: 24px;
@@ -417,6 +453,13 @@
     width: 12px;
     height: 12px;
     border-width: 1.5px;
+  }
+  .farm-view .fmap-pin-badge {
+    top: -6px;
+    right: -6px;
+    width: 13px;
+    height: 13px;
+    border-width: 1px;
   }
   .farm-view .fmap-pin.pin-zone {
     width: 22px;
@@ -471,7 +514,34 @@
 .farm-view .list-more { padding: 10px 8px 14px; color: var(--muted-2); font-size: 9.5px; line-height: 1.4; text-align: center; }
 .farm-view .detail-hero-txt { min-width: 0; }
 .farm-view .detail-hero { display: flex; align-items: center; gap: 10px; }
-.farm-view .detail-hero h2 { color: var(--text); font-size: 15px; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em; }
+.farm-view .detail-hero h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--text); font-size: 15px; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em; }
+/* Иконка Reagent Cache рядом с названием монстра в карточке (свойство Reagent Carrier). */
+.farm-view .reagent-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--bg-3) 82%, var(--line)), var(--panel-2) 70%);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  cursor: help;
+}
+.farm-view .reagent-ico {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.farm-view .reagent-ico.fallback {
+  display: grid;
+  place-items: center;
+  color: var(--accent-2);
+  font: 700 10px/1 var(--mono);
+}
 .farm-view .detail-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; margin-top: 4px; color: var(--muted); font-size: 10.5px; line-height: 1.35; }
 .farm-view .lvl-chip { padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; background: color-mix(in srgb, var(--bg-3) 75%, transparent); color: var(--text-2); font: 700 9px/1.35 var(--mono); }
 .farm-view .detail-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
@@ -918,6 +988,9 @@
 .farm-view .ex-row-name { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; min-width: 0; color: var(--text); font-size: 11.5px; font-weight: 700; line-height: 1.28; }
 .farm-view .ex-row-name > span:first-child { white-space: normal; overflow-wrap: break-word; }
 .farm-view .ex-row-name .grade { flex: none; }
+/* Иконка Reagent Cache в списке: та же метка, что в карточке, но компактнее. */
+.farm-view .ex-row-name .reagent-mark { width: 18px; height: 18px; border-radius: 5px; }
+.farm-view .reagent-marks { display: inline-flex; align-items: center; flex: none; gap: 2px; }
 .farm-view .ex-lvl { flex: none; padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--line) 80%, transparent); color: var(--muted); font: 700 8px/1.35 var(--mono); }
 .farm-view .ex-row-meta { color: var(--muted); font-size: 9.5px; line-height: 1.35; white-space: normal; overflow-wrap: break-word; }
 .farm-view .ex-row-sub { display: flex; flex-wrap: wrap; gap: 0 7px; overflow: hidden; max-height: 14px; color: var(--muted-2); font: 500 8.5px/1.45 var(--mono); white-space: nowrap; }
@@ -966,6 +1039,11 @@
 }
 .farm-view .ex-spot-zone-main { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
 .farm-view .ex-spot-zone-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  min-width: 0;
   color: var(--text);
   font-size: 11px;
   font-weight: 700;
@@ -973,6 +1051,8 @@
   white-space: normal;
   overflow-wrap: break-word;
 }
+.farm-view .ex-spot-zone-name > span:first-child { min-width: 0; overflow-wrap: break-word; }
+.farm-view .ex-spot-zone-name .reagent-mark { width: 17px; height: 17px; border-radius: 5px; }
 .farm-view .ex-spot-zone-meta {
   color: var(--muted);
   font-size: 8.5px;
@@ -993,7 +1073,9 @@
 .farm-view .ex-spot-zone-compat { display: inline-flex; align-items: center; justify-content: flex-end; height: 10px; line-height: 10px; white-space: nowrap; overflow: hidden; }
 .farm-view .ex-spot-zone-compat.is-empty { visibility: hidden; }
 .farm-view .ex-spot-zone-compat b { color: var(--accent-2); font: 700 8.5px/10px var(--mono); }
+.farm-view .ex-spot-zone-compat.alchemy b { color: var(--total-2); }
 .farm-view .chip-damage.kdl { border-color: color-mix(in srgb, var(--spoil) 50%, var(--line)); color: var(--spoil-2); }
+.farm-view .chip-damage.alchemy { border-color: color-mix(in srgb, var(--total-2) 50%, var(--line)); color: var(--total-2); }
 .farm-view .ex-spot-rows {
   display: flex;
   flex-direction: column;

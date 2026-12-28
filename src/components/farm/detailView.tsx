@@ -26,8 +26,8 @@ export interface DetailContext {
 
 export interface DetailActions {
   openItemFromMonster: (itemId: number, ctx: DetailContext) => void
-  openMonsterFromItem: (monsterId: number) => void
-  openMonsterFromZone: (monsterId: number) => void
+  openMonsterFromItem: (monsterId: number, zoneId?: string) => void
+  openMonsterFromZone: (monsterId: number, zoneId?: string) => void
   backToItem: (itemId: number) => void
   backToZone: (zoneId: string) => void
   backToMonster: () => void
@@ -68,20 +68,22 @@ export function buildDetailView(
     title = 'Карточка спота'
     const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined
     if (m) {
+      const zoneId = sel?.type === 'monster' ? sel.fromZone : undefined
       sub = `#${m.id}`
-      key = `m:${m.id}:${metricKey}`
+      key = `m:${m.id}:${zoneId ?? ''}:${metricKey}`
       content = (
         <MonsterDetail
           model={model}
           monster={m}
           metricKey={metricKey}
+          zoneId={zoneId}
           playerLvl={playerLvl}
           damage={damage}
           onOpenItem={(itemId) =>
             actions.openItemFromMonster(itemId, {
               mode: 'spots',
               monsterId: m.id,
-              fromZone: sel?.type === 'monster' ? sel.fromZone : undefined,
+              fromZone: zoneId,
               fromItem: sel?.type === 'monster' ? sel.fromItem : undefined,
             })
           }
@@ -103,13 +105,14 @@ export function buildDetailView(
       if (m) {
         title = 'Карточка монстра'
         sub = `#${m.id}`
-        key = `im:${m.id}:${sel.fromItem}:${metricKey}`
+        key = `im:${m.id}:${sel.fromItem}:${sel.fromZone ?? ''}:${metricKey}`
         const backItemId = sel.fromItem
         content = (
           <MonsterDetail
             model={model}
             monster={m}
             metricKey={metricKey}
+            zoneId={sel.fromZone}
             backItemId={backItemId}
             onBackItem={backItemId != null ? () => actions.backToItem(backItemId) : undefined}
             onOpenItem={(itemId) =>
@@ -167,6 +170,7 @@ export function buildDetailView(
             model={model}
             monster={m}
             metricKey={metricKey}
+            zoneId={sel.fromZone}
             backZoneId={backZoneId}
             onBackZone={backZoneId != null ? () => actions.backToZone(backZoneId) : undefined}
             onOpenItem={(itemId) =>
@@ -183,7 +187,7 @@ export function buildDetailView(
     } else if (sel?.type === 'zone') {
       const z = model.zoneById.get(sel.id)
       if (z) {
-        sub = `${z.primary} ${plural(z.primary, 'монстр', 'монстра', 'монстров')} · ${fmt(z.pts)} ${plural(z.pts, 'точка', 'точки', 'точек')}`
+        sub = `${z.monsters} ${plural(z.monsters, 'монстр', 'монстра', 'монстров')} · ${fmt(z.pts)} ${plural(z.pts, 'точка', 'точки', 'точек')}`
         key = `z:${z.id}:${metricKey}`
         content = (
           <ZoneDetail

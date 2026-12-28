@@ -24,6 +24,26 @@ const ZOOM_MIN = 1
 const ZOOM_DEFAULT = 3
 const ZOOM_MAX = 7
 
+/**
+ * Запас, на который карту можно утащить за её край.
+ *
+ * Боковые панели «Фарма» — плавающие оверлеи шириной до 356px (+12px отступ):
+ * с открытой панелью край карты под ней иначе не рассмотреть. Запас не зависит
+ * от того, открыты ли панели, поэтому карта не перекадрируется при их
+ * появлении и скрытии. По горизонтали он дорастает до ширины панели, по
+ * вертикали — меньше: сверху и снизу карту закрывают только тонкие плашки.
+ */
+const PAN_OVERSCROLL_X_MAX = 440
+const PAN_OVERSCROLL_X_RATIO = 0.34
+const PAN_OVERSCROLL_Y_MAX = 220
+
+/** Круглая иконка-свойство рядом с пином (например, Reagent Cache). */
+export interface FarmMapPinBadge {
+  /** Путь к иконке из public (icons-mw/...). */
+  icon: string
+  title: string
+}
+
 export interface FarmMapPin {
   x: number
   y: number
@@ -38,6 +58,8 @@ export interface FarmMapPin {
   sub?: string
   /** Готовая HTML-подсказка (например, с ценой); важнее sub, если задана. */
   subHtml?: string
+  /** Круглая иконка свойства рядом с пином (Reagent Carrier → Reagent Cache). */
+  badge?: FarmMapPinBadge
   active?: boolean
   /** id монстра: все метки одного монстра группируются и подсвечиваются вместе. */
   monsterId?: number
@@ -67,6 +89,14 @@ export interface FarmMapViewport {
 }
 
 type FitPoint = { x: number; y: number } | [number, number]
+
+/** Путь к иконке из public с учётом base Vite (в тестах без Vite — './'). */
+function assetSrc(path: string): string {
+  if (!path) return ''
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/') || path.startsWith('data:')) return path
+  const env = (import.meta as unknown as { env?: { BASE_URL?: string } }).env
+  return `${env?.BASE_URL ?? './'}${path}`
+}
 
 export class FarmMap {
   readonly root: HTMLElement
@@ -288,34 +318,44 @@ export class FarmMap {
       this.apply()
       return
     }
-    if (this.zoom <= 1.001) {
-      this.zoom = 1
-      this.tx = (vw - this.base) / 2
-      this.ty = (vh - this.base) / 2
-    } else {
-      this.tx = vw / 2 - (centerX / 100) * this.base * this.zoom
-      this.ty = vh / 2 - (centerY / 100) * this.base * this.zoom
-    }
+    if (this.zoom <= 1.001) this.zoom = 1
+    this.tx = vw / 2 - (centerX / 100) * this.base * this.zoom
+    this.ty = vh / 2 - (centerY / 100) * this.base * this.zoom
     this.clamp()
     this.apply()
   }
 
+  /** Насколько можно утащить карту за левый или правый край, CSS-пиксели. */
+  private overscrollX(): number {
+    return Math.min(PAN_OVERSCROLL_X_MAX, Math.max(96, this.vw * PAN_OVERSCROLL_X_RATIO))
+  }
+
+  /** Насколько можно утащить карту за верхний или нижний край, CSS-пиксели. */
+  private overscrollY(): number {
+    return Math.min(PAN_OVERSCROLL_Y_MAX, Math.max(72, this.vh * 0.22))
+  }
+
   clamp() {
-    if (this.zoom <= 1.001) {
-      this.zoom = 1
-      this.tx = (this.vw - this.base) / 2
-      this.ty = (this.vh - this.base) / 2
-      return
-    }
+    if (this.zoom <= 1.001) this.zoom = 1
     const w = this.base * this.zoom
     const h = this.base * this.zoom
     const vp = this.visibleArea()
     const visL = vp.left
     const visR = vp.left + vp.width
-    if (w <= vp.width + 0.5) this.tx = visL + (vp.width - w) / 2
-    else this.tx = Math.min(visL, Math.max(visR - w, this.tx))
-    if (h <= this.vh + 0.5) this.ty = (this.vh - h) / 2
-    else this.ty = Math.min(0, Math.max(this.vh - h, this.ty))
+    const padX = this.overscrollX()
+    const padY = this.overscrollY()
+    if (w <= vp.width + 0.5) {
+      const center = visL + (vp.width - w) / 2
+      this.tx = Math.min(center + padX, Math.max(center - padX, this.tx))
+    } else {
+      this.tx = Math.min(visL + padX, Math.max(visR - w - padX, this.tx))
+    }
+    if (h <= this.vh + 0.5) {
+      const center = (this.vh - h) / 2
+      this.ty = Math.min(center + padY, Math.max(center - padY, this.ty))
+    } else {
+      this.ty = Math.min(padY, Math.max(this.vh - h - padY, this.ty))
+    }
   }
 
   apply() {
@@ -416,7 +456,9 @@ export class FarmMap {
    * Камера и ограничения перетаскивания считаются от всего поля карты и не
    * зависят от того, открыты ли боковые панели: панели — плавающие
    * оверлеи, а их появление и скрытие не должно сдвигать или перекадрировать
-   * карту. Центр экрана карты — всегда геометрический центр поля.
+   * карту. Центр экрана карты — всегда геометрический центр поля. Чтобы края
+   * карты можно было рассмотреть из-под панелей, clamp() разрешает утащить
+   * её за край на постоянный запас в обе стороны, независимо от панелей.
    */
   visibleArea(): FarmMapViewport {
     return { left: 0, right: 0, width: this.vw, height: this.vh, cx: this.vw / 2, cy: this.vh / 2 }
@@ -503,8 +545,12 @@ export class FarmMap {
         pin.monsterId != null ? ` data-monster-id="${pin.monsterId}"` : ''
       }${pin.zoneId ? ` data-zone-id="${esc(pin.zoneId)}"` : ''}${
         pin.active ? ' aria-pressed="true"' : ' aria-pressed="false"'
-      } style="left:${pin.x}%;top:${pin.y}%${pin.color ? `;--pin:${esc(pin.color)}` : ''}" aria-label="${esc(pin.label || '')}${pin.sub ? ` — ${esc(pin.sub)}` : ''}">
-        <span class="fmap-pin-tip">${pin.label ? `<b>${esc(pin.label)}</b>` : ''}${pin.subHtml != null ? `<small>${pin.subHtml}</small>` : pin.sub ? `<small>${esc(pin.sub)}</small>` : ''}</span>
+      } style="left:${pin.x}%;top:${pin.y}%${pin.color ? `;--pin:${esc(pin.color)}` : ''}" aria-label="${esc(pin.label || '')}${pin.sub ? ` — ${esc(pin.sub)}` : ''}${pin.badge ? ` · ${esc(pin.badge.title)}` : ''}">${
+        pin.badge
+          ? `<span class="fmap-pin-badge" aria-hidden="true"><img src="${esc(assetSrc(pin.badge.icon))}" alt="" draggable="false"></span>`
+          : ''
+      }
+        <span class="fmap-pin-tip">${pin.label ? `<b>${esc(pin.label)}</b>` : ''}${pin.subHtml != null ? `<small>${pin.subHtml}</small>` : pin.sub ? `<small>${esc(pin.sub)}</small>` : ''}${pin.badge ? `<small class="fmap-pin-reagent">${esc(pin.badge.title)}</small>` : ''}</span>
       </button>`,
       )
       .join('')

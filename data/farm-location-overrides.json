@@ -1,0 +1,34 @@
+{
+  "zoneMoves": [
+    {
+      "from": "tower-of-insolence-12th-floor",
+      "to": "tower-of-insolence-13th-floor",
+      "ids": [
+        5078,
+        5079,
+        5077
+      ]
+    },
+    {
+      "from": "tower-of-insolence-11th-floor",
+      "to": "tower-of-insolence-12th-floor",
+      "ids": [
+        5075,
+        5076,
+        5074
+      ]
+    }
+  ],
+  "pointZones": {
+    "5080": [
+      "tower-of-insolence-12th-floor",
+      "tower-of-insolence-13th-floor",
+      "tower-of-insolence-13th-floor",
+      "tower-of-insolence-13th-floor"
+    ]
+  },
+  "extraPointZones": {
+    "5081": ["tower-of-insolence-12th-floor"],
+    "5082": ["tower-of-insolence-12th-floor"]
+  }
+}

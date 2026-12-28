@@ -19,8 +19,13 @@ import {
   fmtVal,
   gradeClass,
   metricOf,
+  monsterCacheFlowInZone,
   monsterLootRows,
   monsterMetricChest,
+  monsterReagentCache,
+  monsterRespawnEstimated,
+  monsterZoneIds,
+  monsterZonePointCount,
   pct,
   plural,
   spotMatch,
@@ -43,6 +48,8 @@ interface MonsterDetailProps {
   model: FarmModel
   monster: FarmMonsterModel
   metricKey: MetricKey
+  /** Локация выбранной карточки/пина: у мультизонного монстра карточка показывает только её. */
+  zoneId?: string
   /** Задан только в «Спотах»: включает расчёт со штрафами уровней. */
   playerLvl?: number
   /** Тип урона в «Спотах»: физ./маг. коэффициент соответствия. */
@@ -130,6 +137,7 @@ export function MonsterDetail({
   model,
   monster,
   metricKey,
+  zoneId,
   playerLvl,
   damage = 'all',
   backItemId,
@@ -139,19 +147,57 @@ export function MonsterDetail({
   onOpenItem,
 }: MonsterDetailProps) {
   const metric = metricOf(metricKey)
-  const zone = model.zoneById.get(monster.zone)
+  const monsterZones = monsterZoneIds(monster)
+    .map((id) => model.zoneById.get(id))
+    .filter((z): z is FarmZone => Boolean(z))
+  const focusZone =
+    zoneId && monsterZonePointCount(monster, zoneId) > 0
+      ? model.zoneById.get(zoneId)
+      : undefined
+  const zoneLabel = focusZone
+    ? focusZone.name
+    : monsterZones.length > 1
+      ? monsterZones
+          .map((z) => `${z.name} — ${monsterZonePointCount(monster, z.id)} т.`)
+          .join(' · ')
+      : monsterZones[0]?.name || '—'
+  const zonePoints = focusZone ? monsterZonePointCount(monster, focusZone.id) : monster.pts.length
+  const pointsTitle =
+    !focusZone && monsterZones.length > 1
+      ? monsterZones
+          .map((z) => `${z.name}: ${monsterZonePointCount(monster, z.id)}`)
+          .join(' · ')
+      : undefined
   const backItem = backItemId != null ? model.itemById.get(backItemId) : undefined
   const backZone = backZoneId != null ? model.zoneById.get(backZoneId) : undefined
+  const reagentCache = monsterReagentCache(model, monster)
   const eff = playerLvl != null ? effectiveSpot(monster, playerLvl) : null
   const lootMult = eff ? eff.lootMult : 1
   const match = playerLvl != null ? spotMatch(monster, damage) : 1
-  const damageLabel = damage === 'phys' ? 'Физ' : damage === 'magic' ? 'Маг' : 'КДЛ'
+  const matchText = match.toFixed(2).replace('.', ',')
+  const lvlRange = `${Math.max(1, monster.lvl - 1)}–${monster.lvl + 1}`
+  const damageLabel =
+    damage === 'phys' ? 'Физ' : damage === 'magic' ? 'Маг' : damage === 'kdl' ? 'КДЛ' : 'Прост.'
   const damageTitle =
     damage === 'phys'
-      ? `Физ. защита ${fmt(monster.pDef)} против средней ${fmt(monster.pDefBase)} по уровням ${Math.max(1, monster.lvl - 1)}–${monster.lvl + 1} (сглажено): коэффициент ×${match.toFixed(2).replace('.', ',')}`
+      ? `Физ. защита ${fmt(monster.pDef)} против средней ${fmt(monster.pDefBase)} по уровням ${lvlRange} (сглажено): коэффициент ×${matchText}`
       : damage === 'magic'
-        ? `Маг. защита ${fmt(monster.mDef)} против средней ${fmt(monster.mDefBase)} по уровням ${Math.max(1, monster.lvl - 1)}–${monster.lvl + 1} (сглажено): коэффициент ×${match.toFixed(2).replace('.', ',')}`
-        : `КДЛ: маг. защита ${fmt(monster.mDef)} (средняя ${fmt(monster.mDefBase)}) и HP ${fmt(monster.hp)} (среднее ${fmt(monster.hpBase)}) по уровням ${Math.max(1, monster.lvl - 1)}–${monster.lvl + 1}: коэффициент ×${match.toFixed(2).replace('.', ',')}`
+        ? `Маг. защита ${fmt(monster.mDef)} против средней ${fmt(monster.mDefBase)} по уровням ${lvlRange} (сглажено): коэффициент ×${matchText}`
+        : damage === 'kdl'
+          ? `КДЛ: маг. защита ${fmt(monster.mDef)} (средняя ${fmt(monster.mDefBase)}) и HP ${fmt(monster.hp)} (среднее ${fmt(monster.hpBase)}) по уровням ${lvlRange}: коэффициент ×${matchText}`
+          : `Простота: HP ${fmt(monster.hp)} (среднее ${fmt(monster.hpBase)}), физ. защита ${fmt(monster.pDef)} (средняя ${fmt(monster.pDefBase)}) и маг. защита ${fmt(monster.mDef)} (средняя ${fmt(monster.mDefBase)}) по уровням ${lvlRange} (сглажено): коэффициент ×${matchText} · ${monster.reagent ? 'Reagent Carrier' : 'без Reagent Cache'}`
+  const alchemyZoneId = focusZone?.id ?? monster.zone
+  const alchemyZonePoints = monsterZonePointCount(monster, alchemyZoneId)
+  const alchemyZoneName = model.zoneById.get(alchemyZoneId)?.name || alchemyZoneId
+  const alchemyFlow =
+    damage === 'alchemy' && monster.reagent
+      ? monsterCacheFlowInZone(monster, alchemyZonePoints)
+      : 0
+  const alchemyFlowApprox =
+    damage === 'alchemy' && monster.reagent && monsterRespawnEstimated(monster)
+  const alchemyFlowTitle = monster.reagent
+    ? `Поток Reagent Cache в локации ${alchemyZoneName} по спавну: ${alchemyZonePoints} ${plural(alchemyZonePoints, 'точка', 'точки', 'точек')} × 3600 / респаун${alchemyFlowApprox ? ' · респаун не указан, оценка 30 с (≈)' : ''}`
+    : 'У монстра нет свойства Reagent Carrier'
 
   const lootRows = useMemo(() => lootRowsOf(model, monster), [model, monster])
   const pricedRows = lootRows.filter((r) => r.item.price != null)
@@ -209,10 +255,22 @@ export function MonsterDetail({
       <div className="detail-hero">
         <Icon icon={monster.icon} name={monster.name} cls="ico big" />
         <div className="detail-hero-txt">
-          <h2>{monster.name}</h2>
+          <h2>
+            {monster.name}
+            {reagentCache ? (
+              <span
+                className="reagent-mark"
+                title={reagentCache.title}
+                aria-label={reagentCache.title}
+                role="img"
+              >
+                <Icon icon={reagentCache.icon} name={reagentCache.name} cls="reagent-ico" />
+              </span>
+            ) : null}
+          </h2>
           <div className="detail-meta">
             <span className="lvl-chip">L{monster.lvl}</span>
-            <span>{zone?.name || '—'}</span>
+            <span>{zoneLabel}</span>
             <span className="dim">·</span>
             <span>{monster.race}</span>
           </div>
@@ -225,13 +283,19 @@ export function MonsterDetail({
             ⟳ {monster.resp}
           </span>
         ) : null}
-        {eff && damage !== 'all' ? (
-          <span className={`chip chip-damage ${damage}`} title={damageTitle}>
-            {damageLabel} ×{match.toFixed(2).replace('.', ',')}
+        {eff && damage === 'alchemy' && monster.reagent ? (
+          <span className="chip chip-damage alchemy" title={alchemyFlowTitle}>
+            {alchemyFlowApprox ? '≈' : ''}
+            {fmt(alchemyFlow)} кешей/ч
           </span>
         ) : null}
-        <span className="chip">
-          {monster.pts.length} {plural(monster.pts.length, 'точка', 'точки', 'точек')} спавна
+        {eff && damage !== 'all' ? (
+          <span className={`chip chip-damage ${damage}`} title={damageTitle}>
+            {damageLabel} ×{matchText}
+          </span>
+        ) : null}
+        <span className="chip" title={pointsTitle}>
+          {zonePoints} {plural(zonePoints, 'точка', 'точки', 'точек')} спавна
         </span>
         <span className="chip">ID {monster.id}</span>
       </div>
@@ -409,7 +473,7 @@ interface ItemDetailProps {
   onBackMonster?: () => void
   onToggleZone: (zoneId: string) => void
   onGoZone: (zoneId: string) => void
-  onOpenMonster: (monsterId: number) => void
+  onOpenMonster: (monsterId: number, zoneId?: string) => void
 }
 
 function ZoneBlock({
@@ -425,7 +489,7 @@ function ZoneBlock({
   expanded: boolean
   onToggleZone: (zoneId: string) => void
   onGoZone: (zoneId: string) => void
-  onOpenMonster: (monsterId: number) => void
+  onOpenMonster: (monsterId: number, zoneId?: string) => void
 }) {
   const limit = 4
   const rows = expanded ? group.rows : group.rows.slice(0, limit)
@@ -462,7 +526,7 @@ function ZoneBlock({
             type="button"
             className="zone-mon"
             title={`${m.name} — открыть карточку`}
-            onClick={() => onOpenMonster(m.id)}
+            onClick={() => onOpenMonster(m.id, group.zone.id)}
           >
             <Icon icon={m.icon} name={m.name} cls="ico" />
             <span className="zm-main">
@@ -838,7 +902,7 @@ interface ZoneDetailProps {
   model: FarmModel
   zone: FarmZone
   metricKey: MetricKey
-  onOpenMonster: (monsterId: number) => void
+  onOpenMonster: (monsterId: number, zoneId?: string) => void
   onEnterZoneSpots: (zoneId: string) => void
 }
 
@@ -883,7 +947,7 @@ export function ZoneDetail({
             className="chip"
             title="Монстры, у которых часть точек спавна попала в эту зону"
           >
-            +{extra} {plural(extra, 'монстр', 'монстра', 'монстров')} заходят
+            +{extra} {plural(extra, 'монстр', 'монстра', 'монстров')}
           </span>
         ) : null}
       </div>
@@ -913,41 +977,45 @@ export function ZoneDetail({
       </div>
       {top.length ? (
         <div className="loot-list">
-          {top.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className="zone-mon"
-              title={`${m.name} — открыть карточку`}
-              onClick={() => onOpenMonster(m.id)}
-            >
-              <Icon icon={m.icon} name={m.name} cls="ico" />
-              <span className="zm-main">
-                {m.name}
-                <small>
-                  L{m.lvl} · {m.race}
-                </small>
-              </span>
-              <span className="zm-val">
-                {metric.key === 'xp' ? (
-                  <span className="t-xp">{metric.fmt(metric.get(m))}</span>
-                ) : (
-                  <Price chest={monsterMetricChest(m, metricKey)}>
-                    {metric.fmt(metric.get(m))}
-                  </Price>
-                )}
-                <small>
+          {top.map((m) => {
+            const multiZone = monsterZoneIds(m).length > 1
+            return (
+              <button
+                key={m.id}
+                type="button"
+                className="zone-mon"
+                title={`${m.name} — открыть карточку`}
+                onClick={() => onOpenMonster(m.id, zone.id)}
+              >
+                <Icon icon={m.icon} name={m.name} cls="ico" />
+                <span className="zm-main">
+                  {m.name}
+                  <small>
+                    L{m.lvl} · {m.race}
+                    {multiZone ? ` · ${monsterZonePointCount(m, zone.id)} т. здесь` : ''}
+                  </small>
+                </span>
+                <span className="zm-val">
                   {metric.key === 'xp' ? (
-                    <>
-                      выручка <Price chest={m.totalChest}>{fmtCompact(m.total)}</Price>
-                    </>
+                    <span className="t-xp">{metric.fmt(metric.get(m))}</span>
                   ) : (
-                    <span className="t-xp">XP {fmtCompact(m.xp)}</span>
+                    <Price chest={monsterMetricChest(m, metricKey)}>
+                      {metric.fmt(metric.get(m))}
+                    </Price>
                   )}
-                </small>
-              </span>
-            </button>
-          ))}
+                  <small>
+                    {metric.key === 'xp' ? (
+                      <>
+                        выручка <Price chest={m.totalChest}>{fmtCompact(m.total)}</Price>
+                      </>
+                    ) : (
+                      <span className="t-xp">XP {fmtCompact(m.xp)}</span>
+                    )}
+                  </small>
+                </span>
+              </button>
+            )
+          })}
         </div>
       ) : (
         <div className="empty" style={{ padding: '12px 6px' }}>

@@ -23,6 +23,11 @@ import {
   metricOf,
   monsterMetricChest,
   monsterHighlight,
+  monsterInZone,
+  monsterPointZone,
+  monsterReagentCache,
+  monsterZoneIds,
+  monsterZonePointCount,
   spotClustersFor,
   zoneHighlight,
   type FarmChestMark,
@@ -46,8 +51,8 @@ export interface CalcMapInput {
 }
 
 export interface FarmMapActions {
-  /** Выбрать монстра так же, как при клике по его точке на карте. */
-  pickMonster: (monsterId: number) => void
+  /** Выбрать монстра так же, как при клике по его точке на карте; zoneId — локация пина. */
+  pickMonster: (monsterId: number, zoneId?: string) => void
   /** Выбрать локацию по клику на её маркер. */
   selectZone: (zoneId: string) => void
 }
@@ -96,25 +101,47 @@ function priceHtml(text: string, chest?: FarmChestMark | null): string {
   return `<span class="farm-price"><span class="farm-price-ico" aria-hidden="true">A</span><span class="farm-price-num">${esc(text)}</span>${chestHtml(chest)}</span>`
 }
 
-/** Одна локация монстра из справочника lu4db: все его точки спавна. */
+/** Группы точек монстра по локациям: обычно одна, у разнесённого по этажам — по группе на локацию. */
 export function monsterZoneGroups(
   model: FarmModel,
   m: FarmMonsterModel,
 ): MonsterZoneGroup[] {
   const cached = zoneCache.get(m)
   if (cached) return cached
-  const pts = m.pts.map(([x, y]) => [x, y] as [number, number])
-  const sx = pts.reduce((sum, p) => sum + p[0], 0)
-  const sy = pts.reduce((sum, p) => sum + p[1], 0)
-  const result: MonsterZoneGroup[] = [
-    {
+  const groups = new Map<string, { pts: [number, number][]; sx: number; sy: number }>()
+  for (const zoneId of monsterZoneIds(m)) groups.set(zoneId, { pts: [], sx: 0, sy: 0 })
+  for (let i = 0; i < m.pts.length; i += 1) {
+    const zoneId = monsterPointZone(m, i)
+    let group = groups.get(zoneId)
+    if (!group) {
+      group = { pts: [], sx: 0, sy: 0 }
+      groups.set(zoneId, group)
+    }
+    const [x, y] = m.pts[i]
+    group.pts.push([x, y])
+    group.sx += x
+    group.sy += y
+  }
+  const result: MonsterZoneGroup[] = []
+  for (const [zoneId, group] of groups) {
+    if (!group.pts.length) continue
+    result.push({
+      zone: model.zoneById.get(zoneId) ?? null,
+      x: group.sx / group.pts.length,
+      y: group.sy / group.pts.length,
+      n: group.pts.length,
+      pts: group.pts,
+    })
+  }
+  if (!result.length) {
+    result.push({
       zone: model.zoneById.get(m.zone) ?? null,
-      x: pts.length ? sx / pts.length : 50,
-      y: pts.length ? sy / pts.length : 50,
-      n: pts.length,
-      pts,
-    },
-  ]
+      x: 50,
+      y: 50,
+      n: 0,
+      pts: [],
+    })
+  }
   zoneCache.set(m, result)
   return result
 }
@@ -125,13 +152,16 @@ function addMonsterPins(
   m: FarmMonsterModel,
   color: string,
   tone: string,
-  active: boolean,
+  active: boolean | ((g: MonsterZoneGroup) => boolean),
   sub: (g: MonsterZoneGroup, multi: boolean) => string,
-  onClick: () => void,
+  onClick: (g: MonsterZoneGroup) => void,
   subHtml?: (g: MonsterZoneGroup, multi: boolean) => string,
+  onlyZoneId?: string,
 ) {
-  const groups = monsterZoneGroups(model, m)
+  const allGroups = monsterZoneGroups(model, m)
+  const groups = onlyZoneId ? allGroups.filter((g) => g.zone?.id === onlyZoneId) : allGroups
   const multi = groups.length > 1
+  const reagent = monsterReagentCache(model, m)
   groups.forEach((g) => {
     pins.push({
       x: g.x,
@@ -141,11 +171,12 @@ function addMonsterPins(
       label: m.name,
       sub: sub(g, multi),
       ...(subHtml ? { subHtml: subHtml(g, multi) } : {}),
-      active,
+      ...(reagent ? { badge: { icon: reagent.icon, title: reagent.title } } : {}),
+      active: typeof active === 'function' ? active(g) : active,
       monsterId: m.id,
       zoneId: g.zone?.id,
       avoid: g.pts,
-      onClick,
+      onClick: () => onClick(g),
     })
   })
 }
@@ -169,6 +200,7 @@ export function buildMapView(
   glowOff?: ReadonlySet<string>,
   glowMasterOff = false,
   calc?: CalcMapInput,
+  spotZone?: string,
 ): FarmMapView {
   let clusters: FarmCluster[] | null = null
   let highlights: FarmHighlight[] = []
@@ -203,6 +235,8 @@ export function buildMapView(
           false,
           (g) => `×${row.count} · респ. ${fmtSec(row.resp)}${g.zone && g.zone.id !== zone.id ? ` · ${g.zone.name}` : ''}`,
           () => {},
+          undefined,
+          zone.id,
         )
       })
       pills.push(pill(zone.name, `${fmt(zone.pts)} т.`, 'zone'))
@@ -220,11 +254,18 @@ export function buildMapView(
     pickIds = spotList.map((m) => m.id)
     const metric = metricOf(metricKey)
     const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined
+    const selMonsterZone =
+      m && sel?.type === 'monster'
+        ? sel.fromZone && monsterInZone(m, sel.fromZone)
+          ? sel.fromZone
+          : m.zone
+        : undefined
 
     // Метки: все монстры текущего списка «Спотов» цветом полосы уровней,
-    // по одному пину на локацию, где у монстра есть точки спавна.
+    // по одному пину на локацию, где у монстра есть точки спавна. Выбран
+    // только пин той локации, чья карточка открыта.
     for (const mm of spotList) {
-      const active = m != null && mm.id === m.id
+      const selected = m != null && mm.id === m.id
       const band = levelBand(mm.lvl)
       addMonsterPins(
         pins,
@@ -232,18 +273,20 @@ export function buildMapView(
         mm,
         band.color,
         band.id,
-        active,
+        (g) => selected && (selMonsterZone == null || g.zone?.id === selMonsterZone),
         (g) => `L${mm.lvl} · ${g.n} т.${g.zone ? ` · ${g.zone.name}` : ''}`,
-        () => actions.pickMonster(mm.id),
+        (g) => actions.pickMonster(mm.id, g.zone?.id),
+        undefined,
+        spotZone || undefined,
       )
     }
 
     if (m) {
-      const zone = model.zoneById.get(m.zone)
       const eff = effectiveSpot(m, playerLvl)
-      highlights = monsterHighlight(m, 'selected', levelColor(m.lvl)).map((h) => ({
+      const focusZone = selMonsterZone ? model.zoneById.get(selMonsterZone) : undefined
+      highlights = monsterHighlight(m, 'selected', levelColor(m.lvl), focusZone?.id).map((h) => ({
         ...h,
-        group: levelBand(m.lvl).id,
+        group: m && levelBand(m.lvl).id,
       }))
       fitPoints = highlights
       pills.push(
@@ -256,8 +299,25 @@ export function buildMapView(
         ),
       )
       pills.push(pill('Опыт', fmtCompact(eff.xp), 'xp'))
-      pills.push(pill('Точек спавна', `${m.pts.length}${zone ? ` · ${zone.name}` : ''}`))
-      fitKey = `sp:${m.id}`
+      if (focusZone) {
+        pills.push(
+          pill(
+            'Точек спавна',
+            `${monsterZonePointCount(m, focusZone.id)} · ${focusZone.name}`,
+          ),
+        )
+      } else {
+        const mZones = monsterZoneIds(m)
+          .map((zoneId) => model.zoneById.get(zoneId))
+          .filter((z): z is FarmZone => Boolean(z))
+        const zoneParts = mZones.map((z) =>
+          mZones.length > 1 ? `${z.name} — ${monsterZonePointCount(m, z.id)}` : z.name,
+        )
+        pills.push(
+          pill('Точек спавна', `${m.pts.length}${zoneParts.length ? ` · ${zoneParts.join(' · ')}` : ''}`),
+        )
+      }
+      fitKey = `sp:${m.id}:${focusZone?.id ?? ''}`
     } else if (spotList.length) {
       // Без выбора центрируем карту на подходящих по уровню монстрах,
       // чтобы их пины и свечение были видны между панелями сразу.
@@ -284,11 +344,15 @@ export function buildMapView(
       pickIds = info.rows.map((r) => r.monster.id)
       const metric = metricOf(metricKey)
       const activeMonster = monster
+      const selZoneId =
+        sel?.type === 'monster' && monster && sel.fromZone && monsterInZone(monster, sel.fromZone)
+          ? sel.fromZone
+          : undefined
       // Группа выбранного монстра в легенде предметов: дроп / спойл / оба.
       const activeRow = monster ? info.rows.find((r) => r.monster.id === monster.id) : undefined
       const activeTone = activeRow ? (activeRow.both ? 'both' : activeRow.drop ? 'drop' : 'spoil') : null
       if (monster) {
-        highlights = monsterHighlight(monster, 'selected', levelColor(monster.lvl)).map((h) => ({
+        highlights = monsterHighlight(monster, 'selected', levelColor(monster.lvl), selZoneId).map((h) => ({
           ...h,
           group: activeTone ?? undefined,
         }))
@@ -314,17 +378,17 @@ export function buildMapView(
           chancePlain.push(text)
           chanceHtml.push(`<span class="t-spoil">${esc(text)}</span>`)
         }
-        const active = activeMonster != null && mm.id === activeMonster.id
+        const selected = activeMonster != null && mm.id === activeMonster.id
         addMonsterPins(
           pins,
           model,
           mm,
           CANVAS_TONES[tone],
           tone,
-          active,
+          (g) => selected && (selZoneId == null || g.zone?.id === selZoneId),
           (g) =>
             `L${mm.lvl} · ${chancePlain.join(' · ')}${g.zone ? ` · ${g.zone.name}` : ''}`,
-          () => actions.pickMonster(mm.id),
+          (g) => actions.pickMonster(mm.id, g.zone?.id),
           (g) =>
             `L${mm.lvl} · ${chanceHtml.join(' · ')}${g.zone ? ` · ${esc(g.zone.name)}` : ''}`,
         )
@@ -350,8 +414,18 @@ export function buildMapView(
           ),
         )
         pills.push(pill('Опыт', fmtCompact(monster.xp), 'xp'))
-        pills.push(pill('Точек', monster.pts.length))
-        fitKey = `itm:${monster.id}:${item.id}`
+        const focusZone = selZoneId ? model.zoneById.get(selZoneId) : undefined
+        if (focusZone) {
+          pills.push(
+            pill(
+              'Точек',
+              `${monsterZonePointCount(monster, focusZone.id)} · ${focusZone.name}`,
+            ),
+          )
+        } else {
+          pills.push(pill('Точек', monster.pts.length))
+        }
+        fitKey = `itm:${monster.id}:${item.id}:${selZoneId ?? ''}`
       } else {
         pills.push(
           pill(
@@ -379,7 +453,10 @@ export function buildMapView(
     const z = sel?.type === 'zone' ? model.zoneById.get(sel.id) : undefined
     const m = sel?.type === 'monster' ? model.monsterById.get(sel.id) : undefined
     const metric = metricOf(metricKey)
-    const selZoneId = sel?.type === 'monster' ? sel.fromZone : undefined
+    const selZoneId =
+      sel?.type === 'monster' && m && sel.fromZone && monsterInZone(m, sel.fromZone)
+        ? sel.fromZone
+        : undefined
     const activeZoneId = z ? z.id : m ? (selZoneId ?? m.zone) : null
     const zone = activeZoneId != null ? model.zoneById.get(activeZoneId) : undefined
     if (activeZoneId) pickIds = [...(model.zonePointIds.get(activeZoneId) ?? [])]
@@ -445,13 +522,14 @@ export function buildMapView(
           mm,
           band.color,
           band.id,
-          active,
+          (g) => active && g.zone?.id === zone.id,
           (g) => `L${mm.lvl} · ${val}${tail(g)}`,
-          () => actions.pickMonster(mm.id),
+          (g) => actions.pickMonster(mm.id, g.zone?.id ?? zone.id),
           (g) =>
             money
               ? `L${mm.lvl} · ${priceHtml(val, monsterMetricChest(mm, metricKey))}${tail(g)}`
               : `L${mm.lvl} · <span class="t-xp">${esc(val)}</span>${tail(g)}`,
+          zone.id,
         )
       }
 
@@ -466,7 +544,8 @@ export function buildMapView(
         fitKey = `zn:${z.id}`
       } else if (m) {
         clusters = (clusters ?? []).map((c) => ({ ...c, intensity: c.intensity * 0.3 }))
-        highlights = monsterHighlight(m, 'selected', levelColor(m.lvl)).map((h) => ({
+        const zonePoints = monsterZonePointCount(m, zone.id)
+        highlights = monsterHighlight(m, 'selected', levelColor(m.lvl), zone.id).map((h) => ({
           ...h,
           group: levelBand(m.lvl).id,
         }))
@@ -482,7 +561,7 @@ export function buildMapView(
           ),
         )
         pills.push(pill('Опыт', fmtCompact(m.xp), 'xp'))
-        pills.push(pill('Точек', m.pts.length))
+        pills.push(pill('Точек', zonePoints))
         fitKey = `znm:${m.id}:${zone.id}`
       }
     } else if (!zoneList.length) {

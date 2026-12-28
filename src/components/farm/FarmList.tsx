@@ -7,20 +7,30 @@
  */
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import {
+  compareAlchemyZones,
   fmt,
   fmtCompact,
   gradeClass,
   metricFromEff,
   metricOf,
+  monsterCacheFlowInZone,
+  monsterInZone,
   monsterMetricChest,
+  monsterReagentCache,
+  monsterRespawnEstimated,
+  monsterZoneIds,
+  monsterZonePointCount,
+  pct,
   plural,
   spotMatch,
+  zoneReagentCaches,
   type EffectiveSpot,
   type FarmItemModel,
   type FarmModel,
   type FarmMonsterModel,
   type FarmZone,
   type MetricKey,
+  type ReagentCacheInfo,
   type SpotDamageMode,
 } from '@/lib/farm'
 import { LIST_LIMIT, spotZoneStats, type Mode, type Selection } from './logic'
@@ -35,10 +45,12 @@ interface FarmListProps {
   spotList: FarmMonsterModel[]
   itemList: FarmItemModel[]
   zoneList: FarmZone[]
+  /** Активный фильтр локации в «Спотах»: мультизонный монстр группируется только в нём. */
+  zoneFilter?: string
   effMap: Map<number, EffectiveSpot>
   sel: Selection | null
   listRef: RefObject<HTMLDivElement>
-  onPickMonster: (monsterId: number) => void
+  onPickMonster: (monsterId: number, zoneId?: string) => void
   onPickItem: (itemId: number) => void
   onPickZone: (zoneId: string) => void
   onResetSpots: () => void
@@ -56,6 +68,29 @@ const TONE_CSS: Record<string, string> = {
   total: 'var(--total)',
 }
 
+/** Иконка Reagent Cache — та же метка, что в карточке монстра. */
+function ReagentMark({
+  info,
+  title,
+  cls = '',
+}: {
+  info: ReagentCacheInfo
+  title?: string
+  cls?: string
+}) {
+  const label = title ?? info.title
+  return (
+    <span
+      className={`reagent-mark${cls ? ` ${cls}` : ''}`}
+      title={label}
+      aria-label={label}
+      role="img"
+    >
+      <Icon icon={info.icon} name={info.name} cls="reagent-ico" />
+    </span>
+  )
+}
+
 function penaltyTitle(m: FarmMonsterModel, eff: EffectiveSpot, playerLvl: number): string {
   const sign = eff.diff > 0 ? `+${eff.diff}` : String(eff.diff)
   return [
@@ -69,6 +104,7 @@ function SpotRow({
   model,
   m,
   eff,
+  zoneId,
   metricKey,
   playerLvl,
   damage,
@@ -80,42 +116,66 @@ function SpotRow({
   model: FarmModel
   m: FarmMonsterModel
   eff: EffectiveSpot
+  /** Локация группы списка: у монстра с точками в нескольких зонах строка есть в каждой. */
+  zoneId?: string
   metricKey: MetricKey
   playerLvl: number
   damage: SpotDamageMode
   index: number
   maxVal: number
   active: boolean
-  onPick: (id: number) => void
+  onPick: (id: number, zoneId?: string) => void
 }) {
   const metric = metricOf(metricKey)
-  const zone = model.zoneById.get(m.zone)
+  const zone = model.zoneById.get(zoneId ?? m.zone)
   const value = metricFromEff(eff, metricKey)
   const metricChest = monsterMetricChest(m, metricKey)
   const bar = maxVal > 0 ? Math.max(2, Math.min(100, (value / maxVal) * 100)) : 0
   const toneCss = TONE_CSS[metric.tone] || 'var(--total)'
+  const simple = m.simpleK ?? 1
+  const simpleText = simple.toFixed(2).replace('.', ',')
+  const cacheFlow =
+    damage === 'alchemy' && m.reagent
+      ? monsterCacheFlowInZone(m, monsterZonePointCount(m, zone?.id ?? m.zone))
+      : 0
+  const cacheApprox = damage === 'alchemy' && m.reagent && monsterRespawnEstimated(m)
+  const reagentCache = monsterReagentCache(model, m)
+  const title =
+    damage === 'alchemy'
+      ? `${penaltyTitle(m, eff, playerLvl)} · ${
+          m.reagent
+            ? `Reagent Carrier: ${cacheApprox ? '≈' : ''}${fmt(cacheFlow)} кешей/ч в этой локации${cacheApprox ? ' (респаун не указан — оценка 30 с)' : ''}`
+            : 'без Reagent Cache'
+        } · простота ×${simpleText}`
+      : penaltyTitle(m, eff, playerLvl)
+  const damageMeta =
+    damage === 'all'
+      ? ''
+      : damage === 'alchemy'
+        ? ` · ${m.reagent ? 'кешеносец' : 'без кешей'} · прост. ×${simpleText}`
+        : ` · ${damage === 'phys' ? 'физ' : damage === 'magic' ? 'маг' : 'КДЛ'} ×${spotMatch(m, damage).toFixed(2).replace('.', ',')}`
   return (
     <button
       type="button"
       className={`ex-row${active ? ' on' : ''}`}
       data-monster-id={m.id}
+      data-zone-id={zone?.id}
       role="option"
       aria-selected={active}
-      title={penaltyTitle(m, eff, playerLvl)}
-      onClick={() => onPick(m.id)}
+      title={title}
+      onClick={() => onPick(m.id, zone?.id)}
     >
       <span className={`ex-rank${index < 3 ? ' top' : ''}`}>{index + 1}</span>
       <Icon icon={m.icon} name={m.name} />
       <span className="ex-row-main">
         <span className="ex-row-name">
           <span>{m.name}</span>
+          {reagentCache ? <ReagentMark info={reagentCache} /> : null}
           <span className="ex-lvl">L{m.lvl}</span>
         </span>
         <span className="ex-row-meta">
           {zone?.name || '—'} · {m.race}
-          {damage !== 'all'
-            ? ` · ${damage === 'phys' ? 'физ' : damage === 'magic' ? 'маг' : 'КДЛ'} ×${spotMatch(m, damage).toFixed(2).replace('.', ',')}`
-            : ''}
+          {damageMeta}
         </span>
         <span className="ex-row-sub">
           <span className="t-xp">XP {fmtCompact(eff.xp)}</span>
@@ -265,7 +325,7 @@ function ZoneRow({
         <span className="ex-row-meta">{z.hint}</span>
         <span className="ex-row-sub">
           <span>
-            {z.primary} {plural(z.primary, 'монстр', 'монстра', 'монстров')}
+            {z.monsters} {plural(z.monsters, 'монстр', 'монстра', 'монстров')}
           </span>
           <span>
             {fmt(z.pts)} {plural(z.pts, 'точка', 'точки', 'точек')}
@@ -288,14 +348,30 @@ interface SpotGroup {
   rows: { m: FarmMonsterModel; index: number }[]
 }
 
+/** Локации, в которых строка монстра попадает в группы «Спотов». */
+function spotZonesOf(
+  m: FarmMonsterModel,
+  zoneFilter?: string,
+  zoneOk?: (zoneId: string) => boolean,
+): string[] {
+  const zones = zoneFilter
+    ? monsterInZone(m, zoneFilter)
+      ? [zoneFilter]
+      : []
+    : monsterZoneIds(m)
+  return zoneOk ? zones.filter(zoneOk) : zones
+}
+
 function SpotGroups({
   model,
   metricKey,
   playerLvl,
   damage,
   spotList,
+  zoneFilter,
   effMap,
   activeId,
+  activeZoneId,
   expandedSpots,
   onPickMonster,
   onToggleSpotZone,
@@ -306,30 +382,43 @@ function SpotGroups({
   playerLvl: number
   damage: SpotDamageMode
   spotList: FarmMonsterModel[]
+  zoneFilter?: string
   effMap: Map<number, EffectiveSpot>
   activeId: number | null
+  /** Локация выбранной карточки: у мультизонного монстра активна только она. */
+  activeZoneId?: string
   expandedSpots: ReadonlySet<string>
-  onPickMonster: (id: number) => void
+  onPickMonster: (id: number, zoneId?: string) => void
   onToggleSpotZone: (zoneId: string) => void
   onExpandSpotZone: (zoneId: string) => void
 }) {
   const metric = metricOf(metricKey)
+  const isAlchemy = damage === 'alchemy'
   const shown = useMemo(() => spotList.slice(0, LIST_LIMIT), [spotList])
   const zoneStats = useMemo(
     () => spotZoneStats(spotList, metricKey, effMap, damage),
     [spotList, metricKey, effMap, damage],
   )
+  const alchemyOk = useMemo(
+    () =>
+      isAlchemy
+        ? (zoneId: string) => (model.zoneAlchemy.get(zoneId)?.carriers ?? 0) > 0
+        : undefined,
+    [isAlchemy, model],
+  )
   const groups = useMemo(() => {
     const out: SpotGroup[] = []
     const byZone = new Map<string, SpotGroup>()
     shown.forEach((m, index) => {
-      let g = byZone.get(m.zone)
-      if (!g) {
-        g = { zoneId: m.zone, rows: [] }
-        byZone.set(m.zone, g)
-        out.push(g)
+      for (const zoneId of spotZonesOf(m, zoneFilter, alchemyOk)) {
+        let g = byZone.get(zoneId)
+        if (!g) {
+          g = { zoneId, rows: [] }
+          byZone.set(zoneId, g)
+          out.push(g)
+        }
+        g.rows.push({ m, index })
       }
-      g.rows.push({ m, index })
     })
     const avgOf = (zoneId: string) => zoneStats.get(zoneId)?.avg ?? 0
     const rankOf = (zoneId: string) => {
@@ -338,23 +427,57 @@ function SpotGroups({
       return st?.avg ?? 0
     }
     const nameOf = (zoneId: string) => model.zoneById.get(zoneId)?.name || ''
+    if (isAlchemy) {
+      return out.sort(
+        (a, b) =>
+          compareAlchemyZones(
+            model.zoneAlchemy.get(a.zoneId),
+            model.zoneAlchemy.get(b.zoneId),
+          ) || nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
+      )
+    }
     return out.sort(
       (a, b) =>
         rankOf(b.zoneId) - rankOf(a.zoneId) ||
         avgOf(b.zoneId) - avgOf(a.zoneId) ||
         nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
     )
-  }, [shown, zoneStats, model, damage])
+  }, [shown, zoneStats, model, damage, zoneFilter, isAlchemy, alchemyOk])
 
-  const topEff = spotList.length ? effMap.get(spotList[0].id) : undefined
-  const maxVal = topEff ? metricFromEff(topEff, metricKey) : 0
-  const activeZoneId = activeId != null ? model.monsterById.get(activeId)?.zone : undefined
-  const prevActiveRef = useRef<number | null>(activeId)
+  const maxVal = useMemo(() => {
+    let max = 0
+    for (const m of spotList) {
+      const eff = effMap.get(m.id)
+      const value = eff ? metricFromEff(eff, metricKey) : 0
+      if (value > max) max = value
+    }
+    return max
+  }, [spotList, effMap, metricKey])
+  const activeMonster = activeId != null ? model.monsterById.get(activeId) : undefined
+  const activeKey =
+    activeId == null ? '' : `${activeId}:${activeZoneId && activeMonster && monsterInZone(activeMonster, activeZoneId) ? activeZoneId : ''}`
+  const prevActiveRef = useRef(activeKey)
   useEffect(() => {
-    if (prevActiveRef.current === activeId) return
-    prevActiveRef.current = activeId
-    if (activeZoneId && !expandedSpots.has(activeZoneId)) onExpandSpotZone(activeZoneId)
-  }, [activeId, activeZoneId, expandedSpots, onExpandSpotZone])
+    if (prevActiveRef.current === activeKey) return
+    prevActiveRef.current = activeKey
+    if (!activeMonster) return
+    // Раскрываем только выбранную карточку (её локацию), а не все зоны монстра.
+    const zones =
+      activeZoneId && activeMonster && monsterInZone(activeMonster, activeZoneId)
+        ? [activeZoneId]
+        : spotZonesOf(activeMonster, zoneFilter, alchemyOk)
+    for (const zoneId of zones) {
+      if (!expandedSpots.has(zoneId)) onExpandSpotZone(zoneId)
+    }
+  }, [
+    activeKey,
+    activeZoneId,
+    activeMonster,
+    zoneFilter,
+    alchemyOk,
+    expandedSpots,
+    onExpandSpotZone,
+  ])
 
   return (
     <>
@@ -367,7 +490,17 @@ function SpotGroups({
         const compat = stats?.compat ?? 1
         const metricChest = stats?.chest ?? null
         const money = metric.key !== 'xp'
-        const damageLabel = damage === 'phys' ? 'Физ' : damage === 'magic' ? 'Маг' : 'КДЛ'
+        const alchemy = isAlchemy ? model.zoneAlchemy.get(g.zoneId) : undefined
+        const alchemySimple = alchemy?.simple ?? 1
+        const alchemySimpleText = alchemySimple.toFixed(2).replace('.', ',')
+        const alchemyApprox = alchemy?.estimated ? '≈' : ''
+        const alchemyFlowApprox = alchemy?.estimatedFlow ? '≈' : ''
+        const alchemySimpleApprox = alchemy?.estimatedSimple ? '≈' : ''
+        const alchemyHint = alchemy
+          ? `Алхимия: поток кешей ${alchemyFlowApprox}${fmt(alchemy.flow)}/ч × доля кешеносцев ${pct(alchemy.share, 0)} (${alchemy.carriers} из ${alchemy.monsters} монстров спота) = ${alchemyFlowApprox}${fmt(alchemy.effFlow)} кешей/ч · простота ${alchemySimpleApprox}×${alchemySimpleText} · балл ${alchemyApprox}${fmt(alchemy.score)} · точек спавна кешеносцев ${fmt(alchemy.carrierPts)} (при равенстве балла выше)${alchemy.estimated ? ` · ≈ респаун не указан, принято 30 с` : ''}`
+          : ''
+        const damageLabel =
+          damage === 'phys' ? 'Физ' : damage === 'magic' ? 'Маг' : damage === 'kdl' ? 'КДЛ' : 'Прост.'
         const compatHint =
           damage === 'kdl'
             ? `Соответствие КДЛ: ×${compat.toFixed(2).replace('.', ',')} · низкая маг. защита и небольшое HP повышают оценку; учтены уровень, штрафы, точки спавна и респаун`
@@ -375,6 +508,7 @@ function SpotGroups({
         const open = expandedSpots.has(g.zoneId)
         const color = model.zoneColor.get(g.zoneId) || 'var(--accent-2)'
         const label = zone?.name || 'Без локации'
+        const reagentGrades = zoneReagentCaches(model, g.zoneId)
         return (
           <section
             key={g.zoneId}
@@ -398,42 +532,73 @@ function SpotGroups({
                 aria-hidden="true"
               />
               <span className="ex-spot-zone-main">
-                <span className="ex-spot-zone-name">{label}</span>
+                <span className="ex-spot-zone-name">
+                  <span>{label}</span>
+                  {reagentGrades.length ? (
+                    <span className="reagent-marks">
+                      {reagentGrades.map((g) => (
+                        <ReagentMark key={g.tier} info={g.info} title={g.title} />
+                      ))}
+                    </span>
+                  ) : null}
+                </span>
                 <span className="ex-spot-zone-meta">
                   {zone
                     ? `L${zone.levelMin}${zone.levelMax !== zone.levelMin ? `–${zone.levelMax}` : ''} · ${zone.hint}`
                     : '—'}
+                  {alchemy
+                    ? ` · кешеносцы ${alchemy.carriers} из ${alchemy.monsters} (${pct(alchemy.share, 0)}) · балл ${alchemyApprox}${fmt(alchemy.score)}`
+                    : ''}
                 </span>
               </span>
               <span className="ex-spot-zone-stats">
-                <span
-                  className="ex-spot-zone-sum"
-                  title={`${metric.label} на точку спавна в час: ${metric.fmtFull(avg)} · респаун учтён · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`}
-                >
-                  <b className={`t-${metric.tone}`}>
-                    {money ? (
-                      <Price chest={metricChest}>{metric.fmt(avg)}</Price>
-                    ) : (
-                      metric.fmt(avg)
-                    )}
-                  </b>
-                  <small>
-                    {metric.key === 'xp'
-                      ? 'опыт / точка в час'
-                      : metric.key === 'total'
-                        ? 'выручка / точка в час'
-                        : `${metric.short.toLowerCase()} / точка в час`}
-                  </small>
-                </span>
-                <span
-                  className={`ex-spot-zone-compat${damage === 'all' ? ' is-empty' : ` ${damage}`}`}
-                  title={damage === 'all' ? undefined : compatHint}
-                  aria-hidden={damage === 'all'}
-                >
-                  <b>
-                    {damageLabel} ×{compat.toFixed(2).replace('.', ',')}
-                  </b>
-                </span>
+                {alchemy ? (
+                  <>
+                    <span className="ex-spot-zone-sum" title={alchemyHint}>
+                      <b className="t-total">
+                        {alchemyFlowApprox}
+                        {fmt(alchemy.effFlow)}
+                      </b>
+                      <small>кешей / час</small>
+                    </span>
+                    <span className="ex-spot-zone-compat alchemy" title={alchemyHint}>
+                      <b>
+                        {alchemySimpleApprox}прост. ×{alchemySimpleText}
+                      </b>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="ex-spot-zone-sum"
+                      title={`${metric.label} на точку спавна в час: ${metric.fmtFull(avg)} · респаун учтён · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`}
+                    >
+                      <b className={`t-${metric.tone}`}>
+                        {money ? (
+                          <Price chest={metricChest}>{metric.fmt(avg)}</Price>
+                        ) : (
+                          metric.fmt(avg)
+                        )}
+                      </b>
+                      <small>
+                        {metric.key === 'xp'
+                          ? 'опыт / точка в час'
+                          : metric.key === 'total'
+                            ? 'выручка / точка в час'
+                            : `${metric.short.toLowerCase()} / точка в час`}
+                      </small>
+                    </span>
+                    <span
+                      className={`ex-spot-zone-compat${damage === 'all' ? ' is-empty' : ` ${damage}`}`}
+                      title={damage === 'all' ? undefined : compatHint}
+                      aria-hidden={damage === 'all'}
+                    >
+                      <b>
+                        {damageLabel} ×{compat.toFixed(2).replace('.', ',')}
+                      </b>
+                    </span>
+                  </>
+                )}
                 <span
                   className="ex-spot-zone-cnt"
                   aria-label={`${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')}`}
@@ -448,18 +613,21 @@ function SpotGroups({
                 {g.rows.map(({ m, index }) => {
                   const eff = effMap.get(m.id)
                   if (!eff) return null
+                  const active =
+                    activeId === m.id && (activeZoneId == null || activeZoneId === g.zoneId)
                   return (
                     <SpotRow
-                      key={m.id}
+                      key={`${m.id}:${g.zoneId}`}
                       model={model}
                       m={m}
                       eff={eff}
+                      zoneId={g.zoneId}
                       metricKey={metricKey}
                       playerLvl={playerLvl}
                       damage={damage}
                       index={index}
                       maxVal={maxVal}
-                      active={activeId === m.id}
+                      active={active}
                       onPick={onPickMonster}
                     />
                   )
@@ -487,6 +655,7 @@ export function FarmList({
   spotList,
   itemList,
   zoneList,
+  zoneFilter,
   effMap,
   sel,
   listRef,
@@ -521,8 +690,10 @@ export function FarmList({
         </div>
       )
     } else {
-      const activeId =
-        sel?.type === 'monster' && sel.fromItem == null && sel.fromZone == null ? sel.id : null
+      const activeMonster =
+        sel?.type === 'monster' && sel.fromItem == null ? sel : null
+      const activeId = activeMonster?.id ?? null
+      const activeZoneId = activeMonster?.fromZone
       content = (
         <SpotGroups
           model={model}
@@ -530,8 +701,10 @@ export function FarmList({
           playerLvl={playerLvl}
           damage={damage}
           spotList={spotList}
+          zoneFilter={zoneFilter}
           effMap={effMap}
           activeId={activeId}
+          activeZoneId={activeZoneId}
           expandedSpots={expandedSpots}
           onPickMonster={onPickMonster}
           onToggleSpotZone={onToggleSpotZone}

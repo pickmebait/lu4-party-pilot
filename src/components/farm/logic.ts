@@ -4,12 +4,17 @@
  */
 import {
   LEVEL_TONES,
+  compareAlchemyZones,
   effectiveSpot,
   isSpotSuitable,
   metricFromEff,
   metricOf,
   mergeChest,
+  monsterCacheFlowInZone,
+  monsterInZone,
   monsterMetricChest,
+  monsterZoneIds,
+  monsterZonePointCount,
   spotMatch,
   type EffectiveSpot,
   type FarmChestMark,
@@ -42,7 +47,7 @@ export type Selection =
 export interface ExplorerState {
   mode: Mode
   metric: MetricKey
-  /** Тип урона для коэффициента соответствия в «Спотах»: все / физ / маг. */
+  /** Режим рейтинга в «Спотах»: все / физ / маг / КДЛ / алхимия. */
   damage: SpotDamageMode
   query: string
   playerLvl: number
@@ -151,7 +156,9 @@ export interface SpotZoneStat {
  * В режимах «Физ», «Маг» и «КДЛ» дополнительно считается соответствие
  * локации: среднее коэффициентов монстров, взвешенное по частоте убийств
  * их точек (точек × 3600 / респаун) и с поправкой на штрафы уровня.
- * Сами опыт и выручка при этом не меняются.
+ * Сами опыт и выручка при этом не меняются. В режиме «Алхимия» рейтинг
+ * локации считается отдельно (FarmModel.zoneAlchemy), а здесь остаются
+ * только счётчики и метрика.
  */
 export function spotZoneStats(
   spotList: FarmMonsterModel[],
@@ -161,52 +168,60 @@ export function spotZoneStats(
 ): Map<string, SpotZoneStat> {
   const metric = metricOf(metricKey)
   const out = new Map<string, SpotZoneStat>()
+  const withCompat = damage === 'phys' || damage === 'magic' || damage === 'kdl'
   const compatParts = new Map<string, { sum: number; weight: number; fallbackSum: number; fallbackWeight: number }>()
   for (const m of spotList) {
     const eff = effMap.get(m.id)
     const value = eff ? metricFromEff(eff, metricKey) : metric.get(m)
-    const pts = m.pts?.length ?? 0
     const resp = m.respSec
     const ratePerPoint = resp != null && Number.isFinite(resp) && resp > 0 ? 3600 / resp : 0
-    const stat = out.get(m.zone) ?? {
-      n: 0,
-      pts: 0,
-      hourly: 0,
-      avg: 0,
-      compat: 0,
-      chest: null,
-    }
-    stat.n += 1
-    stat.pts += pts
-    stat.hourly += pts * value * ratePerPoint
-    stat.chest = mergeChest(stat.chest, monsterMetricChest(m, metricKey))
-    out.set(m.zone, stat)
+    const split = Boolean(m.pointZones?.length)
+    const zoneIds = split ? monsterZoneIds(m) : [m.zone]
+    for (const zoneId of zoneIds) {
+      // У монстра с точками в нескольких локациях вклад каждой локации
+      // считается только по её точкам спавна.
+      const pts = split ? monsterZonePointCount(m, zoneId) : (m.pts?.length ?? 0)
+      if (split && pts <= 0) continue
+      const stat = out.get(zoneId) ?? {
+        n: 0,
+        pts: 0,
+        hourly: 0,
+        avg: 0,
+        compat: 0,
+        chest: null,
+      }
+      stat.n += 1
+      stat.pts += pts
+      stat.hourly += pts * value * ratePerPoint
+      stat.chest = mergeChest(stat.chest, monsterMetricChest(m, metricKey))
+      out.set(zoneId, stat)
 
-    if (damage !== 'all') {
-      const k = spotMatch(m, damage)
-      const penalty = eff ? (eff.xpMult + eff.lootMult) / 2 : 1
-      const weight = pts * ratePerPoint * penalty
-      const fallbackWeight = pts > 0 ? pts * penalty : penalty
-      const part = compatParts.get(m.zone) ?? {
-        sum: 0,
-        weight: 0,
-        fallbackSum: 0,
-        fallbackWeight: 0,
+      if (withCompat) {
+        const k = spotMatch(m, damage)
+        const penalty = eff ? (eff.xpMult + eff.lootMult) / 2 : 1
+        const weight = pts * ratePerPoint * penalty
+        const fallbackWeight = pts > 0 ? pts * penalty : penalty
+        const part = compatParts.get(zoneId) ?? {
+          sum: 0,
+          weight: 0,
+          fallbackSum: 0,
+          fallbackWeight: 0,
+        }
+        if (weight > 0) {
+          part.sum += k * weight
+          part.weight += weight
+        }
+        if (fallbackWeight > 0) {
+          part.fallbackSum += k * fallbackWeight
+          part.fallbackWeight += fallbackWeight
+        }
+        compatParts.set(zoneId, part)
       }
-      if (weight > 0) {
-        part.sum += k * weight
-        part.weight += weight
-      }
-      if (fallbackWeight > 0) {
-        part.fallbackSum += k * fallbackWeight
-        part.fallbackWeight += fallbackWeight
-      }
-      compatParts.set(m.zone, part)
     }
   }
   for (const [zoneId, stat] of out) {
     stat.avg = stat.pts > 0 ? stat.hourly / stat.pts : 0
-    if (damage !== 'all') {
+    if (withCompat) {
       const part = compatParts.get(zoneId)
       if (part && part.weight > 0) stat.compat = part.sum / part.weight
       else if (part && part.fallbackWeight > 0) stat.compat = part.fallbackSum / part.fallbackWeight
@@ -216,6 +231,40 @@ export function spotZoneStats(
   return out
 }
 
+/** Локации с Reagent Carrier в порядке рейтинга алхимии: id → место (0 — топ). */
+function alchemyZoneRanks(model: FarmModel, zoneFilter: string): Map<string, number> {
+  const ids = model.data.zones
+    .map((z) => z.id)
+    .filter(
+      (id) =>
+        (!zoneFilter || id === zoneFilter) &&
+        (model.zoneAlchemy.get(id)?.carriers ?? 0) > 0,
+    )
+  ids.sort((a, b) => {
+    const diff = compareAlchemyZones(model.zoneAlchemy.get(a), model.zoneAlchemy.get(b))
+    if (diff) return diff
+    return (model.zoneById.get(a)?.name || a).localeCompare(
+      model.zoneById.get(b)?.name || b,
+      'ru',
+    )
+  })
+  const rank = new Map<string, number>()
+  ids.forEach((id, i) => rank.set(id, i))
+  return rank
+}
+
+/** Локации монстра, участвующие в режиме «Алхимия» (только споты с носителями). */
+function alchemyZonesOf(
+  m: FarmMonsterModel,
+  zoneFilter: string,
+  ranks: Map<string, number>,
+): string[] {
+  if (zoneFilter) {
+    return monsterInZone(m, zoneFilter) && ranks.has(zoneFilter) ? [zoneFilter] : []
+  }
+  return monsterZoneIds(m).filter((id) => ranks.has(id))
+}
+
 export function filterSpots(
   model: FarmModel,
   query: string,
@@ -223,23 +272,63 @@ export function filterSpots(
   metric: MetricKey,
   playerLvl: number,
   effMap?: Map<number, EffectiveSpot>,
+  damage: SpotDamageMode = 'all',
 ): FarmMonsterModel[] {
   const q = query.trim().toLowerCase()
   const eff = effMap ?? effectiveMap(model, playerLvl)
+  const alchemy = damage === 'alchemy'
+  const ranks = alchemy ? alchemyZoneRanks(model, zone) : null
   const out = model.monsters.filter((m) => {
-    if (zone && m.zone !== zone) return false
+    if (zone && !monsterInZone(m, zone)) return false
     const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
     if (!isSpotSuitable(e)) return false
+    if (ranks && alchemyZonesOf(m, zone, ranks).length === 0) return false
     if (!q) return true
-    const z = model.zoneById.get(m.zone)
-    return `${m.name} ${m.id} ${m.race} ${z?.name || ''} ${z?.hint || ''}`
-      .toLowerCase()
-      .includes(q)
+    const zText = monsterZoneIds(m)
+      .flatMap((id) => {
+        const z = model.zoneById.get(id)
+        return z ? [`${z.name} ${z.hint}`] : []
+      })
+      .join(' ')
+    return `${m.name} ${m.id} ${m.race} ${zText}`.toLowerCase().includes(q)
   })
   const values = new Map<number, number>()
   for (const m of out) {
     const e = eff.get(m.id) ?? effectiveSpot(m, playerLvl)
     values.set(m.id, metricFromEff(e, metric))
+  }
+  if (ranks) {
+    // «Алхимия»: споты идут по баллу, внутри спота сначала носители кешей
+    // (по вкладу в поток кешей × простоя), затем остальные монстры спота —
+    // их тоже приходится убивать. Срез LIST_LIMIT режет хвост, а не
+    // выкидывает обычных монстров из верхних спотов.
+    const key = new Map<number, { rank: number; flow: number; score: number }>()
+    for (const m of out) {
+      const zones = alchemyZonesOf(m, zone, ranks)
+      let best = zones[0]
+      for (const id of zones) {
+        if ((ranks.get(id) ?? Infinity) < (ranks.get(best) ?? Infinity)) best = id
+      }
+      const flow = m.reagent
+        ? monsterCacheFlowInZone(m, monsterZonePointCount(m, best))
+        : 0
+      key.set(m.id, { rank: ranks.get(best) ?? Infinity, flow, score: flow * (m.simpleK ?? 1) })
+    }
+    out.sort((a, b) => {
+      const ka = key.get(a.id)!
+      const kb = key.get(b.id)!
+      return (
+        ka.rank - kb.rank ||
+        Number(Boolean(b.reagent)) - Number(Boolean(a.reagent)) ||
+        kb.score - ka.score ||
+        kb.flow - ka.flow ||
+        (b.simpleK ?? 1) - (a.simpleK ?? 1) ||
+        (values.get(b.id) ?? 0) - (values.get(a.id) ?? 0) ||
+        b.xp - a.xp ||
+        a.lvl - b.lvl
+      )
+    })
+    return out
   }
   out.sort(
     (a, b) =>
@@ -299,6 +388,19 @@ export function sortedZones(model: FarmModel): FarmZone[] {
     .sort((a, b) => a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' }))
 }
 
+/**
+ * Локация выбранной карточки/пина монстра: если переданная зона существует
+ * и у монстра есть в ней точки — она, иначе основная локация монстра.
+ */
+export function monsterSelectionZone(
+  model: FarmModel,
+  m: FarmMonsterModel,
+  zoneId?: string | null,
+): string {
+  if (zoneId && model.zoneById.has(zoneId) && monsterInZone(m, zoneId)) return zoneId
+  return m.zone
+}
+
 export function selectionKey(sel: Selection | null | undefined): string {
   if (!sel) return ''
   if (sel.type === 'monster') {
@@ -318,6 +420,7 @@ export function resolveSelection(
   itemList: FarmItemModel[],
   zoneList: FarmZone[],
   model: FarmModel,
+  spotZone = '',
 ): Selection | null {
   // «Просчитать спот» — отдельный калькулятор без выбора строки на карте.
   if (mode === 'calc') return null
@@ -327,7 +430,14 @@ export function resolveSelection(
       model.monsterById.has(sel.id) &&
       spotList.some((m) => m.id === sel.id)
     ) {
-      return sel
+      const m = model.monsterById.get(sel.id)
+      if (!m) return null
+      // У мультизонного монстра карточка всегда привязана к одной локации:
+      // старая запись без зоны открывается в основной локации монстра.
+      const zoneId = monsterSelectionZone(model, m, sel.fromZone)
+      // В «Спотах» с фильтром локации карточка другой зоны не видна.
+      if (spotZone && zoneId !== spotZone) return null
+      return sel.fromZone === zoneId ? sel : { ...sel, fromZone: zoneId }
     }
     return null
   }
@@ -338,7 +448,12 @@ export function resolveSelection(
       model.itemById.has(sel.fromItem) &&
       model.monsterById.has(sel.id)
     ) {
-      return sel
+      if (sel.fromZone == null) return sel
+      const m = model.monsterById.get(sel.id)
+      // Локация выбранного пина могла устареть после переноса точек.
+      if (m && model.zoneById.has(sel.fromZone) && monsterInZone(m, sel.fromZone)) return sel
+      const { fromZone: _drop, ...rest } = sel
+      return rest
     }
     if (sel?.type === 'item') {
       if (sel.fromMonster != null && model.itemById.has(sel.id)) return sel
@@ -346,14 +461,12 @@ export function resolveSelection(
     }
     return null
   }
-  if (
-    sel?.type === 'monster' &&
-    sel.fromZone != null &&
-    model.zoneById.has(sel.fromZone) &&
-    model.monsterById.has(sel.id) &&
-    zoneList.some((z) => z.id === sel.fromZone)
-  ) {
-    return sel
+  if (sel?.type === 'monster' && sel.fromZone != null && model.monsterById.has(sel.id)) {
+    const m = model.monsterById.get(sel.id)
+    if (!m) return null
+    const zoneId = monsterSelectionZone(model, m, sel.fromZone)
+    if (!model.zoneById.has(zoneId) || !zoneList.some((z) => z.id === zoneId)) return null
+    return sel.fromZone === zoneId ? sel : { ...sel, fromZone: zoneId }
   }
   if (sel?.type === 'zone' && zoneList.some((z) => z.id === sel.id)) return sel
   return null

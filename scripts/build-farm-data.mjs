@@ -3,8 +3,12 @@
 //
 // Локации и группировка монстров по ним берутся из data/farm-locations.json
 // (синхронизируется с https://lu4db.ru/en/hunt скриптом
-// scripts/sync-farm-locations.mjs). Точки спавна и лут — из нашей базы
-// монстров (data/masterwork/monsters/parsed.json).
+// scripts/sync-farm-locations.mjs), а ручные исправления — из
+// data/farm-location-overrides.json (перенос монстров между локациями,
+// привязка отдельных точек спавна к другой локации и дополнительные локации
+// с копиями точек; переживают синхронизацию).
+// Точки спавна и лут — из нашей базы монстров
+// (data/masterwork/monsters/parsed.json).
 //
 // Запуск: node scripts/build-farm-data.mjs
 import fs from 'node:fs'
@@ -27,12 +31,74 @@ if (!locationDefs.length) {
 }
 
 const locationById = new Map(locationDefs.map((z) => [z.id, z]))
+const OVERRIDES_PATH = path.join(ROOT, 'data', 'farm-location-overrides.json')
+const overrides = fs.existsSync(OVERRIDES_PATH)
+  ? JSON.parse(fs.readFileSync(OVERRIDES_PATH, 'utf8'))
+  : {}
+
+// Ручные исправления поверх lu4db: перенос монстров между локациями.
+for (const move of overrides.zoneMoves || []) {
+  const from = locationById.get(move.from)
+  const to = locationById.get(move.to)
+  if (!from || !to) {
+    throw new Error(`Неизвестная локация в farm-location-overrides: ${move.from} → ${move.to}`)
+  }
+  to.monsterIds = to.monsterIds || []
+  for (const rawId of move.ids || []) {
+    const id = Number(rawId)
+    // Убираем монстра из всех локаций, кроме целевой: так правка переживает
+    // и старую, и уже исправленную группировку lu4db.
+    for (const z of locationDefs) {
+      if (z.id === move.to || !z.monsterIds) continue
+      const index = z.monsterIds.indexOf(id)
+      if (index >= 0) z.monsterIds.splice(index, 1)
+    }
+    if (!to.monsterIds.includes(id)) to.monsterIds.push(id)
+  }
+}
+const pointZoneOverrides = new Map(
+  Object.entries(overrides.pointZones || {}).map(([id, zones]) => [Number(id), zones]),
+)
+for (const [id, zones] of pointZoneOverrides) {
+  if (!Array.isArray(zones)) throw new Error(`pointZones для ${id}: нужен массив локаций по точкам`)
+  for (const zoneId of zones) {
+    if (!locationById.has(zoneId)) {
+      throw new Error(`pointZones для ${id}: неизвестная локация ${zoneId}`)
+    }
+  }
+}
+// Дополнительные локации, где монстр появляется с теми же точками спавна:
+// копии всех его точек добавляются в каждую из указанных зон.
+const extraPointZones = new Map(
+  Object.entries(overrides.extraPointZones || {}).map(([id, zones]) => [Number(id), zones]),
+)
+for (const [id, zones] of extraPointZones) {
+  if (!Array.isArray(zones)) {
+    throw new Error(`extraPointZones для ${id}: нужен массив локаций`)
+  }
+  for (const zoneId of zones) {
+    if (!locationById.has(zoneId)) {
+      throw new Error(`extraPointZones для ${id}: неизвестная локация ${zoneId}`)
+    }
+  }
+}
 const zoneByMonster = new Map()
 for (const z of locationDefs) {
-  for (const id of z.monsterIds || []) zoneByMonster.set(Number(id), z.id)
+  for (const id of z.monsterIds || []) {
+    const mid = Number(id)
+    if (zoneByMonster.has(mid)) throw new Error(`Монстр ${mid} указан в нескольких локациях`)
+    zoneByMonster.set(mid, z.id)
+  }
 }
 
 const raw = readJson('data/masterwork/monsters/parsed.json')
+const rawById = new Map(raw.map((m) => [Number(m.id), m]))
+for (const [id] of pointZoneOverrides) {
+  if (!rawById.has(id)) throw new Error(`pointZones для ${id}: монстра нет в parsed.json`)
+}
+for (const [id] of extraPointZones) {
+  if (!rawById.has(id)) throw new Error(`extraPointZones для ${id}: монстра нет в parsed.json`)
+}
 const market = readJson('public/market.json')
 const marketById = new Map(market.items.map((item) => [item.id, item]))
 const iconsDir = path.join(ROOT, 'public/icons-mw')
@@ -41,6 +107,25 @@ const iconOf = (icon) => {
   const file = path.basename(String(icon || ''))
   return file && hasIcon(file) ? `icons-mw/${file}` : null
 }
+
+// Reagent Cache по грейдам: с монстров со свойством Reagent Carrier выпадает
+// кеш, грейд которого зависит от уровня монстра. Названия и иконки берём из
+// уже выкачанного справочника предметов masterwork.wiki.
+const REAGENT_TIERS = ['D', 'C', 'B', 'A', 'M']
+const reagentCaches = {}
+for (const it of readJson('data/masterwork/items/parsed.json')) {
+  const match = /^(.*) Reagent Cache Tier ([DCBAM])$/.exec(it.name || '')
+  if (!match) continue
+  const icon = iconOf(it.icon)
+  if (!icon) throw new Error(`Reagent Cache ${it.name}: нет иконки ${it.icon}`)
+  reagentCaches[match[2]] = { id: Number(it.id), name: it.name, icon }
+}
+for (const tier of REAGENT_TIERS) {
+  if (!reagentCaches[tier]) throw new Error(`В справочнике предметов нет Reagent Cache Tier ${tier}`)
+}
+const hasReagentCarrier = (m) =>
+  Array.isArray(m.skills) &&
+  m.skills.some((s) => String(s?.name || '').trim() === 'Reagent Carrier')
 
 const avgCount = (count) => {
   const from = Number(count?.from ?? count?.to ?? 0)
@@ -129,13 +214,38 @@ for (const m of raw) {
     }
   }
 
-  // Все точки спавна монстра принадлежат его локации из справочника lu4db.
+  // Точки спавна обычно принадлежат основной локации монстра; для
+  // разнесённых по локациям монстров зона каждой точки задаётся в
+  // data/farm-location-overrides.json (pointZones).
+  const rawPoints = m.spawn?.points || []
+  const overrideZones = pointZoneOverrides.get(id)
+  if (overrideZones && overrideZones.length !== rawPoints.length) {
+    throw new Error(
+      `pointZones для ${id}: указано ${overrideZones.length} локаций, а точек спавна ${rawPoints.length}`,
+    )
+  }
   const pts = []
-  for (const p of m.spawn?.points || []) {
+  const ptsZones = []
+  for (let i = 0; i < rawPoints.length; i += 1) {
+    const p = rawPoints[i]
     const pt = [round(p.x, 1), round(p.y, 1)]
+    const ptZone = overrideZones ? overrideZones[i] : zoneId
     pts.push(pt)
-    zonePts.get(zoneId).push(pt)
+    ptsZones.push(ptZone)
+    zonePts.get(ptZone).push(pt)
     totalPoints += 1
+  }
+  const extraSourcePts = extraPointZones.has(id) ? pts.slice() : []
+  for (const extraZone of extraPointZones.get(id) || []) {
+    for (const pt of extraSourcePts) {
+      pts.push(pt)
+      ptsZones.push(extraZone)
+      zonePts.get(extraZone).push(pt)
+      totalPoints += 1
+    }
+  }
+  if (ptsZones.length && !ptsZones.includes(zoneId)) {
+    throw new Error(`У монстра ${id} нет точек в основной локации ${zoneId} (pointZones)`)
   }
 
   const monster = {
@@ -144,7 +254,9 @@ for (const m of raw) {
     lvl: m.level,
     race: m.race || '',
     icon: iconOf(m.icon),
+    ...(hasReagentCarrier(m) ? { reagent: true } : {}),
     zone: zoneId,
+    ...(ptsZones.some((z) => z !== zoneId) ? { pointZones: ptsZones } : {}),
     xp: m.stats?.exp || 0,
     sp: m.stats?.sp || 0,
     hp: m.stats?.hp || 0,
@@ -162,7 +274,9 @@ for (const m of raw) {
     pts,
   }
   monsters.push(monster)
-  zoneMonsters.get(zoneId).push(monster)
+  for (const zId of new Set(ptsZones.length ? ptsZones : [zoneId])) {
+    zoneMonsters.get(zId).push(monster)
+  }
 }
 
 for (const item of items.values()) {
@@ -195,7 +309,7 @@ const zoneList = locationDefs
       y: pts.length ? round(sy / pts.length, 2) : 50,
       pts: pts.length,
       monsters: list.length,
-      primary: list.length,
+      primary: list.filter((m) => m.zone === def.id).length,
       levelMin: levels.length ? Math.min(...levels) : null,
       levelMax: levels.length ? Math.max(...levels) : null,
     }
@@ -219,6 +333,7 @@ const payload = {
       max: levelValues.length ? Math.max(...levelValues) : 99,
     },
   },
+  reagentCaches: Object.fromEntries(REAGENT_TIERS.map((tier) => [tier, reagentCaches[tier]])),
   zones: zoneList,
   items: itemList,
   monsters,
@@ -235,6 +350,9 @@ fs.writeFileSync(out, JSON.stringify(payload), 'utf8')
 const sizeKb = Math.round(fs.statSync(out).size / 1024)
 console.log(`public/farm.json: ${sizeKb} KB`)
 console.log('counts:', JSON.stringify(payload.counts))
+console.log(
+  `Reagent Carrier: ${monsters.filter((m) => m.reagent).length} монстров, кеши: ${REAGENT_TIERS.map((t) => `${t} — ${reagentCaches[t].name}`).join('; ')}`,
+)
 console.log(
   `зоны: ${zoneList.length} (lu4db), без локации: ${unassigned.length}` +
     (unassigned.length ? ` — ${unassigned.map((m) => `${m.id} ${m.name}`).slice(0, 5).join(', ')}${unassigned.length > 5 ? '…' : ''}` : ''),

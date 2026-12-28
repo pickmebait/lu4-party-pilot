@@ -15,6 +15,14 @@ import { userTimeZone, wallTimeAt } from './timezone'
 
 // ------------------------------------------------------------------- данные
 
+export type ReagentCacheTier = 'D' | 'C' | 'B' | 'A' | 'M'
+
+export interface ReagentCacheDef {
+  id: number
+  name: string
+  icon: string
+}
+
 export interface FarmData {
   generatedAt?: string
   source?: { hunt?: string; locationsSyncedAt?: string | null }
@@ -25,6 +33,8 @@ export interface FarmData {
     items: number
     levels: { min: number; max: number }
   }
+  /** Reagent Cache по грейдам (D–M) — добыча монстров со свойством Reagent Carrier. */
+  reagentCaches?: Partial<Record<ReagentCacheTier, ReagentCacheDef>>
   zones: FarmZone[]
   items: FarmItem[]
   monsters: FarmMonster[]
@@ -71,7 +81,12 @@ export interface FarmMonster {
   lvl: number
   race: string
   icon: string | null
+  /** Есть свойство Reagent Carrier: с монстра добывается Reagent Cache по уровню. */
+  reagent?: boolean
+  /** Основная локация монстра. */
   zone: string
+  /** Локация каждой точки спавна, если точки разнесены по разным локациям (иначе — zone). */
+  pointZones?: string[]
   xp: number
   sp: number
   hp: number
@@ -89,6 +104,134 @@ export interface FarmMonster {
   adena: number
   loot: FarmLootRow[]
   pts: [number, number][]
+}
+
+/** Локация конкретной точки спавна: у обычного монстра — его zone, у разнесённого по локациям — своя. */
+export function monsterPointZone(m: FarmMonster, pointIndex: number): string {
+  return m.pointZones?.[pointIndex] ?? m.zone
+}
+
+/** Все локации, где у монстра есть точки спавна; основная — первой. */
+export function monsterZoneIds(m: FarmMonster): string[] {
+  const out = [m.zone]
+  for (const zone of m.pointZones ?? []) {
+    if (!out.includes(zone)) out.push(zone)
+  }
+  return out
+}
+
+/** Сколько точек спавна монстра находится в указанной локации. */
+export function monsterZonePointCount(m: FarmMonster, zoneId: string): number {
+  const pts = m.pts ?? []
+  if (!m.pointZones?.length) return m.zone === zoneId ? pts.length : 0
+  let count = 0
+  for (let i = 0; i < pts.length; i += 1) {
+    if (monsterPointZone(m, i) === zoneId) count += 1
+  }
+  return count
+}
+
+/** Есть ли у монстра точки спавна в указанной локации. */
+export function monsterInZone(m: FarmMonster, zoneId: string): boolean {
+  return monsterZonePointCount(m, zoneId) > 0
+}
+
+/** Грейд Reagent Cache по уровню монстра: 20–39 D, 40–55 C, 56–64 B, 65–69 A, 70–75 M. */
+export function reagentCacheTier(lvl: number | null | undefined): ReagentCacheTier | null {
+  if (lvl == null || !Number.isFinite(Number(lvl))) return null
+  const l = Number(lvl)
+  if (l >= 20 && l <= 39) return 'D'
+  if (l >= 40 && l <= 55) return 'C'
+  if (l >= 56 && l <= 64) return 'B'
+  if (l >= 65 && l <= 69) return 'A'
+  if (l >= 70 && l <= 75) return 'M'
+  return null
+}
+
+export interface ReagentCacheInfo extends ReagentCacheDef {
+  tier: ReagentCacheTier
+  /** Подпись-подсказка: свойство и название кеша. */
+  title: string
+}
+
+/** Оценка респауна в секундах для монстров, у которых он не указан («Нет»). */
+export const UNKNOWN_RESPAWN_SEC = 30
+
+/** Респаун монстра в секундах; если не указан — оценка UNKNOWN_RESPAWN_SEC. */
+export function monsterRespawnSec(m: Pick<FarmMonster, 'respSec'>): number {
+  const resp = m.respSec
+  return resp != null && Number.isFinite(resp) && resp > 0 ? resp : UNKNOWN_RESPAWN_SEC
+}
+
+/** Респаун монстра неизвестен и заменён оценкой (≈). */
+export function monsterRespawnEstimated(m: Pick<FarmMonster, 'respSec'>): boolean {
+  const resp = m.respSec
+  return !(resp != null && Number.isFinite(resp) && resp > 0)
+}
+
+/** Поток кешей монстра в локации по спавну, кешей/час (0 — не носитель или нет точек). */
+export function monsterCacheFlowInZone(
+  m: Pick<FarmMonster, 'reagent' | 'respSec'>,
+  zonePoints: number,
+): number {
+  if (!m.reagent || !(zonePoints > 0)) return 0
+  return (zonePoints * 3600) / monsterRespawnSec(m)
+}
+
+/**
+ * Reagent Cache монстра со свойством Reagent Carrier: грейд — по уровню,
+ * название и иконка — из справочника предметов (farm.json → reagentCaches).
+ * null — свойства нет или уровень вне диапазонов 20–75.
+ */
+export function monsterReagentCache(
+  model: Pick<FarmModel, 'data'> | null | undefined,
+  m: Pick<FarmMonster, 'reagent' | 'lvl'> | null | undefined,
+): ReagentCacheInfo | null {
+  if (!m?.reagent) return null
+  const tier = reagentCacheTier(m.lvl)
+  if (!tier) return null
+  const def = model?.data.reagentCaches?.[tier]
+  if (!def) return null
+  return { ...def, tier, title: `Reagent Carrier · ${def.name}` }
+}
+
+/** Порядок грейдов Reagent Cache в списках и на спотах: старший первым. */
+export const REAGENT_TIER_ORDER: ReagentCacheTier[] = ['M', 'A', 'B', 'C', 'D']
+
+export interface ZoneReagentCache {
+  tier: ReagentCacheTier
+  info: ReagentCacheInfo
+  /** Сколько монстров-носителей этого грейда есть на споте (в локации). */
+  count: number
+}
+
+/**
+ * Грейды Reagent Cache, которые встречаются у монстров спота (локации):
+ * по одной записи на грейд, старший первым, с числом носителей этого грейда.
+ * Пустой список — на споте нет монстров со свойством Reagent Carrier.
+ */
+export function zoneReagentCaches(
+  model: Pick<FarmModel, 'data' | 'zoneMonsters'>,
+  zoneId: string,
+): (ZoneReagentCache & { title: string })[] {
+  const byTier = new Map<ReagentCacheTier, { info: ReagentCacheInfo; count: number }>()
+  for (const m of model.zoneMonsters.get(zoneId) ?? []) {
+    if (!m.reagent || monsterZonePointCount(m, zoneId) <= 0) continue
+    const info = monsterReagentCache(model, m)
+    if (!info) continue
+    const cur = byTier.get(info.tier)
+    if (cur) cur.count += 1
+    else byTier.set(info.tier, { info, count: 1 })
+  }
+  return REAGENT_TIER_ORDER.filter((tier) => byTier.has(tier)).map((tier) => {
+    const { info, count } = byTier.get(tier)!
+    return {
+      tier,
+      info,
+      count,
+      title: `${info.title} · ${count} ${plural(count, 'монстр', 'монстра', 'монстров')} в споте`,
+    }
+  })
 }
 
 /** Вид отметки сундучка у цены фарма: включён пользователем или авто из NPC. */
@@ -141,6 +284,8 @@ export interface FarmMonsterModel extends FarmMonster {
   magK: number
   /** Коэффициент КДЛ: хороши низкая маг. защита и небольшое HP. */
   kdlK: number
+  /** Коэффициент простоты: >1 — монстр проще среднего по HP и защитам своего уровня. */
+  simpleK: number
   /** Отметка сундучка у выручки дропа (только предметы, без Adena). */
   dropChest: FarmChestMark | null
   /** Отметка сундучка у выручки спойла. */
@@ -154,6 +299,64 @@ export interface FarmZoneTop {
   revTop: number
   /** Отметка сундучка у монстра с топовой выручкой. */
   revTopChest: FarmChestMark | null
+}
+
+/**
+ * Алхимия локации: Reagent Carrier'ы и все остальные монстры спота.
+ *
+ * Поток кешей — сырой спавн носителей (точек × 3600 / респаун; если респаун
+ * не указан — оценка 30 с с пометкой ≈). Доля — сколько носителей среди
+ * ВСЕХ монстров локации (не только носителей): остальных тоже приходится
+ * убивать. Простота — средний коэффициент простоты всех монстров спота
+ * с весом точек и респауна. Балл = поток × доля × простота; при равенстве
+ * баллов выше локация, где больше точек спавна носителей (carrierPts).
+ */
+export interface FarmZoneAlchemy {
+  zoneId: string
+  /** Все уникальные монстры с точками в локации. */
+  monsters: number
+  /** Из них носители Reagent Carrier. */
+  carriers: number
+  /** Доля носителей среди всех монстров локации, 0..1. */
+  share: number
+  /** Точки спавна всех монстров локации. */
+  pts: number
+  /** Точки спавна носителей Reagent Carrier. */
+  carrierPts: number
+  /** Поток кешей по спавну носителей, кешей/час (без поправки на долю). */
+  flow: number
+  /** Поток с учётом доли носителей на споте: flow × share, кешей/час. */
+  effFlow: number
+  /** Простота спота: средний simpleK всех монстров (0.6–1.4). */
+  simple: number
+  /** Итоговый балл: effFlow × simple. */
+  score: number
+  /** В потоке кешей есть оценка респауна (≈ 30 с) у носителя. */
+  estimatedFlow: boolean
+  /** В простоте спота есть оценка респауна (≈ 30 с). */
+  estimatedSimple: boolean
+  /** Хотя бы одна часть балла приблизительная (≈). */
+  estimated: boolean
+}
+
+/** Сравнение локаций по алхимии: балл, затем точки носителей, поток, простота. */
+export function compareAlchemyZones(
+  a: FarmZoneAlchemy | null | undefined,
+  b: FarmZoneAlchemy | null | undefined,
+): number {
+  const scoreA = Math.round(a?.score ?? 0)
+  const scoreB = Math.round(b?.score ?? 0)
+  if (scoreA !== scoreB) return scoreB - scoreA
+  const ptsA = a?.carrierPts ?? 0
+  const ptsB = b?.carrierPts ?? 0
+  if (ptsA !== ptsB) return ptsB - ptsA
+  const flowA = a?.flow ?? 0
+  const flowB = b?.flow ?? 0
+  if (flowA !== flowB) return flowB - flowA
+  const simpleA = a?.simple ?? 0
+  const simpleB = b?.simple ?? 0
+  if (simpleA !== simpleB) return simpleB - simpleA
+  return 0
 }
 
 export interface FarmEv {
@@ -240,6 +443,8 @@ export interface FarmModel {
   zoneBand: Map<string, string>
   zoneMonsters: Map<string, FarmMonsterModel[]>
   zoneTop: Map<string, FarmZoneTop>
+  /** Алхимия по локациям: доля Reagent Carrier'ов, поток кешей и простота. */
+  zoneAlchemy: Map<string, FarmZoneAlchemy>
   /** Сколько предметов имеют цену (рынка, сундучка или авто ¼ NPC). */
   priceCount: number
   /** Самая свежая цена пати (мс) или null, если цен нет. */
@@ -484,7 +689,7 @@ export interface EffectiveSpot {
   total: number
 }
 
-export type SpotDamageMode = 'all' | 'phys' | 'magic' | 'kdl'
+export type SpotDamageMode = 'all' | 'phys' | 'magic' | 'kdl' | 'alchemy'
 
 export const SPOT_DAMAGE_MODES: {
   key: SpotDamageMode
@@ -510,6 +715,11 @@ export const SPOT_DAMAGE_MODES: {
     key: 'kdl',
     label: 'КДЛ',
     hint: 'Рейтинг локаций для КДЛ: хороши низкая маг. защита и небольшое HP монстра',
+  },
+  {
+    key: 'alchemy',
+    label: 'Алхимия',
+    hint: 'Рейтинг спотов с Reagent Carrier: поток кешей/час × доля носителей среди всех монстров спота × простота; при равенстве — больше точек спавна носителей',
   },
 ]
 
@@ -613,14 +823,33 @@ export function spotKdlCoeff(
   return Math.min(SPOT_DAMAGE_COEFF_MAX, Math.max(SPOT_DAMAGE_COEFF_MIN, ratio))
 }
 
+/** Коэффициент простоты: чем ниже HP и защиты, тем проще монстр (>1 — проще среднего). */
+export function spotSimplicityCoeff(
+  hp: number,
+  hpBase: number,
+  pDef: number,
+  pDefBase: number,
+  mDef: number,
+  mDefBase: number,
+): number {
+  const ratios: number[] = []
+  if (hp > 0 && hpBase > 0) ratios.push(hpBase / hp)
+  if (pDef > 0 && pDefBase > 0) ratios.push(pDefBase / pDef)
+  if (mDef > 0 && mDefBase > 0) ratios.push(mDefBase / mDef)
+  if (!ratios.length) return 1
+  const ratio = ratios.reduce((sum, v) => sum + v, 0) / ratios.length
+  return Math.min(SPOT_DAMAGE_COEFF_MAX, Math.max(SPOT_DAMAGE_COEFF_MIN, ratio))
+}
+
 /** Коэффициент соответствия монстра выбранному режиму (не меняет опыт и выручку). */
 export function spotMatch(
-  m: Pick<FarmMonsterModel, 'physK' | 'magK' | 'kdlK'>,
+  m: Pick<FarmMonsterModel, 'physK' | 'magK' | 'kdlK'> & { simpleK?: number },
   mode: SpotDamageMode,
 ): number {
   if (mode === 'phys') return m.physK ?? 1
   if (mode === 'magic') return m.magK ?? 1
   if (mode === 'kdl') return m.kdlK ?? 1
+  if (mode === 'alchemy') return m.simpleK ?? 1
   return 1
 }
 
@@ -849,6 +1078,10 @@ export function buildFarmModel(
       physK: round(spotDamageCoeff(raw.pDef, pDefBase), 4),
       magK: round(spotDamageCoeff(raw.mDef, mDefBase), 4),
       kdlK: round(spotKdlCoeff(raw.mDef, mDefBase, raw.hp, hpBase), 4),
+      simpleK: round(
+        spotSimplicityCoeff(raw.hp, hpBase, raw.pDef, pDefBase, raw.mDef, mDefBase),
+        4,
+      ),
       dropChest,
       spoilChest,
       totalChest: mergeChest(dropChest, spoilChest),
@@ -884,17 +1117,19 @@ export function buildFarmModel(
 
     const zoneMap = new Map<string, FarmItemZoneGroup>()
     for (const row of rows) {
-      const zone = zoneById.get(row.monster.zone)
-      if (!zone) continue
-      let group = zoneMap.get(zone.id)
-      if (!group) {
-        group = { zone, rows: [], dropN: 0, spoilN: 0, pts: 0 }
-        zoneMap.set(zone.id, group)
+      for (const zoneId of monsterZoneIds(row.monster)) {
+        const zone = zoneById.get(zoneId)
+        if (!zone) continue
+        let group = zoneMap.get(zone.id)
+        if (!group) {
+          group = { zone, rows: [], dropN: 0, spoilN: 0, pts: 0 }
+          zoneMap.set(zone.id, group)
+        }
+        group.rows.push(row)
+        if (row.drop) group.dropN += 1
+        if (row.spoil) group.spoilN += 1
+        group.pts += monsterZonePointCount(row.monster, zone.id)
       }
-      group.rows.push(row)
-      if (row.drop) group.dropN += 1
-      if (row.spoil) group.spoilN += 1
-      group.pts += row.monster.pts.length
     }
     const zones = [...zoneMap.values()].sort(
       (a, b) => b.rows.length - a.rows.length || b.pts - a.pts,
@@ -910,8 +1145,9 @@ export function buildFarmModel(
     })
   }
 
-  // Точки спавна и привязка к локации: монстр целиком относится к своей
-  // локации из справочника lu4db (data/farm-locations.json).
+  // Точки спавна и привязка к локациям: обычно монстр целиком относится к
+  // своей локации, но у разнесённых по локациям монстров каждая точка знает
+  // свою локацию (pointZones из public/farm.json).
   const allPoints: FarmPoint[] = []
   const pointsByMon = new Map<number, FarmPoint[]>()
   for (const m of monsters) {
@@ -928,11 +1164,14 @@ export function buildFarmModel(
   const zonePointIds = new Map<string, Set<number>>(data.zones.map((z) => [z.id, new Set()]))
   for (const m of monsters) {
     const pts = pointsByMon.get(m.id) || []
-    const list = zonePts.get(m.zone)
-    const ids = zonePointIds.get(m.zone)
-    if (!list || !ids) continue
-    for (const p of pts) list.push(p)
-    ids.add(m.id)
+    for (let i = 0; i < pts.length; i += 1) {
+      const zoneId = monsterPointZone(m, i)
+      const list = zonePts.get(zoneId)
+      const ids = zonePointIds.get(zoneId)
+      if (!list || !ids) continue
+      list.push(pts[i])
+      ids.add(m.id)
+    }
   }
 
   const zoneColor = new Map<string, string>()
@@ -948,20 +1187,65 @@ export function buildFarmModel(
   }
 
   const zoneMonsters = new Map<string, FarmMonsterModel[]>(data.zones.map((z) => [z.id, []]))
-  for (const m of monsters) zoneMonsters.get(m.zone)?.push(m)
+  for (const m of monsters) {
+    for (const zoneId of monsterZoneIds(m)) zoneMonsters.get(zoneId)?.push(m)
+  }
   const zoneTop = new Map<string, FarmZoneTop>()
+  const zoneAlchemy = new Map<string, FarmZoneAlchemy>()
   for (const [id, list] of zoneMonsters) {
     let xpTop = 0
     let revTop = 0
     let revTopChest: FarmChestMark | null = null
+    let monstersInZone = 0
+    let carriers = 0
+    let pts = 0
+    let carrierPts = 0
+    let flow = 0
+    let simpleWeight = 0
+    let simpleSum = 0
+    let estimatedFlow = false
+    let estimatedSimple = false
     for (const m of list) {
+      const p = monsterZonePointCount(m, id)
+      if (p <= 0) continue
       if (m.xp > xpTop) xpTop = m.xp
       if (m.total > revTop) {
         revTop = m.total
         revTopChest = m.totalChest
       }
+      monstersInZone += 1
+      pts += p
+      const unknownResp = monsterRespawnEstimated(m)
+      const weight = (p * 3600) / monsterRespawnSec(m)
+      if (unknownResp) estimatedSimple = true
+      simpleWeight += weight
+      simpleSum += m.simpleK * weight
+      if (m.reagent) {
+        carriers += 1
+        carrierPts += p
+        flow += weight
+        if (unknownResp) estimatedFlow = true
+      }
     }
     zoneTop.set(id, { xpTop, revTop, revTopChest })
+    const share = monstersInZone > 0 ? carriers / monstersInZone : 0
+    const simple = simpleWeight > 0 ? simpleSum / simpleWeight : 1
+    const effFlow = flow * share
+    zoneAlchemy.set(id, {
+      zoneId: id,
+      monsters: monstersInZone,
+      carriers,
+      share,
+      pts,
+      carrierPts,
+      flow,
+      effFlow,
+      simple,
+      score: effFlow * simple,
+      estimatedFlow,
+      estimatedSimple,
+      estimated: estimatedFlow || estimatedSimple,
+    })
   }
 
   return {
@@ -981,6 +1265,7 @@ export function buildFarmModel(
     zoneBand,
     zoneMonsters,
     zoneTop,
+    zoneAlchemy,
     priceCount,
     pricesUpdatedAt,
   }
@@ -1221,14 +1506,21 @@ export function monsterHighlight(
   m: FarmMonsterModel,
   tone = 'selected',
   color?: string,
+  zoneId?: string,
 ): FarmHighlight[] {
-  return m.pts.map(([x, y]) => ({
-    x,
-    y,
-    tone,
-    ...(color ? { color } : {}),
-    group: 'selected',
-  }))
+  const out: FarmHighlight[] = []
+  for (let i = 0; i < m.pts.length; i += 1) {
+    if (zoneId && monsterPointZone(m, i) !== zoneId) continue
+    const [x, y] = m.pts[i]
+    out.push({
+      x,
+      y,
+      tone,
+      ...(color ? { color } : {}),
+      group: 'selected',
+    })
+  }
+  return out
 }
 
 export function itemHighlight(info: FarmItemInfo): FarmHighlight[] {
