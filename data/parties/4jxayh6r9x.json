@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T21:58:40.112Z",
+    "updatedAt": "2026-12-28T21:59:25.196Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -80,10 +80,17 @@
             "level": 0,
             "slots": {
               "rhand": [
-                null
+                {
+                  "itemId": 305,
+                  "sa": "Health"
+                }
               ],
               "lhand": [
-                null
+                {
+                  "itemId": 305,
+                  "sa": "Health",
+                  "spans": true
+                }
               ],
               "head": [
                 null
@@ -138,7 +145,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-28T21:58:38.075Z"
+        "updatedAt": "2026-12-28T21:59:23.347Z"
       }
     ],
     "warehouse": {
@@ -154,7 +161,44 @@
       "offs": [],
       "checklist": []
     },
-    "history": [],
+    "history": [
+      {
+        "ts": "2026-12-28T21:59:23.347Z",
+        "кто": "Мастер",
+        "charId": "cmy7thmus1kyh0l",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": "smy7thyz03qj0uq",
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 305,
+            "mod": 0,
+            "sa": "Health"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-28T21:59:23.347Z",
+        "кто": "Мастер",
+        "charId": "cmy7thmus1kyh0l",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": "smy7thyz03qj0uq",
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 305,
+            "mod": 0,
+            "sa": "Health"
+          }
+        ]
+      }
+    ],
     "raids": {
       "kills": {},
       "accounts": {},
