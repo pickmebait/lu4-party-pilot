@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T06:27:19.918Z",
+    "updatedAt": "2026-12-28T06:30:48.187Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -14219,6 +14219,14 @@
             "id": "mpmxkhmy3jbs8d8a",
             "price": 9500,
             "at": 1797084374815,
+            "side": "sale"
+          }
+        ],
+        "4073": [
+          {
+            "id": "mpmy6wemfx6m44qo",
+            "price": 20000,
+            "at": 1798439436573,
             "side": "sale"
           }
         ],
