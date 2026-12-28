@@ -25,7 +25,7 @@
       "charId": "cmvjpcbwzbar5dm",
       "charName": "band1tos",
       "createdAt": "2026-10-22T15:34:51.134Z",
-      "lastUsedAt": "2026-12-28T20:58:47.695Z"
+      "lastUsedAt": "2026-12-28T20:59:07.234Z"
     },
     {
       "id": "7kbrbef2xw",
@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T20:58:47.695Z",
+    "updatedAt": "2026-12-28T20:59:07.234Z",
     "updatedBy": "band1tos",
     "chars": [
       {
@@ -14911,6 +14911,14 @@
             "price": 120,
             "at": 1798491500316,
             "side": "buy"
+          }
+        ],
+        "39536": [
+          {
+            "id": "mpmy7rfhy0f917si",
+            "price": 200000,
+            "at": 1798491545496,
+            "side": "sale"
           }
         ],
         "39575": [
