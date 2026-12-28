@@ -108,7 +108,10 @@ interface CraftNode {
   top: string | null
   group: string | null
   sub: string | null
+  /** Нужное количество этого предмета в дереве (у шаблона — на попытку). */
   amount: number
+  /** Количество на одну попытку родителя; у корня — выход рецепта. */
+  perCraft: number
   children: CraftNode[]
   recipeId: number | null
   level: number | null
@@ -142,8 +145,16 @@ interface RouteNode extends CraftNode {
   ingredients: Map<number | string, CraftNode>
 }
 
+interface CraftStats {
+  crafts: number
+  maxDepth: number
+  adena: number
+  leaves: Map<number | string, CraftNode>
+  recipeIds: Set<number>
+}
+
 interface CraftRoute {
-  stats: ReturnType<typeof planStats>
+  stats: CraftStats
   tiers: Map<number, Map<number | string, RouteNode>>
   depths: number[]
   entries: CraftEntry[]
@@ -179,7 +190,7 @@ const isRecipeKind = (kind: string | null | undefined): boolean =>
 
 /* ------------------------------------------------------------------ модель */
 
-function buildCraftModel(data: MarketData): CraftModel {
+export function buildCraftModel(data: MarketData): CraftModel {
   const byId = new Map(data.items.map((item) => [item.id, item]))
   const recipes: CraftRecipe[] = []
 
@@ -302,7 +313,6 @@ function buildCraftModel(data: MarketData): CraftModel {
 
   const makeNode = (
     link: MarketRecipeLink,
-    amount: number,
     depth: number,
     pathIds: Set<number>,
     parentKey: string,
@@ -312,6 +322,7 @@ function buildCraftModel(data: MarketData): CraftModel {
     const rawKind =
       link.kind || source?.kind || 'material'
     const kind = rawKind === 'recipe-other' ? 'recipe' : rawKind
+    const perCraft = Number(link.amount) > 0 ? Number(link.amount) : 1
     const node: CraftNode = {
       id: link.id,
       name: link.name,
@@ -321,7 +332,8 @@ function buildCraftModel(data: MarketData): CraftModel {
       top: source?.top ?? null,
       group: source?.group ?? null,
       sub: source?.sub ?? null,
-      amount,
+      amount: perCraft,
+      perCraft,
       children: [],
       recipeId: null,
       level: null,
@@ -338,8 +350,7 @@ function buildCraftModel(data: MarketData): CraftModel {
     const producer = producerFor(link.id)
     if (!producer || (link.id != null && pathIds.has(link.id))) return node
 
-    const yieldAmount = producer.recipe.result?.amount || 1
-    const crafts = Math.max(1, Math.ceil(amount / yieldAmount))
+    const yieldAmount = Math.max(1, Number(producer.recipe.result?.amount) || 1)
     const nextPath = new Set(pathIds)
     if (link.id != null) nextPath.add(link.id)
 
@@ -348,7 +359,6 @@ function buildCraftModel(data: MarketData): CraftModel {
     node.mp = producer.recipe.mp
     node.successRate = producer.recipe.successRate
     node.yield = yieldAmount
-    node.crafts = crafts
     node.children = (producer.recipe.ingredients || [])
       .filter(
         (ingredient) =>
@@ -360,7 +370,6 @@ function buildCraftModel(data: MarketData): CraftModel {
       .map((ingredient, childIndex) =>
         makeNode(
           ingredient,
-          (ingredient.amount || 1) * crafts,
           depth + 1,
           nextPath,
           node.key,
@@ -372,6 +381,7 @@ function buildCraftModel(data: MarketData): CraftModel {
 
   const buildTree = (recipe: CraftRecipe): CraftTree => {
     const outputItem = byId.get(recipe.output.id)
+    const yieldAmount = Math.max(1, Number(recipe.output.amount) || 1)
     const root: CraftNode = {
       id: recipe.output.id,
       name: recipe.output.name,
@@ -381,13 +391,14 @@ function buildCraftModel(data: MarketData): CraftModel {
       top: outputItem?.top ?? null,
       group: outputItem?.group ?? null,
       sub: outputItem?.sub ?? null,
-      amount: recipe.output.amount || 1,
+      amount: yieldAmount,
+      perCraft: yieldAmount,
       children: [],
       recipeId: recipe.id,
       level: recipe.level,
       mp: recipe.mp,
       successRate: recipe.successRate,
-      yield: recipe.output.amount || 1,
+      yield: yieldAmount,
       crafts: 1,
       key: `t${recipe.id}`,
       depth: 0,
@@ -397,7 +408,6 @@ function buildCraftModel(data: MarketData): CraftModel {
       .map((ingredient, index) =>
         makeNode(
           ingredient,
-          ingredient.amount || 1,
           1,
           new Set([recipe.output.id]),
           root.key,
@@ -453,7 +463,55 @@ function countNodes(root: CraftNode): number {
   return 1 + root.children.reduce((sum, child) => sum + countNodes(child), 0)
 }
 
-function treeStats(root: CraftNode, count = 1) {
+/**
+ * Дерево-шаблон хранит количество ингредиента на одну попытку родителя.
+ * Здесь разворачиваем его на нужное число крафтов: выход каждого рецепта
+ * округляет число попыток вверх, а ингредиенты считаются уже от них.
+ */
+export function scaleTree(root: CraftNode, count: number): CraftNode {
+  const rootCrafts = Math.max(1, Math.floor(Number(count) || 1))
+  const scaleNode = (
+    node: CraftNode,
+    parentCrafts: number,
+    isRoot: boolean,
+  ): CraftNode => {
+    if (isRoot) {
+      return {
+        ...node,
+        amount: node.perCraft * rootCrafts,
+        crafts: rootCrafts,
+        children: node.children.map((child) =>
+          scaleNode(child, rootCrafts, false),
+        ),
+      }
+    }
+    const amount = node.perCraft * parentCrafts
+    const crafts =
+      node.recipeId != null
+        ? Math.max(1, Math.ceil(amount / Math.max(1, node.yield || 1)))
+        : 1
+    return {
+      ...node,
+      amount,
+      crafts,
+      children: node.children.map((child) => scaleNode(child, crafts, false)),
+    }
+  }
+  return scaleNode(root, rootCrafts, true)
+}
+
+function addLeaf(
+  leaves: Map<number | string, CraftNode>,
+  node: CraftNode,
+  amount: number,
+): void {
+  const key = nodeKey(node)
+  const previous = leaves.get(key)
+  if (previous) previous.amount += amount
+  else leaves.set(key, { ...node, amount })
+}
+
+function statsOfScaledTree(root: CraftNode): CraftStats {
   let crafts = 0
   let maxDepth = 0
   let adena = 0
@@ -463,20 +521,15 @@ function treeStats(root: CraftNode, count = 1) {
   const walk = (node: CraftNode) => {
     maxDepth = Math.max(maxDepth, node.depth)
     if (node.recipeId != null) {
-      crafts += (node.crafts || 1) * count
+      crafts += node.crafts || 1
       recipeIds.add(node.recipeId)
     }
     if (/^adena$/i.test(node.name)) {
-      adena += node.amount * count
+      adena += node.amount
       return
     }
     if (!node.children.length || node.recipeId == null) {
-      if (node.kind !== 'recipe') {
-        const key = nodeKey(node)
-        const previous = leaves.get(key)
-        if (previous) previous.amount += node.amount * count
-        else leaves.set(key, { ...node, amount: node.amount * count })
-      }
+      if (node.kind !== 'recipe') addLeaf(leaves, node, node.amount)
       return
     }
     node.children.forEach(walk)
@@ -486,33 +539,8 @@ function treeStats(root: CraftNode, count = 1) {
   return { crafts, maxDepth, leaves, adena, recipeIds }
 }
 
-function planStats(
-  entries: CraftEntry[],
-  getTree: (id: number) => CraftTree | null,
-) {
-  let crafts = 0
-  let adena = 0
-  let maxDepth = 0
-  const leaves = new Map<number | string, CraftNode>()
-  const recipeIds = new Set<number>()
-
-  for (const entry of entries) {
-    const tree = getTree(entry.recipeId)
-    if (!tree) continue
-    const stats = treeStats(tree.root, entry.count)
-    crafts += stats.crafts
-    adena += stats.adena
-    maxDepth = Math.max(maxDepth, stats.maxDepth)
-    for (const leaf of stats.leaves.values()) {
-      const key = nodeKey(leaf)
-      const previous = leaves.get(key)
-      if (previous) previous.amount += leaf.amount
-      else leaves.set(key, { ...leaf })
-    }
-    for (const id of stats.recipeIds) recipeIds.add(id)
-  }
-
-  return { crafts, adena, maxDepth, leaves, recipeIds }
+export function treeStats(root: CraftNode, count = 1): CraftStats {
+  return statsOfScaledTree(scaleTree(root, count))
 }
 
 const TOP_ORDER = Object.keys(TOP_NAMES)
@@ -596,103 +624,130 @@ function groupLeaves(leaves: Map<number | string, CraftNode>): BuyGroup[] {
     }))
 }
 
-/**
- * Собирает крафты плана по слоям. Один и тот же предмет на одном слое
- * складывается в одну позицию: так маршрут остаётся читаемым, даже когда
- * несколько финальных вещей требуют одинаковые заготовки.
- */
-function collectCrafts(root: CraftNode, count: number) {
-  const byDepth = new Map<number, Map<number | string, RouteNode>>()
-  const walk = (node: CraftNode) => {
-    if (node.recipeId != null && node.depth > 0) {
-      const bucket =
-        byDepth.get(node.depth) || new Map<number | string, RouteNode>()
-      byDepth.set(node.depth, bucket)
-      const key = nodeKey(node)
-      const entry = bucket.get(key)
-      if (!entry) {
-        const ingredients = new Map<number | string, CraftNode>()
-        for (const child of node.children) {
-          ingredients.set(nodeKey(child), {
-            ...child,
-            amount: child.amount * count,
-          })
-        }
-        bucket.set(key, {
-          ...node,
-          amount: node.amount * count,
-          crafts: (node.crafts || 1) * count,
-          ingredients,
-        })
-      } else {
-        entry.amount += node.amount * count
-        entry.crafts += (node.crafts || 1) * count
-        for (const child of node.children) {
-          const childKey = nodeKey(child)
-          const previous = entry.ingredients.get(childKey)
-          if (previous) previous.amount += child.amount * count
-          else {
-            entry.ingredients.set(childKey, {
-              ...child,
-              amount: child.amount * count,
-            })
-          }
-        }
-      }
-    }
-    node.children.forEach(walk)
-  }
-  walk(root)
-  return byDepth
+interface PlanDemand {
+  template: CraftNode
+  amount: number
 }
 
-function buildRoute(
+function addDemand(
+  bucket: Map<number | string, PlanDemand>,
+  node: CraftNode,
+  amount: number,
+): void {
+  const key = nodeKey(node)
+  const previous = bucket.get(key)
+  if (!previous) {
+    bucket.set(key, { template: node, amount })
+    return
+  }
+  previous.amount += amount
+  if (!previous.template.children.length && node.children.length) {
+    previous.template = node
+  }
+}
+
+/**
+ * Собирает крафты плана по слоям сверху вниз. Одинаковые заготовки на слое
+ * складываются в одну позицию до расчёта попыток: тогда общая партия сама
+ * округляется по выходу рецепта, а не складывает округления каждого предмета.
+ */
+export function buildRoute(
   entries: CraftEntry[],
   getTree: (id: number) => CraftTree | null,
 ): CraftRoute {
-  const stats = planStats(entries, getTree)
+  let crafts = 0
+  let adena = 0
+  let maxDepth = 0
+  const leaves = new Map<number | string, CraftNode>()
+  const recipeIds = new Set<number>()
   const tiers = new Map<number, Map<number | string, RouteNode>>()
+  let demand = new Map<number | string, PlanDemand>()
 
   for (const entry of entries) {
     const tree = getTree(entry.recipeId)
     if (!tree) continue
-    const flat = collectCrafts(tree.root, entry.count)
-    for (const [depth, bucket] of flat) {
-      let target = tiers.get(depth)
-      if (!target) {
-        target = new Map<number | string, RouteNode>()
-        tiers.set(depth, target)
+    const root = tree.root
+    if (root.recipeId != null) {
+      crafts += Math.max(1, Math.floor(entry.count) || 1)
+      recipeIds.add(root.recipeId)
+    }
+    for (const child of root.children) {
+      const childAmount = child.perCraft * Math.max(1, Math.floor(entry.count) || 1)
+      maxDepth = Math.max(maxDepth, child.depth)
+      if (/^adena$/i.test(child.name)) {
+        adena += childAmount
+        continue
       }
-      for (const [key, node] of bucket) {
-        const previous = target.get(key)
-        if (!previous) {
-          target.set(key, {
-            ...node,
-            ingredients: new Map(
-              [...node.ingredients].map(([childKey, child]) => [
-                childKey,
-                { ...child },
-              ]),
-            ),
-          })
+      addDemand(demand, child, childAmount)
+    }
+  }
+
+  let depth = 1
+  while (demand.size) {
+    const next = new Map<number | string, PlanDemand>()
+    const bucket = new Map<number | string, RouteNode>()
+    for (const [key, row] of demand) {
+      const node = row.template
+      const amount = row.amount
+      maxDepth = Math.max(maxDepth, node.depth)
+      if (node.recipeId == null) {
+        if (node.kind !== 'recipe') addLeaf(leaves, node, amount)
+        continue
+      }
+      const yieldAmount = Math.max(1, Number(node.yield) || 1)
+      const nodeCrafts = Math.max(1, Math.ceil(amount / yieldAmount))
+      crafts += nodeCrafts
+      recipeIds.add(node.recipeId)
+      if (!node.children.length && node.kind !== 'recipe') {
+        addLeaf(leaves, node, amount)
+      }
+      const ingredients = new Map<number | string, CraftNode>()
+      const children: CraftNode[] = []
+      for (const child of node.children) {
+        const childAmount = child.perCraft * nodeCrafts
+        const scaledChild: CraftNode = {
+          ...child,
+          amount: childAmount,
+          crafts: 1,
+          children: [],
+        }
+        children.push(scaledChild)
+        const childKey = nodeKey(child)
+        const previous = ingredients.get(childKey)
+        if (previous) previous.amount += childAmount
+        else ingredients.set(childKey, { ...scaledChild })
+        maxDepth = Math.max(maxDepth, child.depth)
+        if (/^adena$/i.test(child.name)) {
+          adena += childAmount
           continue
         }
-        previous.amount += node.amount
-        previous.crafts += node.crafts
-        for (const [childKey, child] of node.ingredients) {
-          const old = previous.ingredients.get(childKey)
-          if (old) old.amount += child.amount
-          else previous.ingredients.set(childKey, { ...child })
-        }
+        addDemand(next, child, childAmount)
       }
+      bucket.set(key, {
+        ...node,
+        amount,
+        crafts: nodeCrafts,
+        children,
+        ingredients,
+      })
     }
+    if (bucket.size) tiers.set(depth, bucket)
+    demand = next
+    depth += 1
+    if (depth > MAX_DEPTH + 2) break
   }
 
   const depths = [...tiers.keys()].sort((a, b) => b - a)
   const steps =
     [...tiers.values()].reduce((sum, bucket) => sum + bucket.size, 0) +
     entries.length
-  return { stats, tiers, depths, entries, steps }
+  return {
+    stats: { crafts, maxDepth, leaves, adena, recipeIds },
+    tiers,
+    depths,
+    entries,
+    steps,
+  }
 }
 
 function countRouteDone(route: CraftRoute, done: Set<string>): number {
@@ -1288,14 +1343,13 @@ function CraftTabs({
 
 function CraftTreeNode({
   node,
-  count = 1,
   open,
   onToggle,
   unitPriceOf,
   hideRoot = false,
 }: {
+  /** Узел уже развёрнут на нужное количество крафтов (см. scaleTree). */
   node: CraftNode
-  count?: number
   open: Set<string>
   onToggle: (key: string) => void
   /** Эффективная цена одной единицы ингредиента по рынку. */
@@ -1309,7 +1363,6 @@ function CraftTreeNode({
           <CraftTreeNode
             key={child.key}
             node={child}
-            count={count}
             open={open}
             onToggle={onToggle}
             unitPriceOf={unitPriceOf}
@@ -1333,8 +1386,8 @@ function CraftTreeNode({
     : node.kind === 'recipe'
       ? 'рецепт · покупается на рынке'
       : 'базовый ресурс · закупка'
-  const qty = Math.max(1, Math.round((node.amount || 1) * count))
-  const crafts = Math.max(1, node.crafts || 1) * count
+  const qty = Math.max(1, Math.round(node.amount || 1))
+  const crafts = Math.max(1, node.crafts || 1)
   const unitPrice = unitPriceOf(node)
   const cost = unitPrice != null ? unitPrice * qty : null
 
@@ -1389,7 +1442,6 @@ function CraftTreeNode({
             <CraftTreeNode
               key={child.key}
               node={child}
-              count={count}
               open={open}
               onToggle={onToggle}
               unitPriceOf={unitPriceOf}
@@ -1418,7 +1470,7 @@ function CraftItemDetail({
   onCount,
 }: {
   tree: CraftTree
-  stats: ReturnType<typeof treeStats>
+  stats: CraftStats
   positions: number
   count: number
   /** Общая стоимость ингредиентов по рынку (включая адену из рецепта). */
@@ -1431,6 +1483,7 @@ function CraftItemDetail({
   onCopy: () => void
   onCount: (count: number) => void
 }) {
+  const scaledRoot = scaleTree(tree.root, count)
   return (
     <>
       <div className="cv-hero">
@@ -1521,7 +1574,14 @@ function CraftItemDetail({
           title={
             marketCost
               ? `Все ингредиенты по рынку и адена из рецепта${
-                  count > 1 ? ` за ${formatPrice(count)} шт.` : ' за попытку'
+                  count > 1
+                    ? ` за ${formatPrice(count)} ${plural(
+                        count,
+                        'крафт',
+                        'крафта',
+                        'крафтов',
+                      )}`
+                    : ' за попытку'
                 } · с учётом шанса: ${formatPrice(
                   Math.round(marketCost.expectedCost * count),
                 )} ₳`
@@ -1558,8 +1618,7 @@ function CraftItemDetail({
         </div>
         <div className="cv-tree">
           <CraftTreeNode
-            node={tree.root}
-            count={count}
+            node={scaledRoot}
             open={open}
             onToggle={onToggle}
             unitPriceOf={unitPriceOf}
@@ -1904,6 +1963,9 @@ function CraftAllPlan({
                 const tree = getTree(entry.recipeId)
                 if (!tree) return null
                 const stats = treeStats(tree.root, entry.count)
+                const outputAmount =
+                  Math.max(1, Math.floor(entry.count) || 1) *
+                  Math.max(1, Number(tree.output.amount) || 1)
                 const key = `final:all:${entry.recipeId}`
                 const isDone = done.has(key)
                 return (
@@ -1951,9 +2013,17 @@ function CraftAllPlan({
                       >
                         <IconCheck />
                       </button>
-                      <div className="cv-final-side">
+                      <div
+                        className="cv-final-side"
+                        title={`${formatPrice(entry.count)} ${plural(
+                          entry.count,
+                          'крафт',
+                          'крафта',
+                          'крафтов',
+                        )} × выход ${formatPrice(tree.output.amount)}`}
+                      >
                         <span>на выходе</span>
-                        <b>×{entry.count}</b>
+                        <b>×{formatPrice(outputAmount)}</b>
                       </div>
                     </div>
                   </article>
@@ -1981,7 +2051,7 @@ function CraftBuyRail({
   onReset,
   onCopy,
 }: {
-  stats: ReturnType<typeof planStats>
+  stats: CraftStats
   /** Общая стоимость всего плана по рынку (включая адену из рецептов). */
   planCost: RecipeMarketCost | null
   groups: BuyGroup[]
@@ -2469,8 +2539,11 @@ export function MarketCraftView({
   const copyComposition = () => {
     if (!activeTree) return
     const stats = treeStats(activeTree.root, activeCount)
+    const outputUnits =
+      Math.max(1, Math.floor(activeCount) || 1) *
+      Math.max(1, Number(activeTree.output.amount) || 1)
     const lines = [
-      `${activeTree.output.name} ×${formatPrice(activeCount)}`,
+      `${activeTree.output.name} ×${formatPrice(outputUnits)} (крафтов ×${formatPrice(activeCount)})`,
       `Рецепт: ${activeTree.recipe.name}`,
       '',
       ...[...stats.leaves.values()]
