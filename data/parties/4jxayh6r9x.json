@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T22:04:13.437Z",
+    "updatedAt": "2026-12-28T22:04:26.087Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -168,8 +168,8 @@
           },
           {
             "id": "smy7tr50z2wdq97",
-            "cls": "",
-            "level": 0,
+            "cls": "Elemental Summoner",
+            "level": 60,
             "slots": {
               "rhand": [
                 null
@@ -292,7 +292,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-28T22:04:09.993Z"
+        "updatedAt": "2026-12-28T22:04:24.008Z"
       }
     ],
     "warehouse": {
