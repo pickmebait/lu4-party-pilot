@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T21:59:28.340Z",
+    "updatedAt": "2026-12-28T21:59:38.199Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -95,7 +95,9 @@
                 }
               ],
               "head": [
-                null
+                {
+                  "itemId": 547
+                }
               ],
               "chest": [
                 null
@@ -147,7 +149,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-28T21:59:25.812Z"
+        "updatedAt": "2026-12-28T21:59:36.180Z"
       }
     ],
     "warehouse": {
@@ -241,6 +243,23 @@
             "itemId": 305,
             "mod": 1,
             "sa": "Health"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-28T21:59:36.181Z",
+        "кто": "Мастер",
+        "charId": "cmy7thmus1kyh0l",
+        "вид": "слот",
+        "слот": "head",
+        "subId": "smy7thyz03qj0uq",
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 547,
+            "mod": 0
           }
         ]
       }
