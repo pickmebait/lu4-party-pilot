@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T22:03:15.586Z",
+    "updatedAt": "2026-12-28T22:03:29.593Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -103,72 +103,9 @@
           null
         ],
         "subUnlocked": true,
-        "subs": [
-          {
-            "id": "smy7thyz03qj0uq",
-            "cls": "Warlord",
-            "level": 75,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          }
-        ],
+        "subs": [],
         "away": {},
-        "updatedAt": "2026-12-28T22:03:13.501Z"
+        "updatedAt": "2026-12-28T22:03:27.553Z"
       }
     ],
     "warehouse": {
