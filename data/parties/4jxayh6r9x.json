@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-28T21:56:56.782Z",
+    "updatedAt": "2026-12-28T21:57:02.016Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -73,9 +73,72 @@
           null
         ],
         "subUnlocked": true,
-        "subs": [],
+        "subs": [
+          {
+            "id": "smy7thyz03qj0uq",
+            "cls": "",
+            "level": 0,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
         "away": {},
-        "updatedAt": "2026-12-28T21:56:54.956Z"
+        "updatedAt": "2026-12-28T21:57:00.108Z"
       }
     ],
     "warehouse": {
