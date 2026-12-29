@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:39:05.189Z",
+    "updatedAt": "2026-12-29T07:39:31.469Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -932,8 +932,8 @@
           },
           {
             "id": "smy8eahc9dr2ew0",
-            "cls": "",
-            "level": 0,
+            "cls": "Warlock",
+            "level": 50,
             "slots": {
               "rhand": [
                 null
@@ -994,7 +994,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T07:39:02.601Z"
+        "updatedAt": "2026-12-29T07:39:16.018Z"
       }
     ],
     "warehouse": {
