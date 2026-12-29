@@ -26,7 +26,7 @@
       "charId": "cmwq67vwh5tkd9a",
       "charName": "MrQxq",
       "createdAt": "2026-12-24T05:45:42.434Z",
-      "lastUsedAt": "2026-12-27T14:38:21.189Z"
+      "lastUsedAt": "2026-12-29T07:48:48.759Z"
     },
     {
       "id": "d6cwwzft8a",
@@ -61,8 +61,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T05:38:54.495Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-29T07:48:48.759Z",
+    "updatedBy": "MrQxq",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -1261,13 +1261,13 @@
             ]
           }
         ],
-        "away": {
-          "2026-12-31": true
-        },
+        "away": {},
         "late": {
-          "2027-01-01": true
+          "2027-01-01": true,
+          "2026-12-31": true,
+          "2027-01-02": true
         },
-        "updatedAt": "2026-12-27T14:34:07.816Z"
+        "updatedAt": "2026-12-29T07:48:47.210Z"
       },
       {
         "id": "cmwq69mfp768etk",
