@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T10:59:51.736Z"
+      "lastUsedAt": "2026-12-29T11:00:07.658Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T10:59:51.736Z",
+    "updatedAt": "2026-12-29T11:00:07.658Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -2028,10 +2028,17 @@
             "level": 75,
             "slots": {
               "rhand": [
-                null
+                {
+                  "itemId": 7897,
+                  "sa": "Haste"
+                }
               ],
               "lhand": [
-                null
+                {
+                  "itemId": 7897,
+                  "sa": "Haste",
+                  "spans": true
+                }
               ],
               "head": [
                 null
@@ -2280,7 +2287,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T10:59:48.945Z"
+        "updatedAt": "2026-12-29T11:00:05.118Z"
       }
     ],
     "warehouse": {
