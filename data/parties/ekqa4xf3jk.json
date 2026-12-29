@@ -57,13 +57,13 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T10:44:42.143Z"
+      "lastUsedAt": "2026-12-29T10:45:42.946Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:48:52.371Z",
-    "updatedBy": "MrQxq",
+    "updatedAt": "2026-12-29T10:45:42.946Z",
+    "updatedBy": "INTELLEKT",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -1990,10 +1990,73 @@
           null,
           null
         ],
-        "subUnlocked": false,
-        "subs": [],
+        "subUnlocked": true,
+        "subs": [
+          {
+            "id": "smy8kyj4r1gixet",
+            "cls": "",
+            "level": 0,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          }
+        ],
         "away": {},
-        "updatedAt": "2026-12-25T07:39:00.477Z"
+        "updatedAt": "2026-12-29T10:45:42.363Z"
       }
     ],
     "warehouse": {
