@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:23:56.544Z",
+    "updatedAt": "2026-12-29T07:24:19.310Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -597,10 +597,134 @@
               null,
               null
             ]
+          },
+          {
+            "id": "smy8dr3e54iydz1",
+            "cls": "Hawkeye",
+            "level": 75,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
+          },
+          {
+            "id": "smy8dr5w5532v7y",
+            "cls": "",
+            "level": 0,
+            "slots": {
+              "rhand": [
+                null
+              ],
+              "lhand": [
+                null
+              ],
+              "head": [
+                null
+              ],
+              "chest": [
+                null
+              ],
+              "legs": [
+                null
+              ],
+              "gloves": [
+                null
+              ],
+              "feet": [
+                null
+              ],
+              "neck": [
+                null
+              ],
+              "ear": [
+                null,
+                null
+              ],
+              "ring": [
+                null,
+                null
+              ]
+            },
+            "talents": [
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              },
+              {
+                "name": "",
+                "talents": {}
+              }
+            ],
+            "tattoos": [
+              null,
+              null,
+              null
+            ]
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T07:23:52.005Z"
+        "updatedAt": "2026-12-29T07:24:10.559Z"
       }
     ],
     "warehouse": {
