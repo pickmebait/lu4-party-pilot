@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:25:42.412Z",
+    "updatedAt": "2026-12-29T07:26:06.015Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -733,6 +733,74 @@
         ],
         "away": {},
         "updatedAt": "2026-12-29T07:25:25.637Z"
+      },
+      {
+        "id": "cmy8dtkd36whwyi",
+        "name": "MyFirsTank",
+        "cls": "Shillien Knight",
+        "level": 75,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": true,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-29T07:25:59.564Z"
       }
     ],
     "warehouse": {
