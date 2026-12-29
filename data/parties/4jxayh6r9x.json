@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T00:03:43.195Z",
+    "updatedAt": "2026-12-29T00:05:28.680Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -308,6 +308,74 @@
           "days": 100
         },
         "updatedAt": "2026-12-28T22:49:45.090Z"
+      },
+      {
+        "id": "cmy807qtx1roc50",
+        "name": "D4vyJones",
+        "cls": "Bishop",
+        "level": 0,
+        "affil": "roster",
+        "slots": {
+          "rhand": [
+            null
+          ],
+          "lhand": [
+            null
+          ],
+          "head": [
+            null
+          ],
+          "chest": [
+            null
+          ],
+          "legs": [
+            null
+          ],
+          "gloves": [
+            null
+          ],
+          "feet": [
+            null
+          ],
+          "neck": [
+            null
+          ],
+          "ear": [
+            null,
+            null
+          ],
+          "ring": [
+            null,
+            null
+          ]
+        },
+        "talents": [
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          },
+          {
+            "name": "",
+            "talents": {}
+          }
+        ],
+        "tattoos": [
+          null,
+          null,
+          null
+        ],
+        "subUnlocked": false,
+        "subs": [],
+        "away": {},
+        "updatedAt": "2026-12-29T01:05:00.310Z"
       }
     ],
     "warehouse": {
