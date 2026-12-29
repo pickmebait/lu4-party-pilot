@@ -40,6 +40,10 @@ export interface MarketRecipe {
   level: number | null
   mp: number | null
   successRate: number | null
+  /** Шанс, что при успешном крафте выйдет редкая версия предмета (B/A рецепты). */
+  rareChance?: number | null
+  /** Редкий результат крафта — альтернатива обычному (например, «Keshanberk - Destruction»). */
+  rareResult?: MarketRecipeLink | null
   ingredients: MarketRecipeLink[]
   result: MarketRecipeLink | null
   source?: { id?: number | null; name?: string | null; url?: string | null } | null

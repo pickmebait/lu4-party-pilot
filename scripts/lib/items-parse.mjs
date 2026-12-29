@@ -62,7 +62,9 @@ export function parseItemLink($, el) {
   const rawGrade = clean($content.find('.item-grade').first().text())
   const grade = /^(?:none|null|-)$/i.test(rawGrade) ? '' : rawGrade
   const additional = clean($content.find('.item-name__additional').first().text())
-  $content.find('.item-grade, .item-name__additional, .dropdown').remove()
+  // В блоке результата рецепта у редкого варианта рядом с именем стоит
+  // пометка «Редкий» (класс item-class). В название она не входит.
+  $content.find('.item-grade, .item-name__additional, .item-class, .dropdown').remove()
   const name =
     clean($content.find('.item-name__class-1').first().text()) ||
     clean($content.text()) ||
@@ -305,7 +307,20 @@ function parseEnchant($) {
   return headers.length || rows.length ? { headers, rows } : null
 }
 
-function parseRecipe($, part) {
+/** Шанс получить редкую вещь при успешном крафте (строка из описания рецепта). */
+function parseRareChance(description) {
+  const lines = String(description || '').split('\n')
+  const line = lines.find((row) =>
+    /Chance of obtaining a Rare item|Rare item on success|редк[а-яё]*\s+(?:предмет|вещ)/i.test(row),
+  )
+  if (!line) return null
+  const match = line.match(/([\d.,]+)\s*%/)
+  if (!match) return null
+  const value = Number(match[1].replace(',', '.'))
+  return Number.isFinite(value) ? value : null
+}
+
+function parseRecipe($, part, description = '') {
   const $part = $(part)
   const $required = $part.find('.recipe_content > div').first()
   const ingredients = []
@@ -329,14 +344,34 @@ function parseRecipe($, part) {
   })
 
   const $result = $part.find('.recipe_result').first()
-  const resultLink = $result.length ? parseItemLink($, $result.find('a.item-name').first()) : null
+  const $resultLinks = $result.find('a.item-name')
+  const resultLink = $result.length ? parseItemLink($, $resultLinks.first()) : null
   // Результат крафта показывает количество в скобках: «Wooden Arrow NG (500 шт.)».
   // Без него рецепт отвечает «что», но не «сколько», поэтому сохраняем число
   // рядом с предметом результата.
   const resultAmount = resultLink
-    ? toNumber(clean($result.find('a.item-name').first().text()).match(/\(([^)]*?шт[^)]*)\)/i)?.[1])
+    ? toNumber(clean($resultLinks.first().text()).match(/\(([^)]*?шт[^)]*)\)/i)?.[1])
     : null
   const result = resultLink ? { ...resultLink, amount: resultAmount } : null
+
+  // У B/A-рецептов на вики рядом с обычным результатом показан редкий вариант:
+  // «Keshanberk B или Keshanberk - Destruction B Редкий». Берём отдельную
+  // ссылку, чтобы её можно было показать в карточке рецепта.
+  let rareResult = null
+  $resultLinks.each((index, link) => {
+    if (rareResult) return
+    const $link = $(link)
+    const rareClass = clean($link.find('.item-class').text())
+    const markedRare =
+      /редк|rare/i.test(rareClass) || $link.find('.item-name__class-2').length > 0
+    if (!markedRare) return
+    const item = parseItemLink($, link)
+    if (!item || (result && item.id === result.id)) return
+    if (index === 0 && $resultLinks.length < 2) return
+    rareResult = { ...item, amount: null }
+  })
+
+  const rareChance = parseRareChance(description)
   const text = cleanMultiline($result.text())
   const level = text.match(/(?:Уровень|Level)\s*(\d+)/i)?.[1]
   const mp = text.match(/(?:Расход\s*MP|MP)\s*([\d\s]+)/i)?.[1]
@@ -348,6 +383,8 @@ function parseRecipe($, part) {
     successRate: success ? Number(success.replace(',', '.')) : null,
     ingredients,
     result,
+    ...(rareChance != null ? { rareChance } : {}),
+    ...(rareResult ? { rareResult } : {}),
   }
 }
 
@@ -436,12 +473,13 @@ export function parseItemHtml(html, entry = {}) {
     if (/^Ограничения$/i.test(stat.name)) restrictions = stat.restrictions
   })
 
+  const description = descriptions.join('\n\n')
   let recipe = null
   const additional = []
   $('.item_part_additional').each((_, part) => {
     const heading = clean($(part).find('.item_head').first().text())
     if (/Рецепт|Recipe/i.test(heading)) {
-      recipe = parseRecipe($, part)
+      recipe = parseRecipe($, part, description)
       return
     }
     const items = []
@@ -457,7 +495,6 @@ export function parseItemHtml(html, entry = {}) {
   const nameEn = stats.find((stat) => /^In English$/i.test(stat.name))?.value || null
   const url = clean(entry.url) || null
   const slug = url ? (url.match(/\/item\/\d+-([^/?#]+)/) || [])[1] || null : null
-  const description = descriptions.join('\n\n')
   const containedIn = parseContainerRows($, $('#contained'))
   const contains = parseContainerRows($, $('#capsule'))
   let category = categoryOf(name, typeText, description)

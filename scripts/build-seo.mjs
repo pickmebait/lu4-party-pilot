@@ -278,6 +278,7 @@ function renderLayout({
 <meta name="description" content="${esc(description)}" />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <link rel="canonical" href="${esc(canonical)}" />
+<link rel="sitemap" type="application/xml" href="${esc(absoluteAsset('sitemap.xml'))}" />
 <meta name="theme-color" content="#0d1017" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ru_RU" />
@@ -1294,7 +1295,14 @@ function buildSitemap(urls, lastmod) {
       (url) => `  <url>\n    <loc>${esc(url)}</loc>\n    <lastmod>${esc(lastmod)}</lastmod>\n  </url>`,
     )
     .join('\n')
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows}\n</urlset>\n`
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' +
+    ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"' +
+    ' xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9' +
+    ' http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n' +
+    `${rows}\n</urlset>\n`
+  )
 }
 
 function cleanOldGeneratedPages(outDir) {

@@ -747,6 +747,14 @@ const крафтРынка = readFileSync('src/components/MarketCraft.tsx', 'utf
 const стилиКрафта = readFileSync('src/market-craft.css', 'utf8')
 есть('у стоимости ингредиента в дереве свой стиль', стилиКрафта, '.craft-view .cv-tree-cost {')
 есть('в строке статистики крафта снова четыре плитки', стилиКрафта, 'grid-template-columns: repeat(4, minmax(0, 1fr));')
+есть('шанс редкой вещи показан в карточке цены', карточкаРынка, 'mk-b-craft-rare')
+есть('шанс редкой вещи берётся из рецепта', карточкаРынка, 'selectedRecipe.rareChance')
+есть('редкий вариант рецепта показан в карточке', карточкаРынка, 'selectedRecipe.rareResult')
+есть('в мастерской шанс редкой вещи есть в карточке', крафтРынка, 'rareChance')
+есть('в мастерской подписан редкий результат', крафтРынка, 'rareResultName')
+есть('стиль плашки редкого шанса', стилиРынка, '.mk-b-chip-rare')
+есть('стиль строки редкого шанса', стилиРынка, '.mk-b-craft-rare {')
+есть('стиль чипа редкого шанса в мастерской', стилиКрафта, '.craft-view .cv-chip.is-rare')
 
 /* --- Сундуки реагентов: примерное число сундуков на крафт алхимии. --- */
 
@@ -763,7 +771,7 @@ const модельСундуков = buildReagentCacheModel(рынок.items)
     (c) => c.drops.length === 5 && c.drops.every((d) => d.itemId != null && d.chance > 0 && d.chance < 1),
   ),
 )
-равно('крафтящихся предметов алхимии с сундуками — сто двадцать', модельСундуков.needs.size, 120)
+равно('крафтящихся предметов алхимии с сундуками — сто двадцать три', модельСундуков.needs.size, 123)
 const нужда = (id) => модельСундуков.needs.get(id) ?? []
 равно(
   'Hollow Sun Oil — 265 сундуков Tier M',
@@ -937,13 +945,13 @@ const сундукиРеагентов = рынок.items.filter((i) => i.top ==
     (i) => !i.hidden && i.group === 'Алхимия' && i.icon && existsSync('public/' + i.icon),
   ),
 )
-равно('счётчик алхимии с сундуками', рынок.groupCounts?.['alchemy/Алхимия'], 221)
+равно('счётчик алхимии с сундуками', рынок.groupCounts?.['alchemy/Алхимия'], 224)
 
 /* --- Алхимия: крафтящиеся предметы, недостающие ингредиенты и рецепты. --- */
 
 const рынокПоИд = new Map(рынок.items.map((i) => [i.id, i]))
 const алхимияСРецептом = рынок.items.filter((i) => i.top === 'alchemy' && i.recipe)
-равно('крафтящихся предметов алхимии — сто двадцать девять', алхимияСРецептом.length, 129)
+равно('крафтящихся предметов алхимии — сто тридцать два', алхимияСРецептом.length, 132)
 for (const [id, рецепт] of [
   [39503, 39813],
   [39536, 39840],
@@ -1001,7 +1009,7 @@ const рецептыАлхимии = рынок.items.filter(
     i.recipe?.result?.id != null &&
     рынокПоИд.get(Number(i.recipe.result.id))?.top === 'alchemy',
 )
-равно('видимых страниц рецептов алхимии', рецептыАлхимии.length, 128)
+равно('видимых страниц рецептов алхимии', рецептыАлхимии.length, 131)
 правда(
   'у каждого рецепта алхимии есть состав и иконки',
   рецептыАлхимии.every(
@@ -1063,6 +1071,80 @@ const вложенные = [...идИнгредиентов].filter((id) => {
       база?.sub === 'Tier D'
     )
   })(),
+)
+
+/* --- Potion of Shadows: новые предметы и рецепты алхимии. --- */
+
+for (const [itemId, recipeId, sub, recipeName] of [
+  [40210, 40213, 'Tier C', 'Recipe: Potion of Shadows Tier C'],
+  [40211, 40214, 'Tier B', 'Recipe: Potion of Shadows Tier B'],
+  [40212, 40215, 'Tier A', 'Recipe: Potion of Shadows Tier A'],
+]) {
+  const item = рынокПоИд.get(itemId)
+  const recipe = рынокПоИд.get(recipeId)
+  правда(
+    'Potion of Shadows ' + sub + ': предмет алхимии с рецептом',
+    Boolean(item) &&
+      item.top === 'alchemy' &&
+      item.group === 'Алхимия' &&
+      item.sub === sub &&
+      item.kind === 'alchemy' &&
+      item.recipe?.source?.id === recipeId &&
+      Boolean(item.icon) &&
+      existsSync('public/' + item.icon),
+    JSON.stringify({ name: item?.name, sub: item?.sub, recipe: item?.recipe?.source }),
+  )
+  правда(
+    'Potion of Shadows ' + sub + ': страница рецепта ведёт на зелье',
+    Boolean(recipe) &&
+      (recipe.kind === 'recipe' || recipe.kind === 'recipe-other') &&
+      recipe.name === recipeName &&
+      Number(recipe.recipe?.result?.id) === itemId &&
+      (recipe.recipe?.ingredients ?? []).length === 4,
+    JSON.stringify({ name: recipe?.name, result: recipe?.recipe?.result }),
+  )
+}
+const рецептКешанберка = рынокПоИд.get(4966)
+равно(
+  'B-рецепт хранит шанс редкой вещи и редкий результат',
+  JSON.stringify([
+    рецептКешанберка?.recipe?.rareChance,
+    рецептКешанберка?.recipe?.rareResult?.id,
+    рецептКешанберка?.recipe?.rareResult?.name,
+  ]),
+  JSON.stringify([10, 10930, 'Keshanberk - Destruction']),
+)
+const рецептТаллумБлейда = рынокПоИд.get(5470)
+равно(
+  'A-рецепт хранит шанс редкой вещи и редкий результат',
+  JSON.stringify([
+    рецептТаллумБлейда?.recipe?.rareChance,
+    рецептТаллумБлейда?.recipe?.rareResult?.id,
+    рецептТаллумБлейда?.recipe?.rareResult?.name,
+  ]),
+  JSON.stringify([10, 11058, 'Tallum Blade - Destruction']),
+)
+const рецептТаллумБрони = рынокПоИд.get(5332)
+равно(
+  'A-рецепт брони хранит шанс редкой вещи',
+  JSON.stringify([рецептТаллумБрони?.recipe?.rareChance, рецептТаллумБрони?.recipe?.rareResult?.id]),
+  JSON.stringify([2, 11422]),
+)
+const баРецепты = рынок.items.filter((i) => {
+  if (i.kind !== 'recipe' && i.kind !== 'recipe-other') return false
+  const target = рынокПоИд.get(Number(i.recipe?.result?.id))
+  return target?.top === 'equipment' && ['B', 'A'].includes(target.grade)
+})
+правда(
+  'у B/A рецептов экипировки записан шанс редкой вещи и редкий вариант',
+  баРецепты.length >= 260 &&
+    баРецепты.every((i) => typeof i.recipe?.rareChance === 'number' && i.recipe.rareChance > 0) &&
+    баРецепты.every((i) => Boolean(i.recipe?.rareResult?.id)),
+  JSON.stringify({
+    count: баРецепты.length,
+    noChance: баРецепты.filter((i) => typeof i.recipe?.rareChance !== 'number').slice(0, 5).map((i) => i.id),
+    noResult: баРецепты.filter((i) => !i.recipe?.rareResult?.id).slice(0, 5).map((i) => i.id),
+  }),
 )
 
 /* --- Кол-во кристаллов из карточек вики. --- */

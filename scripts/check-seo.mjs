@@ -113,6 +113,8 @@ try {
 
   const indexHtml = читать('index.html')
   есть('канонический адрес главной', indexHtml, `<link rel="canonical" href="${SITE_URL}" />`)
+  есть('главная ссылается на sitemap', indexHtml, `<link rel="sitemap" type="application/xml" href="${SITE_URL}sitemap.xml" />`)
+  есть('Писькамер ссылается на sitemap', читать('schlongoscope/index.html'), '<link rel="sitemap" type="application/xml" href="../sitemap.xml" />')
   есть('заголовок упоминает Lu4: Gamma', indexHtml, '<title>Const Party Pilot — трекер пати Lineage 2 Lu4: Gamma</title>')
   есть('описание упоминает Lu4: Gamma', indexHtml, 'Lineage 2 Lu4: Gamma')
   есть('индексирование разрешено', indexHtml, 'name="robots" content="index, follow')
@@ -224,6 +226,8 @@ try {
   равно('у каждой страницы в sitemap свежая дата', new Set(датыИзКарты), new Set(['2026-12-27']))
   равно('дат в sitemap столько же, сколько адресов', датыИзКарты.length, result.urls.length)
   правда('sitemap.xml начинается с xml-заголовка', sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
+  есть('sitemap.xml объявляет схему sitemap', sitemap, 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
+  есть('sitemap.xml указывает XSD-схему', sitemap, 'xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd"')
 
   const publicSitemap = читать('public/sitemap.xml')
   const адресаПубличнойКарты = [...publicSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) =>

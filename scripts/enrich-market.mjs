@@ -457,7 +457,7 @@ function recipeLink(link) {
 
 function recipeForMarket(recipe) {
   if (!recipe) return null
-  return {
+  const out = {
     level: recipe.level ?? null,
     mp: recipe.mp ?? null,
     successRate: recipe.successRate ?? null,
@@ -466,6 +466,11 @@ function recipeForMarket(recipe) {
       ? { ...recipeLink({ ...recipe.result, amount: recipe.result.amount ?? 1 }) }
       : null,
   }
+  if (recipe.rareChance != null) out.rareChance = Number(recipe.rareChance)
+  if (recipe.rareResult) {
+    out.rareResult = recipeLink({ ...recipe.rareResult, amount: recipe.rareResult.amount ?? 1 })
+  }
+  return out
 }
 
 // ------------------------------------------------------- запечатанные вещи
@@ -797,6 +802,22 @@ function ensureRecipeItems() {
         existing.recipe
       ) {
         if (syncRecipeIcons(existing.recipe, recipe)) updated += 1
+        const rareBefore = JSON.stringify([
+          existing.recipe.rareChance ?? null,
+          existing.recipe.rareResult ?? null,
+        ])
+        if (recipe.rareChance != null) existing.recipe.rareChance = recipe.rareChance
+        else delete existing.recipe.rareChance
+        if (recipe.rareResult) existing.recipe.rareResult = recipe.rareResult
+        else delete existing.recipe.rareResult
+        if (
+          JSON.stringify([
+            existing.recipe.rareChance ?? null,
+            existing.recipe.rareResult ?? null,
+          ]) !== rareBefore
+        ) {
+          updated += 1
+        }
         const local = localIcon(card.icon) || localIcon(card.panelIcon)
         if (local?.startsWith('icons-mw/') && existing.icon !== local) {
           existing.icon = local
@@ -907,6 +928,57 @@ function ensureAlchemyItems() {
       note: null,
     })
     if (isNew) added += 1
+  }
+  return added
+}
+
+/**
+ * Предметы алхимии, которые получаются из рецептов, но которых ещё нет в
+ * рынке. Вики отдаёт страницу-рецепт и страницу результата; без самого
+ * предмета рецепт не к чему привязать (например, новые Potion of Shadows
+ * Tier C/B/A).
+ */
+function ensureAlchemyProducts() {
+  let added = 0
+  for (const card of parsed) {
+    if (!/^Recipe:/i.test(card.name) || !card.recipe?.result?.id) continue
+    if (!/^Alchemy recipe/i.test(card.description || '')) continue
+    const resultId = Number(card.recipe.result.id)
+    if (marketById.has(resultId)) continue
+    const product = parsedById.get(resultId)
+    if (!product) continue
+    const item = {
+      id: resultId,
+      name: clean(product.name),
+      grade: product.grade || 'NG',
+      icon: localIcon(product.icon) || localIcon(product.panelIcon) || '',
+      url: product.url ?? card.recipe.result.url ?? null,
+      top: 'alchemy',
+      group: 'Алхимия',
+      sub: null,
+      set: null,
+      type: null,
+      kind: 'alchemy',
+      isRare: false,
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: null,
+      setTypes: [],
+      typeText: 'Алхимия',
+      amount: null,
+      source: {
+        page: product.url ?? null,
+        scrapedAt: product.sources?.scrapedAt || new Date().toISOString(),
+      },
+      catalog: false,
+      note: null,
+    }
+    restructure(item)
+    market.items.push(item)
+    marketById.set(item.id, item)
+    added += 1
   }
   return added
 }
@@ -1792,6 +1864,7 @@ const pairedPlus4 = ensurePairedPlus4Variants()
 
 const recipesLinked = linkRecipeItems()
 const alchemyItemsAdded = ensureAlchemyItems()
+const alchemyProductsAdded = ensureAlchemyProducts()
 const alchemyRecipesAttached = attachAlchemyRecipes()
 const weaponPartsAdded = ensureWeaponParts()
 const epicJewelry = normalizeEpicJewelry()
@@ -2305,6 +2378,7 @@ console.log(
   recipesLinked,
 )
 console.log('Ингредиентов алхимии добавлено:', alchemyItemsAdded)
+console.log('Предметов алхимии добавлено:', alchemyProductsAdded)
 console.log('Рецептов алхимии перенесено на предметы:', alchemyRecipesAttached)
 console.log('Кол-во кристаллов заполнено:', crystalCountFilled)
 console.log('Кусков оружия добавлено:', weaponPartsAdded)

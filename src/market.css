@@ -4303,6 +4303,40 @@
   color: var(--muted-2);
 }
 
+.mk-b-chip-rare {
+  border-color: rgba(190, 140, 255, .45);
+  background: rgba(190, 140, 255, .09);
+  color: #d9c6ff;
+}
+
+.mk-b-chip-rare b { color: #efe2ff; }
+
+.mk-b-craft-rare {
+  margin: 0 0 9px;
+  padding: 6px 8px;
+  border: 1px solid rgba(190, 140, 255, .24);
+  border-radius: 6px;
+  background: rgba(190, 140, 255, .055);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.mk-b-craft-rare b { color: #efe2ff; }
+
+.mk-b-craft-rare-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-2);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.mk-b-craft-rare-link:hover { color: #fff; }
+
 .mk-b-chip-craft {
   margin-left: auto;
   gap: 4px;

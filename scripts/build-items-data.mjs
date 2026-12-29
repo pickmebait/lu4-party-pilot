@@ -133,6 +133,15 @@ function localizeRecipe(recipe) {
       amount: item.amount ?? null,
     })),
     result,
+    ...(recipe.rareChance != null ? { rareChance: Number(recipe.rareChance) } : {}),
+    ...(recipe.rareResult
+      ? {
+          rareResult: {
+            ...localizeLink(recipe.rareResult),
+            amount: recipe.rareResult.amount ?? null,
+          },
+        }
+      : {}),
   }
 }
 

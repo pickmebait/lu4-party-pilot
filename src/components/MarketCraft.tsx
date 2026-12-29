@@ -89,6 +89,9 @@ interface CraftRecipe {
   level: number | null
   mp: number | null
   successRate: number
+  /** Шанс редкого результата при успешном крафте (B/A рецепты). */
+  rareChance: number | null
+  rareResultName: string | null
   output: CraftOutput
   ingredients: MarketRecipeLink[]
   ingredientCount: number
@@ -207,6 +210,8 @@ export function buildCraftModel(data: MarketData): CraftModel {
       level: recipe.level,
       mp: recipe.mp,
       successRate: recipe.successRate ?? 100,
+      rareChance: recipe.rareChance ?? null,
+      rareResultName: recipe.rareResult?.name ?? null,
       output: {
         id: result.id,
         name: result.name,
@@ -265,6 +270,8 @@ export function buildCraftModel(data: MarketData): CraftModel {
       level: recipe.level,
       mp: recipe.mp,
       successRate: recipe.successRate ?? 100,
+      rareChance: recipe.rareChance ?? null,
+      rareResultName: recipe.rareResult?.name ?? null,
       output: {
         id: result.id,
         name: result.name,
@@ -1227,6 +1234,12 @@ function CraftCatalogPanel({
               </span>
               <span className="cv-row-sub">
                 <b>{recipe.successRate}%</b>
+                {recipe.rareChance != null && (
+                  <>
+                    <i className="cv-dot" />
+                    <span className="cv-rare-sub">редкий {recipe.rareChance}%</span>
+                  </>
+                )}
                 <i className="cv-dot" />
                 {recipe.ingredientCount} ингр.
                 <i className="cv-dot" />
@@ -1501,6 +1514,14 @@ function CraftItemDetail({
             <span className="cv-chip is-craft">
               {tree.recipe.successRate}% шанс
             </span>
+            {tree.recipe.rareChance != null && (
+              <span
+                className="cv-chip is-rare"
+                title="Шанс скрафтить редкую вещь при успешном крафте"
+              >
+                {tree.recipe.rareChance}% редкий
+              </span>
+            )}
             <span className="cv-chip">
               ур. {tree.recipe.level ?? '—'} · MP {tree.recipe.mp ?? '—'}
             </span>
@@ -1516,6 +1537,15 @@ function CraftItemDetail({
               'ингредиент',
               'ингредиента',
               'ингредиентов',
+            )}
+            {tree.recipe.rareChance != null && (
+              <>
+                {' '}
+                · шанс редкой вещи <b>{tree.recipe.rareChance}%</b>
+                {tree.recipe.rareResultName ? (
+                  <> ({tree.recipe.rareResultName})</>
+                ) : null}
+              </>
             )}
           </div>
         </div>
@@ -1985,6 +2015,9 @@ function CraftAllPlan({
                         </div>
                         <div className="cv-final-sub">
                           {tree.recipe.name} · {tree.recipe.successRate}%
+                          {tree.recipe.rareChance != null
+                            ? ` · редкий ${tree.recipe.rareChance}%`
+                            : ''}
                         </div>
                         <div className="cv-final-tags">
                           <span className="cv-chip is-craft">

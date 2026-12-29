@@ -348,7 +348,7 @@ export function parseSpawnHtml(html) {
 }
 
 export function parseEntryHref(href) {
-  const match = String(href || '').match(/\/lu4-gamma\/npc\/(\d+)-([^/?#]+)/)
+  const match = String(href || '').match(/\/(?:lu4-gamma|gamma)\/npc\/(\d+)-([^/?#]+)/)
   if (!match) return null
   return { id: Number(match[1]), slug: match[2] }
 }
@@ -370,7 +370,7 @@ export function parseListPage(html) {
       name: clean($content.text()),
       level: levelMatch ? Number(levelMatch[1]) : null,
       href: absolute($a.attr('href')),
-      spawnUrl: `https://masterwork.wiki/lu4-gamma/npc/spawn/${ids.id}-${ids.slug}`,
+      spawnUrl: `https://masterwork.wiki/gamma/npc/spawn/${ids.id}-${ids.slug}`,
       icon: absolute($a.find('img').first().attr('src')),
     })
   })

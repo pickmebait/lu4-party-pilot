@@ -2100,6 +2100,7 @@ function dossierMetaLine(
       itemGrade(item),
       dossierSlot(item, target),
       success != null ? `${success}%` : recipe?.successRate != null ? `${recipe.successRate}%` : '',
+      recipe?.rareChance != null ? `редкий ${recipe.rareChance}%` : '',
     ]
       .filter(Boolean)
       .join(' · ')
@@ -3839,6 +3840,14 @@ function MarketDetailModal({
                 <b>{successRate}%</b> успех
               </span>
             )}
+            {selectedRecipe.rareChance != null && (
+              <span
+                className="mk-b-chip mk-b-chip-rare"
+                title="Шанс получить редкую версию предмета при успешном крафте"
+              >
+                <b>{selectedRecipe.rareChance}%</b> редкий
+              </span>
+            )}
             {craftCost != null ? (
               <span
                 className={`mk-b-chip mk-b-chip-cost${
@@ -3878,6 +3887,34 @@ function MarketDetailModal({
               </button>
             )}
           </div>
+          {selectedRecipe.rareChance != null && (
+            <p className="mk-b-craft-rare">
+              Шанс скрафтить редкую вещь: <b>{selectedRecipe.rareChance}%</b>
+              {selectedRecipe.rareResult?.name ? (
+                <>
+                  {' '}
+                  · редкий вариант:{' '}
+                  {(() => {
+                    const rareId = selectedRecipe.rareResult?.id
+                    const rareTarget =
+                      rareId != null ? itemsById.get(Number(rareId)) ?? null : null
+                    const rareName = prettyName(selectedRecipe.rareResult?.name)
+                    return rareTarget ? (
+                      <button
+                        type="button"
+                        className="mk-b-craft-rare-link"
+                        onClick={() => onOpenItem(rareTarget)}
+                      >
+                        {rareName}
+                      </button>
+                    ) : (
+                      <span>{rareName}</span>
+                    )
+                  })()}
+                </>
+              ) : null}
+            </p>
+          )}
           <div className="mk-b-tree">
             <div className="mk-b-tree-head">
               <span>

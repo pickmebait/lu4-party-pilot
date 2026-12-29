@@ -50,13 +50,16 @@ function resultForMarket(result) {
 
 function recipeForMarket(recipe) {
   if (!recipe) return null
-  return {
+  const out = {
     level: recipe.level ?? null,
     mp: recipe.mp ?? null,
     successRate: recipe.successRate ?? null,
     ingredients: (recipe.ingredients ?? []).map(linkForMarket),
     result: resultForMarket(recipe.result),
   }
+  if (recipe.rareChance != null) out.rareChance = Number(recipe.rareChance)
+  if (recipe.rareResult) out.rareResult = resultForMarket(recipe.rareResult)
+  return out
 }
 
 function withResultAmount(recipe) {
