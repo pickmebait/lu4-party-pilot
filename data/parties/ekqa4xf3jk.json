@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T11:00:34.168Z"
+      "lastUsedAt": "2026-12-29T11:00:38.292Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T11:00:34.168Z",
+    "updatedAt": "2026-12-29T11:00:38.292Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -2059,7 +2059,9 @@
                 }
               ],
               "gloves": [
-                null
+                {
+                  "itemId": 5723
+                }
               ],
               "feet": [
                 null
@@ -2296,7 +2298,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T11:00:30.194Z"
+        "updatedAt": "2026-12-29T11:00:35.799Z"
       }
     ],
     "warehouse": {
