@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T10:55:56.593Z"
+      "lastUsedAt": "2026-12-29T10:57:55.551Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T10:55:56.593Z",
+    "updatedAt": "2026-12-29T10:57:55.551Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -2086,40 +2086,75 @@
           },
           {
             "id": "smy8lbneo2rf3n0",
-            "cls": "",
-            "level": 0,
+            "cls": "Temple Knight",
+            "level": 55,
             "slots": {
               "rhand": [
-                null
+                {
+                  "itemId": 91
+                }
               ],
               "lhand": [
-                null
+                {
+                  "itemId": 110
+                }
               ],
               "head": [
-                null
+                {
+                  "itemId": 2417,
+                  "mod": 6
+                }
               ],
               "chest": [
-                null
+                {
+                  "itemId": 2381,
+                  "mod": 6
+                }
               ],
               "legs": [
-                null
+                {
+                  "itemId": 2381,
+                  "spans": true,
+                  "mod": 6
+                }
               ],
               "gloves": [
-                null
+                {
+                  "itemId": 5722,
+                  "mod": 6
+                }
               ],
               "feet": [
-                null
+                {
+                  "itemId": 5738,
+                  "mod": 6
+                }
               ],
               "neck": [
-                null
+                {
+                  "itemId": 926,
+                  "mod": 3
+                }
               ],
               "ear": [
-                null,
-                null
+                {
+                  "itemId": 864,
+                  "mod": 4
+                },
+                {
+                  "itemId": 864,
+                  "mod": 4
+                }
               ],
               "ring": [
-                null,
-                null
+                {
+                  "itemId": 895,
+                  "mod": 3
+                },
+                {
+                  "itemId": 895,
+                  "mod": 3
+                }
               ]
             },
             "talents": [
@@ -2148,7 +2183,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T10:55:54.432Z"
+        "updatedAt": "2026-12-29T10:57:52.582Z"
       }
     ],
     "warehouse": {
