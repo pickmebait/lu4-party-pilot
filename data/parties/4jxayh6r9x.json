@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:24:55.677Z",
+    "updatedAt": "2026-12-29T07:25:20.569Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -479,7 +479,12 @@
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 236,
+              "sa": "Critical Damage",
+              "rare": true,
+              "mod": 6
+            }
           ],
           "lhand": [
             null
@@ -724,7 +729,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T07:24:28.821Z"
+        "updatedAt": "2026-12-29T07:25:04.008Z"
       }
     ],
     "warehouse": {
@@ -2131,6 +2136,169 @@
           {
             "itemId": 893,
             "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:24:58.237Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 0,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:00.342Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 0,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 1,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:00.790Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 1,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 2,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:01.222Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 2,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 3,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:01.942Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 3,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 4,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:03.277Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 4,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 5,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:04.008Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 236,
+            "mod": 5,
+            "sa": "Critical Damage",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 236,
+            "mod": 6,
+            "sa": "Critical Damage",
+            "rare": true
           }
         ]
       }
