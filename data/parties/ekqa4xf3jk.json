@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T10:52:28.301Z"
+      "lastUsedAt": "2026-12-29T10:52:53.023Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T10:52:28.301Z",
+    "updatedAt": "2026-12-29T10:52:53.023Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -1935,36 +1935,66 @@
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 91
+            }
           ],
           "lhand": [
-            null
+            {
+              "itemId": 2498
+            }
           ],
           "head": [
-            null
+            {
+              "itemId": 2418
+            }
           ],
           "chest": [
-            null
+            {
+              "itemId": 374
+            }
           ],
           "legs": [
-            null
+            {
+              "itemId": 374,
+              "spans": true
+            }
           ],
           "gloves": [
-            null
+            {
+              "itemId": 5771
+            }
           ],
           "feet": [
-            null
+            {
+              "itemId": 5783
+            }
           ],
           "neck": [
-            null
+            {
+              "itemId": 924,
+              "mod": 4
+            }
           ],
           "ear": [
-            null,
-            null
+            {
+              "itemId": 862,
+              "mod": 4
+            },
+            {
+              "itemId": 862,
+              "mod": 4
+            }
           ],
           "ring": [
-            null,
-            null
+            {
+              "itemId": 893,
+              "mod": 4
+            },
+            {
+              "itemId": 893,
+              "mod": 4
+            }
           ]
         },
         "talents": [
@@ -1986,8 +2016,8 @@
           }
         ],
         "tattoos": [
-          null,
-          null,
+          4615,
+          4617,
           null
         ],
         "subUnlocked": true,
@@ -1998,66 +2028,36 @@
             "level": 0,
             "slots": {
               "rhand": [
-                {
-                  "itemId": 91
-                }
+                null
               ],
               "lhand": [
-                {
-                  "itemId": 2498
-                }
+                null
               ],
               "head": [
-                {
-                  "itemId": 2418
-                }
+                null
               ],
               "chest": [
-                {
-                  "itemId": 374
-                }
+                null
               ],
               "legs": [
-                {
-                  "itemId": 374,
-                  "spans": true
-                }
+                null
               ],
               "gloves": [
-                {
-                  "itemId": 5771
-                }
+                null
               ],
               "feet": [
-                {
-                  "itemId": 5783
-                }
+                null
               ],
               "neck": [
-                {
-                  "itemId": 924,
-                  "mod": 4
-                }
+                null
               ],
               "ear": [
-                {
-                  "itemId": 862,
-                  "mod": 4
-                },
-                {
-                  "itemId": 862,
-                  "mod": 4
-                }
+                null,
+                null
               ],
               "ring": [
-                {
-                  "itemId": 893,
-                  "mod": 4
-                },
-                {
-                  "itemId": 893,
-                  "mod": 4
-                }
+                null,
+                null
               ]
             },
             "talents": [
@@ -2079,14 +2079,14 @@
               }
             ],
             "tattoos": [
-              4615,
-              4617,
+              null,
+              null,
               null
             ]
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T10:52:26.250Z"
+        "updatedAt": "2026-12-29T10:52:50.762Z"
       }
     ],
     "warehouse": {
