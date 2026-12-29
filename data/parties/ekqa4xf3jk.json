@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T11:02:47.947Z"
+      "lastUsedAt": "2026-12-29T11:02:58.548Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T11:02:47.947Z",
+    "updatedAt": "2026-12-29T11:02:58.548Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -1930,75 +1930,70 @@
       {
         "id": "cmy2oj1193l45da",
         "name": "INTELLEKT",
-        "cls": "Warcryer",
-        "level": 52,
+        "cls": "",
+        "level": 75,
         "affil": "roster",
         "slots": {
           "rhand": [
             {
-              "itemId": 7893,
-              "mod": 5
+              "itemId": 91
             }
           ],
           "lhand": [
             {
-              "itemId": 110
+              "itemId": 2498
             }
           ],
           "head": [
             {
-              "itemId": 2417,
-              "mod": 6
+              "itemId": 2418
             }
           ],
           "chest": [
             {
-              "itemId": 2399,
-              "mod": 6
+              "itemId": 374
             }
           ],
           "legs": [
             {
-              "itemId": 2404,
-              "mod": 6
+              "itemId": 374,
+              "spans": true
             }
           ],
           "gloves": [
             {
-              "itemId": 5724,
-              "mod": 6
+              "itemId": 5771
             }
           ],
           "feet": [
             {
-              "itemId": 5740,
-              "mod": 6
+              "itemId": 5783
             }
           ],
           "neck": [
             {
-              "itemId": 926,
-              "mod": 3
+              "itemId": 924,
+              "mod": 4
             }
           ],
           "ear": [
             {
-              "itemId": 864,
+              "itemId": 862,
               "mod": 4
             },
             {
-              "itemId": 864,
+              "itemId": 862,
               "mod": 4
             }
           ],
           "ring": [
             {
-              "itemId": 895,
-              "mod": 3
+              "itemId": 893,
+              "mod": 4
             },
             {
-              "itemId": 895,
-              "mod": 3
+              "itemId": 893,
+              "mod": 4
             }
           ]
         },
@@ -2021,8 +2016,8 @@
           }
         ],
         "tattoos": [
-          null,
-          null,
+          4615,
+          4617,
           null
         ],
         "subUnlocked": true,
@@ -2228,69 +2223,74 @@
           },
           {
             "id": "smy8lees73hwlfb",
-            "cls": "",
-            "level": 75,
+            "cls": "Warcryer",
+            "level": 52,
             "slots": {
               "rhand": [
                 {
-                  "itemId": 91
+                  "itemId": 7893,
+                  "mod": 5
                 }
               ],
               "lhand": [
                 {
-                  "itemId": 2498
+                  "itemId": 110
                 }
               ],
               "head": [
                 {
-                  "itemId": 2418
+                  "itemId": 2417,
+                  "mod": 6
                 }
               ],
               "chest": [
                 {
-                  "itemId": 374
+                  "itemId": 2399,
+                  "mod": 6
                 }
               ],
               "legs": [
                 {
-                  "itemId": 374,
-                  "spans": true
+                  "itemId": 2404,
+                  "mod": 6
                 }
               ],
               "gloves": [
                 {
-                  "itemId": 5771
+                  "itemId": 5724,
+                  "mod": 6
                 }
               ],
               "feet": [
                 {
-                  "itemId": 5783
+                  "itemId": 5740,
+                  "mod": 6
                 }
               ],
               "neck": [
                 {
-                  "itemId": 924,
-                  "mod": 4
+                  "itemId": 926,
+                  "mod": 3
                 }
               ],
               "ear": [
                 {
-                  "itemId": 862,
+                  "itemId": 864,
                   "mod": 4
                 },
                 {
-                  "itemId": 862,
+                  "itemId": 864,
                   "mod": 4
                 }
               ],
               "ring": [
                 {
-                  "itemId": 893,
-                  "mod": 4
+                  "itemId": 895,
+                  "mod": 3
                 },
                 {
-                  "itemId": 893,
-                  "mod": 4
+                  "itemId": 895,
+                  "mod": 3
                 }
               ]
             },
@@ -2313,14 +2313,14 @@
               }
             ],
             "tattoos": [
-              4615,
-              4617,
+              null,
+              null,
               null
             ]
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T11:02:45.866Z"
+        "updatedAt": "2026-12-29T11:02:56.286Z"
       }
     ],
     "warehouse": {
