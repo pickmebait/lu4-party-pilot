@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T10:47:46.587Z"
+      "lastUsedAt": "2026-12-29T10:47:59.496Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T10:47:46.587Z",
+    "updatedAt": "2026-12-29T10:47:59.496Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -2023,7 +2023,9 @@
                 null
               ],
               "neck": [
-                null
+                {
+                  "itemId": 924
+                }
               ],
               "ear": [
                 null,
@@ -2060,7 +2062,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T10:47:44.217Z"
+        "updatedAt": "2026-12-29T10:47:56.745Z"
       }
     ],
     "warehouse": {
