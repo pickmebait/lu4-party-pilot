@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T10:50:07.820Z"
+      "lastUsedAt": "2026-12-29T10:50:37.313Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T10:50:07.820Z",
+    "updatedAt": "2026-12-29T10:50:37.313Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -2079,14 +2079,14 @@
               }
             ],
             "tattoos": [
-              null,
+              4615,
               null,
               null
             ]
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T10:50:05.373Z"
+        "updatedAt": "2026-12-29T10:50:35.249Z"
       }
     ],
     "warehouse": {
