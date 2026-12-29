@@ -57,12 +57,12 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T10:49:21.970Z"
+      "lastUsedAt": "2026-12-29T10:49:31.487Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T10:49:21.970Z",
+    "updatedAt": "2026-12-29T10:49:31.487Z",
     "updatedBy": "INTELLEKT",
     "chars": [
       {
@@ -2035,7 +2035,10 @@
                   "itemId": 862,
                   "mod": 4
                 },
-                null
+                {
+                  "itemId": 862,
+                  "mod": 2
+                }
               ],
               "ring": [
                 null,
@@ -2068,7 +2071,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T10:49:18.989Z"
+        "updatedAt": "2026-12-29T10:49:30.648Z"
       }
     ],
     "warehouse": {
