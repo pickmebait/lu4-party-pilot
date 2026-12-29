@@ -18,7 +18,7 @@
       "charId": "cmy0cma8t3relac",
       "charName": "MGR",
       "createdAt": "2026-12-24T05:45:29.572Z",
-      "lastUsedAt": "2026-12-27T20:44:56.388Z"
+      "lastUsedAt": "2026-12-29T00:32:46.065Z"
     },
     {
       "id": "ji59xykf86",
@@ -61,7 +61,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-27T20:44:56.388Z",
+    "updatedAt": "2026-12-29T00:32:46.065Z",
     "updatedBy": "MGR",
     "chars": [
       {
@@ -511,7 +511,7 @@
           {
             "id": "smwt6sbd41jf9su",
             "cls": "Swordsinger",
-            "level": 62,
+            "level": 63,
             "slots": {
               "rhand": [
                 {
@@ -598,7 +598,7 @@
           {
             "id": "smwt6w6s7246f7f",
             "cls": "Warlord",
-            "level": 72,
+            "level": 73,
             "slots": {
               "rhand": [
                 {
@@ -780,10 +780,7 @@
           }
         ],
         "away": {},
-        "late": {
-          "2026-12-28": true
-        },
-        "updatedAt": "2026-12-27T20:44:53.927Z"
+        "updatedAt": "2026-12-26T21:56:55.125Z"
       },
       {
         "id": "cmy0clm1q1pwc7k",
@@ -2289,6 +2286,73 @@
     },
     "media": {
       "videos": [
+        {
+          "id": "mvmy4ynyjy1jh4kd",
+          "youtubeId": "XzrrjTZIjy8",
+          "title": "Liberta_Ultimata_loa vs iLVED",
+          "tags": [
+            "daily",
+            "fun"
+          ],
+          "authorName": "MGR",
+          "addedAt": "2026-12-26T21:58:19.054Z",
+          "public": false,
+          "description": "Дейли пвп против Пака iLVED, T1ME клан",
+          "authorCharId": "cmy0cma8t3relac"
+        },
+        {
+          "id": "mvmy4ypq4n2d5mlj",
+          "youtubeId": "epRa4AvXsGU",
+          "title": "LU4 One Day in ABG vs AKATSUKI p1",
+          "tags": [
+            "daily",
+            "fun"
+          ],
+          "authorName": "MGR",
+          "addedAt": "2026-12-26T21:59:41.447Z",
+          "public": false,
+          "description": "Дейли пвп против пака Sant1k, clan Akatsuki первая часть",
+          "authorCharId": "cmy0cma8t3relac"
+        },
+        {
+          "id": "mvmy4yqy713cx146",
+          "youtubeId": "m2Rov8biW7o",
+          "title": "LU4 One Day in ABG vs AKATSUKI p2",
+          "tags": [
+            "daily"
+          ],
+          "authorName": "MGR",
+          "addedAt": "2026-12-26T22:00:38.557Z",
+          "public": false,
+          "description": "Дейли против Пака Sant1k clan Akatsuki часть 2",
+          "authorCharId": "cmy0cma8t3relac"
+        },
+        {
+          "id": "mvmy4yrz1q45rumm",
+          "youtubeId": "E8LiBp57eyM",
+          "title": "LU4 One Day in TOI",
+          "tags": [
+            "fun"
+          ],
+          "authorName": "MGR",
+          "addedAt": "2026-12-26T22:01:26.318Z",
+          "public": false,
+          "description": "Дейли пвп в том против Кос",
+          "authorCharId": "cmy0cma8t3relac"
+        },
+        {
+          "id": "mvmy4ytvwc5w7oww",
+          "youtubeId": "0lWvOuCpOrA",
+          "title": "ToI_LU4 (also known as Liberta Ultimata 4) Daily",
+          "tags": [
+            "daily"
+          ],
+          "authorName": "MGR",
+          "addedAt": "2026-12-26T22:02:55.549Z",
+          "public": false,
+          "description": "Дейли пвп против Пака StG, клан Шпана",
+          "authorCharId": "cmy0cma8t3relac"
+        },
         {
           "id": "mvmy5l4fb61r0809",
           "youtubeId": "XzrrjTZIjy8",
