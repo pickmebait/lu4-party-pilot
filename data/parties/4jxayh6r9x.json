@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:37:33.492Z",
+    "updatedAt": "2026-12-29T07:38:16.132Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -746,7 +746,10 @@
         "affil": "roster",
         "slots": {
           "rhand": [
-            null
+            {
+              "itemId": 79,
+              "sa": "Health"
+            }
           ],
           "lhand": [
             null
@@ -804,7 +807,7 @@
         "subUnlocked": true,
         "subs": [],
         "away": {},
-        "updatedAt": "2026-12-29T07:25:59.564Z"
+        "updatedAt": "2026-12-29T07:38:13.186Z"
       }
     ],
     "warehouse": {
@@ -2525,6 +2528,24 @@
           {
             "itemId": 6660,
             "mod": 6
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:38:13.186Z",
+        "кто": "Мастер",
+        "charId": "cmy8dtkd36whwyi",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 79,
+            "mod": 0,
+            "sa": "Health"
           }
         ]
       }
