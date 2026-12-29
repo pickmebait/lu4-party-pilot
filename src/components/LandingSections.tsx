@@ -3,6 +3,7 @@ import { APP_NAME } from '@/lib/brand'
 import { API_URL, CONFIGURED } from '@/lib/config'
 import type { AuthMode } from '@/lib/partyAuth'
 import { Login } from './Login'
+import { DonateButton } from './DonateButton'
 import { PaletteBar } from './PaletteBar'
 import { NewYearLogo } from './NewYearLogo'
 
@@ -59,6 +60,7 @@ export function LandingHeader({ onEnter }: { onEnter: (mode: AuthMode) => void }
           <PaletteBar />
         </div>
         <div className="head-actions">
+          <DonateButton />
           <a className="btn ghost head-login" href="#login" onClick={() => onEnter('enter')}>
             Войти
           </a>

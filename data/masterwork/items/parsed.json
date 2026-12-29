@@ -555010,6 +555010,228 @@
     }
   },
   {
+    "id": 6659,
+    "name": "Zaken's Earring",
+    "nameEn": "Zaken's Earring",
+    "slug": "zakens-earring",
+    "grade": "A",
+    "typeText": "Аксессуар / Серьга",
+    "typePath": [
+      "Аксессуар",
+      "Серьга"
+    ],
+    "category": "jewelry",
+    "icon": "https://masterwork.wiki/i64/accessory_earring_of_zaken_i00.png",
+    "panelIcon": null,
+    "url": "https://masterwork.wiki/gamma/item/6659-zakens-earring",
+    "description": "<Effects>\n\nResistance to Bleed +30%\n\nBleed Chance +30%\n\nResistance to Stun/Mental attacks +20.00%\n\nStun/Mental Chance +20.00%\n\nHeal amount +10.00%\n\nVampiric rage effect +4.00%\n\nOnly one effect is applied when two Zaken's Earrings are equipped and when Enchanted Zaken's Earring is equipped, only the effect of Enchanted Zaken's Earring will be applied.",
+    "stats": [
+      {
+        "name": "In English",
+        "value": "Zaken's Earring"
+      },
+      {
+        "name": "Маг. Защ.",
+        "value": "63"
+      },
+      {
+        "name": "Кол-во кристаллов",
+        "value": "124"
+      },
+      {
+        "name": "Стоимость продажи NPC",
+        "value": "1 295 000 аден"
+      },
+      {
+        "name": "Вес",
+        "value": "150"
+      },
+      {
+        "name": "Предметные умения",
+        "value": "Earring of Zaken"
+      },
+      {
+        "name": "Ограничения",
+        "value": ""
+      }
+    ],
+    "crystals": {
+      "headers": [
+        "",
+        "Кристаллизация",
+        "Неуд. модификация"
+      ],
+      "rows": [
+        [
+          "+0",
+          "124",
+          "-"
+        ],
+        [
+          "+1",
+          "144",
+          "-"
+        ],
+        [
+          "+2",
+          "164",
+          "-"
+        ],
+        [
+          "+3",
+          "184",
+          "-"
+        ],
+        [
+          "+4",
+          "244",
+          "182"
+        ],
+        [
+          "+5",
+          "304",
+          "242"
+        ],
+        [
+          "+6",
+          "364",
+          "302"
+        ],
+        [
+          "+7",
+          "424",
+          "362"
+        ],
+        [
+          "+8",
+          "484",
+          "422"
+        ]
+      ]
+    },
+    "restrictions": [
+      {
+        "name": "Личный склад",
+        "allowed": true
+      },
+      {
+        "name": "Склад клана",
+        "allowed": true
+      },
+      {
+        "name": "Передача внутри игрового аккаунта",
+        "allowed": false
+      },
+      {
+        "name": "Передача",
+        "allowed": true
+      },
+      {
+        "name": "Выбросить",
+        "allowed": true
+      },
+      {
+        "name": "Торговая лавка",
+        "allowed": true
+      },
+      {
+        "name": "Модификация",
+        "allowed": true
+      },
+      {
+        "name": "Атрибут",
+        "allowed": false
+      },
+      {
+        "name": "Олимпиада",
+        "allowed": true
+      }
+    ],
+    "enchant": {
+      "headers": [
+        "Модификация",
+        "Кристаллы (кристаллизация)",
+        "Кристаллы (неуд. модификация)",
+        "Маг. Защ."
+      ],
+      "rows": [
+        [
+          "+0",
+          "124",
+          "-",
+          "63"
+        ],
+        [
+          "+1",
+          "144",
+          "-",
+          "64 (+1)"
+        ],
+        [
+          "+2",
+          "164",
+          "-",
+          "65 (+2)"
+        ],
+        [
+          "+3",
+          "184",
+          "-",
+          "66 (+3)"
+        ],
+        [
+          "+4",
+          "244",
+          "182",
+          "69 (+6)"
+        ],
+        [
+          "+5",
+          "304",
+          "242",
+          "72 (+9)"
+        ],
+        [
+          "+6",
+          "364",
+          "302",
+          "75 (+12)"
+        ],
+        [
+          "+7",
+          "424",
+          "362",
+          "78 (+15)"
+        ],
+        [
+          "+8",
+          "484",
+          "422",
+          "81 (+18)"
+        ]
+      ]
+    },
+    "recipes": null,
+    "soulCrystals": null,
+    "skills": [
+      {
+        "id": 3559,
+        "name": "Earring of Zaken",
+        "level": "Ур. 1",
+        "icon": "https://masterwork.wiki/i64/accessory_earring_of_zaken_i00.png",
+        "url": "https://masterwork.wiki/gamma/skill/3559-earring-of-zaken/1"
+      }
+    ],
+    "recipe": null,
+    "containedIn": [],
+    "contains": [],
+    "additional": [],
+    "sources": {
+      "page": "https://masterwork.wiki/gamma/item/6659-zakens-earring",
+      "scrapedAt": "2026-12-29T07:54:33.774Z"
+    }
+  },
+  {
     "id": 6660,
     "name": "Physical Ring of Queen Ant",
     "nameEn": "Physical Ring of Queen Ant",

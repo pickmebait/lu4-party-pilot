@@ -17,6 +17,7 @@ import {
   sendPiskamerReaction,
 } from './api'
 import './piskamer.css'
+import '../donate-button.css'
 
 const POLL_MS = 25_000
 

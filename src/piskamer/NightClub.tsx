@@ -16,6 +16,7 @@ import {
   type PiskamerPhase,
   type PiskamerReactionKey,
 } from '@shared/piskamer'
+import { DonateButton } from '../components/DonateButton'
 import { PiskamerLogo } from './BrandLogo'
 import { ReactionIcon } from './ReactionIcons'
 import {
@@ -348,6 +349,7 @@ export function NightClub({ feed, busy, onReact, onOpen, now }: PkPageProps) {
           </nav>
           <div className="cl-top-right">
             {feed.demo ? <span className="cl-demo">демо-режим</span> : null}
+            <DonateButton />
             <a className="cl-back" href="../" title="Открыть Const Party Pilot">
               Кинозал пати ↗
             </a>

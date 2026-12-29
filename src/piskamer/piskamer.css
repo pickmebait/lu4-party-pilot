@@ -431,6 +431,10 @@ img {
   --cl-text: #f8efff;
   --cl-muted: #b9a4cf;
   --cl-line: rgba(255, 255, 255, 0.12);
+  /* Запасные переменные для общей кнопки-пончика: у Писькамера своя палитра. */
+  --line-2: rgba(255, 255, 255, 0.16);
+  --bg-2: #1b0d2d;
+  --text: var(--cl-text);
   --pk-react-up: #5af2e1;
   --pk-react-up-bg: rgba(90, 242, 225, 0.16);
   --pk-react-up-text: #c9fffa;

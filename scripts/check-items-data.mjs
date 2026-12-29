@@ -3,7 +3,7 @@
 // The main invariant is that the item list matches the set of item ids that
 // occur in monster drop/spoil, every item is present exactly once with at
 // least one source, every main icon is a local PNG, and the character
-// catalog built from public/market.json still contains the same 769
+// catalog built from public/market.json still contains the same 770
 // equipment items used by the character section.
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -246,10 +246,10 @@ if (inCatalog !== expectedInCatalog) fail(`inCatalog ${inCatalog}, ожидал�
 if (loot.loot?.inCatalog !== inCatalog) fail('loot.inCatalog не совпадает')
 if (loot.loot?.newItems !== loot.items.length - inCatalog) fail('loot.newItems не совпадает')
 
-// Каталог персонажей из рынка не должен терять прежние данные: 769
+// Каталог персонажей из рынка не должен терять прежние данные: 770
 // предметов, 65 комплектов, все иконки локальные. Это и есть гарантия, что
 // раздел «Персонажи» остался на прежней логике и прежних данных.
-if (catalog.items.length !== 769) fail(`каталог персонажей: ${catalog.items.length} предметов вместо 769`)
+if (catalog.items.length !== 770) fail(`каталог персонажей: ${catalog.items.length} предметов вместо 770`)
 if (!Array.isArray(catalog.sets) || catalog.sets.length !== 65) {
   fail(`каталог персонажей: ${catalog.sets?.length ?? 'нет'} комплектов вместо 65`)
 }
@@ -262,6 +262,31 @@ for (const item of catalog.items) {
     fail(`каталог персонажей: ${id} без локальной иконки`)
   } else if (!isPng(join(ROOT, 'public', item.icon))) {
     fail(`каталог персонажей: ${id} битая иконка ${item.icon}`)
+  }
+}
+
+// Zaken's Earring из вики должен быть в эпической бижутерии: отдельная
+// карточка, а не часть сета, с эффектами из <Effects> без примечания.
+const zaken = catalogById.get(6659)
+if (!zaken) {
+  fail('каталог персонажей: нет Zaken\'s Earring (6659)')
+} else {
+  if (!zaken.isEpic || zaken.group !== 'Бижутерия') {
+    fail('Zaken\'s Earring должен быть эпической бижутерией')
+  }
+  if (zaken.grade !== 'A' || zaken.slot !== 'l_ear' || zaken.mDef !== 63) {
+    fail('Zaken\'s Earring: неверные грейд, слот или маг. защита')
+  }
+  if (zaken.npcPrice !== 1295000 || zaken.crystalCount !== 124) {
+    fail('Zaken\'s Earring: неверные цена NPC или число кристаллов')
+  }
+  const bonuses = zaken.epicBonuses ?? []
+  if (
+    bonuses.length !== 6 ||
+    bonuses.some((line) => /Only one effect/i.test(line)) ||
+    !bonuses.includes('Vampiric rage effect +4.00%')
+  ) {
+    fail('Zaken\'s Earring: неверный список эпических бонусов')
   }
 }
 

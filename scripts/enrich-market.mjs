@@ -1309,13 +1309,20 @@ function normalizeEpicJewelry() {
     const card = parsedById.get(Number(item.id))
     const text = String(card?.description ?? '')
     const block = text.match(/<Effects>([\s\S]*?)(?:<\/Effects>|$)/i)
-    const bonuses = block
-      ? block[1]
-          .replace(/<[^>]+>/g, '\n')
-          .split(/\n\s*\n/)
-          .map((line) => clean(line))
-          .filter(Boolean)
-      : []
+    const bonuses = []
+    if (block) {
+      const rows = block[1]
+        .replace(/<[^>]+>/g, '\n')
+        .split(/\n\s*\n/)
+        .map((line) => clean(line))
+        .filter(Boolean)
+      for (const line of rows) {
+        // На карточке Zaken's Earring после эффектов идёт примечание без
+        // закрывающего тега </Effects> — это не бонус, в карточку не берём.
+        if (/^Only one effect\b/i.test(line)) break
+        bonuses.push(line)
+      }
+    }
     item.set = null
     item.setTypes = []
     item.epicBonuses = bonuses
@@ -1842,11 +1849,60 @@ function fixRelicOfTheSaints() {
   return true
 }
 
+/**
+ * Эпическая бижутерия из каталога попадает в рынок отдельной карточкой.
+ * Раньше четыре предмета уже лежали в market.json, а новые карточки вики
+ * (например Zaken's Earring) добавляются сюда, чтобы не править рынок руками.
+ */
+function ensureEpicJewelryItems() {
+  let added = 0
+  for (const source of items) {
+    if (!source.epic || source.type !== 'Jewelry') continue
+    const id = Number(source.id)
+    if (!id || marketById.has(id)) continue
+    const grade = source.gradeName || 'C'
+    const item = {
+      id,
+      name: clean(source.name),
+      grade,
+      icon: source.icon || '',
+      url: source.url ?? null,
+      top: 'equipment',
+      group: 'Бижутерия',
+      sub: grade,
+      set: null,
+      type: 'Jewelry',
+      kind: 'base',
+      isRare: false,
+      isEpic: true,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: source.slot ?? null,
+      setTypes: [],
+      typeText: `Бижутерия / ${source.slot ?? ''}`,
+      amount: null,
+      source: 'catalog',
+      catalog: true,
+      note: null,
+      mDef: source.mDef ?? null,
+      ...(source.mpIncrease != null ? { mpIncrease: source.mpIncrease } : {}),
+      jewelryType: source.jewelryType ?? null,
+      epicBonuses: [],
+    }
+    market.items.push(item)
+    marketById.set(id, item)
+    added += 1
+  }
+  return added
+}
+
 for (const item of market.items) {
   restructure(item)
 }
 
 const relicFixed = fixRelicOfTheSaints()
+const epicJewelryAdded = ensureEpicJewelryItems()
 const recipesAdded = ensureRecipeItems()
 const sealed = ensureSealedItems()
 const unidentified = ensureUnidentifiedItems()
@@ -2383,7 +2439,9 @@ console.log('Рецептов алхимии перенесено на пред�
 console.log('Кол-во кристаллов заполнено:', crystalCountFilled)
 console.log('Кусков оружия добавлено:', weaponPartsAdded)
 console.log(
-  'Эпической бижутерии размечено:',
+  'Эпической бижутерии добавлено:',
+  epicJewelryAdded,
+  'размечено:',
   epicJewelry.updated,
   'сетов убрано:',
   epicJewelry.setsRemoved,

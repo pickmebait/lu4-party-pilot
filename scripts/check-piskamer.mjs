@@ -66,6 +66,13 @@ try {
   const лого = readFileSync(resolve('src/piskamer/BrandLogo.tsx'), 'utf8')
   правда('логотип Писькамера — губы с кляпом и пирсингом', лого.includes('export function PiskamerLogo') && лого.includes('pk-logo-gagball'))
   правда('логотип стоит в шапке и подвале клуба', клуб.includes('<PiskamerLogo') && !клуб.includes('<PkLogo'))
+  правда(
+    'в шапке Писькамера есть пончик донатов',
+    клуб.includes("from '../components/DonateButton'") &&
+      клуб.includes('<DonateButton />') &&
+      клуб.indexOf('<DonateButton />') < клуб.indexOf('className="cl-back"'),
+  )
+  правда('общие стили пончика подключены к Писькамеру', вход.includes("import '../donate-button.css'"))
   правда('логотип есть на загрузке', вход.includes('<PiskamerLogo'))
   правда('у страницы свой фавикон с логотипом', страница.includes('href="/schlongoscope.svg"') && existsSync(resolve('public/schlongoscope.svg')))
   правда('страница рисует ночной клуб', вход.includes("from './NightClub'") && вход.includes('<NightClub'))

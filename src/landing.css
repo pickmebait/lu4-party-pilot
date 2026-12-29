@@ -2134,7 +2134,26 @@
   }
 }
 
-@media (max-width: 1020px) {
+/*
+ * До 1260 px подпись пончика уходит, а до 1120 px прячется меню разделов:
+ * иначе в шапке лендинга кнопки входа и создания пати уезжают за правый
+ * край. На телефоне размер кнопки дополнительно ужимает mobile.css.
+ */
+@media (min-width: 761px) and (max-width: 1260px) {
+  .landing .donate-btn {
+    --dn-glow-x: 50%;
+    justify-content: center;
+    gap: 0;
+    width: 36px;
+    padding: 0;
+  }
+
+  .landing .donate-label {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
   .landing .nav {
     display: none;
   }
@@ -2142,7 +2161,9 @@
   .landing .head-palette {
     margin-left: auto;
   }
+}
 
+@media (max-width: 1020px) {
   .landing .section-head {
     flex-direction: column;
     align-items: start;

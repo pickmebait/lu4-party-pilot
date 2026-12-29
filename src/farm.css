@@ -1060,17 +1060,19 @@
   white-space: normal;
   overflow-wrap: break-word;
 }
-/* Столбец статистики всегда одной ширины и в три строки (третья — место под
-   коэффициент урона): при смене фильтров шапка локации не меняет размер. */
-.farm-view .ex-spot-zone-stats { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 1px; width: 108px; min-width: 108px; }
+/* Столбец статистики всегда одной ширины и в три строки: при смене фильтров
+   шапка локации не меняет размер. Ширина рассчитана на самую длинную пару
+   «выручка / в час» с крупной суммой, а max-width не даёт значению вылезти
+   на название локации, даже если данных станет больше. */
+.farm-view .ex-spot-zone-stats { display: flex; flex-direction: column; align-items: flex-end; flex: none; gap: 1px; width: 132px; min-width: 132px; }
 .farm-view .ex-spot-zone-sum,
-.farm-view .ex-spot-zone-cnt { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; height: 12px; line-height: 12px; white-space: nowrap; overflow: hidden; }
+.farm-view .ex-spot-zone-cnt { display: inline-flex; align-items: center; justify-content: flex-end; gap: 3px; height: 12px; line-height: 12px; white-space: nowrap; overflow: hidden; max-width: 100%; }
 .farm-view .ex-spot-zone-sum .farm-price { height: 12px; align-items: center; line-height: 1; }
 .farm-view .ex-spot-zone-sum b { color: var(--accent-2); font: 700 10px/12px var(--mono); }
 .farm-view .ex-spot-zone-sum small,
 .farm-view .ex-spot-zone-cnt small { color: var(--muted-2); font-size: 7.5px; font-weight: 600; letter-spacing: 0.02em; line-height: 12px; white-space: nowrap; }
 .farm-view .ex-spot-zone-cnt b { color: var(--muted); font: 600 9px/12px var(--mono); white-space: nowrap; }
-.farm-view .ex-spot-zone-compat { display: inline-flex; align-items: center; justify-content: flex-end; height: 10px; line-height: 10px; white-space: nowrap; overflow: hidden; }
+.farm-view .ex-spot-zone-compat { display: inline-flex; align-items: center; justify-content: flex-end; height: 10px; line-height: 10px; white-space: nowrap; overflow: hidden; max-width: 100%; }
 .farm-view .ex-spot-zone-compat.is-empty { visibility: hidden; }
 .farm-view .ex-spot-zone-compat b { color: var(--accent-2); font: 700 8.5px/10px var(--mono); }
 .farm-view .ex-spot-zone-compat.alchemy b { color: var(--total-2); }

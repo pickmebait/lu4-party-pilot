@@ -10,6 +10,7 @@ import { CharsView } from './components/Chars'
 import { PaletteMenu } from './components/PaletteMenu'
 import { DbStatus } from './components/DbStatus'
 import { SyncBar } from './components/SyncBar'
+import { DonateButton } from './components/DonateButton'
 import { PartyMenu } from './components/PartyMenu'
 import { WarehouseView } from './components/Warehouse'
 import { GoalsView } from './components/Goals'
@@ -44,7 +45,7 @@ const TABS: { key: Tab; label: string; short: string; badge?: 'new' | 'wip' }[] 
   { key: 'chars', label: 'Персонажи', short: 'Персонажи' },
   { key: 'schedule', label: 'Расписание', short: 'Расписание' },
   { key: 'market', label: 'Рынок', short: 'Рынок', badge: 'wip' },
-  { key: 'farm', label: 'Фарм', short: 'Фарм', badge: 'wip' },
+  { key: 'farm', label: 'Фарм', short: 'Фарм', badge: 'new' },
   { key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' },
   { key: 'warehouse', label: 'Общая казна', short: 'Казна', badge: 'wip' },
   { key: 'wishes', label: 'Цели', short: 'Цели', badge: 'wip' },
@@ -76,6 +77,8 @@ interface ПодгонкаВкладок {
   режим: РежимВкладок
   /** Сколько первых вкладок остаётся в строке в режиме «overflow». */
   лимит: number
+  /** Пончик донатов показан без подписи — только круглый значок. */
+  пончикСвёрнут: boolean
 }
 
 /**
@@ -266,13 +269,15 @@ export default function App() {
   const естьСессия = Boolean(session)
   const sheetBackdrop = useBackdropDismiss(() => setМенюРазделов(false))
   const вкладкиRef = useRef<HTMLElement>(null)
-  const [подгонка, setПодгонка] = useState<ПодгонкаВкладок>(() => ({
-    режим:
+  const [подгонка, setПодгонка] = useState<ПодгонкаВкладок>(() => {
+    const мобильный =
       typeof window !== 'undefined' && window.matchMedia('(max-width: 760px)').matches
-        ? 'mobile'
-        : 'labels',
-    лимит: TABS.length,
-  }))
+    return {
+      режим: мобильный ? 'mobile' : 'labels',
+      лимит: TABS.length,
+      пончикСвёрнут: мобильный,
+    }
+  })
   const подгонкаСейчас = useRef(подгонка)
   подгонкаСейчас.current = подгонка
   const пересчитатьВкладки = useRef<() => void>(() => {})
@@ -287,6 +292,7 @@ export default function App() {
   useLayoutEffect(() => {
     const nav = вкладкиRef.current
     if (!nav) return
+    const шапка = nav.closest<HTMLElement>('.top')
 
     const помещается = () => {
       const рамка = nav.getBoundingClientRect()
@@ -305,9 +311,13 @@ export default function App() {
     const кнопки = () =>
       Array.from(nav.querySelectorAll<HTMLButtonElement>(':scope > button:not(.tabs-more)'))
 
-    const применить = (режим: РежимВкладок, лимит: number) => {
+    const применить = (режим: РежимВкладок, лимит: number, пончикСвёрнут: boolean) => {
       if (режим === 'mobile') delete nav.dataset.fit
       else nav.dataset.fit = режим
+      if (шапка) {
+        if (режим !== 'mobile' && пончикСвёрнут) шапка.dataset.donate = 'mini'
+        else delete шапка.dataset.donate
+      }
       кнопки().forEach((кнопка, индекс) => {
         кнопка.classList.toggle('tab-fit-hidden', режим === 'overflow' && индекс >= лимит)
       })
@@ -318,37 +328,54 @@ export default function App() {
       const текущая = подгонкаСейчас.current
 
       if (window.matchMedia('(max-width: 760px)').matches) {
-        применить(текущая.режим, текущая.лимит)
-        if (текущая.режим !== 'mobile') setПодгонка({ режим: 'mobile', лимит: TABS.length })
+        применить(текущая.режим, текущая.лимит, текущая.пончикСвёрнут)
+        if (текущая.режим !== 'mobile' || !текущая.пончикСвёрнут) {
+          setПодгонка({ режим: 'mobile', лимит: TABS.length, пончикСвёрнут: true })
+        }
         return
       }
 
-      const пробовать = (режим: 'labels' | 'compact' | 'icons') => {
-        применить(режим, TABS.length)
+      const пробовать = (режим: 'labels' | 'compact' | 'icons', пончикСвёрнут: boolean) => {
+        применить(режим, TABS.length, пончикСвёрнут)
         return помещается()
       }
 
+      /*
+       * Сначала пробуем сохранить подпись пончика и лишь потом ужимаем
+       * разделы в значки. По ширине это даёт порядок:
+       *   подписи → плотные подписи → пончик без подписи → значки разделов.
+       * «Плотные подписи» остаются текстом, поэтому не считаются сворачиванием
+       * разделов в иконки.
+       */
       let следующая: ПодгонкаВкладок
-      if (пробовать('labels')) {
-        следующая = { режим: 'labels', лимит: TABS.length }
-      } else if (пробовать('compact')) {
-        следующая = { режим: 'compact', лимит: TABS.length }
-      } else if (пробовать('icons')) {
-        следующая = { режим: 'icons', лимит: TABS.length }
+      if (пробовать('labels', false)) {
+        следующая = { режим: 'labels', лимит: TABS.length, пончикСвёрнут: false }
+      } else if (пробовать('compact', false)) {
+        следующая = { режим: 'compact', лимит: TABS.length, пончикСвёрнут: false }
+      } else if (пробовать('labels', true)) {
+        следующая = { режим: 'labels', лимит: TABS.length, пончикСвёрнут: true }
+      } else if (пробовать('compact', true)) {
+        следующая = { режим: 'compact', лимит: TABS.length, пончикСвёрнут: true }
+      } else if (пробовать('icons', true)) {
+        следующая = { режим: 'icons', лимит: TABS.length, пончикСвёрнут: true }
       } else {
         let лимит = 1
         for (let n = TABS.length - 1; n >= 1; n--) {
-          применить('overflow', n)
+          применить('overflow', n, true)
           if (помещается()) {
             лимит = n
             break
           }
         }
-        следующая = { режим: 'overflow', лимит }
+        следующая = { режим: 'overflow', лимит, пончикСвёрнут: true }
       }
 
-      применить(текущая.режим, текущая.лимит)
-      if (текущая.режим !== следующая.режим || текущая.лимит !== следующая.лимит) {
+      применить(текущая.режим, текущая.лимит, текущая.пончикСвёрнут)
+      if (
+        текущая.режим !== следующая.режим ||
+        текущая.лимит !== следующая.лимит ||
+        текущая.пончикСвёрнут !== следующая.пончикСвёрнут
+      ) {
         setПодгонка(следующая)
       }
     }
@@ -481,7 +508,12 @@ export default function App() {
         кружка, а свежесть базы идёт перед ней. Цифры разделов ушли в
         подсказки: на виду остаются только пометки «new», «WIP» и «!».
       */}
-      <header className="top">
+      <header
+        className="top"
+        data-donate={
+          подгонка.режим !== 'mobile' && подгонка.пончикСвёрнут ? 'mini' : undefined
+        }
+      >
         <div className="brand">
           <span className="logo">
             <NewYearLogo />
@@ -544,6 +576,7 @@ export default function App() {
         <div className="head-tools">
           <DbStatus />
           <PaletteMenu />
+          <DonateButton />
           <PartyMenu />
         </div>
         <SyncBar />

@@ -1093,6 +1093,26 @@
         "name": "Эпическая",
         "description": "Max MP +8% MP recovery +1 All Skills MP Consumption -5% Resistance to Mana Burn +10% Resistance to Mental attacks +15% Bleed Chance +30% Resistance to Bleed +30%."
       }
+    },
+    {
+      "id": 6659,
+      "slug": "zakens-earring",
+      "name": "Zaken's Earring",
+      "gradeName": "A",
+      "tier": "epic",
+      "jewelryType": "earring",
+      "slot": "l_ear",
+      "epic": true,
+      "mDef": 63,
+      "mpIncrease": 31,
+      "icon": "accessory_earring_of_zaken_i00.png",
+      "imageSrc": "/i64/accessory_earring_of_zaken_i00.png",
+      "url": "https://masterwork.wiki/gamma/item/6659-zakens-earring",
+      "rareEffects": [],
+      "epicBonus": {
+        "name": "Эпическая",
+        "description": "Resistance to Bleed +30% Bleed Chance +30% Resistance to Stun/Mental attacks +20.00% Stun/Mental Chance +20.00% Heal amount +10.00% Vampiric rage effect +4.00%."
+      }
     }
   ]
 }

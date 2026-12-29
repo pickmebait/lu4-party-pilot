@@ -24,9 +24,15 @@ const читать = (путь) =>
 
 const меню = читать('src/components/PartyMenu.tsx')
 const стили = читать('src/styles.css')
+const кнопкаСтили = читать('src/donate-button.css')
 const мобильные = читать('src/mobile.css')
 const приложение = читать('src/App.tsx')
+const главныйВход = читать('src/main.tsx')
 const палитра = читать('src/components/PaletteMenu.tsx')
+const донат = читать('src/components/DonateButton.tsx')
+const лендингШапка = читать('src/components/LandingSections.tsx')
+const писькамер = читать('src/piskamer/NightClub.tsx')
+const писькамерВход = читать('src/piskamer/main.tsx')
 const синхронизация = читать('src/components/SyncBar.tsx')
 
 let пройдено = 0
@@ -90,9 +96,15 @@ const зелёнаяПлашка = блок(стили, '.party-role.char')
   '<PaletteMenu />',
 )
 порядок(
-  'палитра идёт перед кнопкой пати',
+  'палитра идёт перед пончиком донатов',
   приложение,
   '<PaletteMenu />',
+  '<DonateButton />',
+)
+порядок(
+  'пончик донатов идёт перед настройками пати',
+  приложение,
+  '<DonateButton />',
   '<PartyMenu />',
 )
 есть(
@@ -103,7 +115,7 @@ const зелёнаяПлашка = блок(стили, '.party-role.char')
 есть(
   'кнопка пати живёт среди инструментов шапки',
   приложение,
-  '<div className="head-tools">\n          <DbStatus />\n          <PaletteMenu />\n          <PartyMenu />',
+  '<div className="head-tools">\n          <DbStatus />\n          <PaletteMenu />\n          <DonateButton />\n          <PartyMenu />',
 )
 нет('старый ряд палитры убран из шапки', приложение, 'PaletteBar')
 есть('вкладка показывает значок', приложение, '<TabIcon name={t.key} />')
@@ -125,7 +137,7 @@ const зелёнаяПлашка = блок(стили, '.party-role.char')
 порядок(
   'фарм идёт перед рейдами в шапке',
   приложение,
-  "{ key: 'farm', label: 'Фарм', short: 'Фарм', badge: 'wip' }",
+  "{ key: 'farm', label: 'Фарм', short: 'Фарм', badge: 'new' }",
   "{ key: 'raids', label: 'Рейды', short: 'Рейды', badge: 'new' }",
 )
 порядок(
@@ -214,6 +226,81 @@ const поповер = блок(стили, '.palette-pop')
 есть('кнопка пати убрана из ленты синхронизации', синхронизация, '<div className="sync-feed">')
 нет('лента больше не рисует кнопку пати', синхронизация, 'PartyMenu')
 нет('старая полоса синхронизации убрана', стили, '.sync-main {')
+
+/* ---------------------------------------------------------- пончик донатов */
+
+есть('пончик ведёт на Donatty', донат, "const DONATTY_URL = 'https://donatty.com/constpilot'")
+есть('ссылка открывается в новой вкладке', донат, 'target="_blank"')
+есть('ссылка не передаёт opener', донат, 'rel="noopener noreferrer"')
+есть('у кнопки есть подпись', донат, '<span className="donate-label">Угостить проект!</span>')
+есть('у кнопки есть доступное имя', донат, 'aria-label="Угостить проект на Donatty — откроется в новой вкладке"')
+есть('холостые показы идут раз в семь секунд', донат, 'const IDLE_INTERVAL_MS = 7000')
+есть('блик и монетка чередуются', донат, "const IDLE_MOTIONS = ['shine', 'coin'] as const")
+есть('наведение ждёт конца текущего показа', донат, 'if (reducedRef.current || busyRef.current) return')
+есть('после холостого показа наведение запускается по очереди', донат, "if (hoveredRef.current) {\n        startMotion('hover')")
+есть('пока курсор на кнопке, холостые показы не заводятся', донат, 'if (reducedRef.current || hoveredRef.current || busyRef.current) return')
+есть('при уменьшении движения показы отключаются', донат, "window.matchMedia('(prefers-reduced-motion: reduce)')")
+
+есть('пончик стоит круглой кнопкой с подписью', кнопкаСтили, '.donate-btn {\n  --dn-tint: #ffd15c;')
+есть('блик включается по data-motion', кнопкаСтили, ".donate-btn[data-motion='shine'] .donate-sheen::before")
+есть('монетка падает по data-motion', кнопкаСтили, ".donate-btn[data-motion='coin'] .donate-coin")
+есть('кольцо расходится вместе с монеткой', кнопкаСтили, ".donate-btn[data-motion='coin'] .donate-ring")
+есть('пончик пружинит при падении монетки', кнопкаСтили, ".donate-btn[data-motion='coin'] .donut-svg")
+есть('прыжок включается по data-motion', кнопкаСтили, ".donate-btn[data-motion='hover'] .donut-svg")
+есть('блик длится 1,2 секунды', кнопкаСтили, 'animation: donateSheen 1.2s ease-in-out both;')
+есть('монетка летит 1,45 секунды', кнопкаСтили, 'animation: donateCoinDrop 1.45s cubic-bezier(0.3, 0.08, 0.4, 1) both;')
+есть('прыжок длится 0,62 секунды', кнопкаСтили, 'animation: donateHop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) both;')
+есть('в золотой палитре остаётся розовая глазурь', донат, 'fill="url(#donut-glaze-pink)"')
+есть(
+  'в остальных палитрах глазурь следует теме',
+  кнопкаСтили,
+  "html[data-palette]:not([data-palette='gold']) .donut-glaze {\n  fill: url(#donut-glaze-palette);\n}",
+)
+есть(
+  'в остальных палитрах кнопка следует акценту',
+  кнопкаСтили,
+  "html[data-palette]:not([data-palette='gold']) .donate-btn {",
+)
+есть('пончик уважает reduced-motion', кнопкаСтили, '.donate-btn *::before {\n    animation: none !important;')
+есть(
+  'свёрнутый пончик прячет подпись по атрибуту шапки',
+  стили,
+  ".top[data-donate='mini'] .donate-label {\n  display: none;\n}",
+)
+есть(
+  'шапка ставит атрибут свёрнутого пончика',
+  приложение,
+  "подгонка.режим !== 'mobile' && подгонка.пончикСвёрнут ? 'mini' : undefined",
+)
+порядок(
+  'пончик сворачивается раньше, чем разделы становятся значками',
+  приложение,
+  "пробовать('compact', false)",
+  "пробовать('icons', true)",
+)
+нет(
+  'подпись пончика больше не уходит по жёсткому порогу 1220 px',
+  стили,
+  'Подпись пончика уходит вместе с подписью статуса',
+)
+есть('на телефоне пончик становится круглым', мобильные, '.donate-btn {\n    --dn-glow-x: 50%;\n    justify-content: center;')
+есть('на телефоне подпись пончика скрыта', мобильные, '.donate-label {\n    display: none;')
+есть('общие стили пончика подключены к приложению', главныйВход, "import './donate-button.css'")
+есть('общие стили пончика подключены к Писькамеру', писькамерВход, "import '../donate-button.css'")
+есть('пончик есть в шапке лендинга', лендингШапка, '<DonateButton />')
+порядок(
+  'пончик на лендинге идёт перед входом',
+  лендингШапка,
+  '<DonateButton />',
+  'className="btn ghost head-login"',
+)
+есть('пончик есть в шапке Писькамера', писькамер, '<DonateButton />')
+порядок(
+  'пончик на Писькамере идёт перед кнопкой кинозала',
+  писькамер,
+  '<DonateButton />',
+  'className="cl-back"',
+)
 
 /* -------------------------------------------------- сообщение на ПК */
 

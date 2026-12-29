@@ -1149,6 +1149,31 @@ const кары = данные.mapsSplit
 правда('карта локаций: ключ центрирования по выбранному этажу', кары.zonesFitKey === 'znm:5080:tower-of-insolence-12th-floor')
 равно('карта локаций: клик по пину передаёт этаж', кары.zonesPicked, [[5080, 'tower-of-insolence-12th-floor']])
 
+/* --------------------------------------------------- вёрстка шапки спота */
+
+const farmList = readFileSync(new URL('../src/components/farm/FarmList.tsx', import.meta.url), 'utf8')
+const farmCss = readFileSync(new URL('../src/farm.css', import.meta.url), 'utf8')
+const statsRule = farmCss.match(/\.ex-spot-zone-stats\s*\{([^}]*)\}/)?.[1] ?? ''
+правда(
+  'споты: подписи метрик сокращены до «в час»',
+  farmList.includes("'опыт / в час'") &&
+    farmList.includes("'выручка / в час'") &&
+    farmList.includes('/ в час`') &&
+    !farmList.includes('точка в час'),
+)
+правда(
+  'споты: колонка статистики вмещает «выручка / в час» и не залезает на локацию',
+  /width:\s*132px/.test(statsRule) && /min-width:\s*132px/.test(statsRule),
+  statsRule.trim(),
+)
+const sumCountRule =
+  farmCss.match(/\.ex-spot-zone-sum,\s*\.farm-view \.ex-spot-zone-cnt\s*\{([^}]*)\}/)?.[1] ?? ''
+const compatRule = farmCss.match(/\.ex-spot-zone-compat\s*\{([^}]*)\}/)?.[1] ?? ''
+правда(
+  'споты: строки статистики ограничены шириной колонки',
+  /max-width:\s*100%/.test(sumCountRule) && /max-width:\s*100%/.test(compatRule),
+)
+
 if (ошибки.length) {
   console.error(`ПРОВАЛЕНО ${ошибки.length} из ${пройдено}:`)
   for (const ошибка of ошибки) console.error('  ✗ ' + ошибка)

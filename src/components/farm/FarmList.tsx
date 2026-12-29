@@ -582,10 +582,10 @@ function SpotGroups({
                       </b>
                       <small>
                         {metric.key === 'xp'
-                          ? 'опыт / точка в час'
+                          ? 'опыт / в час'
                           : metric.key === 'total'
-                            ? 'выручка / точка в час'
-                            : `${metric.short.toLowerCase()} / точка в час`}
+                            ? 'выручка / в час'
+                            : `${metric.short.toLowerCase()} / в час`}
                       </small>
                     </span>
                     <span

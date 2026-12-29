@@ -144,6 +144,17 @@ const меню = landing.match(/<nav class="nav"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? 
 есть('в шапке есть создание пати', landing, 'class="btn primary head-create"')
 есть('в шапке переключатель палитры', landing, 'class="palettes"')
 
+/* Пончик донатов стоит в правой части шапки перед входом. */
+есть('в шапке есть пончик донатов', landing, 'class="donate-btn"')
+есть('пончик ведёт на Donatty', landing, 'href="https://donatty.com/constpilot"')
+есть('пончик открывается в новой вкладке', landing, 'target="_blank"')
+есть('ссылка пончика безопасна', landing, 'rel="noopener noreferrer"')
+есть('у пончика есть подпись', landing, '<span class="donate-label">Угостить проект!</span>')
+пройдено++
+if (landing.indexOf('class="donate-btn"') > landing.indexOf('class="btn ghost head-login"')) {
+  ошибки.push('пончик на лендинге должен идти перед кнопкой входа')
+}
+
 /* Писькамер публичный: ссылка с лендинга ведёт без токена и в новой вкладке. */
 const piskamerСсылки = [
   ...landing.matchAll(/<a\b[^>]*href="\.\/schlongoscope"[^>]*>/g),

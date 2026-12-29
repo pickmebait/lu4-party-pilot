@@ -1116,6 +1116,7 @@ try {
     [6661, 'Paladin', 128],
     [6662, 'Paladin', 174],
     [36454, 'Sorcerer', 197],
+    [6659, 'Paladin', 91],
   ]) {
     const item = поId.get(id)
     равно(

@@ -280,8 +280,26 @@ export const SUB_ORDERS: Record<string, string[]> = {
 }
 
 export const KIND_TABS = [
-  { key: 'base', label: 'Готовое' },
+  { key: 'base', label: 'Распечатанное' },
   { key: 'rare', label: 'Рарное' },
+  { key: 'sealed', label: 'Запечатанное' },
+  { key: 'recipe', label: 'Рецепты' },
+  { key: 'part', label: 'Куски' },
+] as const
+
+/**
+ * Вид предметов в общем списке «Экипировка → Все».
+ *
+ * В отличие от брони и бижутерии здесь есть «Все» — все вещи экипировки
+ * сразу, — и плоский список SA-оружия: он относится к той же экипировке, но
+ * в остальных группах SA-фильтр не нужен.
+ */
+export const ALL_EQUIPMENT_KIND_TABS = [
+  { key: 'all', label: 'Все' },
+  { key: 'base', label: 'Распечатанное' },
+  { key: 'rare', label: 'Рарное' },
+  { key: 'sealed', label: 'Запечатанное' },
+  { key: 'sa', label: 'SA' },
   { key: 'recipe', label: 'Рецепты' },
   { key: 'part', label: 'Куски' },
 ] as const

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T00:09:01.927Z",
+  "generatedAt": "2026-12-29T08:03:46.547Z",
   "source": "masterwork.wiki · Lu4: Gamma · оружие, бижутерия, доспехи и комплекты",
   "posts": [
     {
@@ -14,7 +14,7 @@
       "url": "https://masterwork.wiki/lu4-gamma/posts/post/802-all-jewerly-types",
       "title": "Lu4: Gamma Wiki: Все виды бижутерии",
       "scrapedAt": "2026-10-22T14:07:03.926Z",
-      "count": 63
+      "count": 64
     },
     {
       "kind": "armor",
@@ -28123,6 +28123,30 @@
           "description": "Atk. Spd. +5%."
         }
       ]
+    },
+    {
+      "id": 6659,
+      "name": "Zaken's Earring",
+      "tex": "zakens-earring",
+      "fullName": "Zaken's Earring",
+      "kind": "finished",
+      "section": "jewelry-A",
+      "slot": "l_ear",
+      "type": "Jewelry",
+      "equipmentId": "zakens-earring",
+      "grade": 14,
+      "gradeName": "A",
+      "icon": "icons-mw/accessory_earring_of_zaken_i00.png",
+      "url": "https://masterwork.wiki/gamma/item/6659-zakens-earring",
+      "imageUrl": "https://masterwork.wiki/i64/accessory_earring_of_zaken_i00.png",
+      "jewelryType": "earring",
+      "epic": true,
+      "mDef": 63,
+      "mpIncrease": 31,
+      "epicBonus": {
+        "name": "Эпическая",
+        "description": "Resistance to Bleed +30% Bleed Chance +30% Resistance to Stun/Mental attacks +20.00% Stun/Mental Chance +20.00% Heal amount +10.00% Vampiric rage effect +4.00%."
+      }
     }
   ],
   "sets": [

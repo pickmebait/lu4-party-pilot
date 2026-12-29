@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  ALL_EQUIPMENT_KIND_TABS,
   FRESH_GROUPS,
   GRADE_ORDER,
   GROUP_ORDER,
@@ -145,7 +146,7 @@ const CRAFT_GROUP_TABS = [
   { key: 'alchemy', label: 'Алхимия' },
   { key: 'other', label: 'Другое' },
 ] as const
-// У оружия «Готовое» — это все группы: внутри каждой раскрываются SA-,
+// У оружия «Всё» — это все группы: внутри каждой раскрываются SA-,
 // рарные и Unidentified-варианты. Отдельная вкладка SA показывает плоский
 // список всех SA-карточек, как вкладки «Рецепты» и «Куски».
 const WEAPON_KIND_TABS = [
@@ -158,7 +159,10 @@ const WEAPON_KIND_TABS = [
 type CraftGroup = Exclude<(typeof CRAFT_GROUP_TABS)[number]['key'], 'all'>
 const EQUIPMENT_GROUPS = ['Оружие', 'Броня', 'Бижутерия'] as const
 
-/** Запечатанная экипировка: в сетах не показывается, живёт в «Без сета». */
+/**
+ * Запечатанная экипировка: в обычных вкладках не показывается, а на вкладке
+ * «Запечатанное» раскладывается по своим сетам без бонусов.
+ */
 function isSealedEquipment(item: MarketItem): boolean {
   return item.top === 'equipment' && /^Sealed\s+/i.test(item.name)
 }
@@ -183,8 +187,10 @@ const EMPTY_STATS: MarketStats = {
 }
 
 function matchesKind(item: MarketItem, kind: string): boolean {
-  if (kind === 'base') return item.kind === 'base'
-  if (kind === 'rare') return item.kind === 'rare'
+  if (kind === 'all') return true
+  if (kind === 'base') return item.kind === 'base' && !isSealedEquipment(item)
+  if (kind === 'rare') return item.kind === 'rare' && !isSealedEquipment(item)
+  if (kind === 'sealed') return isSealedEquipment(item)
   if (kind === 'sa') return item.kind === 'sa'
   if (kind === 'recipe') return item.kind === 'recipe' || item.kind === 'recipe-other'
   if (kind === 'part') return item.kind === 'part'
@@ -915,6 +921,7 @@ function BListDivider({
 function BSetCard({
   card,
   rareMode,
+  hideBonuses = false,
   onOpenSet,
   favorites,
   entryOf,
@@ -928,6 +935,8 @@ function BSetCard({
 }: {
   card: SetCardModel
   rareMode: boolean
+  /** Запечатанные вещи показываем без бонусов сета и редких частей. */
+  hideBonuses?: boolean
   onOpenSet: (set: MarketSet) => void
 } & MarketTileProps) {
   const { set, items } = card
@@ -938,17 +947,20 @@ function BSetCard({
   const bonuses = (set.bonuses || []).filter(Boolean)
   const shield = (set.shieldBonuses || []).filter(Boolean)
   // Щит — такая же часть бонусов сета, как и редкие бонусы: отдельного блока нет.
-  const bonusLines = bonuses.concat(shield.map((line) => `Щит: ${line}`))
-  // У комплектов бижутерии нет общих бонусов, поэтому показываем сумму защиты
-  // и MP в том же зелёном блоке, что и бонусы брони. У эпического предмета
-  // бонусы свои, а защита и MP всё равно должны быть видны рядом с ними.
+  const bonusLines: string[] = []
   const plainTotals: string[] = []
-  if (!bonusLines.length && set.group === 'Бижутерия') {
-    bonusLines.push(...totals)
-    plainTotals.push(...totals)
-  } else if (isEpicItemCard) {
-    bonusLines.push(...totals)
-    plainTotals.push(...totals)
+  if (!hideBonuses) {
+    bonusLines.push(...bonuses.concat(shield.map((line) => `Щит: ${line}`)))
+    // У комплектов бижутерии нет общих бонусов, поэтому показываем сумму защиты
+    // и MP в том же зелёном блоке, что и бонусы брони. У эпического предмета
+    // бонусы свои, а защита и MP всё равно должны быть видны рядом с ними.
+    if (!bonusLines.length && set.group === 'Бижутерия') {
+      bonusLines.push(...totals)
+      plainTotals.push(...totals)
+    } else if (isEpicItemCard) {
+      bonusLines.push(...totals)
+      plainTotals.push(...totals)
+    }
   }
   const plainSet = new Set(plainTotals)
   const bonusLabel = isEpicItemCard
@@ -956,12 +968,13 @@ function BSetCard({
     : bonuses.length > 0 || shield.length > 0
       ? 'Бонусы сета'
       : 'Характеристики сета'
-  const rareGroups = rareMode
-    ? (set.rareBonuses || [])
-        .map((group) => ({ ...group, bonuses: (group.bonuses || []).filter(Boolean) }))
-        .filter((group) => group.bonuses.length > 0)
-    : []
-  const footTotals = set.group === 'Броня' ? totals : []
+  const rareGroups =
+    rareMode && !hideBonuses
+      ? (set.rareBonuses || [])
+          .map((group) => ({ ...group, bonuses: (group.bonuses || []).filter(Boolean) }))
+          .filter((group) => group.bonuses.length > 0)
+      : []
+  const footTotals = !hideBonuses && set.group === 'Броня' ? totals : []
   const partWord = isEpicItemCard
     ? plural(shown.length, 'предмет', 'предмета', 'предметов')
     : plural(shown.length, 'часть', 'части', 'частей')
@@ -2731,6 +2744,9 @@ function MarketDetailModal({
   const chestActive = latestEntry(entries)?.source === 'chest'
   const stale = staleOf(item.id, historyOf, now)
   const buyStale = staleOf(item.id, buyHistoryOf, now)
+  // У запечатанной вещи показываем только её сет без бонусов: до распечатки
+  // бонусы сета к ней не применяются.
+  const hideSetBonuses = isSealedEquipment(item)
   const [chartSide, setChartSide] = useState<PriceSide>('sale')
   const [craftPick, setCraftPick] = useState<Record<number, number>>({})
   const [craftOpen, setCraftOpen] = useState<Record<number, Record<string, boolean>>>({})
@@ -3726,17 +3742,21 @@ function MarketDetailModal({
       content: (
         <div className="mk-b-panel mk-b-set">
           {sets.map((set) => {
-            const rareGroups = (set.rareBonuses || [])
-              .map((group) => ({
-                ...group,
-                bonuses: (group.bonuses || []).filter(Boolean),
-              }))
-              .filter((group) => group.bonuses.length > 0)
-            const totals = (set.totals || []).filter(Boolean)
-            const shield = (set.shieldBonuses || []).filter(Boolean)
-            const bonusLines = (set.bonuses || [])
-              .filter(Boolean)
-              .concat(shield.map((line) => `Щит: ${line}`))
+            const rareGroups = hideSetBonuses
+              ? []
+              : (set.rareBonuses || [])
+                  .map((group) => ({
+                    ...group,
+                    bonuses: (group.bonuses || []).filter(Boolean),
+                  }))
+                  .filter((group) => group.bonuses.length > 0)
+            const totals = hideSetBonuses ? [] : (set.totals || []).filter(Boolean)
+            const shield = hideSetBonuses ? [] : (set.shieldBonuses || []).filter(Boolean)
+            const bonusLines = hideSetBonuses
+              ? []
+              : (set.bonuses || [])
+                  .filter(Boolean)
+                  .concat(shield.map((line) => `Щит: ${line}`))
             const pieceRows = sortSetItems(
               set.pieces
                 .map((pieceId) => itemsById.get(pieceId))
@@ -4559,32 +4579,38 @@ function MarketBody({ data }: { data: MarketData }) {
     return map
   }, [data.sets])
 
-  // Броня делится на магические, лёгкие и тяжёлые варианты одного сета.
-  // Общие предметы (шлем) входят сразу во все три, остальные — только в свой.
-  // Рецепты и куски теперь лежат в «Крафте», но по имени сета остаются в карточке.
-  const matchesSet = useCallback((item: MarketItem, set: MarketSet): boolean => {
-    // «Undefined» — не сет, а пустое значение из источника.
-    if (/^undefined$/i.test(String(item.set ?? ''))) return false
-    if (/^undefined$/i.test(String(set.name ?? ''))) return false
-    // Запечатанная вещь — исходник для распечатанной, а не отдельная часть
-    // сета. В карточке она дублировала бы готовый предмет, поэтому такие
-    // вещи показываем внизу, в «Без сета».
-    if (item.top === 'equipment' && /^Sealed\s+/i.test(item.name)) return false
-    if (item.set !== set.name) return false
-    if (item.group !== set.group) {
-      if (item.top !== 'craft') return false
-      // Броня и бижутерия могут называться одинаково (Majestic Set),
-      // поэтому рецепт или кусок сверяем ещё и по типу предмета.
-      const craftGroup = EQUIPMENT_GROUP_BY_TYPE[String(item.type ?? '')] ?? null
-      if (craftGroup !== set.group) return false
-    }
-    if (set.group !== 'Броня' || set.types.length === 0) return true
-    if (!item.setTypes.length) return true
-    return item.setTypes.some((type) => set.types.includes(type))
-  }, [])
+  /*
+   * Броня делится на магические, лёгкие и тяжёлые варианты одного сета.
+   * Общие предметы (шлем) входят сразу во все три, остальные — только в свой.
+   * Рецепты и куски теперь лежат в «Крафте», но по имени сета остаются в карточке.
+   *
+   * Запечатанные вещи — отдельный слой: в обычных вкладках они не попадают
+   * в сеты, а на вкладке «Запечатанное» собираются по тем же сетам.
+   */
+  const matchesSet = useCallback(
+    (item: MarketItem, set: MarketSet, sealed: boolean): boolean => {
+      if (isSealedEquipment(item) !== sealed) return false
+      // «Undefined» — не сет, а пустое значение из источника.
+      if (/^undefined$/i.test(String(item.set ?? ''))) return false
+      if (/^undefined$/i.test(String(set.name ?? ''))) return false
+      if (item.set !== set.name) return false
+      if (item.group !== set.group) {
+        if (item.top !== 'craft') return false
+        // Броня и бижутерия могут называться одинаково (Majestic Set),
+        // поэтому рецепт или кусок сверяем ещё и по типу предмета.
+        const craftGroup = EQUIPMENT_GROUP_BY_TYPE[String(item.type ?? '')] ?? null
+        if (craftGroup !== set.group) return false
+      }
+      if (set.group !== 'Броня' || set.types.length === 0) return true
+      if (!item.setTypes.length) return true
+      return item.setTypes.some((type) => set.types.includes(type))
+    },
+    [],
+  )
 
   const itemsOfSet = useCallback(
-    (set: MarketSet): MarketItem[] => data.items.filter((item) => matchesSet(item, set)),
+    (set: MarketSet, sealed = false): MarketItem[] =>
+      data.items.filter((item) => matchesSet(item, set, sealed)),
     [data.items, matchesSet],
   )
 
@@ -4605,7 +4631,8 @@ function MarketBody({ data }: { data: MarketData }) {
       if (!item.set || /^undefined$/i.test(item.set)) return true
       const variants = setsByName.get(`${item.group}/${item.set}`)
       if (!variants || !variants.length) return true
-      return !variants.some((set) => matchesSet(item, set))
+      const sealed = isSealedEquipment(item)
+      return !variants.some((set) => matchesSet(item, set, sealed))
     },
     [matchesSet, setsByName],
   )
@@ -4751,8 +4778,15 @@ function MarketBody({ data }: { data: MarketData }) {
     const info = categoryInfo
     if (info.favorites) return data.items.filter((item) => store.favorites.has(item.id))
     if (info.set) return itemsOfSet(info.set)
+    // «Все» в общей экипировке показывает и SA-варианты оружия: в остальных
+    // вкладках они живут внутри групп оружия, а здесь нужен общий список.
+    // +4-варианты остаются в групповом просмотре оружия и в счёт не входят.
+    const source =
+      info.top === 'equipment' && filters.kind === 'all'
+        ? data.items.filter((item) => item.kind !== 'plus4')
+        : listItems
     if (info.grade) {
-      return listItems.filter(
+      return source.filter(
         (item) =>
           item.top === 'equipment' &&
           itemGrade(item) === info.grade &&
@@ -4760,29 +4794,31 @@ function MarketBody({ data }: { data: MarketData }) {
       )
     }
     if (info.top && !info.group && !info.sub) {
-      return listItems.filter((item) => item.top === info.top)
+      return source.filter((item) => item.top === info.top)
     }
     if (info.sub) {
-      return listItems.filter(
+      return source.filter(
         (item) => item.top === info.top && item.group === info.group && item.sub === info.sub,
       )
     }
     if (info.group) {
-      return listItems.filter((item) => item.top === info.top && item.group === info.group)
+      return source.filter((item) => item.top === info.top && item.group === info.group)
     }
-    return listItems
-  }, [categoryInfo, data.items, itemsOfSet, listItems, store.favorites])
+    return source
+  }, [categoryInfo, data.items, filters.kind, itemsOfSet, listItems, store.favorites])
 
   /*
    * Вкладка SA — плоский список, как «Рецепты» и «Куски». Варианты не
    * прячем внутрь базовой вещи: игроку нужен список всех SA-карточек,
-   * которые можно открыть и оценить по отдельности.
+   * которые можно открыть и оценить по отдельности. В общей экипировке
+   * показываем все SA-варианты, в группе оружия — только оружие.
    */
-  const saWeaponRows = useMemo(() => {
+  const saRows = useMemo(() => {
     if (
       categoryInfo.top !== 'equipment' ||
-      categoryInfo.group !== 'Оружие' ||
+      categoryInfo.favorites ||
       categoryInfo.set ||
+      !(categoryInfo.group === 'Оружие' || !categoryInfo.group) ||
       filters.kind !== 'sa'
     ) {
       return null
@@ -4790,11 +4826,12 @@ function MarketBody({ data }: { data: MarketData }) {
     return data.items.filter(
       (item) =>
         item.top === 'equipment' &&
-        item.group === 'Оружие' &&
         item.kind === 'sa' &&
+        (!categoryInfo.group || item.group === categoryInfo.group) &&
         (!categoryInfo.grade || itemGrade(item) === categoryInfo.grade),
     )
   }, [
+    categoryInfo.favorites,
     categoryInfo.grade,
     categoryInfo.group,
     categoryInfo.set,
@@ -5073,17 +5110,17 @@ function MarketBody({ data }: { data: MarketData }) {
       }
     }
 
-    if (saWeaponRows) {
+    if (saRows) {
       const rows = pinFavorites(
-        sortRows(filterRows(saWeaponRows), filters.sort, store.historyOf, now),
+        sortRows(filterRows(saRows), filters.sort, store.historyOf, now),
       )
       return {
         mode: 'tiles' as const,
         rows,
         visible: rows.slice(0, filters.limit),
-        label: `${
-          categoryInfo.grade ? `${gradeLabel(categoryInfo.grade)} · ` : ''
-        }Оружие · SA`,
+        label: `${categoryInfo.grade ? `${gradeLabel(categoryInfo.grade)} · ` : ''}${
+          categoryInfo.group ? 'Оружие · ' : ''
+        }SA`,
       }
     }
 
@@ -5098,17 +5135,34 @@ function MarketBody({ data }: { data: MarketData }) {
       }
     }
 
+    const sealedSetsMode =
+      filters.kind === 'sealed' &&
+      categoryInfo.top === 'equipment' &&
+      !categoryInfo.favorites &&
+      categoryInfo.group !== 'Оружие'
     if (
       categoryInfo.top === 'equipment' &&
       (categoryInfo.set ||
         categoryInfo.group === 'Броня' ||
-        categoryInfo.group === 'Бижутерия')
+        categoryInfo.group === 'Бижутерия' ||
+        sealedSetsMode)
     ) {
-      const allSets = categoryInfo.set
-        ? [categoryInfo.set]
-        : setsOfGroup(data.sets, categoryInfo.group || '').filter(
-            (set) => !categoryInfo.grade || setGrade(set) === categoryInfo.grade,
-          )
+      const sealedMode = filters.kind === 'sealed'
+      const allSets = (
+        categoryInfo.set
+          ? [categoryInfo.set]
+          : categoryInfo.group
+            ? setsOfGroup(data.sets, categoryInfo.group)
+            : data.sets
+                .filter((set) => set.top === 'equipment' && set.group !== 'Оружие')
+                .sort(
+                  (a, b) =>
+                    GRADE_ORDER.indexOf(setGrade(a)) - GRADE_ORDER.indexOf(setGrade(b)) ||
+                    GROUP_ORDER.equipment.indexOf(a.group) -
+                      GROUP_ORDER.equipment.indexOf(b.group) ||
+                    setDisplayName(a).localeCompare(setDisplayName(b), 'ru'),
+                )
+      ).filter((set) => !categoryInfo.grade || setGrade(set) === categoryInfo.grade)
       const craftMode = filters.kind === 'recipe' || filters.kind === 'part'
       const craftRows = craftMode
         ? equipmentCraftRows(categoryInfo.group || '', categoryInfo.grade)
@@ -5123,7 +5177,12 @@ function MarketBody({ data }: { data: MarketData }) {
       const cards: SetCardModel[] = []
       for (const set of allSets) {
         const items = pinFavorites(
-          sortRows(filterRows(itemsOfSet(set)), filters.sort, store.historyOf, now),
+          sortRows(
+            filterRows(itemsOfSet(set, sealedMode)),
+            filters.sort,
+            store.historyOf,
+            now,
+          ),
         )
         if (items.length) cards.push({ set, items })
       }
@@ -5138,7 +5197,7 @@ function MarketBody({ data }: { data: MarketData }) {
                 craftRows.filter(
                   (item) =>
                     matchesKind(item, filters.kind) &&
-                    !allSets.some((set) => matchesSet(item, set)),
+                    !allSets.some((set) => matchesSet(item, set, false)),
                 ),
                 { ignoreKind: true },
               ),
@@ -5157,12 +5216,7 @@ function MarketBody({ data }: { data: MarketData }) {
               now,
             ),
           ).concat(looseCraft)
-      // Запечатанные вещи — в самом низу «Без сета», после обычных предметов.
-      const loose = categoryInfo.set
-        ? []
-        : looseRows
-            .filter((item) => !isSealedEquipment(item))
-            .concat(looseRows.filter((item) => isSealedEquipment(item)))
+      const loose = categoryInfo.set ? [] : looseRows
       const favoriteRows = categoryInfo.set
         ? []
         : pinFavorites(
@@ -5209,7 +5263,7 @@ function MarketBody({ data }: { data: MarketData }) {
     itemsOfSet,
     now,
     pinFavorites,
-    saWeaponRows,
+    saRows,
     store.favorites,
     store.historyOf,
     weaponDisplay,
@@ -5258,8 +5312,8 @@ function MarketBody({ data }: { data: MarketData }) {
   // с числом плиток, а устаревший SA-вариант не теряется за свежей базой.
   const freshRows = useMemo(
     () =>
-      saWeaponRows
-        ? filterRows(saWeaponRows, { ignoreFresh: true })
+      saRows
+        ? filterRows(saRows, { ignoreFresh: true })
         : weaponDisplay
           ? weaponDisplay.groups.map((group) => group.primary)
           : categoryInfo.top === 'equipment' &&
@@ -5276,12 +5330,12 @@ function MarketBody({ data }: { data: MarketData }) {
       equipmentCraftRows,
       filterRows,
       filters.kind,
-      saWeaponRows,
+      saRows,
       weaponDisplay,
     ],
   )
   const freshCounts = useMemo(() => {
-    if (saWeaponRows) return freshnessCounts(freshRows, store.historyOf, now)
+    if (saRows) return freshnessCounts(freshRows, store.historyOf, now)
     if (!weaponDisplay) return freshnessCounts(freshRows, store.historyOf, now)
     const counts: Record<string, number> = {
       fresh: 0,
@@ -5298,7 +5352,7 @@ function MarketBody({ data }: { data: MarketData }) {
       for (const level of levels) counts[level] += 1
     }
     return counts as Record<'fresh' | 'stale' | 'archive' | 'none', number>
-  }, [freshRows, now, saWeaponRows, store.historyOf, weaponDisplay])
+  }, [freshRows, now, saRows, store.historyOf, weaponDisplay])
   const stats: MarketStats = useMemo(
     () => (listItems.length ? marketStats(listItems, store.historyOf, now) : EMPTY_STATS),
     [listItems, now, store.historyOf],
@@ -5307,8 +5361,10 @@ function MarketBody({ data }: { data: MarketData }) {
   const favoriteCount = store.favorites.size
 
   const kindCounts: Record<string, number> = {
+    all: 0,
     base: 0,
     rare: 0,
+    sealed: 0,
     sa: 0,
     recipe: 0,
     part: 0,
@@ -5355,13 +5411,26 @@ function MarketBody({ data }: { data: MarketData }) {
       }
     } else {
       const kindRows = categoryInfo.set
-        ? itemsOfSet(categoryInfo.set)
-        : categoryRows.concat(
-            equipmentCraftRows(categoryInfo.group ?? null, categoryInfo.grade),
-          )
+        ? itemsOfSet(categoryInfo.set, false).concat(itemsOfSet(categoryInfo.set, true))
+        : categoryInfo.top === 'equipment' && !categoryInfo.group
+          ? data.items
+              .filter(
+                (item) =>
+                  item.top === 'equipment' &&
+                  item.kind !== 'plus4' &&
+                  (!categoryInfo.grade || itemGrade(item) === categoryInfo.grade),
+              )
+              .concat(equipmentCraftRows(null, categoryInfo.grade))
+          : categoryRows.concat(
+              equipmentCraftRows(categoryInfo.group ?? null, categoryInfo.grade),
+            )
       for (const item of filterRows(kindRows, { ignoreKind: true })) {
-        if (item.kind === 'recipe' || item.kind === 'recipe-other') kindCounts.recipe += 1
-        else if (kindCounts[item.kind] != null) kindCounts[item.kind] += 1
+        if (item.top === 'equipment') kindCounts.all += 1
+        if (isSealedEquipment(item)) kindCounts.sealed += 1
+        else if (item.kind === 'recipe' || item.kind === 'recipe-other') kindCounts.recipe += 1
+        else if (item.kind === 'sa') kindCounts.sa += 1
+        else if (item.kind === 'base' || item.kind === 'rare') kindCounts[item.kind] += 1
+        else if (item.kind === 'part') kindCounts.part += 1
       }
     }
   }
@@ -5405,21 +5474,35 @@ function MarketBody({ data }: { data: MarketData }) {
   const setFilter = (patch: Partial<Filters>) =>
     setFilters((prev) => ({ ...prev, ...patch, limit: PAGE }))
 
-  // Вид выбранных предметов (Готовое / Рарное / Рецепты / Куски) не сбрасываем:
-  // при переходе между грейдами и видами экипировки пользователь ожидает
-  // остаться в той же вкладке.
+  // Вид выбранных предметов (Все / Распечатанное / Рарное / Запечатанное /
+  // SA / Рецепты / Куски) не сбрасываем: при переходе между грейдами и видами
+  // экипировки пользователь ожидает остаться в той же вкладке.
   const chooseCategory = (value: string) =>
-    setFilters((prev) => ({
-      ...prev,
-      category: value,
-      // Вкладка SA есть только у оружия. При уходе в броню или в общий
-      // список её нельзя оставлять: иначе фильтр покажет пустую страницу.
-      kind:
-        prev.kind === 'sa' && !value.includes('/Оружие') ? 'base' : prev.kind,
-      grade: 'all',
-      limit: PAGE,
-      favoritesOnly: false,
-    }))
+    setFilters((prev) => {
+      const pickedSet = value.startsWith('set:') ? setsById.get(value.slice(4)) : null
+      const weapons = value.includes('/Оружие') || pickedSet?.group === 'Оружие'
+      const equipmentAll =
+        value === 'top:equipment' || /^grade:[^/]+$/.test(value)
+      // Плоский список SA есть у оружия и в общем разделе экипировки, а
+      // вкладка «Все» — только в общем разделе. «Запечатанное» относится
+      // к броне и бижутерии. Неподходящий вид при переходе сбрасываем, иначе
+      // фильтр покажет пустую страницу или останется без активной вкладки.
+      const saAvailable = weapons || equipmentAll
+      const kind =
+        (prev.kind === 'sa' && !saAvailable) ||
+        (prev.kind === 'sealed' && weapons) ||
+        (prev.kind === 'all' && !equipmentAll)
+          ? 'base'
+          : prev.kind
+      return {
+        ...prev,
+        category: value,
+        kind,
+        grade: 'all',
+        limit: PAGE,
+        favoritesOnly: false,
+      }
+    })
 
   const revealCategory = (value: string) => {
     if (value.startsWith('top:')) {
@@ -6626,7 +6709,11 @@ function MarketBody({ data }: { data: MarketData }) {
                 <div className="mk-kind-tabs" role="group" aria-label="Тип предметов">
                   {(categoryInfo.group === 'Оружие'
                     ? WEAPON_KIND_TABS
-                    : KIND_TABS
+                    : categoryInfo.top === 'equipment' &&
+                        !categoryInfo.group &&
+                        !categoryInfo.set
+                      ? ALL_EQUIPMENT_KIND_TABS
+                      : KIND_TABS
                   ).map((tab) => (
                     <button
                       key={tab.key}
@@ -6678,6 +6765,7 @@ function MarketBody({ data }: { data: MarketData }) {
                     card={display.cards[0]}
                     favorites={store.favorites}
                     rareMode={filters.kind === 'rare'}
+                    hideBonuses={filters.kind === 'sealed'}
                     entryOf={(id, side) =>
                       side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
                     }
@@ -6779,6 +6867,7 @@ function MarketBody({ data }: { data: MarketData }) {
                               card={card}
                               favorites={store.favorites}
                               rareMode={filters.kind === 'rare'}
+                              hideBonuses={filters.kind === 'sealed'}
                               entryOf={(id, side) =>
                                 side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
                               }
