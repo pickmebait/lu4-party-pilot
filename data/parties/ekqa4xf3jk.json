@@ -18,7 +18,7 @@
       "charId": "cmy0cma8t3relac",
       "charName": "MGR",
       "createdAt": "2026-12-24T05:45:29.572Z",
-      "lastUsedAt": "2026-12-29T00:32:46.065Z"
+      "lastUsedAt": "2026-12-29T19:01:39.797Z"
     },
     {
       "id": "ji59xykf86",
@@ -62,8 +62,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T18:49:47.668Z",
-    "updatedBy": "INTELLEKT",
+    "updatedAt": "2026-12-29T19:01:39.797Z",
+    "updatedBy": "MGR",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -2438,6 +2438,11 @@
     ],
     "raids": {
       "kills": {
+        "25188": [
+          {
+            "ts": "2026-12-29T19:01:36.888Z"
+          }
+        ],
         "25463": [
           {
             "ts": "2026-12-25T16:20:32.688Z"
