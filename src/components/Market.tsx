@@ -33,6 +33,8 @@ import {
   gradeClass,
   gradeLabel,
   iconUrl,
+  inlayClassLabel,
+  inlayLevelLabel,
   itemGrade,
   loadMarketData,
   marketStats,
@@ -53,6 +55,9 @@ import {
   useMarketStore,
   type FreshKey,
   type MarketData,
+  type MarketInlayLevel,
+  type MarketInlayOption,
+  type MarketInlaySkill,
   type MarketItem,
   type MarketRecipe,
   type MarketRecipeLink,
@@ -191,10 +196,20 @@ function matchesKind(item: MarketItem, kind: string): boolean {
   if (kind === 'base') return item.kind === 'base' && !isSealedEquipment(item)
   if (kind === 'rare') return item.kind === 'rare' && !isSealedEquipment(item)
   if (kind === 'sealed') return isSealedEquipment(item)
+  if (kind === 'inlay') return item.kind === 'inlay'
   if (kind === 'sa') return item.kind === 'sa'
   if (kind === 'recipe') return item.kind === 'recipe' || item.kind === 'recipe-other'
   if (kind === 'part') return item.kind === 'part'
   return true
+}
+
+type SetMatchMode = 'normal' | 'sealed' | 'inlay'
+
+/** Слой предметов для карточки сета: обычные, запечатанные или инкрустации. */
+function setMatchModeOf(item: MarketItem): SetMatchMode {
+  if (isSealedEquipment(item)) return 'sealed'
+  if (item.kind === 'inlay') return 'inlay'
+  return 'normal'
 }
 
 /** Корень группы оружия: база, к которой относится вариант. */
@@ -367,9 +382,20 @@ function craftGradeOf(item: MarketItem, byId: Map<number, MarketItem>): string {
 function sortSetItems(items: MarketItem[]): MarketItem[] {
   return items
     .slice()
-    .sort(
-      (a, b) => pieceRank(a) - pieceRank(b) || a.name.localeCompare(b.name, 'ru'),
-    )
+    .sort((a, b) => {
+      // Инкрустации идут в порядке опций поста, затем уровень и обычный/Foundation.
+      if (a.kind === 'inlay' && b.kind === 'inlay') {
+        const ai = a.inlay
+        const bi = b.inlay
+        return (
+          (ai?.optionIndex ?? 0) - (bi?.optionIndex ?? 0) ||
+          (ai?.level ?? 0) - (bi?.level ?? 0) ||
+          Number(Boolean(ai?.foundation)) - Number(Boolean(bi?.foundation)) ||
+          a.id - b.id
+        )
+      }
+      return pieceRank(a) - pieceRank(b) || a.name.localeCompare(b.name, 'ru')
+    })
 }
 
 type FreshFilter = FreshKey | 'all'
@@ -490,6 +516,7 @@ function epicItemCard(item: MarketItem): SetCardModel {
     itemCount: 1,
     baseCount: 1,
     rareCount: 0,
+    inlayCount: 0,
     recipeCount: 0,
     partCount: 0,
   }
@@ -852,7 +879,9 @@ function BItemRow({
       <div className="mk-vb-main">
         <div className="mk-vb-name">
           <span className="mk-vb-name-text">{displayName(item)}</span>
-          {item.kind === 'rare' && <span className="mk-rare-mark">R</span>}
+          {(item.kind === 'rare' || (item.kind === 'inlay' && item.isRare)) && (
+            <span className="mk-rare-mark">R</span>
+          )}
           {mark && <span className={`mk-variant-mark ${mark.className}`}>{mark.text}</span>}
           {showGrade && <ItemGradeMark item={item} />}
         </div>
@@ -921,6 +950,7 @@ function BListDivider({
 function BSetCard({
   card,
   rareMode,
+  inlayMode = false,
   hideBonuses = false,
   onOpenSet,
   favorites,
@@ -935,6 +965,8 @@ function BSetCard({
 }: {
   card: SetCardModel
   rareMode: boolean
+  /** Вкладка «Инкрустации»: строки — варианты инкрустации, а не части сета. */
+  inlayMode?: boolean
   /** Запечатанные вещи показываем без бонусов сета и редких частей. */
   hideBonuses?: boolean
   onOpenSet: (set: MarketSet) => void
@@ -943,6 +975,7 @@ function BSetCard({
   const grade = setGrade(set)
   const isEpicItemCard = set.id.startsWith('epic-item-')
   const shown = sortSetItems(items)
+  const inlayBase = inlayMode ? set.inlays?.base ?? shown[0]?.inlay?.base ?? '' : ''
   const totals = (set.totals || []).filter(Boolean)
   const bonuses = (set.bonuses || []).filter(Boolean)
   const shield = (set.shieldBonuses || []).filter(Boolean)
@@ -975,9 +1008,11 @@ function BSetCard({
           .filter((group) => group.bonuses.length > 0)
       : []
   const footTotals = !hideBonuses && set.group === 'Броня' ? totals : []
-  const partWord = isEpicItemCard
-    ? plural(shown.length, 'предмет', 'предмета', 'предметов')
-    : plural(shown.length, 'часть', 'части', 'частей')
+  const partWord = inlayMode
+    ? plural(shown.length, 'инкрустация', 'инкрустации', 'инкрустаций')
+    : isEpicItemCard
+      ? plural(shown.length, 'предмет', 'предмета', 'предметов')
+      : plural(shown.length, 'часть', 'части', 'частей')
   const rowMeta = (item: MarketItem) =>
     setItemMeta(item) + (item.kind === 'part' && item.amount ? ` · ${item.amount} шт.` : '')
 
@@ -1002,7 +1037,8 @@ function BSetCard({
           <span className={`mk-grade-badge mk-g-${gradeClass(grade)}`}>{grade}</span>
         </div>
         <div className="mk-vb-csub">
-          {set.group} · {formatPrice(shown.length)} {partWord}
+          {set.group} · {inlayBase ? `${inlayBase} · ` : ''}
+          {formatPrice(shown.length)} {partWord}
         </div>
       </header>
       {bonusLines.length > 0 && (
@@ -1952,6 +1988,7 @@ const DOSSIER_KIND_LABEL: Record<string, string> = {
   base: 'Базовый предмет',
   plus4: 'Заточка +4',
   rare: 'Редкий предмет',
+  inlay: 'Инкрустация',
   recipe: 'Рецепт',
   'recipe-other': 'Рецепт',
   part: 'Кусок',
@@ -1977,6 +2014,7 @@ const DOSSIER_KIND_LABEL: Record<string, string> = {
 
 const DOSSIER_KIND_BADGE: Record<string, string> = {
   rare: 'Rare',
+  inlay: 'Inlay',
   recipe: 'Recipe',
   'recipe-other': 'Recipe',
   part: 'Part',
@@ -3019,6 +3057,63 @@ function MarketDetailModal({
     return { min, max, avg, spread }
   })()
 
+  const inlay = item.inlay ?? null
+  const inlayOption: MarketInlayOption | null = inlay
+    ? (sets
+        .map((set) => set.inlays?.options?.find((option) => option.name === inlay.option))
+        .find(Boolean) ?? null)
+    : null
+  const inlayBase =
+    inlay?.baseId != null ? itemsById.get(Number(inlay.baseId)) ?? null : null
+  const inlayCurrentLevel: MarketInlayLevel | null =
+    inlay && inlayOption
+      ? inlayOption.levels.find((level) => level.level === inlay.level) ?? null
+      : null
+  const inlayLevelText = inlay
+    ? inlayLevelLabel(inlay.level, inlayCurrentLevel?.label)
+    : ''
+  const renderInlaySkill = (
+    skill: MarketInlaySkill | null | undefined,
+    compact = false,
+  ) => {
+    if (!skill) return null
+    const title = `${skill.name}${skill.level ? ` · ${skill.level}` : ''}`
+    return (
+      <div
+        className={`mk-b-inlay-skill${compact ? ' mk-compact' : ''}`}
+        title={compact ? skill.description || undefined : undefined}
+      >
+        {skill.icon && <img src={assetUrl(skill.icon)} alt="" loading="lazy" />}
+        <div>
+          <b>{title}</b>
+          {!compact && skill.description && <span>{skill.description}</span>}
+        </div>
+      </div>
+    )
+  }
+  const renderInlayLevel = (
+    level: MarketInlayLevel,
+    current = false,
+  ) => (
+    <div
+      className={`mk-b-inlay-level${current ? ' mk-current' : ''}`}
+      key={`${level.level}:${current ? 'current' : 'other'}`}
+    >
+      <b className="mk-b-inlay-level-title">
+        {inlayLevelLabel(level.level, level.label)}
+        {current ? ' · текущий уровень' : ''}
+      </b>
+      {level.bonuses?.length > 0 && (
+        <ul className="mk-b-bonus-list">
+          {level.bonuses.map((line, index) => (
+            <li key={`${line}:${index}`}>{line}</li>
+          ))}
+        </ul>
+      )}
+      {renderInlaySkill(level.skill, !current)}
+    </div>
+  )
+
   const slotValue = dossierSlot(item, targetItem)
   const kindType = item.top === 'skills' ? skillKindLabel(item) : dossierKindType(item)
   const railStats: {
@@ -3139,6 +3234,10 @@ function MarketDetailModal({
 
     facts.push(['Категория', item.group || '—'], ['Тип', kindType])
     facts.push(['Слот', slotValue || '—'], ['Грейд', itemGrade(item)])
+    if (inlay) {
+      facts.push(['Инкрустация', `${inlay.option} · ${inlayLevelText}`])
+      facts.push(['Вариант', inlay.foundation ? 'Foundation (редкий)' : 'Обычный'])
+    }
     if (item.set) facts.push(['Сет', item.set])
     else if (item.group === 'Оружие') facts.push(['Источник', sourceLabel(item)])
     if (crystalLabel) {
@@ -3261,6 +3360,9 @@ function MarketDetailModal({
     if (item.amount) badges.push(`${item.amount} шт.`)
   } else if (item.kind === 'rare') {
     badges.push(item.set || 'Редкий')
+  } else if (item.kind === 'inlay') {
+    if (item.inlay?.foundation) badges.push('Foundation')
+    badges.push(item.set || 'Инкрустация')
   } else if (item.kind === 'sa') {
     if (item.saEffect?.name) badges.push(item.saEffect.name)
   } else if (item.kind === 'plus4') {
@@ -3724,6 +3826,70 @@ function MarketDetailModal({
                 </button>
               ))}
             </div>
+          )}
+        </div>
+      ),
+    })
+  }
+
+  if (inlay) {
+    const otherLevels =
+      inlayOption?.levels.filter((level) => level.level !== inlay.level) ?? []
+    const classes = (inlayOption?.classes ?? []).map(inlayClassLabel).filter(Boolean)
+    const baseEntry = inlayBase ? priceOf(inlayBase.id) : null
+    const baseStale = inlayBase ? staleOf(inlayBase.id, historyOf, now) : null
+    sections.push({
+      key: 'inlay',
+      title: 'Инкрустация',
+      nav: 'Инкрустация',
+      aside: `${inlay.option} · ${inlayLevelText}`,
+      content: (
+        <div className="mk-b-panel mk-b-inlay">
+          {inlayBase && (
+            <button
+              className="mk-b-target mk-b-inlay-base"
+              type="button"
+              onClick={() => onOpenItem(inlayBase)}
+            >
+              <img src={iconUrl(inlayBase)} alt="" loading="lazy" />
+              <span className="mk-b-target-info">
+                <b>{displayName(inlayBase)}</b>
+                <span>
+                  Базовый предмет ·{' '}
+                  {inlay.foundation ? 'Foundation (редкий вариант)' : 'обычный вариант'}
+                </span>
+              </span>
+              <span className="mk-b-target-price">
+                <b>{baseEntry ? `${formatPrice(baseEntry.price)} ₳` : '—'}</b>
+                <small className={baseStale ? `mk-age-${baseStale.group}` : ''}>
+                  {ageText(baseEntry, baseStale ?? staleOf(inlayBase.id, historyOf, now))}
+                </small>
+              </span>
+            </button>
+          )}
+          <div className="mk-b-inlay-head">
+            <b>{inlay.option}</b>
+            {classes.length > 0 && <span>{classes.join(' · ')}</span>}
+          </div>
+          {inlayOption ? (
+            <>
+              {inlayCurrentLevel ? (
+                renderInlayLevel(inlayCurrentLevel, true)
+              ) : (
+                <div className="mk-b-inlay-note">
+                  Для уровня {inlayLevelText} бонусы и умение инкрустации в источнике
+                  не описаны — доступны только характеристики предмета.
+                </div>
+              )}
+              {otherLevels.length > 0 && (
+                <div className="mk-b-inlay-others">
+                  <div className="mk-b-inlay-subtitle">Другие уровни опции</div>
+                  {otherLevels.map((level) => renderInlayLevel(level))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="mk-b-inlay-note">Описание опции не найдено.</div>
           )}
         </div>
       ),
@@ -4588,8 +4754,8 @@ function MarketBody({ data }: { data: MarketData }) {
    * в сеты, а на вкладке «Запечатанное» собираются по тем же сетам.
    */
   const matchesSet = useCallback(
-    (item: MarketItem, set: MarketSet, sealed: boolean): boolean => {
-      if (isSealedEquipment(item) !== sealed) return false
+    (item: MarketItem, set: MarketSet, mode: SetMatchMode = 'normal'): boolean => {
+      if (setMatchModeOf(item) !== mode) return false
       // «Undefined» — не сет, а пустое значение из источника.
       if (/^undefined$/i.test(String(item.set ?? ''))) return false
       if (/^undefined$/i.test(String(set.name ?? ''))) return false
@@ -4609,8 +4775,8 @@ function MarketBody({ data }: { data: MarketData }) {
   )
 
   const itemsOfSet = useCallback(
-    (set: MarketSet, sealed = false): MarketItem[] =>
-      data.items.filter((item) => matchesSet(item, set, sealed)),
+    (set: MarketSet, mode: SetMatchMode = 'normal'): MarketItem[] =>
+      data.items.filter((item) => matchesSet(item, set, mode)),
     [data.items, matchesSet],
   )
 
@@ -4631,8 +4797,8 @@ function MarketBody({ data }: { data: MarketData }) {
       if (!item.set || /^undefined$/i.test(item.set)) return true
       const variants = setsByName.get(`${item.group}/${item.set}`)
       if (!variants || !variants.length) return true
-      const sealed = isSealedEquipment(item)
-      return !variants.some((set) => matchesSet(item, set, sealed))
+      const mode = setMatchModeOf(item)
+      return !variants.some((set) => matchesSet(item, set, mode))
     },
     [matchesSet, setsByName],
   )
@@ -5140,14 +5306,21 @@ function MarketBody({ data }: { data: MarketData }) {
       categoryInfo.top === 'equipment' &&
       !categoryInfo.favorites &&
       categoryInfo.group !== 'Оружие'
+    const inlaySetsMode =
+      filters.kind === 'inlay' &&
+      categoryInfo.top === 'equipment' &&
+      !categoryInfo.favorites &&
+      categoryInfo.group !== 'Оружие'
     if (
       categoryInfo.top === 'equipment' &&
       (categoryInfo.set ||
         categoryInfo.group === 'Броня' ||
         categoryInfo.group === 'Бижутерия' ||
-        sealedSetsMode)
+        sealedSetsMode ||
+        inlaySetsMode)
     ) {
-      const sealedMode = filters.kind === 'sealed'
+      const setMode: SetMatchMode =
+        filters.kind === 'sealed' ? 'sealed' : filters.kind === 'inlay' ? 'inlay' : 'normal'
       const allSets = (
         categoryInfo.set
           ? [categoryInfo.set]
@@ -5178,7 +5351,7 @@ function MarketBody({ data }: { data: MarketData }) {
       for (const set of allSets) {
         const items = pinFavorites(
           sortRows(
-            filterRows(itemsOfSet(set, sealedMode)),
+            filterRows(itemsOfSet(set, setMode)),
             filters.sort,
             store.historyOf,
             now,
@@ -5197,7 +5370,7 @@ function MarketBody({ data }: { data: MarketData }) {
                 craftRows.filter(
                   (item) =>
                     matchesKind(item, filters.kind) &&
-                    !allSets.some((set) => matchesSet(item, set, false)),
+                    !allSets.some((set) => matchesSet(item, set, 'normal')),
                 ),
                 { ignoreKind: true },
               ),
@@ -5365,6 +5538,7 @@ function MarketBody({ data }: { data: MarketData }) {
     base: 0,
     rare: 0,
     sealed: 0,
+    inlay: 0,
     sa: 0,
     recipe: 0,
     part: 0,
@@ -5411,7 +5585,9 @@ function MarketBody({ data }: { data: MarketData }) {
       }
     } else {
       const kindRows = categoryInfo.set
-        ? itemsOfSet(categoryInfo.set, false).concat(itemsOfSet(categoryInfo.set, true))
+        ? itemsOfSet(categoryInfo.set, 'normal')
+            .concat(itemsOfSet(categoryInfo.set, 'sealed'))
+            .concat(itemsOfSet(categoryInfo.set, 'inlay'))
         : categoryInfo.top === 'equipment' && !categoryInfo.group
           ? data.items
               .filter(
@@ -5429,6 +5605,7 @@ function MarketBody({ data }: { data: MarketData }) {
         if (isSealedEquipment(item)) kindCounts.sealed += 1
         else if (item.kind === 'recipe' || item.kind === 'recipe-other') kindCounts.recipe += 1
         else if (item.kind === 'sa') kindCounts.sa += 1
+        else if (item.kind === 'inlay') kindCounts.inlay += 1
         else if (item.kind === 'base' || item.kind === 'rare') kindCounts[item.kind] += 1
         else if (item.kind === 'part') kindCounts.part += 1
       }
@@ -5459,6 +5636,16 @@ function MarketBody({ data }: { data: MarketData }) {
     !categoryInfo.favorites &&
     (categoryInfo.top === 'equipment' || categoryInfo.top === 'craft')
 
+  // «Инкрустации» есть только у брони: в бижутерии эта вкладка всегда пустая.
+  const kindTabs: readonly { key: string; label: string }[] =
+    categoryInfo.group === 'Оружие'
+      ? WEAPON_KIND_TABS
+      : categoryInfo.top === 'equipment' && !categoryInfo.group && !categoryInfo.set
+        ? ALL_EQUIPMENT_KIND_TABS
+        : categoryInfo.group === 'Бижутерия'
+          ? KIND_TABS.filter((tab) => tab.key !== 'inlay')
+          : KIND_TABS
+
   // При выборе грейда в меню фильтр-чипы показывают именно его.
   const activeGrade = categoryInfo.grade ?? filters.grade
   // Счётчики видов экипировки должны учитывать и грейд из меню, и грейд-чип.
@@ -5481,16 +5668,20 @@ function MarketBody({ data }: { data: MarketData }) {
     setFilters((prev) => {
       const pickedSet = value.startsWith('set:') ? setsById.get(value.slice(4)) : null
       const weapons = value.includes('/Оружие') || pickedSet?.group === 'Оружие'
+      const armor = value.includes('/Броня') || pickedSet?.group === 'Броня'
       const equipmentAll =
         value === 'top:equipment' || /^grade:[^/]+$/.test(value)
       // Плоский список SA есть у оружия и в общем разделе экипировки, а
       // вкладка «Все» — только в общем разделе. «Запечатанное» относится
-      // к броне и бижутерии. Неподходящий вид при переходе сбрасываем, иначе
-      // фильтр покажет пустую страницу или останется без активной вкладки.
+      // к броне и бижутерии, «Инкрустации» — к броне и общему разделу
+      // экипировки. Неподходящий вид при переходе сбрасываем, иначе фильтр
+      // покажет пустую страницу или останется без активной вкладки.
       const saAvailable = weapons || equipmentAll
+      const inlayAvailable = armor || equipmentAll
       const kind =
         (prev.kind === 'sa' && !saAvailable) ||
         (prev.kind === 'sealed' && weapons) ||
+        (prev.kind === 'inlay' && !inlayAvailable) ||
         (prev.kind === 'all' && !equipmentAll)
           ? 'base'
           : prev.kind
@@ -6707,14 +6898,7 @@ function MarketBody({ data }: { data: MarketData }) {
               )}
               {categoryInfo.top === 'equipment' && !categoryInfo.favorites && (
                 <div className="mk-kind-tabs" role="group" aria-label="Тип предметов">
-                  {(categoryInfo.group === 'Оружие'
-                    ? WEAPON_KIND_TABS
-                    : categoryInfo.top === 'equipment' &&
-                        !categoryInfo.group &&
-                        !categoryInfo.set
-                      ? ALL_EQUIPMENT_KIND_TABS
-                      : KIND_TABS
-                  ).map((tab) => (
+                  {kindTabs.map((tab) => (
                     <button
                       key={tab.key}
                       className={`mk-kind-tab${
@@ -6765,6 +6949,7 @@ function MarketBody({ data }: { data: MarketData }) {
                     card={display.cards[0]}
                     favorites={store.favorites}
                     rareMode={filters.kind === 'rare'}
+                    inlayMode={filters.kind === 'inlay'}
                     hideBonuses={filters.kind === 'sealed'}
                     entryOf={(id, side) =>
                       side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
@@ -6867,6 +7052,7 @@ function MarketBody({ data }: { data: MarketData }) {
                               card={card}
                               favorites={store.favorites}
                               rareMode={filters.kind === 'rare'}
+                              inlayMode={filters.kind === 'inlay'}
                               hideBonuses={filters.kind === 'sealed'}
                               entryOf={(id, side) =>
                                 side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)

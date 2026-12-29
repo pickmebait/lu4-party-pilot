@@ -120,8 +120,56 @@ export interface MarketItem {
   jewelryType?: string | null
   /** Бонусы эпической бижутерии: показываются как бонусы сета. */
   epicBonuses?: string[] | null
+  /** Инкрустация: опция, уровень и признак редкого варианта Foundation. */
+  inlay?: MarketInlay | null
   twoHanded?: boolean | null
   dual?: boolean | null
+}
+
+/** Умение опции инкрустации (из поста 803). */
+export interface MarketInlaySkill {
+  name: string
+  level?: string | null
+  icon?: string | null
+  url?: string | null
+  description?: string | null
+}
+
+/** Бонусы одного уровня опции инкрустации. */
+export interface MarketInlayLevel {
+  level: number
+  label?: string | null
+  bonuses: string[]
+  skill?: MarketInlaySkill | null
+}
+
+/** Опция инкрустации: «Wizard: Overload» и её уровни 1–2. */
+export interface MarketInlayOption {
+  name: string
+  group?: string | null
+  option?: string | null
+  classes?: string[] | null
+  levels: MarketInlayLevel[]
+}
+
+/** Описание инкрустации комплекта: инкрустируемая вещь и список опций. */
+export interface MarketInlaySet {
+  base: string
+  baseId: number | null
+  options: MarketInlayOption[]
+}
+
+/** Ссылка предмета-инкрустации на опцию своего комплекта. */
+export interface MarketInlay {
+  setId: string
+  base: string
+  baseId: number | null
+  option: string
+  group?: string | null
+  optionIndex?: number | null
+  level: number
+  /** Foundation — редкий вариант инкрустации. */
+  foundation: boolean
 }
 
 export interface MarketSoulCrystal {
@@ -151,10 +199,13 @@ export interface MarketSet {
   shieldBonuses?: string[] | null
   /** Бонусы заточки комплекта: +3…+10. */
   setEnchant?: { mod: number; bonuses: string[] }[] | null
+  /** Инкрустации комплекта: базовый предмет и опции с бонусами по уровням. */
+  inlays?: MarketInlaySet | null
   isEpic: boolean
   itemCount: number
   baseCount: number
   rareCount: number
+  inlayCount?: number
   recipeCount: number
   partCount: number
 }
@@ -283,6 +334,7 @@ export const KIND_TABS = [
   { key: 'base', label: 'Распечатанное' },
   { key: 'rare', label: 'Рарное' },
   { key: 'sealed', label: 'Запечатанное' },
+  { key: 'inlay', label: 'Инкрустации' },
   { key: 'recipe', label: 'Рецепты' },
   { key: 'part', label: 'Куски' },
 ] as const
@@ -299,6 +351,7 @@ export const ALL_EQUIPMENT_KIND_TABS = [
   { key: 'base', label: 'Распечатанное' },
   { key: 'rare', label: 'Рарное' },
   { key: 'sealed', label: 'Запечатанное' },
+  { key: 'inlay', label: 'Инкрустации' },
   { key: 'sa', label: 'SA' },
   { key: 'recipe', label: 'Рецепты' },
   { key: 'part', label: 'Куски' },
@@ -455,6 +508,7 @@ export function setLabel(item: MarketItem): string {
 const KIND_LABEL: Record<string, string> = {
   rare: 'рар',
   plus4: 'заточка +4',
+  inlay: 'инкрустация',
   recipe: 'рецепт',
   'recipe-other': 'рецепт',
   part: 'кусок',
@@ -477,6 +531,7 @@ const SOURCE_LABEL: Record<string, string> = {
   recipe: 'Рецепт',
   ingredient: 'Ингредиент',
   sealed: 'Sealed-деталь',
+  inlay: 'Инкрустация',
   embedded: 'Ссылка из рецепта',
   material: 'Материал',
   sa: 'Soul Crystal',
@@ -718,6 +773,52 @@ export function meta(item: MarketItem): string {
   return bits.filter(Boolean).join(' · ')
 }
 
+/** Подпись класса инкрустации: «sorcerer» → «Sorcerer». */
+const INLAY_CLASS_LABEL: Record<string, string> = {
+  abysswalker: 'Abyss Walker',
+  bishop: 'Bishop',
+  bladedancer: 'Bladedancer',
+  bountyhunter: 'Bounty Hunter',
+  darkavenger: 'Dark Avenger',
+  destroyer: 'Destroyer',
+  elementalsummoner: 'Elemental Summoner',
+  elvenelder: 'Elven Elder',
+  gladiator: 'Gladiator',
+  hawkeye: 'Hawkeye',
+  necromancer: 'Necromancer',
+  overlord: 'Overlord',
+  paladin: 'Paladin',
+  phantomranger: 'Phantom Ranger',
+  phantomsummoner: 'Phantom Summoner',
+  plainswalker: 'Plainswalker',
+  prophet: 'Prophet',
+  shillienelder: 'Shillien Elder',
+  shillienknight: 'Shillien Knight',
+  silverranger: 'Silver Ranger',
+  sorcerer: 'Sorcerer',
+  spellhowler: 'Spellhowler',
+  spellsinger: 'Spellsinger',
+  swordsinger: 'Swordsinger',
+  templeknight: 'Temple Knight',
+  terramancer: 'Terramancer',
+  treasurehunter: 'Treasure Hunter',
+  tyrant: 'Tyrant',
+  warcryer: 'Warcryer',
+  warlock: 'Warlock',
+  warlord: 'Warlord',
+  warsmith: 'Warsmith',
+}
+
+export function inlayClassLabel(slug: string): string {
+  const key = String(slug || '').toLowerCase()
+  return INLAY_CLASS_LABEL[key] || slug
+}
+
+/** Подпись уровня инкрустации: «Ур. 1» из данных опции или по номеру. */
+export function inlayLevelLabel(level: number, label?: string | null): string {
+  return label || `Ур. ${level}`
+}
+
 export function setItemMeta(item: MarketItem): string {
   const bits: string[] = []
   if (item.top === 'craft') {
@@ -761,6 +862,7 @@ export function tileMeta(item: MarketItem): string {
     if (item.slot && SLOT_LABEL[item.slot]) bits.push(SLOT_LABEL[item.slot])
     else if (item.typeText) bits.push(item.typeText)
     if (item.kind === 'rare') bits.push('рар')
+    else if (item.kind === 'inlay') bits.push(item.isRare ? 'Foundation' : 'инкрустация')
     else if (item.kind === 'plus4') bits.push('+4')
     else if (item.kind === 'recipe' || item.kind === 'recipe-other') bits.push('рецепт')
     else if (item.kind === 'part') bits.push('кусок')
@@ -883,11 +985,14 @@ export function searchRows(rows: MarketItem[], query: string): MarketItem[] {
   if (!q) return rows
   const tokens = q.split(/\s+/)
   return rows.filter((item) => {
+    const inlay = item.inlay
     const hay = `${item.name} ${item.id} ${item.group} ${item.sub ?? ''} ${item.set ?? ''} ${
       item.target ?? ''
     } ${item.typeText ?? ''} ${item.rareEffect?.description ?? ''} ${
       item.saEffect?.name ?? ''
-    } ${item.saEffect?.description ?? ''}`.toLowerCase()
+    } ${item.saEffect?.description ?? ''} ${inlay?.base ?? ''} ${
+      inlay?.option ?? ''
+    } ${inlay?.group ?? ''} ${inlay?.foundation ? 'foundation' : ''}`.toLowerCase()
     return tokens.every((token) => hay.includes(token))
   })
 }

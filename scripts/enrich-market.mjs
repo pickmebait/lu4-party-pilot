@@ -27,6 +27,7 @@ const PARSED_DIR = join(ROOT, 'data/masterwork/items/parsed')
 const ARMOR_PATH = join(ROOT, 'data/masterwork/posts/armor.json')
 const JEWELRY_PATH = join(ROOT, 'data/masterwork/posts/jewelry.json')
 const WEAPONS_PATH = join(ROOT, 'data/masterwork/posts/weapons.json')
+const INCRUSTATIONS_PATH = join(ROOT, 'data/masterwork/posts/incrustations.json')
 const RARE_WEAPONS_POST = join(ROOT, 'data/masterwork/posts/raw/553.txt')
 const ICONS = join(ROOT, 'public/icons-mw')
 
@@ -36,6 +37,9 @@ const parsed = JSON.parse(readFileSync(PARSED_PATH, 'utf8'))
 const armor = JSON.parse(readFileSync(ARMOR_PATH, 'utf8'))
 const jewelry = JSON.parse(readFileSync(JEWELRY_PATH, 'utf8'))
 const weapons = JSON.parse(readFileSync(WEAPONS_PATH, 'utf8')).items
+const incrustations = existsSync(INCRUSTATIONS_PATH)
+  ? JSON.parse(readFileSync(INCRUSTATIONS_PATH, 'utf8'))
+  : { sets: [], items: [] }
 
 const catalogById = new Map(items.map((item) => [Number(item.id), item]))
 const parsedById = new Map(parsed.map((item) => [Number(item.id), item]))
@@ -740,6 +744,130 @@ function ensureUnidentifiedItems() {
 }
 
 /**
+ * Инкрустации брони A-грейда (пост 803 + поиск предметов с item_crystal_type=4).
+ *
+ * У каждого из 12 комплектов (Tallum / Dark Crystal / Nightmare / Majestic ×
+ * magic / light / heavy) инкрустируется одна вещь комплекта. Для неё есть
+ * 8–10 опций, у каждой — уровни 1–2 с бонусами и умением из поста 803.
+ * В поиске вики лежат ещё уровни 3 и редкий вариант Foundation, поэтому на
+ * каждый уровень приходится два предмета: обычный и Foundation.
+ *
+ * Сами предметы получают `kind: 'inlay'`, ссылку на сет и описание опции в
+ * `inlay`. Бонусы опций лежат один раз на комплекте в `set.inlays`, чтобы не
+ * дублировать их в каждом из 624 предметов. Характеристики брони, цена NPC и
+ * количество кристаллов берутся у базовой вещи комплекта: карточки вики у
+ * инкрустаций те же, меняются только защита и (у магических T1) бонус MP.
+ */
+function ensureInlayItems() {
+  let added = 0
+  let updated = 0
+  let sets = 0
+
+  const setDataById = new Map()
+  for (const data of incrustations.sets ?? []) {
+    const marketSetId = `set-${data.setId}`
+    const target =
+      market.sets.find((set) => set.id === marketSetId || set.id === data.setId) ??
+      market.sets.find(
+        (set) =>
+          set.group === 'Броня' &&
+          set.name === data.setName &&
+          set.types?.includes(data.type),
+      )
+    if (!target) continue
+    target.inlays = {
+      base: data.base,
+      baseId: Number(data.baseId),
+      options: (data.options ?? []).map((option) => ({
+        name: option.name,
+        group: option.group ?? null,
+        option: option.option ?? null,
+        classes: option.classes ?? [],
+        levels: option.levels ?? [],
+      })),
+    }
+    setDataById.set(data.setId, { ...data, marketSet: target })
+    sets += 1
+  }
+
+  for (const entry of incrustations.items ?? []) {
+    const setData = setDataById.get(entry.setId)
+    if (!setData) continue
+    const baseItem = marketById.get(Number(entry.baseId))
+    const id = Number(entry.id)
+    if (!Number.isFinite(id)) continue
+    const data = {
+      id,
+      name: clean(entry.name),
+      grade: 'A',
+      icon: baseItem?.icon || localIcon(entry.icon) || '',
+      url: entry.url ?? null,
+      top: 'equipment',
+      group: 'Броня',
+      sub: 'A',
+      set: setData.setName,
+      type: 'Armor',
+      kind: 'inlay',
+      isRare: Boolean(entry.foundation),
+      isEpic: false,
+      target: null,
+      targetId: null,
+      weaponClass: null,
+      slot: baseItem?.slot ?? 'chest',
+      setTypes: [setData.type],
+      typeText: baseItem?.typeText || `Броня / ${baseItem?.slot ?? 'chest'}`,
+      amount: null,
+      source: 'inlay',
+      catalog: false,
+      note: null,
+      inlay: {
+        setId: setData.setId,
+        base: entry.base,
+        baseId: Number(entry.baseId),
+        option: entry.option,
+        group: entry.group ?? null,
+        optionIndex: Number(entry.optionIndex) || 0,
+        level: Number(entry.level),
+        foundation: Boolean(entry.foundation),
+      },
+    }
+    for (const key of [
+      'armorItemType',
+      'armorType',
+      'fullbody',
+      'npcPrice',
+      'crystalCount',
+    ]) {
+      if (baseItem?.[key] != null) data[key] = baseItem[key]
+    }
+    if (entry.physDef != null) data.physDef = Number(entry.physDef)
+    if (entry.mpIncrease != null) data.mpIncrease = Number(entry.mpIncrease)
+    else if (baseItem?.mpIncrease != null) data.mpIncrease = baseItem.mpIncrease
+    // Бонусы 3-го уровня в посте 803 не описаны, поэтому пока скрываем
+    // такие предметы из витрины (в market.json они остаются для будущего).
+    if (Number(entry.level) === 3) {
+      data.hidden = true
+      data.hiddenReason = 'Инкрустации 3-го уровня пока скрыты'
+    }
+
+    const existing = marketById.get(id)
+    if (existing) {
+      for (const key of Object.keys(existing)) {
+        if (!(key in data)) delete existing[key]
+      }
+      Object.assign(existing, data)
+      updated += 1
+    } else {
+      market.items.push(data)
+      marketById.set(id, data)
+      added += 1
+    }
+  }
+
+  return { added, updated, sets, hiddenLv3: (incrustations.items ?? []).filter((item) => Number(item.level) === 3).length }
+}
+
+/**
  * Добавляет в рынок страницы рецептов, которых там ещё нет.
  *
  * Рецепт — такой же предмет: у него своя страница, цена и история. Раньше
@@ -1360,6 +1488,7 @@ function setMatchesItem(set, item) {
 
 function kindBucket(item) {
   if (item.kind === 'rare') return 'rare'
+  if (item.kind === 'inlay') return 'inlay'
   if (item.kind === 'recipe' || item.kind === 'recipe-other') return 'recipe'
   if (item.kind === 'part') return 'part'
   return 'base'
@@ -1390,6 +1519,7 @@ function recalcSets() {
     )
     const basePieces = rows.filter((item) => kindBucket(item) === 'base').map((item) => item.id)
     const rareCount = rows.filter((item) => kindBucket(item) === 'rare').length
+    const inlayCount = rows.filter((item) => kindBucket(item) === 'inlay').length
     const recipeCount = rows.filter((item) => kindBucket(item) === 'recipe').length
     const partCount = rows.filter((item) => kindBucket(item) === 'part').length
 
@@ -1401,6 +1531,7 @@ function recalcSets() {
     }
     set.baseCount = set.basePieces?.length ?? basePieces.length
     set.rareCount = rareCount
+    set.inlayCount = inlayCount
     set.recipeCount = recipeCount
     set.partCount = partCount
     set.itemCount = set.baseCount + rareCount + recipeCount + partCount
@@ -2247,6 +2378,8 @@ function markHiddenRecipes() {
   let unidentified = 0
   const hiddenIds = new Set()
   for (const item of market.items) {
+    // Инкрустации скрываются/показываются в ensureInlayItems.
+    if (item.kind === 'inlay') continue
     const hideRecipe =
       item.top === 'craft' &&
       item.group === 'Рецепты' &&
@@ -2329,6 +2462,7 @@ for (const item of market.items) {
   }
 }
 
+const inlaysAdded = ensureInlayItems()
 recalcSets()
 
 // ------------------------------------------------------------------ счётчики
@@ -2372,6 +2506,7 @@ market.counts = {
   craft: topCounts.craft || 0,
   donate: topCounts.donate || 0,
   rare: visibleItems.filter((item) => item.kind === 'rare').length,
+  inlays: visibleItems.filter((item) => item.kind === 'inlay').length,
   recipes: visibleItems.filter(
     (item) => item.kind === 'recipe' || item.kind === 'recipe-other',
   ).length,
@@ -2403,6 +2538,16 @@ console.log('Эпических скиллбуков добавлено:', epicS
 console.log('SA-вариантов добавлено:', soulStats.added, 'обновлено:', soulStats.updated)
 console.log('Тип брони восстановлен у кусков и рецептов:', craftTypes)
 console.log('Запечатанных вещей добавлено:', sealed.added, 'обновлено:', sealed.updated)
+console.log(
+  'Инкрустаций добавлено:',
+  inlaysAdded.added,
+  'обновлено:',
+  inlaysAdded.updated,
+  'сетов:',
+  inlaysAdded.sets,
+  'скрыто Lv. 3:',
+  inlaysAdded.hiddenLv3,
+)
 console.log('Unidentified добавлено:', unidentified)
 console.log('Unidentified с ценой NPC по аналогу:', unidentifiedNpcFilled)
 console.log('Редких бонусов оружия из поста:', rareWeaponEffects.size)

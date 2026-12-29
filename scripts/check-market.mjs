@@ -8,7 +8,7 @@
  * Пояс передаётся в формат явно, поэтому проверка не зависит от часов машины.
  */
 import { build } from 'esbuild'
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -165,24 +165,24 @@ const эффективная4 = createEffectivePriceResolver(поId, (id) => ц�
 /* ------------------------------------------------- вкладки вида экипировки */
 
 равно(
-  'вкладки экипировки: распечатанное, рарное, запечатанное, рецепты, куски',
+  'вкладки экипировки: распечатанное, рарное, запечатанное, инкрустации, рецепты, куски',
   KIND_TABS.map((tab) => tab.label),
-  ['Распечатанное', 'Рарное', 'Запечатанное', 'Рецепты', 'Куски'],
+  ['Распечатанное', 'Рарное', 'Запечатанное', 'Инкрустации', 'Рецепты', 'Куски'],
 )
 равно(
   'ключи вкладок экипировки не меняются',
   KIND_TABS.map((tab) => tab.key),
-  ['base', 'rare', 'sealed', 'recipe', 'part'],
+  ['base', 'rare', 'sealed', 'inlay', 'recipe', 'part'],
 )
 равно(
-  'вкладки общей экипировки: Все, Распечатанное, Рарное, Запечатанное, SA, Рецепты, Куски',
+  'вкладки общей экипировки: Все, Распечатанное, Рарное, Запечатанное, Инкрустации, SA, Рецепты, Куски',
   ALL_EQUIPMENT_KIND_TABS.map((tab) => tab.label),
-  ['Все', 'Распечатанное', 'Рарное', 'Запечатанное', 'SA', 'Рецепты', 'Куски'],
+  ['Все', 'Распечатанное', 'Рарное', 'Запечатанное', 'Инкрустации', 'SA', 'Рецепты', 'Куски'],
 )
 равно(
   'ключи вкладок общей экипировки',
   ALL_EQUIPMENT_KIND_TABS.map((tab) => tab.key),
-  ['all', 'base', 'rare', 'sealed', 'sa', 'recipe', 'part'],
+  ['all', 'base', 'rare', 'sealed', 'inlay', 'sa', 'recipe', 'part'],
 )
 
 export default { пройдено, ошибки }
@@ -212,7 +212,77 @@ try {
     for (const о of ошибки) console.error('  ✗ ' + о)
     process.exit(1)
   }
-  console.log(`ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ (${пройдено})`)
+
+  // Инкрустации: 624 предмета в 12 комплектах брони (по 48 или 60 на комплект).
+  const market = JSON.parse(readFileSync(new URL('../public/market.json', import.meta.url), 'utf8'))
+  const inlays = market.items.filter((item) => item.kind === 'inlay')
+  const inlaySets = market.sets.filter((set) => set.inlays)
+  const dataErrors = []
+  const check = (label, condition) => {
+    if (!condition) dataErrors.push(label)
+  }
+  check('в рынке 624 инкрустации', inlays.length === 624)
+  check(
+    'инкрустации 3-го уровня скрыты из витрины',
+    inlays.filter((item) => item.hidden).length === 208 &&
+      inlays.every((item) => Boolean(item.hidden) === (item.inlay?.level === 3)) &&
+      inlays.filter((item) => !item.hidden).length === 416,
+  )
+  check('инкрустации есть у 12 комплектов брони', inlaySets.length === 12)
+  check(
+    'счётчики видимых инкрустаций комплектов сходятся',
+    market.sets.reduce((sum, set) => sum + (set.inlayCount || 0), 0) === 416 &&
+      inlaySets.every((set) => set.inlayCount === (set.inlays.options.length === 10 ? 40 : 32)),
+  )
+  check('счётчик видимых инкрустаций в market.json', market.counts.inlays === 416)
+  check(
+    'у каждой инкрустации есть опция, уровень и сет',
+    inlays.every(
+      (item) =>
+        item.inlay &&
+        typeof item.inlay.option === 'string' &&
+        item.inlay.level >= 1 &&
+        item.inlay.level <= 3 &&
+        ['magic', 'light', 'heavy'].includes(item.setTypes?.[0]) &&
+        inlaySets.some((set) => set.id === `set-${item.inlay.setId}`),
+    ),
+  )
+  check(
+    'обычных и Foundation-инкрустаций по половине',
+    inlays.filter((item) => item.isRare).length === 312 &&
+      inlays.filter((item) => item.inlay?.foundation).length === 312,
+  )
+  check(
+    'уровни 1, 2 и 3 представлены поровну',
+    [1, 2, 3].every(
+      (level) => inlays.filter((item) => item.inlay?.level === level).length === 208,
+    ),
+  )
+  check(
+    'в базовые части комплектов инкрустации не попали',
+    inlaySets.every(
+      (set) =>
+        (set.basePieces || []).every(
+          (id) => !inlays.some((item) => item.id === id),
+        ),
+    ),
+  )
+  check(
+    'у опций инкрустаций есть бонусы уровней 1 и 2',
+    inlaySets.every((set) =>
+      set.inlays.options.every(
+        (option) =>
+          option.levels.some((level) => level.level === 1 && level.bonuses?.length) &&
+          option.levels.some((level) => level.level === 2 && level.bonuses?.length),
+      ),
+    ),
+  )
+  if (dataErrors.length) {
+    console.error(`ПРОВАЛЕНЫ ДАННЫЕ ИНКРУСТАЦИЙ (${dataErrors.length}):`)
+    for (const error of dataErrors) console.error('  ✗ ' + error)
+    process.exit(1)
+  }
+  console.log(`ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ (${пройдено} + данные инкрустаций)`)
 } finally {
   rmSync(папка, { recursive: true, force: true })
 }
