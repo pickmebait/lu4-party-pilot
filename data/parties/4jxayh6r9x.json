@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T06:47:31.968Z",
+    "updatedAt": "2026-12-29T06:49:09.695Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -407,8 +407,8 @@
         "subs": [
           {
             "id": "smy80c9f21kuut0",
-            "cls": "",
-            "level": 0,
+            "cls": "Bladedancer",
+            "level": 64,
             "slots": {
               "rhand": [
                 null
@@ -469,7 +469,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T06:47:28.635Z"
+        "updatedAt": "2026-12-29T06:49:07.565Z"
       }
     ],
     "warehouse": {
