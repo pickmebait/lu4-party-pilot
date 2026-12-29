@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:24:19.310Z",
+    "updatedAt": "2026-12-29T07:24:55.677Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -662,8 +662,8 @@
           },
           {
             "id": "smy8dr5w5532v7y",
-            "cls": "",
-            "level": 0,
+            "cls": "Bounty Hunter",
+            "level": 50,
             "slots": {
               "rhand": [
                 null
@@ -724,7 +724,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T07:24:10.559Z"
+        "updatedAt": "2026-12-29T07:24:28.821Z"
       }
     ],
     "warehouse": {
