@@ -2,11 +2,11 @@
 // Цены рынка сюда не попадают — приложение берёт их из базы своей пати.
 //
 // Локации и группировка монстров по ним берутся из data/farm-locations.json
-// (синхронизируется с https://lu4db.ru/en/hunt скриптом
+// (синхронизируется с внешним справочником скриптом
 // scripts/sync-farm-locations.mjs), а ручные исправления — из
 // data/farm-location-overrides.json (перенос монстров между локациями,
-// привязка отдельных точек спавна к другой локации и дополнительные локации
-// с копиями точек; переживают синхронизацию).
+// подсказки локаций, привязка отдельных точек спавна к другой локации и
+// дополнительные локации с копиями точек; переживают синхронизацию).
 // Точки спавна и лут — из нашей базы монстров
 // (data/masterwork/monsters/parsed.json).
 //
@@ -36,7 +36,17 @@ const overrides = fs.existsSync(OVERRIDES_PATH)
   ? JSON.parse(fs.readFileSync(OVERRIDES_PATH, 'utf8'))
   : {}
 
-// Ручные исправления поверх lu4db: перенос монстров между локациями.
+// Ручные подсказки локаций (например, режим игры вместо заглушки из синхронизации).
+for (const [zoneId, hint] of Object.entries(overrides.zoneHints || {})) {
+  const zone = locationById.get(zoneId)
+  if (!zone) throw new Error(`Неизвестная локация в farm-location-overrides.zoneHints: ${zoneId}`)
+  if (typeof hint !== 'string' || !hint.trim()) {
+    throw new Error(`Пустая подсказка в farm-location-overrides.zoneHints: ${zoneId}`)
+  }
+  zone.hint = hint
+}
+
+// Ручные исправления поверх синхронизации: перенос монстров между локациями.
 for (const move of overrides.zoneMoves || []) {
   const from = locationById.get(move.from)
   const to = locationById.get(move.to)
@@ -47,7 +57,7 @@ for (const move of overrides.zoneMoves || []) {
   for (const rawId of move.ids || []) {
     const id = Number(rawId)
     // Убираем монстра из всех локаций, кроме целевой: так правка переживает
-    // и старую, и уже исправленную группировку lu4db.
+    // и старую, и уже исправленную группировку источника.
     for (const z of locationDefs) {
       if (z.id === move.to || !z.monsterIds) continue
       const index = z.monsterIds.indexOf(id)
@@ -301,10 +311,14 @@ const zoneList = locationDefs
       sy += y
     }
     const levels = list.map((m) => m.lvl).filter((lvl) => Number.isFinite(lvl))
+    const hint = String(def.hint || '').trim()
+    if (!hint) {
+      throw new Error(`Не задана подсказка для локации ${def.id}: добавьте её в farm-location-overrides.zoneHints`)
+    }
     return {
       id: def.id,
       name: def.name,
-      hint: def.hint || 'lu4db hunt',
+      hint,
       x: pts.length ? round(sx / pts.length, 2) : 50,
       y: pts.length ? round(sy / pts.length, 2) : 50,
       pts: pts.length,
@@ -319,10 +333,6 @@ const zoneList = locationDefs
 const levelValues = monsters.map((m) => m.lvl).filter((lvl) => Number.isFinite(lvl))
 const payload = {
   generatedAt: new Date().toISOString(),
-  source: {
-    hunt: locations.source || 'https://lu4db.ru/en/hunt',
-    locationsSyncedAt: locations.generatedAt || null,
-  },
   counts: {
     monsters: monsters.length,
     points: totalPoints,
@@ -354,6 +364,6 @@ console.log(
   `Reagent Carrier: ${monsters.filter((m) => m.reagent).length} монстров, кеши: ${REAGENT_TIERS.map((t) => `${t} — ${reagentCaches[t].name}`).join('; ')}`,
 )
 console.log(
-  `зоны: ${zoneList.length} (lu4db), без локации: ${unassigned.length}` +
+  `зоны: ${zoneList.length}, без локации: ${unassigned.length}` +
     (unassigned.length ? ` — ${unassigned.map((m) => `${m.id} ${m.name}`).slice(0, 5).join(', ')}${unassigned.length > 5 ? '…' : ''}` : ''),
 )

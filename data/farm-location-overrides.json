@@ -1,4 +1,8 @@
 {
+  "zoneHints": {
+    "aden-territory": "Solo · Mini",
+    "gludio-territory": "Solo"
+  },
   "zoneMoves": [
     {
       "from": "tower-of-insolence-12th-floor",

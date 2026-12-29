@@ -1,5 +1,4 @@
 {
-  "source": "https://lu4db.ru/en/hunt",
   "generatedAt": "2026-12-22T20:43:17.747Z",
   "zones": [
     {
@@ -344,7 +343,7 @@
     {
       "id": "aden-territory",
       "name": "Aden Territory",
-      "hint": "lu4db hunt",
+      "hint": "Solo · Mini",
       "order": 21,
       "monsterIds": [
         5115,
@@ -2052,7 +2051,7 @@
     {
       "id": "gludio-territory",
       "name": "Gludio Territory",
-      "hint": "lu4db hunt",
+      "hint": "Solo",
       "order": 144,
       "monsterIds": [
         20011,

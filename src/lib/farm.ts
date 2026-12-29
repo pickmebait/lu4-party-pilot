@@ -25,7 +25,6 @@ export interface ReagentCacheDef {
 
 export interface FarmData {
   generatedAt?: string
-  source?: { hunt?: string; locationsSyncedAt?: string | null }
   counts: {
     monsters: number
     points: number
@@ -38,7 +37,7 @@ export interface FarmData {
   zones: FarmZone[]
   items: FarmItem[]
   monsters: FarmMonster[]
-  /** Монстры из нашей базы, которых нет ни в одной локации lu4db. */
+  /** Монстры из нашей базы, которых нет ни в одной локации справочника. */
   unassigned?: { id: number; name: string; level: number | null }[]
   /** Квестовые монстры — осознанно не учитываются в разделе «Фарм». */
   excludedQuest?: { id: number; name: string; level: number | null }[]

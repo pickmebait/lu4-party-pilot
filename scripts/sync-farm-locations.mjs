@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
- * Синхронизация локаций раздела «Фарм» с https://lu4db.ru/en/hunt (уровни 1–80).
+ * Синхронизация локаций раздела «Фарм» с внешним справочником (уровни 1–80).
  *
- * Страница lu4db группирует мобов по спотам (локациям) так, как нужно нам.
+ * Страница-источник группирует мобов по спотам (локациям) так, как нужно нам.
  * Скрипт снимает эту группировку (английские названия, порядок и состав)
  * и сопоставляет строки с id наших монстров. Результат —
  * data/farm-locations.json, который затем читает scripts/build-farm-data.mjs.
@@ -20,8 +20,20 @@ const option = (name, fallback) => {
   return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : fallback
 }
 const ROOT = resolve(option('--repo', process.env.PARTY_PILOT_REPO || 'D:/lu4partypilot'))
-const SOURCE_URL = option('--url', 'https://lu4db.ru/en/hunt')
-const ORIGIN = 'https://lu4db.ru'
+const SOURCE_URL = option('--url', process.env.FARM_LOCATIONS_URL || '').trim()
+if (!SOURCE_URL) {
+  console.error('Укажите URL источника: --url <url> или FARM_LOCATIONS_URL=<url>')
+  process.exit(1)
+}
+let ORIGIN
+try {
+  const parsed = new URL(SOURCE_URL)
+  if (!/^https?:$/.test(parsed.protocol)) throw new Error('нужен http(s)-адрес')
+  ORIGIN = parsed.origin
+} catch (e) {
+  console.error(`Некорректный URL источника: ${e.message}`)
+  process.exit(1)
+}
 const OUT = join(ROOT, 'data', 'farm-locations.json')
 const MON_LIST = join(ROOT, 'data', 'masterwork', 'monsters', 'list.json')
 const MON_PARSED = join(ROOT, 'data', 'masterwork', 'monsters', 'parsed.json')
@@ -143,7 +155,7 @@ function localMonsters() {
   return [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id))
 }
 
-/* ---------------------------------------------------------- rendered lu4db page */
+/* --------------------------------------------------------- rendered source page */
 async function scrapeRenderedGroups() {
   if (!CHROME || !existsSync(CHROME)) throw new Error(`Не найден Chrome: ${CHROME}`)
   const browser = await chromium.launch({ executablePath: CHROME, headless: true })
@@ -227,7 +239,7 @@ for (const g of groupsRaw) {
   const hintParts = []
   if (parentPrefix && parentPrefix !== g.name) hintParts.push(parentPrefix)
   if (partyText.length) hintParts.push([...new Set(partyText)].join(' · '))
-  const hint = hintParts.length ? hintParts.join(' · ') : 'lu4db hunt'
+  const hint = hintParts.join(' · ')
 
   const monsterIds = []
   for (const row of g.mobs) {
@@ -306,7 +318,6 @@ const excludedQuest = [...questMonsterIds]
   .sort((a, b) => a.id - b.id)
 
 const payload = {
-  source: SOURCE_URL,
   generatedAt: new Date().toISOString(),
   zones: zones.map((z) => ({
     id: z.id,
@@ -321,7 +332,7 @@ const payload = {
 writeFileSync(OUT, JSON.stringify(payload, null, 2))
 
 const totalMonsters = zones.reduce((sum, z) => sum + z.monsterIds.length, 0)
-console.log(`lu4db: ${zones.length} локаций, ${totalMonsters} монстров в локациях`)
+console.log(`синхронизация: ${zones.length} локаций, ${totalMonsters} монстров в локациях`)
 console.log(`квестовых исключено: ${excludedQuest.length}`)
 console.log(`не попали ни в одну локацию: ${unassigned.length}`)
 for (const m of unassigned) console.log(`  ${m.id}\t${m.name}\tL${m.level ?? '?'}`)
