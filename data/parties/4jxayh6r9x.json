@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:39:31.469Z",
+    "updatedAt": "2026-12-29T07:39:57.623Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -965,7 +965,9 @@
               ],
               "ring": [
                 null,
-                null
+                {
+                  "itemId": 893
+                }
               ]
             },
             "talents": [
@@ -994,7 +996,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T07:39:16.018Z"
+        "updatedAt": "2026-12-29T07:39:52.705Z"
       }
     ],
     "warehouse": {
@@ -2733,6 +2735,25 @@
             "itemId": 79,
             "mod": 0,
             "sa": "Health"
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:39:52.705Z",
+        "кто": "Мастер",
+        "charId": "cmy8dtkd36whwyi",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": "smy8eahc9dr2ew0",
+        "было": [
+          null,
+          null
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 893,
+            "mod": 0
           }
         ]
       }
