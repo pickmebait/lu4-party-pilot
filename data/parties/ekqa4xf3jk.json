@@ -61,8 +61,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T00:32:46.065Z",
-    "updatedBy": "MGR",
+    "updatedAt": "2026-12-29T05:38:54.495Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -2376,7 +2376,7 @@
           ],
           "authorName": "MGR",
           "addedAt": "2026-12-27T08:28:07.043Z",
-          "public": false,
+          "public": true,
           "description": "Пвп за ТоИ против КоС",
           "authorCharId": "cmy0cma8t3relac"
         },
@@ -2389,7 +2389,7 @@
           ],
           "authorName": "MGR",
           "addedAt": "2026-12-27T08:30:57.857Z",
-          "public": false,
+          "public": true,
           "description": "Дейли пвп против кп Sant1k клан AKATSUKI часть 1",
           "authorCharId": "cmy0cma8t3relac"
         },
@@ -2402,7 +2402,7 @@
           ],
           "authorName": "MGR",
           "addedAt": "2026-12-27T08:32:11.304Z",
-          "public": false,
+          "public": true,
           "description": "Дейли ПВП против пака Sant1k клан AKATSUKI часть 2",
           "authorCharId": "cmy0cma8t3relac"
         },
@@ -2415,7 +2415,7 @@
           ],
           "authorName": "MGR",
           "addedAt": "2026-12-27T08:33:33.777Z",
-          "public": false,
+          "public": true,
           "description": "Дейли пвп ToI против пака StG клан Shpana",
           "authorCharId": "cmy0cma8t3relac"
         },
@@ -2428,7 +2428,7 @@
           ],
           "authorName": "MGR",
           "addedAt": "2026-12-27T20:05:25.753Z",
-          "public": false,
+          "public": true,
           "authorCharId": "cmy0cma8t3relac"
         }
       ]
