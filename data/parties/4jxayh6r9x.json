@@ -6,7 +6,7 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:25:20.569Z",
+    "updatedAt": "2026-12-29T07:25:42.412Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -481,9 +481,9 @@
           "rhand": [
             {
               "itemId": 236,
+              "mod": 6,
               "sa": "Critical Damage",
-              "rare": true,
-              "mod": 6
+              "rare": true
             }
           ],
           "lhand": [
@@ -513,7 +513,10 @@
           ],
           "ring": [
             null,
-            null
+            {
+              "itemId": 6660,
+              "mod": 6
+            }
           ]
         },
         "talents": [
@@ -729,7 +732,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T07:25:04.008Z"
+        "updatedAt": "2026-12-29T07:25:25.637Z"
       }
     ],
     "warehouse": {
@@ -2299,6 +2302,157 @@
             "mod": 6,
             "sa": "Critical Damage",
             "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:22.077Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          null
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 0
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:24.020Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 1
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:24.222Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 1
+          }
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 2
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:24.404Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 2
+          }
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 3
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:24.604Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 3
+          }
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 4
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:24.972Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 4
+          }
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 5
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-29T07:25:25.637Z",
+        "кто": "Мастер",
+        "charId": "cmy8dqg6n1sk0bb",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 5
+          }
+        ],
+        "стало": [
+          null,
+          {
+            "itemId": 6660,
+            "mod": 6
           }
         ]
       }
