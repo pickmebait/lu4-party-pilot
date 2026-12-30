@@ -62,8 +62,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T15:01:44.164Z",
-    "updatedBy": "band1tos",
+    "updatedAt": "2026-12-30T11:02:49.054Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -13579,6 +13579,12 @@
             "price": 24000,
             "at": 1797459671612,
             "side": "sale"
+          },
+          {
+            "id": "mpmya0ytwn105e08",
+            "price": 26000,
+            "at": 1798628496359,
+            "side": "sale"
           }
         ],
         "1461": [
@@ -14104,6 +14110,12 @@
             "id": "mpmy790qom1dl5y5",
             "price": 430,
             "at": 1798460623894,
+            "side": "sale"
+          },
+          {
+            "id": "mpmya0z6gm2rph2d",
+            "price": 450,
+            "at": 1798628512630,
             "side": "sale"
           }
         ],
