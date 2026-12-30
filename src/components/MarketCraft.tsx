@@ -1359,6 +1359,8 @@ function CraftTreeNode({
   open,
   onToggle,
   unitPriceOf,
+  itemOfNode,
+  onOpenItem,
   hideRoot = false,
 }: {
   /** Узел уже развёрнут на нужное количество крафтов (см. scaleTree). */
@@ -1367,6 +1369,8 @@ function CraftTreeNode({
   onToggle: (key: string) => void
   /** Эффективная цена одной единицы ингредиента по рынку. */
   unitPriceOf: (node: CraftNode) => number | null
+  itemOfNode: (node: CraftNode) => MarketItem | null
+  onOpenItem: (item: MarketItem) => void
   hideRoot?: boolean
 }) {
   if (hideRoot && node.depth === 0) {
@@ -1379,6 +1383,8 @@ function CraftTreeNode({
             open={open}
             onToggle={onToggle}
             unitPriceOf={unitPriceOf}
+            itemOfNode={itemOfNode}
+            onOpenItem={onOpenItem}
           />
         ))}
       </>
@@ -1403,6 +1409,7 @@ function CraftTreeNode({
   const crafts = Math.max(1, node.crafts || 1)
   const unitPrice = unitPriceOf(node)
   const cost = unitPrice != null ? unitPrice * qty : null
+  const item = itemOfNode(node)
 
   return (
     <div className="cv-node">
@@ -1420,34 +1427,44 @@ function CraftTreeNode({
         ) : (
           <span className="cv-toggle is-blank" />
         )}
-        <CraftIcon icon={node.icon} name={node.name} />
-        <span className="cv-tree-main">
-          <span className="cv-tree-name">
-            {node.name} <GradeBadge grade={node.grade} />
-            {node.depth === 0 && (
-              <span className="cv-chip is-gold cv-root-chip">результат</span>
-            )}
+        <button
+          className={`cv-tree-open${item ? '' : ' is-static'}`}
+          type="button"
+          disabled={!item}
+          title={item ? `Открыть карточку: ${node.name}` : undefined}
+          onClick={() => {
+            if (item) onOpenItem(item)
+          }}
+        >
+          <CraftIcon icon={node.icon} name={node.name} />
+          <span className="cv-tree-main">
+            <span className="cv-tree-name">
+              {node.name} <GradeBadge grade={node.grade} />
+              {node.depth === 0 && (
+                <span className="cv-chip is-gold cv-root-chip">результат</span>
+              )}
+            </span>
+            <span className="cv-tree-sub">{sub}</span>
           </span>
-          <span className="cv-tree-sub">{sub}</span>
-        </span>
-        <span className="cv-tree-right">
-          <span className="cv-tree-crafts">
-            {node.recipeId
-              ? `крафт ×${formatPrice(crafts)}`
-              : 'закупить'}
+          <span className="cv-tree-right">
+            <span className="cv-tree-crafts">
+              {node.recipeId
+                ? `крафт ×${formatPrice(crafts)}`
+                : 'закупить'}
+            </span>
+            <span className="cv-tree-qty">×{formatPrice(qty)}</span>
+            <span
+              className={`cv-tree-cost${cost == null ? ' is-none' : ''}`}
+              title={
+                unitPrice != null
+                  ? `${formatPrice(unitPrice)} ₳ за шт. × ${formatPrice(qty)}`
+                  : 'Цена не указана в разделе «Цены»'
+              }
+            >
+              {cost != null ? `${formatPrice(cost)} ₳` : 'нет цены'}
+            </span>
           </span>
-          <span className="cv-tree-qty">×{formatPrice(qty)}</span>
-          <span
-            className={`cv-tree-cost${cost == null ? ' is-none' : ''}`}
-            title={
-              unitPrice != null
-                ? `${formatPrice(unitPrice)} ₳ за шт. × ${formatPrice(qty)}`
-                : 'Цена не указана в разделе «Цены»'
-            }
-          >
-            {cost != null ? `${formatPrice(cost)} ₳` : 'нет цены'}
-          </span>
-        </span>
+        </button>
       </div>
       {hasKids && isOpen && (
         <div className="cv-tree-children">
@@ -1458,6 +1475,8 @@ function CraftTreeNode({
               open={open}
               onToggle={onToggle}
               unitPriceOf={unitPriceOf}
+              itemOfNode={itemOfNode}
+              onOpenItem={onOpenItem}
             />
           ))}
         </div>
@@ -1475,6 +1494,8 @@ function CraftItemDetail({
   count,
   marketCost,
   unitPriceOf,
+  itemOfNode,
+  onOpenItem,
   open,
   onToggle,
   onCollapse,
@@ -1489,6 +1510,8 @@ function CraftItemDetail({
   /** Общая стоимость ингредиентов по рынку (включая адену из рецепта). */
   marketCost: RecipeMarketCost | null
   unitPriceOf: (node: CraftNode) => number | null
+  itemOfNode: (node: CraftNode) => MarketItem | null
+  onOpenItem: (item: MarketItem) => void
   open: Set<string>
   onToggle: (key: string) => void
   onCollapse: () => void
@@ -1652,6 +1675,8 @@ function CraftItemDetail({
             open={open}
             onToggle={onToggle}
             unitPriceOf={unitPriceOf}
+            itemOfNode={itemOfNode}
+            onOpenItem={onOpenItem}
             hideRoot
           />
         </div>
@@ -1667,7 +1692,9 @@ function CraftAllPlan({
   done,
   doneCount,
   getTree,
+  itemFor,
   planCost,
+  onOpenItem,
   onToggleStep,
   onReset,
   onAdd,
@@ -1676,8 +1703,13 @@ function CraftAllPlan({
   done: Set<string>
   doneCount: number
   getTree: (id: number) => CraftTree | null
+  itemFor: (
+    id: number | null | undefined,
+    name: string,
+  ) => MarketItem | null
   /** Общая цена ингредиентов плана по рынку. */
   planCost: RecipeMarketCost | null
+  onOpenItem: (item: MarketItem) => void
   onToggleStep: (key: string) => void
   onReset: () => void
   onAdd: () => void
@@ -1899,10 +1931,30 @@ function CraftAllPlan({
                       .sort((a, b) => b.amount - a.amount)
                       .slice(0, 4)
                     const rest = node.ingredients.size - ingredients.length
+                    const nodeItem = itemFor(node.id, node.name)
                     return (
                       <article
                         key={key}
-                        className={`cv-card${isDone ? ' is-done' : ''}`}
+                        className={`cv-card${isDone ? ' is-done' : ''}${
+                          nodeItem ? ' is-clickable' : ''
+                        }`}
+                        role={nodeItem ? 'button' : undefined}
+                        tabIndex={nodeItem ? 0 : undefined}
+                        title={
+                          nodeItem
+                            ? `Открыть карточку: ${node.name}`
+                            : undefined
+                        }
+                        onClick={() => {
+                          if (nodeItem) onOpenItem(nodeItem)
+                        }}
+                        onKeyDown={(e) => {
+                          if (!nodeItem || e.target !== e.currentTarget) return
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            onOpenItem(nodeItem)
+                          }
+                        }}
                       >
                         <div className="cv-card-top">
                           <CraftIcon
@@ -1928,7 +1980,10 @@ function CraftAllPlan({
                               isDone ? 'Снять отметку' : 'Отметить готовым'
                             }
                             aria-pressed={isDone}
-                            onClick={() => onToggleStep(key)}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onToggleStep(key)
+                            }}
                           >
                             <IconCheck />
                           </button>
@@ -1937,12 +1992,29 @@ function CraftAllPlan({
                           {recipe?.name || 'рецепт'}
                         </div>
                         <div className="cv-card-mats">
-                          {ingredients.map((child) => (
-                            <span key={nodeKey(child)}>
-                              {child.name}{' '}
-                              <b>×{formatPrice(child.amount)}</b>
-                            </span>
-                          ))}
+                          {ingredients.map((child) => {
+                            const childItem = itemFor(child.id, child.name)
+                            return (
+                              <button
+                                key={nodeKey(child)}
+                                className="cv-mat"
+                                type="button"
+                                disabled={!childItem}
+                                title={
+                                  childItem
+                                    ? `Открыть карточку: ${child.name}`
+                                    : undefined
+                                }
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  if (childItem) onOpenItem(childItem)
+                                }}
+                              >
+                                {child.name}{' '}
+                                <b>×{formatPrice(child.amount)}</b>
+                              </button>
+                            )
+                          })}
                           {rest > 0 && <span>+{rest}</span>}
                         </div>
                       </article>
@@ -1998,10 +2070,30 @@ function CraftAllPlan({
                   Math.max(1, Number(tree.output.amount) || 1)
                 const key = `final:all:${entry.recipeId}`
                 const isDone = done.has(key)
+                const finalItem = itemFor(tree.output.id, tree.output.name)
                 return (
                   <article
                     key={key}
-                    className={`cv-card is-final${isDone ? ' is-done' : ''}`}
+                    className={`cv-card is-final${isDone ? ' is-done' : ''}${
+                      finalItem ? ' is-clickable' : ''
+                    }`}
+                    role={finalItem ? 'button' : undefined}
+                    tabIndex={finalItem ? 0 : undefined}
+                    title={
+                      finalItem
+                        ? `Открыть карточку: ${tree.output.name}`
+                        : undefined
+                    }
+                    onClick={() => {
+                      if (finalItem) onOpenItem(finalItem)
+                    }}
+                    onKeyDown={(e) => {
+                      if (!finalItem || e.target !== e.currentTarget) return
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        onOpenItem(finalItem)
+                      }
+                    }}
                   >
                     <div className="cv-final-row">
                       <CraftIcon
@@ -2042,7 +2134,10 @@ function CraftAllPlan({
                         type="button"
                         title={isDone ? 'Снять отметку' : 'Готово'}
                         aria-pressed={isDone}
-                        onClick={() => onToggleStep(key)}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onToggleStep(key)
+                        }}
                       >
                         <IconCheck />
                       </button>
@@ -2273,6 +2368,7 @@ export function MarketCraftView({
   viewSwitch,
   focus,
   onFocusHandled,
+  onOpenItem,
 }: {
   data: MarketData
   /** Последняя цена продажи предмета на рынке — для общей цены крафта. */
@@ -2281,6 +2377,8 @@ export function MarketCraftView({
   viewSwitch: ReactNode
   focus?: CraftFocus | null
   onFocusHandled?: () => void
+  /** Открыть карточку предмета — ту же, что и в виде «Цены». */
+  onOpenItem: (item: MarketItem) => void
 }) {
   const model = useMemo(() => buildCraftModel(data), [data])
   const itemsById = useMemo(
@@ -2296,6 +2394,15 @@ export function MarketCraftView({
     () => createEffectivePriceDetails(itemsById, (id) => priceOf(id)?.price ?? null, itemsByName),
     [itemsById, itemsByName, priceOf],
   )
+  const itemFor = (
+    id: number | null | undefined,
+    name: string,
+  ): MarketItem | null =>
+    (id != null ? itemsById.get(Number(id)) : undefined) ??
+    itemsByName.get(name) ??
+    null
+  const itemOfNode = (node: CraftNode): MarketItem | null =>
+    itemFor(node.id, node.name)
 
   /*
    * Общая цена рецепта по рынку — та же, что в карточке «Цен»: сумма
@@ -2661,6 +2768,8 @@ export function MarketCraftView({
               count={activeCount}
               marketCost={activeCost}
               unitPriceOf={unitPriceOfNode}
+              itemOfNode={itemOfNode}
+              onOpenItem={onOpenItem}
               open={open}
               onToggle={toggleNode}
               onCollapse={collapseTree}
@@ -2674,7 +2783,9 @@ export function MarketCraftView({
               done={done}
               doneCount={doneCount}
               getTree={model.getTree}
+              itemFor={itemFor}
               planCost={planCost}
+              onOpenItem={onOpenItem}
               onToggleStep={toggleStep}
               onReset={() => setDone(new Set())}
               onAdd={focusCatalog}

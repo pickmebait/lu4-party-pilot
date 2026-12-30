@@ -6176,6 +6176,29 @@ function MarketBody({ data }: { data: MarketData }) {
     </div>
   )
 
+  // Карточка предмета общая для «Цен», «Крафта» и остальных видов рынка.
+  const detailModal = selected ? (
+    <MarketDetailModal
+      item={selected}
+      related={related}
+      sets={selectedSets}
+      itemsById={byId}
+      favorites={store.favorites}
+      historyOf={store.historyOf}
+      buyHistoryOf={store.buyHistoryOf}
+      priceOf={store.priceOf}
+      now={now}
+      onClose={() => setSelectedId(null)}
+      onOpenItem={openItem}
+      onToggleFavorite={toggleFavorite}
+      onToggleChest={toggleChest}
+      onSavePrice={savePrice}
+      onDeleteEntry={removeEntry}
+      onOpenCraft={openCraft}
+      notify={notify}
+    />
+  ) : null
+
   // Крафт — отдельный экран со своей шапкой и общим переключателем вида.
   if (marketView === 'craft') {
     return (
@@ -6187,7 +6210,9 @@ function MarketBody({ data }: { data: MarketData }) {
           viewSwitch={viewSwitch}
           focus={craftFocus}
           onFocusHandled={() => setCraftFocus(null)}
+          onOpenItem={openItem}
         />
+        {detailModal}
         {toastView}
       </section>
     )
@@ -7450,27 +7475,7 @@ function MarketBody({ data }: { data: MarketData }) {
         </div>
       </div>
 
-      {selected && (
-        <MarketDetailModal
-          item={selected}
-          related={related}
-          sets={selectedSets}
-          itemsById={byId}
-          favorites={store.favorites}
-          historyOf={store.historyOf}
-          buyHistoryOf={store.buyHistoryOf}
-          priceOf={store.priceOf}
-          now={now}
-          onClose={() => setSelectedId(null)}
-          onOpenItem={openItem}
-          onToggleFavorite={toggleFavorite}
-          onToggleChest={toggleChest}
-          onSavePrice={savePrice}
-          onDeleteEntry={removeEntry}
-          onOpenCraft={openCraft}
-          notify={notify}
-        />
-      )}
+      {detailModal}
 
       {toastView}
     </section>
