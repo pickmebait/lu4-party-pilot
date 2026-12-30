@@ -69,7 +69,11 @@ export interface ExplorerState {
   rightOpen: boolean
 }
 
+/** Лимит строк списка предметов. */
 export const LIST_LIMIT = 120
+
+/** Лимит строк (монстр × локация) в списке «Споты»: локация не режется. */
+export const SPOT_LIST_LIMIT = 250
 
 export const TONE_RGB: Record<string, string> = {
   xp: '99,179,255',
@@ -134,6 +138,12 @@ export interface SpotZoneStat {
   /** Средний поток метрики в час на одну точку спавна: hourly / pts. */
   avg: number
   /**
+   * Рейтинг локации для выбранных метрики и режима урона: avg × compat
+   * (в режимах «Физ», «Маг», «КДЛ»). Для «Все» и «Алхимия» совпадает с avg.
+   * Именно по нему сортируются локации и он показывается в шапке группы.
+   */
+  rating: number
+  /**
    * Средний коэффициент соответствия локации выбранному режиму урона
    * (0.6–1.4). Считается по хвосту убийств: точки × скорость респауна ×
    * штраф уровня. Для «Все» равен 0 и не используется.
@@ -156,9 +166,11 @@ export interface SpotZoneStat {
  * В режимах «Физ», «Маг» и «КДЛ» дополнительно считается соответствие
  * локации: среднее коэффициентов монстров, взвешенное по частоте убийств
  * их точек (точек × 3600 / респаун) и с поправкой на штрафы уровня.
- * Сами опыт и выручка при этом не меняются. В режиме «Алхимия» рейтинг
- * локации считается отдельно (FarmModel.zoneAlchemy), а здесь остаются
- * только счётчики и метрика.
+ * Рейтинг локации — это avg × compat: метрика на точку спавна в час с
+ * поправкой на соответствие урону. Сами опыт и выручка в строках монстров
+ * при этом не меняются. В режиме «Алхимия» рейтинг локации считается
+ * отдельно (FarmModel.zoneAlchemy), а здесь остаются только счётчики и
+ * метрика.
  */
 export function spotZoneStats(
   spotList: FarmMonsterModel[],
@@ -187,6 +199,7 @@ export function spotZoneStats(
         pts: 0,
         hourly: 0,
         avg: 0,
+        rating: 0,
         compat: 0,
         chest: null,
       }
@@ -227,6 +240,7 @@ export function spotZoneStats(
       else if (part && part.fallbackWeight > 0) stat.compat = part.fallbackSum / part.fallbackWeight
       else stat.compat = 1
     }
+    stat.rating = withCompat ? stat.avg * stat.compat : stat.avg
   }
   return out
 }
@@ -265,6 +279,115 @@ function alchemyZonesOf(
   return monsterZoneIds(m).filter((id) => ranks.has(id))
 }
 
+/** Локации, в которых строка монстра попадает в группы «Спотов». */
+export function spotZonesOf(
+  m: FarmMonsterModel,
+  zoneFilter?: string,
+  zoneOk?: (zoneId: string) => boolean,
+): string[] {
+  const zones = zoneFilter
+    ? monsterInZone(m, zoneFilter)
+      ? [zoneFilter]
+      : []
+    : monsterZoneIds(m)
+  return zoneOk ? zones.filter(zoneOk) : zones
+}
+
+export interface SpotGroupRow {
+  m: FarmMonsterModel
+  /** Место монстра в общем отсортированном spotList (не позиция строки в группе). */
+  index: number
+}
+
+export interface SpotGroup {
+  zoneId: string
+  rows: SpotGroupRow[]
+}
+
+export interface SpotGroupsView {
+  /** Локации, попавшие в лимит, каждая целиком. */
+  groups: SpotGroup[]
+  /** Статистика по всем подходящим локациям, а не только по показанным. */
+  zoneStats: Map<string, SpotZoneStat>
+  totalGroups: number
+  shownRows: number
+  totalRows: number
+  truncated: boolean
+}
+
+/**
+ * Группы списка «Споты». Локации сортируются по рейтингу всех своих
+ * монстров (метрика × соответствие урону), внутри локации порядок монстров —
+ * как в отсортированном spotList. Лимит строк применяется только к целым
+ * локациям: следующая локация либо входит полностью, либо не входит вовсе.
+ */
+export function buildSpotGroups(
+  model: FarmModel,
+  spotList: FarmMonsterModel[],
+  metricKey: MetricKey,
+  effMap: Map<number, EffectiveSpot>,
+  damage: SpotDamageMode = 'all',
+  zoneFilter = '',
+): SpotGroupsView {
+  const zoneStats = spotZoneStats(spotList, metricKey, effMap, damage)
+  const isAlchemy = damage === 'alchemy'
+  const alchemyOk = isAlchemy
+    ? (zoneId: string) => (model.zoneAlchemy.get(zoneId)?.carriers ?? 0) > 0
+    : undefined
+  const allGroups: SpotGroup[] = []
+  const byZone = new Map<string, SpotGroup>()
+  spotList.forEach((m, index) => {
+    for (const zoneId of spotZonesOf(m, zoneFilter || undefined, alchemyOk)) {
+      let g = byZone.get(zoneId)
+      if (!g) {
+        g = { zoneId, rows: [] }
+        byZone.set(zoneId, g)
+        allGroups.push(g)
+      }
+      g.rows.push({ m, index })
+    }
+  })
+  const avgOf = (zoneId: string) => zoneStats.get(zoneId)?.avg ?? 0
+  const ratingOf = (zoneId: string) => zoneStats.get(zoneId)?.rating ?? 0
+  const compatOf = (zoneId: string) => zoneStats.get(zoneId)?.compat ?? 0
+  const nameOf = (zoneId: string) => model.zoneById.get(zoneId)?.name || ''
+  if (isAlchemy) {
+    allGroups.sort(
+      (a, b) =>
+        compareAlchemyZones(
+          model.zoneAlchemy.get(a.zoneId),
+          model.zoneAlchemy.get(b.zoneId),
+        ) || nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
+    )
+  } else {
+    allGroups.sort(
+      (a, b) =>
+        ratingOf(b.zoneId) - ratingOf(a.zoneId) ||
+        avgOf(b.zoneId) - avgOf(a.zoneId) ||
+        compatOf(b.zoneId) - compatOf(a.zoneId) ||
+        nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
+    )
+  }
+  const totalRows = allGroups.reduce((sum, g) => sum + g.rows.length, 0)
+  const groups: SpotGroup[] = []
+  let shownRows = 0
+  for (const g of allGroups) {
+    // Первая локация входит целиком даже если одна превышает лимит:
+    // дробить локацию нельзя.
+    if (groups.length > 0 && shownRows + g.rows.length > SPOT_LIST_LIMIT) break
+    groups.push(g)
+    shownRows += g.rows.length
+  }
+  return {
+    groups,
+    zoneStats,
+    totalGroups: allGroups.length,
+    shownRows,
+    totalRows,
+    truncated: groups.length < allGroups.length,
+  }
+}
+
 export function filterSpots(
   model: FarmModel,
   query: string,
@@ -300,8 +423,8 @@ export function filterSpots(
   if (ranks) {
     // «Алхимия»: споты идут по баллу, внутри спота сначала носители кешей
     // (по вкладу в поток кешей × простоя), затем остальные монстры спота —
-    // их тоже приходится убивать. Срез LIST_LIMIT режет хвост, а не
-    // выкидывает обычных монстров из верхних спотов.
+    // их тоже приходится убивать. Лимит списка в buildSpotGroups режет
+    // только по границам локаций, не выкидывая монстров из верхних спотов.
     const key = new Map<number, { rank: number; flow: number; score: number }>()
     for (const m of out) {
       const zones = alchemyZonesOf(m, zone, ranks)

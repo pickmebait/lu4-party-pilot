@@ -253,20 +253,25 @@ function sortedZoneMonsters(model: FarmModel, zoneId: string): FarmMonsterModel[
     .sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name, 'en'))
 }
 
-export function searchZoneMonsters(
+/**
+ * Каталог «Добавить моба» в «Просчитать спот»: без запроса — монстры
+ * выбранной локации, с запросом — поиск по всем монстрам справочника.
+ */
+export function searchSpotMonsters(
   model: FarmModel,
   zoneId: string,
   query: string,
 ): FarmMonsterModel[] {
-  const list = sortedZoneMonsters(model, zoneId)
   const q = query.trim().toLowerCase()
-  if (!q) return list
-  return list.filter(
-    (m) =>
-      m.name.toLowerCase().includes(q) ||
-      String(m.id).includes(q) ||
-      m.race.toLowerCase().includes(q),
-  )
+  if (!q) return sortedZoneMonsters(model, zoneId)
+  return model.monsters
+    .filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        String(m.id).includes(q) ||
+        m.race.toLowerCase().includes(q),
+    )
+    .sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name, 'en') || a.id - b.id)
 }
 
 export function spotZoneInfo(model: FarmModel, zoneId: string): SpotZoneInfo {

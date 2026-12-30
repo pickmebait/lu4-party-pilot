@@ -200,7 +200,7 @@ export function MonsterDetail({
     : 'У монстра нет свойства Reagent Carrier'
 
   const lootRows = useMemo(() => lootRowsOf(model, monster), [model, monster])
-  const pricedRows = lootRows.filter((r) => r.item.price != null)
+  const coveredRows = lootRows.filter((r) => r.item.priceCovered)
 
   const topRows = useMemo<LootRowView[]>(
     () =>
@@ -416,7 +416,7 @@ export function MonsterDetail({
         </div>
         <small>
           {monster.lootN
-            ? `${monster.pricedN} из ${monster.lootN} позиций дропа и спойла с ценой (рынок или ¼ NPC) · непокрытые учтены как 0`
+            ? `${monster.pricedN} из ${monster.lootN} позиций дропа и спойла покрыты ценой продажи (не архив) или выбранным сундучком · авто ¼ NPC не учитывается · непокрытые учтены как 0`
             : 'в данных у монстра нет дропа и спойла'}
         </small>
       </div>
@@ -445,7 +445,7 @@ export function MonsterDetail({
         <h4>Весь лут</h4>
         <span>
           {lootRows.length} {plural(lootRows.length, 'позиция', 'позиции', 'позиций')} ·{' '}
-          {pricedRows.length} с ценой
+          {coveredRows.length} покрыто ценой
         </span>
       </div>
       {lootRows.length ? (

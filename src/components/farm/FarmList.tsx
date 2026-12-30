@@ -7,7 +7,6 @@
  */
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import {
-  compareAlchemyZones,
   fmt,
   fmtCompact,
   gradeClass,
@@ -18,7 +17,6 @@ import {
   monsterMetricChest,
   monsterReagentCache,
   monsterRespawnEstimated,
-  monsterZoneIds,
   monsterZonePointCount,
   pct,
   plural,
@@ -33,7 +31,7 @@ import {
   type ReagentCacheInfo,
   type SpotDamageMode,
 } from '@/lib/farm'
-import { LIST_LIMIT, spotZoneStats, type Mode, type Selection } from './logic'
+import { LIST_LIMIT, buildSpotGroups, spotZonesOf, type Mode, type Selection } from './logic'
 import { Icon, Price } from './parts'
 
 interface FarmListProps {
@@ -343,25 +341,6 @@ function ZoneRow({
   )
 }
 
-interface SpotGroup {
-  zoneId: string
-  rows: { m: FarmMonsterModel; index: number }[]
-}
-
-/** Локации, в которых строка монстра попадает в группы «Спотов». */
-function spotZonesOf(
-  m: FarmMonsterModel,
-  zoneFilter?: string,
-  zoneOk?: (zoneId: string) => boolean,
-): string[] {
-  const zones = zoneFilter
-    ? monsterInZone(m, zoneFilter)
-      ? [zoneFilter]
-      : []
-    : monsterZoneIds(m)
-  return zoneOk ? zones.filter(zoneOk) : zones
-}
-
 function SpotGroups({
   model,
   metricKey,
@@ -394,11 +373,11 @@ function SpotGroups({
 }) {
   const metric = metricOf(metricKey)
   const isAlchemy = damage === 'alchemy'
-  const shown = useMemo(() => spotList.slice(0, LIST_LIMIT), [spotList])
-  const zoneStats = useMemo(
-    () => spotZoneStats(spotList, metricKey, effMap, damage),
-    [spotList, metricKey, effMap, damage],
+  const spotView = useMemo(
+    () => buildSpotGroups(model, spotList, metricKey, effMap, damage, zoneFilter),
+    [model, spotList, metricKey, effMap, damage, zoneFilter],
   )
+  const { groups, zoneStats, totalGroups, shownRows, totalRows, truncated } = spotView
   const alchemyOk = useMemo(
     () =>
       isAlchemy
@@ -406,43 +385,6 @@ function SpotGroups({
         : undefined,
     [isAlchemy, model],
   )
-  const groups = useMemo(() => {
-    const out: SpotGroup[] = []
-    const byZone = new Map<string, SpotGroup>()
-    shown.forEach((m, index) => {
-      for (const zoneId of spotZonesOf(m, zoneFilter, alchemyOk)) {
-        let g = byZone.get(zoneId)
-        if (!g) {
-          g = { zoneId, rows: [] }
-          byZone.set(zoneId, g)
-          out.push(g)
-        }
-        g.rows.push({ m, index })
-      }
-    })
-    const avgOf = (zoneId: string) => zoneStats.get(zoneId)?.avg ?? 0
-    const rankOf = (zoneId: string) => {
-      const st = zoneStats.get(zoneId)
-      if (damage !== 'all') return st?.compat ?? 1
-      return st?.avg ?? 0
-    }
-    const nameOf = (zoneId: string) => model.zoneById.get(zoneId)?.name || ''
-    if (isAlchemy) {
-      return out.sort(
-        (a, b) =>
-          compareAlchemyZones(
-            model.zoneAlchemy.get(a.zoneId),
-            model.zoneAlchemy.get(b.zoneId),
-          ) || nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
-      )
-    }
-    return out.sort(
-      (a, b) =>
-        rankOf(b.zoneId) - rankOf(a.zoneId) ||
-        avgOf(b.zoneId) - avgOf(a.zoneId) ||
-        nameOf(a.zoneId).localeCompare(nameOf(b.zoneId), 'ru'),
-    )
-  }, [shown, zoneStats, model, damage, zoneFilter, isAlchemy, alchemyOk])
 
   const maxVal = useMemo(() => {
     let max = 0
@@ -487,9 +429,18 @@ function SpotGroups({
         const totalN = stats?.n ?? g.rows.length
         const totalPts = stats?.pts ?? 0
         const avg = stats?.avg ?? 0
+        const rating = stats?.rating ?? 0
         const compat = stats?.compat ?? 1
         const metricChest = stats?.chest ?? null
         const money = metric.key !== 'xp'
+        const metricWord =
+          metric.key === 'xp'
+            ? 'опыт'
+            : metric.key === 'total'
+              ? 'выручка'
+              : metric.short.toLowerCase()
+        const withDamage = damage === 'phys' || damage === 'magic' || damage === 'kdl'
+        const damageShort = damage === 'phys' ? 'физ' : damage === 'magic' ? 'маг' : 'кдл'
         const alchemy = isAlchemy ? model.zoneAlchemy.get(g.zoneId) : undefined
         const alchemySimple = alchemy?.simple ?? 1
         const alchemySimpleText = alchemySimple.toFixed(2).replace('.', ',')
@@ -503,8 +454,12 @@ function SpotGroups({
           damage === 'phys' ? 'Физ' : damage === 'magic' ? 'Маг' : damage === 'kdl' ? 'КДЛ' : 'Прост.'
         const compatHint =
           damage === 'kdl'
-            ? `Соответствие КДЛ: ×${compat.toFixed(2).replace('.', ',')} · низкая маг. защита и небольшое HP повышают оценку; учтены уровень, штрафы, точки спавна и респаун`
-            : `Соответствие ${damage === 'phys' ? 'физ.' : 'маг.'} урону: ×${compat.toFixed(2).replace('.', ',')} · слабая защита повышает оценку, сильная понижает; учтены уровень, штрафы, точки спавна и респаун`
+            ? `Соответствие КДЛ: ×${compat.toFixed(2).replace('.', ',')} · уже учтено в рейтинге локации; низкая маг. защита и небольшое HP повышают оценку; учтены уровень, штрафы, точки спавна и респаун`
+            : `Соответствие ${damage === 'phys' ? 'физ.' : 'маг.'} урону: ×${compat.toFixed(2).replace('.', ',')} · уже учтено в рейтинге локации; слабая защита повышает оценку, сильная понижает; учтены уровень, штрафы, точки спавна и респаун`
+        const zoneTitle = `${metric.label} на точку спавна в час: ${metric.fmtFull(avg)} · респаун учтён · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`
+        const sumTitle = withDamage
+          ? `Рейтинг: ${metricWord} на точку спавна в час ${metric.fmtFull(avg)} × ${damageLabel.toLowerCase()} соответствие ${compat.toFixed(2).replace('.', ',')} = ${metric.fmtFull(rating)} · респаун учтён · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`
+          : zoneTitle
         const open = expandedSpots.has(g.zoneId)
         const color = model.zoneColor.get(g.zoneId) || 'var(--accent-2)'
         const label = zone?.name || 'Без локации'
@@ -569,23 +524,22 @@ function SpotGroups({
                   </>
                 ) : (
                   <>
-                    <span
-                      className="ex-spot-zone-sum"
-                      title={`${metric.label} на точку спавна в час: ${metric.fmtFull(avg)} · респаун учтён · ${fmt(totalN)} ${plural(totalN, 'монстр', 'монстра', 'монстров')} · ${fmt(totalPts)} ${plural(totalPts, 'точка', 'точки', 'точек')} спавна`}
-                    >
+                    <span className="ex-spot-zone-sum" title={sumTitle}>
                       <b className={`t-${metric.tone}`}>
                         {money ? (
-                          <Price chest={metricChest}>{metric.fmt(avg)}</Price>
+                          <Price chest={metricChest}>{metric.fmt(rating)}</Price>
                         ) : (
-                          metric.fmt(avg)
+                          metric.fmt(rating)
                         )}
                       </b>
                       <small>
-                        {metric.key === 'xp'
-                          ? 'опыт / в час'
-                          : metric.key === 'total'
-                            ? 'выручка / в час'
-                            : `${metric.short.toLowerCase()} / в час`}
+                        {withDamage
+                          ? `${metricWord} ×${damageShort}/ч`
+                          : metric.key === 'xp'
+                            ? 'опыт / в час'
+                            : metric.key === 'total'
+                              ? 'выручка / в час'
+                              : `${metric.short.toLowerCase()} / в час`}
                       </small>
                     </span>
                     <span
@@ -637,9 +591,10 @@ function SpotGroups({
           </section>
         )
       })}
-      {spotList.length > LIST_LIMIT ? (
+      {truncated ? (
         <div className="list-more">
-          Показаны первые {LIST_LIMIT} из {fmt(spotList.length)} — уточните запрос или фильтры
+          Показаны первые {groups.length} из {totalGroups} локаций · {fmt(shownRows)} из{' '}
+          {fmt(totalRows)} монстров — уточните запрос или фильтры
         </div>
       ) : null}
     </>

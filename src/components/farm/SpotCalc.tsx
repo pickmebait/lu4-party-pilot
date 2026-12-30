@@ -43,7 +43,7 @@ import {
   fmtSec,
   fmtTick,
   makeSpotRow,
-  searchZoneMonsters,
+  searchSpotMonsters,
   simulateSpot,
   spotGroupBonus,
   spotOverhitMult,
@@ -255,8 +255,9 @@ export function SpotCalc({
     () => spotTimeline(model, state.rows, Math.min(windowSecCurrent, horizonSec)),
     [model, state.rows, windowSecCurrent, horizonSec],
   )
+  const traySearching = trayQuery.trim().length > 0
   const trayList = useMemo(
-    () => searchZoneMonsters(model, state.zoneId, trayQuery),
+    () => searchSpotMonsters(model, state.zoneId, trayQuery),
     [model, state.zoneId, trayQuery],
   )
   const verdict = verdictFor(sim, state.rows.length > 0)
@@ -834,33 +835,41 @@ export function SpotCalc({
                   ref={trayInputRef}
                   id="sc-tray-search"
                   type="search"
-                  placeholder="Поиск моба в локации: Warden, Orc, 21112…"
+                  placeholder="Поиск моба: в локации или по всем локациям — Warden, Orc, 21112…"
                   autoComplete="off"
-                  aria-label="Поиск монстра в локации"
+                  aria-label="Поиск монстра в выбранной локации или по всем локациям"
                   value={trayQuery}
                   onChange={(e) => setTrayQuery(e.target.value)}
                 />
               </label>
-              <span className="sc-tray-hint">Клик добавляет канал · повторный клик увеличивает точки</span>
+              <span className="sc-tray-hint">
+                {traySearching
+                  ? `Поиск по всем локациям: ${trayList.length} ${plural(trayList.length, 'монстр', 'монстра', 'монстров')} · клик добавляет канал`
+                  : `Мобы локации ${zone.zone?.name || '—'} · клик добавляет канал`}
+              </span>
             </div>
             <div className="sc-tray-list" id="sc-tray-list">
               {trayList.length ? (
                 trayList.map((m) => {
                   const c = state.rows.find((r) => r.id === m.id)?.count ?? 0
+                  const mZone = model.zoneById.get(m.zone)?.name || m.zone
+                  const showZone = traySearching && m.zone !== state.zoneId
                   return (
                     <button
                       key={m.id}
                       type="button"
                       className={`sc-tray-item${c ? ' in' : ''}`}
                       data-add={m.id}
-                      title={`${c ? 'Добавить ещё точку' : 'Добавить канал'}: ${m.name}`}
+                      title={`${c ? 'Добавить ещё точку' : 'Добавить канал'}: ${m.name}${
+                        showZone ? ` · ${mZone}` : ''
+                      }`}
                       onClick={() => addMonster(m.id)}
                     >
                       <Icon icon={m.icon} name={m.name} cls="ico small" />
                       <span className="sc-tray-info">
                         <b>{m.name}</b>
-                        <small>
-                          ур. {m.lvl} · {fmt(m.xp)} XP ·{' '}
+                        <small title={showZone ? mZone : undefined}>
+                          {showZone ? `${mZone} · ` : ''}ур. {m.lvl} · {fmt(m.xp)} XP ·{' '}
                           {m.respSec != null ? `респ. ${fmtSec(m.respSec)}` : 'респ. н/д'}
                         </small>
                       </span>
@@ -876,7 +885,11 @@ export function SpotCalc({
               ) : (
                 <div className="empty sc-tray-empty">
                   <b>Ничего не найдено</b>
-                  <p>В локации нет мобов по запросу «{trayQuery}».</p>
+                  <p>
+                    {traySearching
+                      ? `Во всех локациях нет мобов по запросу «${trayQuery}».`
+                      : 'В выбранной локации нет монстров.'}
+                  </p>
                 </div>
               )}
             </div>
@@ -1222,7 +1235,7 @@ export function SpotCalc({
                     const rc = ROW_COLORS[i % ROW_COLORS.length]
                     const covPct = m.lootN ? clamp(m.cov * 100, 0, 100) : 0
                     const covTitle = m.lootN
-                      ? `${m.pricedN} из ${m.lootN} позиций дропа и спойла с ценой (рынок или ¼ NPC) · непокрытые учтены как 0`
+                      ? `${m.pricedN} из ${m.lootN} позиций дропа и спойла покрыты ценой продажи (не архив) или выбранным сундучком · авто ¼ NPC не учитывается · непокрытые учтены как 0`
                       : 'в данных у монстра нет дропа и спойла'
                     return (
                       <div
@@ -1267,7 +1280,7 @@ export function SpotCalc({
                 оверхит <b>{overhitPct}%</b> → ×{fmtMath(overhitMult, 3)} XP
               </span>
               <span>
-                цены рынка <b>{priceDate}</b> · без цены — ¼ NPC (авто)
+                цены рынка <b>{priceDate}</b> · без цены — ¼ NPC (авто, в покрытие не входит)
               </span>
             </div>
           </div>

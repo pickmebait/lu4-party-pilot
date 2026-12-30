@@ -250,6 +250,28 @@ export interface FarmItemModel extends FarmItem {
   priceAt: number | null
   /** Отметка сундучка у цены: 'on' — включён пользователем, 'off' — авто ¼ NPC. */
   priceChest: FarmChestMark | null
+  /**
+   * Позиция покрыта ценой для «Покрытия ценами рынка»: цена продажи не
+   * старше архива (30 дней) или явно выбранный пользователем сундучок.
+   * Авто ¼ NPC и архивные цены продажи не покрывают позицию.
+   */
+  priceCovered: boolean
+}
+
+/** Возраст цены продажи, с которого она считается архивом (30 дней). */
+export const FARM_ARCHIVE_DAYS = 30
+const FARM_ARCHIVE_MS = FARM_ARCHIVE_DAYS * 24 * 60 * 60 * 1000
+
+/** Покрывает ли цена позицию: свежая продажа (не архив) или явный сундучок. */
+export function isFarmPriceCovered(
+  price: Pick<FarmItemModel, 'price' | 'priceAt' | 'priceChest'>,
+  now = Date.now(),
+): boolean {
+  if (price.price == null) return false
+  if (price.priceChest === 'on') return true
+  if (price.priceChest === 'off') return false
+  if (price.priceAt == null) return false
+  return now - price.priceAt < FARM_ARCHIVE_MS
 }
 
 export interface FarmTopItem {
@@ -267,8 +289,10 @@ export interface FarmMonsterModel extends FarmMonster {
   drop: number
   spoil: number
   total: number
+  /** Доля покрытых позиций лута (0..1): цена продажи не архив или явный сундучок. */
   cov: number
   lootN: number
+  /** Сколько позиций лута покрыто ценой (авто ¼ NPC и архив не считаются). */
   pricedN: number
   top: FarmTopItem[]
   /** Сглаженная по соседним уровням средняя pDef — база для физ. коэффициента. */
@@ -703,17 +727,17 @@ export const SPOT_DAMAGE_MODES: {
   {
     key: 'phys',
     label: 'Физ',
-    hint: 'Рейтинг локаций по физ. защите: слабая pDef повышает соответствие, сильная — понижает',
+    hint: 'Рейтинг локаций: выбранная метрика × физ. соответствие (слабая pDef повышает, сильная — понижает)',
   },
   {
     key: 'magic',
     label: 'Маг',
-    hint: 'Рейтинг локаций по маг. защите: слабая mDef повышает соответствие, сильная — понижает',
+    hint: 'Рейтинг локаций: выбранная метрика × маг. соответствие (слабая mDef повышает, сильная — понижает)',
   },
   {
     key: 'kdl',
     label: 'КДЛ',
-    hint: 'Рейтинг локаций для КДЛ: хороши низкая маг. защита и небольшое HP монстра',
+    hint: 'Рейтинг локаций: выбранная метрика × соответствие КДЛ (хороши низкая маг. защита и небольшое HP)',
   },
   {
     key: 'alchemy',
@@ -963,29 +987,32 @@ export function monsterMetricChest(
 export function buildFarmModel(
   data: FarmData,
   priceRecord: Record<string, MarketPriceEntry[]> | null | undefined,
+  now: number = Date.now(),
 ): FarmModel {
   const priceMap = latestSalePrices(priceRecord)
 
   const items: FarmItemModel[] = data.items.map((it) => {
     const p = priceMap.get(it.id)
     if (p) {
-      return {
+      const item = {
         ...it,
         price: p.price,
         priceSrc: p.src,
         priceAt: p.at,
         priceChest: p.chest ?? null,
       }
+      return { ...item, priceCovered: isFarmPriceCovered(item, now) }
     }
     // Цены в базе пати нет — автоматически берём четверть цены продажи NPC.
     const auto = chestPrice(it.npcPrice)
-    return {
+    const item = {
       ...it,
       price: auto,
       priceSrc: auto != null ? '¼ NPC (авто)' : null,
       priceAt: null,
-      priceChest: auto != null ? 'off' : null,
+      priceChest: auto != null ? ('off' as const) : null,
     }
+    return { ...item, priceCovered: isFarmPriceCovered(item, now) }
   })
   const itemById = new Map(items.map((it) => [it.id, it]))
   let priceCount = 0
@@ -1025,7 +1052,7 @@ export function buildFarmModel(
       }
       evRow.total += value
       ev.set(itemId, evRow)
-      if (item && item.price != null) pricedN += 1
+      if (item?.priceCovered) pricedN += 1
 
       const row = merged.get(itemId) ?? { id: itemId, qty: 0, value: 0, drop: 0, spoil: 0 }
       row.qty += qty

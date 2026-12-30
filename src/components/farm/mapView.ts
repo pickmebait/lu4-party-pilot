@@ -236,7 +236,7 @@ export function buildMapView(
           (g) => `×${row.count} · респ. ${fmtSec(row.resp)}${g.zone && g.zone.id !== zone.id ? ` · ${g.zone.name}` : ''}`,
           () => {},
           undefined,
-          zone.id,
+          monsterInZone(m, zone.id) ? zone.id : undefined,
         )
       })
       pills.push(pill(zone.name, `${fmt(zone.pts)} т.`, 'zone'))

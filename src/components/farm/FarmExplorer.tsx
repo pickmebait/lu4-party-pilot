@@ -861,7 +861,7 @@ function FarmExplorer({
             ? `сортировка: ${metric.label.toLowerCase()}`
             : state.damage === 'alchemy'
               ? 'сортировка: алхимия — кеши/ч × доля × простота'
-              : `сортировка: ${damageMode?.label.toLowerCase() ?? ''} соответствие`,
+              : `сортировка: ${metric.label.toLowerCase()} × ${damageMode?.label.toLowerCase() ?? ''}`,
       }
     }
     if (state.mode === 'items') {

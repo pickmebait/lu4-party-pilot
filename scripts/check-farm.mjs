@@ -178,6 +178,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   ITEM_GRADES,
+  SPOT_LIST_LIMIT,
+  buildSpotGroups,
+  effectiveMap,
   filterItems,
   filterSpots,
   filterZones,
@@ -188,12 +191,16 @@ import {
   spotZoneStats,
 } from '@/components/farm/logic.ts'
 import {
+  FARM_ARCHIVE_DAYS,
   REAGENT_TIER_ORDER,
   SPOT_DAMAGE_MODES,
   UNKNOWN_RESPAWN_SEC,
   buildFarmModel,
   compareAlchemyZones,
+  effectiveSpot,
+  isFarmPriceCovered,
   latestSalePrices,
+  metricFromEff,
   monsterCacheFlowInZone,
   monsterInZone,
   monsterPointZone,
@@ -205,6 +212,7 @@ import {
   spotMatch,
   zoneReagentCaches,
 } from '@/lib/farm.ts'
+import { searchSpotMonsters } from '@/lib/farmSpot.ts'
 import { buildMapView } from '@/components/farm/mapView.ts'
 import { chestPrice } from '@/lib/chestPrice.ts'
 import { FarmMap } from '@/lib/farmMap.ts'
@@ -327,6 +335,135 @@ const spotsByZone = {
   z13: filterSpots(realModel, '', z13, 'xp', 75).map((m) => m.id).sort((a, b) => a - b),
   search12: filterSpots(realModel, '12th floor', '', 'xp', 75).some((m) => m.id === 5080),
   search13: filterSpots(realModel, '13th floor', '', 'xp', 75).some((m) => m.id === 5080),
+}
+
+// «Споты»: локации сортируются по всем своим монстрам, затем внутри
+// локации идут монстры; лимит строк режет только по целым локациям.
+const spotsMagic67 = filterSpots(realModel, '', '', 'xp', 67, undefined, 'magic')
+const eff67 = effectiveMap(realModel, 67)
+const viewMagic67 = buildSpotGroups(realModel, spotsMagic67, 'xp', eff67, 'magic')
+const forbiddenGroup = viewMagic67.groups.find((g) => g.zoneId === 'the-forbidden-gateway')
+const expectedMagicOrder = [...viewMagic67.zoneStats.entries()]
+  .filter(([id]) => viewMagic67.groups.some((g) => g.zoneId === id))
+  .sort(
+    ([a, sa], [b, sb]) =>
+      sb.rating - sa.rating ||
+      sb.avg - sa.avg ||
+      sb.compat - sa.compat ||
+      (realModel.zoneById.get(a)?.name || '').localeCompare(
+        realModel.zoneById.get(b)?.name || '',
+        'ru',
+      ),
+  )
+  .map(([id]) => id)
+const spotNoCutBad = []
+for (const lvl of [1, 10, 20, 40, 67, 75]) {
+  const eff = effectiveMap(realModel, lvl)
+  for (const damage of ['all', 'phys', 'magic', 'kdl', 'alchemy']) {
+    for (const metric of ['xp', 'drop', 'spoil', 'total']) {
+      const list = filterSpots(realModel, '', '', metric, lvl, undefined, damage)
+      const view = buildSpotGroups(realModel, list, metric, eff, damage)
+      if (view.truncated) spotNoCutBad.push(lvl + '/' + damage + '/' + metric + ':truncated')
+      for (const g of view.groups) {
+        const total = view.zoneStats.get(g.zoneId)?.n ?? -1
+        if (g.rows.length !== total) {
+          spotNoCutBad.push(
+            lvl + '/' + damage + '/' + metric + '/' + g.zoneId + ':' + g.rows.length + '!=' + total,
+          )
+        }
+      }
+    }
+  }
+}
+const spotNoCut = {
+  forbiddenIds: (forbiddenGroup?.rows ?? []).map((r) => r.m.id).sort((a, b) => a - b),
+  forbiddenExpected: spotsMagic67
+    .filter((m) => monsterInZone(m, 'the-forbidden-gateway'))
+    .map((m) => m.id)
+    .sort((a, b) => a - b),
+  groups: viewMagic67.groups.length,
+  totalGroups: viewMagic67.totalGroups,
+  shownRows: viewMagic67.shownRows,
+  totalRows: viewMagic67.totalRows,
+  truncated: viewMagic67.truncated,
+  order: viewMagic67.groups.map((g) => g.zoneId),
+  expectedOrder: expectedMagicOrder,
+  bad: spotNoCutBad,
+}
+
+// Синтетика для лимита: 9 локаций по 30 монстров = 270 строк.
+// В лимит 250 помещаются первые 8 локаций целиком (240), девятая не входит.
+const syntheticZones = Array.from({ length: 9 }, (_, i) => {
+  const id = 'sz' + i
+  return [id, { id, name: 'Зона ' + i, hint: '', levelMin: 1, levelMax: 75 }]
+})
+const syntheticModel = {
+  zoneById: new Map(syntheticZones),
+  zoneAlchemy: new Map(),
+}
+const syntheticMonsters = []
+const syntheticEff = new Map()
+for (let z = 0; z < 9; z += 1) {
+  for (let j = 0; j < 30; j += 1) {
+    const id = (z + 1) * 1000 + j
+    const value = (9 - z) * 1000 - j
+    syntheticMonsters.push({
+      id,
+      zone: 'sz' + z,
+      name: 'M' + id,
+      race: '',
+      lvl: 67,
+      pts: [[0, 0]],
+      respSec: 60,
+      xp: value,
+      drop: 0,
+      spoil: 0,
+      total: 0,
+    })
+    syntheticEff.set(id, { xp: value, xpMult: 1, lootMult: 1 })
+  }
+}
+const syntheticView = buildSpotGroups(
+  syntheticModel,
+  syntheticMonsters,
+  'xp',
+  syntheticEff,
+  'all',
+)
+const oversizeMonsters = syntheticMonsters.slice(0, 260).map((m, i) => ({
+  ...m,
+  id: 900000 + i,
+  zone: 'big',
+}))
+const oversizeEff = new Map(
+  oversizeMonsters.map((m) => [m.id, { xp: m.xp, xpMult: 1, lootMult: 1 }]),
+)
+const smallTail = { ...syntheticMonsters[0], id: 950000, zone: 'tail', xp: 1 }
+const oversizeView = buildSpotGroups(
+  {
+    zoneById: new Map([
+      ['big', { id: 'big', name: 'Big', hint: '', levelMin: 1, levelMax: 75 }],
+      ['tail', { id: 'tail', name: 'Tail', hint: '', levelMin: 1, levelMax: 75 }],
+    ]),
+    zoneAlchemy: new Map(),
+  },
+  [...oversizeMonsters, smallTail],
+  'xp',
+  new Map([...oversizeEff, [smallTail.id, { xp: 1, xpMult: 1, lootMult: 1 }]]),
+  'all',
+)
+const spotCap = {
+  limit: SPOT_LIST_LIMIT,
+  groupIds: syntheticView.groups.map((g) => g.zoneId),
+  rowsPerGroup: syntheticView.groups.map((g) => g.rows.length),
+  shownRows: syntheticView.shownRows,
+  totalRows: syntheticView.totalRows,
+  totalGroups: syntheticView.totalGroups,
+  truncated: syntheticView.truncated,
+  oversizeGroups: oversizeView.groups.map((g) => [g.zoneId, g.rows.length]),
+  oversizeShownRows: oversizeView.shownRows,
+  oversizeTotalRows: oversizeView.totalRows,
+  oversizeTruncated: oversizeView.truncated,
 }
 
 // Раздельный выбор пинов и строк одного монстра на разных этажах.
@@ -642,6 +779,374 @@ const alchemy = {
   },
 }
 
+// «Добавить моба» в «Просчитать спот»: пустой запрос — только выбранная
+// локация, введённый запрос ищет по всем монстрам справочника.
+const searchEmpty = searchSpotMonsters(realModel, 'blazing-swamp', '')
+const searchAmon = searchSpotMonsters(realModel, 'blazing-swamp', 'Amon')
+const searchById = searchSpotMonsters(realModel, 'blazing-swamp', '5080')
+const blazingSortedIds = (realModel.zoneMonsters.get('blazing-swamp') ?? [])
+  .slice()
+  .sort((a, b) => a.lvl - b.lvl || a.name.localeCompare(b.name, 'en'))
+  .map((m) => m.id)
+const spotSearchInfo = {
+  emptyIds: searchEmpty.map((m) => m.id),
+  expectedEmptyIds: blazingSortedIds,
+  emptyHasAmon: searchEmpty.some((m) => m.id === 5080),
+  amonIds: searchAmon.map((m) => m.id).sort((a, b) => a - b),
+  expectedAmonIds: realModel.monsters
+    .filter((m) => m.name.toLowerCase().includes('amon'))
+    .map((m) => m.id)
+    .sort((a, b) => a - b),
+  amonZones: [...new Set(searchAmon.map((m) => m.zone))].sort(),
+  byId: searchById.map((m) => m.id),
+  caseInsensitive:
+    searchSpotMonsters(realModel, 'blazing-swamp', 'aMoN').length === searchAmon.length,
+}
+
+// Цены и покрытие: авто-¼ NPC и архив не покрывают позицию, свежая/неархивная
+// продажа и явный сундучок — покрывают; выручка при этом считается по-прежнему.
+const COVER_NOW = Date.UTC(2026, 11, 30, 12, 0, 0)
+const DAY_MS = 24 * 60 * 60 * 1000
+const covItems = [
+  { id: 1, name: 'Fresh', grade: 'NG', icon: null, npcPrice: null, drop: 1, spoil: 0 },
+  { id: 2, name: 'Stale', grade: 'NG', icon: null, npcPrice: null, drop: 0, spoil: 1 },
+  { id: 3, name: 'Archive', grade: 'NG', icon: null, npcPrice: null, drop: 1, spoil: 0 },
+  { id: 4, name: 'AutoNPC', grade: 'NG', icon: null, npcPrice: 4000, drop: 0, spoil: 1 },
+  { id: 5, name: 'Chest', grade: 'NG', icon: null, npcPrice: 4000, drop: 1, spoil: 0 },
+  { id: 6, name: 'BuyOnly', grade: 'NG', icon: null, npcPrice: 4000, drop: 0, spoil: 1 },
+  { id: 7, name: 'NoPrice', grade: 'NG', icon: null, npcPrice: null, drop: 1, spoil: 0 },
+  { id: 8, name: 'JustBeforeArchive', grade: 'NG', icon: null, npcPrice: null, drop: 0, spoil: 1 },
+]
+const covPrices = {
+  1: [{ id: 'p1', price: 1000, at: COVER_NOW - DAY_MS, side: 'sale' }],
+  2: [{ id: 'p2', price: 2000, at: COVER_NOW - 20 * DAY_MS, side: 'sale' }],
+  3: [{ id: 'p3', price: 3000, at: COVER_NOW - 30 * DAY_MS, side: 'sale' }],
+  5: [{ id: 'p5', price: 4000, at: COVER_NOW - 60 * DAY_MS, side: 'sale', source: 'chest' }],
+  6: [{ id: 'p6', price: 9000, at: COVER_NOW - DAY_MS, side: 'buy' }],
+  8: [{ id: 'p8', price: 4000, at: COVER_NOW - (30 * DAY_MS - 1), side: 'sale' }],
+}
+const covMonster = {
+  id: 1, name: 'Coverage', lvl: 67, race: '', icon: null, zone: 'z1',
+  xp: 1000, sp: 0, hp: 100, mp: 0, pAtk: 0, mAtk: 0, pDef: 100, mDef: 100,
+  accuracy: 0, evasion: 0, resp: '', respSec: 60, adena: 100,
+  loot: [
+    [1, 1, 10, 1], [2, 2, 10, 2], [3, 1, 10, 1], [4, 2, 10, 2],
+    [5, 1, 10, 1], [6, 2, 10, 2], [7, 1, 10, 1], [8, 2, 10, 2],
+  ],
+  pts: [[1, 1]],
+}
+const covData = {
+  generatedAt: 'test',
+  counts: { monsters: 1, points: 1, zones: 1, items: covItems.length, levels: { min: 1, max: 75 } },
+  zones: [{
+    id: 'z1', name: 'Coverage Zone', hint: '', x: 1, y: 1,
+    pts: 1, monsters: 1, primary: 1, levelMin: 1, levelMax: 75,
+  }],
+  items: covItems,
+  monsters: [covMonster],
+}
+const covModel = buildFarmModel(covData, covPrices, COVER_NOW)
+const covMon = covModel.monsters[0]
+const covItemState = (id) => {
+  const it = covModel.itemById.get(id)
+  return {
+    price: it.price,
+    src: it.priceSrc,
+    chest: it.priceChest,
+    covered: it.priceCovered,
+  }
+}
+const coverageInfo = {
+  archiveDays: FARM_ARCHIVE_DAYS,
+  direct: {
+    exactly30: isFarmPriceCovered({ price: 1, priceAt: COVER_NOW - 30 * DAY_MS, priceChest: null }, COVER_NOW),
+    justBefore30: isFarmPriceCovered({ price: 1, priceAt: COVER_NOW - (30 * DAY_MS - 1), priceChest: null }, COVER_NOW),
+    stale20: isFarmPriceCovered({ price: 1, priceAt: COVER_NOW - 20 * DAY_MS, priceChest: null }, COVER_NOW),
+    explicitChestOld: isFarmPriceCovered({ price: 1, priceAt: COVER_NOW - 365 * DAY_MS, priceChest: 'on' }, COVER_NOW),
+    autoNpc: isFarmPriceCovered({ price: 1, priceAt: null, priceChest: 'off' }, COVER_NOW),
+    noPrice: isFarmPriceCovered({ price: null, priceAt: COVER_NOW, priceChest: null }, COVER_NOW),
+    noDate: isFarmPriceCovered({ price: 1, priceAt: null, priceChest: null }, COVER_NOW),
+  },
+  items: {
+    fresh: covItemState(1),
+    stale: covItemState(2),
+    archive: covItemState(3),
+    autoNpc: covItemState(4),
+    chest: covItemState(5),
+    buyOnly: covItemState(6),
+    noPrice: covItemState(7),
+    justBeforeArchive: covItemState(8),
+  },
+  monster: {
+    lootN: covMon.lootN,
+    pricedN: covMon.pricedN,
+    cov: covMon.cov,
+    dropM: covMon.dropM,
+    adena: covMon.adena,
+    drop: covMon.drop,
+    spoil: covMon.spoil,
+    total: covMon.total,
+  },
+}
+
+// Штрафы уровня в «Спотах»: эффективные значения меняют порядок монстров,
+// рейтинг локаций, статистику в час и соответствие урону.
+const mkPenMonster = (id, lvl, zone, xp, baseDrop, extra = {}) => {
+  const adena = baseDrop * 0.6
+  const dropM = baseDrop - adena
+  return {
+    id, name: 'P' + id, race: '', lvl, zone, xp, sp: 0, hp: 100, mp: 0,
+    pAtk: 0, mAtk: 0, pDef: 100, mDef: 100, accuracy: 0, evasion: 0,
+    resp: '', respSec: 60, adena, loot: [], pts: [[0, 0]],
+    dropM, drop: baseDrop, spoil: 0, total: baseDrop,
+    physK: 1, magK: 1, kdlK: 1, simpleK: 1,
+    ...extra,
+  }
+}
+const penA = mkPenMonster(1, 72, 'zA', 1000, 1000)
+const penB = mkPenMonster(2, 67, 'zB', 900, 900)
+const penEff = new Map([
+  [penA.id, effectiveSpot(penA, 67)],
+  [penB.id, effectiveSpot(penB, 67)],
+])
+const penModel = {
+  monsters: [penA, penB],
+  zoneById: new Map([
+    ['zA', { id: 'zA', name: 'Zone A' }],
+    ['zB', { id: 'zB', name: 'Zone B' }],
+  ]),
+  zoneAlchemy: new Map(),
+  zoneMonsters: new Map([['zA', [penA]], ['zB', [penB]]]),
+}
+const penXpList = filterSpots(penModel, '', '', 'xp', 67, penEff, 'all')
+const penDropList = filterSpots(penModel, '', '', 'drop', 67, penEff, 'all')
+const penXpView = buildSpotGroups(penModel, penXpList, 'xp', penEff, 'all')
+const penDropView = buildSpotGroups(penModel, penDropList, 'drop', penEff, 'all')
+const penXpStats = penXpView.zoneStats
+const penDropStats = penDropView.zoneStats
+const compatHigh = mkPenMonster(21, 72, 'zC', 1000, 1000, { physK: 1.4 })
+const compatLow = mkPenMonster(22, 67, 'zC', 1000, 1000, { physK: 0.7 })
+const compatEffHigh = effectiveSpot(compatHigh, 67)
+const compatEffLow = effectiveSpot(compatLow, 67)
+const compatStat = spotZoneStats(
+  [compatHigh, compatLow],
+  'xp',
+  new Map([[compatHigh.id, compatEffHigh], [compatLow.id, compatEffLow]]),
+  'phys',
+).get('zC')
+const compatPenaltyHigh = (compatEffHigh.xpMult + compatEffHigh.lootMult) / 2
+const compatPenaltyLow = (compatEffLow.xpMult + compatEffLow.lootMult) / 2
+const compatRate = 3600 / 60
+const compatExpected =
+  (compatHigh.physK * compatRate * compatPenaltyHigh +
+    compatLow.physK * compatRate * compatPenaltyLow) /
+  (compatRate * compatPenaltyHigh + compatRate * compatPenaltyLow)
+const fitC = mkPenMonster(23, 65, 'zD', 1000, 1000)
+const fitD = mkPenMonster(24, 70, 'zD', 1000, 1000)
+const fitModel = {
+  monsters: [fitC, fitD],
+  zoneById: new Map([['zD', { id: 'zD', name: 'Zone D' }]]),
+  zoneAlchemy: new Map(),
+  zoneMonsters: new Map([['zD', [fitC, fitD]]]),
+}
+const fitEff = effectiveMap(fitModel, 60)
+const blazing67 = filterSpots(realModel, '', 'blazing-swamp', 'xp', 67)
+const blazing67Eff = effectiveMap(realModel, 67)
+const blazing67View = buildSpotGroups(
+  realModel,
+  blazing67,
+  'xp',
+  blazing67Eff,
+  'all',
+  'blazing-swamp',
+)
+let blazing67Pts = 0
+let blazing67Hourly = 0
+let blazing67BaseHourly = 0
+for (const m of blazing67) {
+  const p = monsterZonePointCount(m, 'blazing-swamp')
+  const rate = m.respSec != null && m.respSec > 0 ? 3600 / m.respSec : 0
+  blazing67Pts += p
+  blazing67Hourly += p * metricFromEff(blazing67Eff.get(m.id), 'xp') * rate
+  blazing67BaseHourly += p * m.xp * rate
+}
+const blazing67Stat = blazing67View.zoneStats.get('blazing-swamp')
+const m5054 = realModel.monsterById.get(5054)
+const eff5054 = m5054 ? effectiveSpot(m5054, 67) : null
+const penaltyInfo = {
+  effA: {
+    diff: penEff.get(1).diff,
+    xpPct: penEff.get(1).xpPct,
+    lootPct: penEff.get(1).lootPct,
+    xp: penEff.get(1).xp,
+    drop: penEff.get(1).drop,
+  },
+  effB: { diff: penEff.get(2).diff, xp: penEff.get(2).xp, drop: penEff.get(2).drop },
+  metricA: [metricFromEff(penEff.get(1), 'xp'), metricFromEff(penEff.get(1), 'drop')],
+  xpOrder: penXpList.map((m) => m.id),
+  dropOrder: penDropList.map((m) => m.id),
+  xpGroupOrder: penXpView.groups.map((g) => g.zoneId),
+  dropGroupOrder: penDropView.groups.map((g) => g.zoneId),
+  xpZoneStats: {
+    zA: { n: penXpStats.get('zA').n, pts: penXpStats.get('zA').pts, hourly: penXpStats.get('zA').hourly, avg: penXpStats.get('zA').avg },
+    zB: { n: penXpStats.get('zB').n, pts: penXpStats.get('zB').pts, hourly: penXpStats.get('zB').hourly, avg: penXpStats.get('zB').avg },
+  },
+  dropZoneStats: {
+    zA: { avg: penDropStats.get('zA').avg },
+    zB: { avg: penDropStats.get('zB').avg },
+  },
+  compat: {
+    actual: compatStat.compat,
+    expected: compatExpected,
+    unweighted: (compatHigh.physK + compatLow.physK) / 2,
+  },
+  suitability: {
+    c: fitEff.get(23).xpPct < 50 && fitEff.get(23).lootPct < 50,
+    d: fitEff.get(24).xpPct < 50 && fitEff.get(24).lootPct < 50,
+    eligible: filterSpots(fitModel, '', '', 'xp', 60, fitEff, 'all').map((m) => m.id),
+  },
+  real: {
+    inBlazing: blazing67.some((m) => m.id === 5054),
+    penalizedXp: blazing67.filter((m) => blazing67Eff.get(m.id).xpPct > 0).length,
+    penalizedLoot: blazing67.filter((m) => blazing67Eff.get(m.id).lootPct > 0).length,
+    m5054: eff5054
+      ? { xpPct: eff5054.xpPct, lootPct: eff5054.lootPct, xp: eff5054.xp }
+      : null,
+    zoneAvg: blazing67Stat?.avg ?? null,
+    expectedAvg: blazing67Pts > 0 ? blazing67Hourly / blazing67Pts : null,
+    baseAvg: blazing67Pts > 0 ? blazing67BaseHourly / blazing67Pts : null,
+    statPts: blazing67Stat?.pts ?? null,
+    expectedPts: blazing67Pts,
+    groupRows: blazing67View.groups[0]?.rows.length ?? 0,
+    filteredRows: blazing67.length,
+  },
+}
+
+// Рейтинг локаций в «Спотах»: выбранная метрика × соответствие урону.
+// Синтетика: совместимость меняет порядок (rzBoost выше rzRaw по дропу с
+// магией, хотя сырой дроп у rzRaw больше), а rzLowDrop с максимальным маг.
+// коэффициентом остаётся внизу из-за низкой метрики.
+const rzDefs = [
+  ['rzRaw', 150, 260, 1.0],
+  ['rzBoost', 100, 200, 1.4],
+  ['rzMid', 200, 180, 1.25],
+  ['rzLowDrop', 120, 110, 1.4],
+]
+const rzModel = {
+  monsters: [],
+  zoneById: new Map(
+    rzDefs.map(([id]) => [id, { id, name: 'Рейтинг ' + id, hint: '', levelMin: 60, levelMax: 70 }]),
+  ),
+  zoneAlchemy: new Map(),
+  zoneMonsters: new Map(),
+}
+rzDefs.forEach(([zone, xp, drop, magK], i) => {
+  const m = mkPenMonster(9001 + i, 66, zone, xp, drop, { magK, respSec: 3600 })
+  rzModel.monsters.push(m)
+  rzModel.zoneMonsters.set(zone, [m])
+})
+const rzEff = effectiveMap(rzModel, 66)
+const rzView = (metric, damage) =>
+  buildSpotGroups(
+    rzModel,
+    filterSpots(rzModel, '', '', metric, 66, rzEff, damage),
+    metric,
+    rzEff,
+    damage,
+  )
+const rzDropMagic = rzView('drop', 'magic')
+const rzDropAll = rzView('drop', 'all')
+const rzXpMagic = rzView('xp', 'magic')
+const rzOrder = (view) => view.groups.map((g) => g.zoneId)
+const rzRating = (view, zoneId) => {
+  const st = view.zoneStats.get(zoneId)
+  return {
+    rating: st ? Math.round(st.rating) : null,
+    avg: st?.avg ?? null,
+    compat: st?.compat ?? null,
+  }
+}
+
+// Реальные данные: на 66-м уровне «Дроп + Маг» не ставит Blazing Swamp
+// первым только из-за максимального маг. коэффициента; рейтинги по всем
+// метрикам и режимам урона не растут сверху вниз и равны avg × compat.
+const eff66r = effectiveMap(realModel, 66)
+const realDropMagic66 = buildSpotGroups(
+  realModel,
+  filterSpots(realModel, '', '', 'drop', 66, eff66r, 'magic'),
+  'drop',
+  eff66r,
+  'magic',
+)
+const realXpMagic66 = buildSpotGroups(
+  realModel,
+  filterSpots(realModel, '', '', 'xp', 66, eff66r, 'magic'),
+  'xp',
+  eff66r,
+  'magic',
+)
+const spotRatingBad = []
+for (const lvl of [1, 10, 20, 40, 66, 67, 75]) {
+  const eff = effectiveMap(realModel, lvl)
+  for (const damage of ['all', 'phys', 'magic', 'kdl']) {
+    for (const metric of ['xp', 'drop', 'spoil', 'total']) {
+      const view = buildSpotGroups(
+        realModel,
+        filterSpots(realModel, '', '', metric, lvl, eff, damage),
+        metric,
+        eff,
+        damage,
+      )
+      let prev = Infinity
+      for (const g of view.groups) {
+        const st = view.zoneStats.get(g.zoneId)
+        const expected = damage === 'all' ? st.avg : st.avg * st.compat
+        if (Math.abs(st.rating - expected) > 1e-9) {
+          spotRatingBad.push(lvl + '/' + damage + '/' + metric + '/' + g.zoneId + ':rating')
+        }
+        if (st.rating > prev + 1e-9) {
+          spotRatingBad.push(lvl + '/' + damage + '/' + metric + '/' + g.zoneId + ':order')
+        }
+        prev = st.rating
+      }
+    }
+  }
+}
+const spotRatingInfo = {
+  synthetic: {
+    dropMagicOrder: rzOrder(rzDropMagic),
+    dropAllOrder: rzOrder(rzDropAll),
+    xpMagicOrder: rzOrder(rzXpMagic),
+    boostDropMagic: rzRating(rzDropMagic, 'rzBoost'),
+    rawDropMagic: rzRating(rzDropMagic, 'rzRaw'),
+    lowDropMagic: rzRating(rzDropMagic, 'rzLowDrop'),
+  },
+  realDropMagic66: {
+    top: realDropMagic66.groups[0]?.zoneId ?? null,
+    blazingIndex: realDropMagic66.groups.findIndex((g) => g.zoneId === 'blazing-swamp'),
+    orderOk: realDropMagic66.groups.every((g, i) => {
+      if (i === 0) return true
+      const prev = realDropMagic66.zoneStats.get(realDropMagic66.groups[i - 1].zoneId).rating
+      return prev >= realDropMagic66.zoneStats.get(g.zoneId).rating - 1e-9
+    }),
+    topIsMax: realDropMagic66.groups.every((g) => {
+      if (g.zoneId === realDropMagic66.groups[0]?.zoneId) return true
+      return (
+        realDropMagic66.zoneStats.get(realDropMagic66.groups[0].zoneId).rating >=
+        realDropMagic66.zoneStats.get(g.zoneId).rating - 1e-9
+      )
+    }),
+  },
+  realXpMagic66: {
+    orderOk: realXpMagic66.groups.every((g, i) => {
+      if (i === 0) return true
+      const prev = realXpMagic66.zoneStats.get(realXpMagic66.groups[i - 1].zoneId).rating
+      return prev >= realXpMagic66.zoneStats.get(g.zoneId).rating - 1e-9
+    }),
+  },
+  bad: spotRatingBad,
+}
+
 export const данные = {
   grades: ITEM_GRADES.map((g) => g.id),
   allCount: filterItems(model, '', 'all', 'all').length,
@@ -709,6 +1214,12 @@ export const данные = {
   alchemy,
   selectionSplit,
   mapsSplit,
+  spotNoCut,
+  spotCap,
+  spotSearchInfo,
+  coverageInfo,
+  penaltyInfo,
+  spotRatingInfo,
 }
 `
 
@@ -846,6 +1357,256 @@ const запас = данные.map
 ])
 равно('споты: фильтр 13-го этажа включает Amon и всех 13-х', данные.real.spotsByZone.z13, [5077, 5078, 5079, 5080, 5081, 5082])
 правда('споты: поиск по этажу находит монстра с точками на двух этажах', данные.real.spotsByZone.search12 && данные.real.spotsByZone.search13)
+
+равно(
+  'Споты (Маг, 67): The Forbidden Gateway показывает всех 7 монстров без обрезки',
+  данные.spotNoCut.forbiddenIds,
+  [5031, 5032, 5033, 5034, 5035, 20670, 20671],
+)
+равно(
+  'Споты (Маг, 67): группы включают все подходящие локации целиком',
+  [
+    данные.spotNoCut.forbiddenExpected,
+    данные.spotNoCut.groups,
+    данные.spotNoCut.totalGroups,
+    данные.spotNoCut.shownRows,
+    данные.spotNoCut.totalRows,
+    данные.spotNoCut.truncated,
+  ],
+  [
+    [5031, 5032, 5033, 5034, 5035, 20670, 20671],
+    данные.spotNoCut.totalGroups,
+    данные.spotNoCut.totalGroups,
+    данные.spotNoCut.totalRows,
+    данные.spotNoCut.totalRows,
+    false,
+  ],
+)
+равно(
+  'Споты: локации отсортированы по всем своим монстрам (Маг, 67)',
+  данные.spotNoCut.order,
+  данные.spotNoCut.expectedOrder,
+)
+правда(
+  'Споты: внутри локаций нет обрезки ни в одном режиме, метрике и уровне',
+  данные.spotNoCut.bad.length === 0,
+  данные.spotNoCut.bad.slice(0, 5).join('; '),
+)
+
+// Рейтинг локаций: метрика × соответствие урону, а не одно соответствие.
+const рейтинг = данные.spotRatingInfo
+равно(
+  'Споты: рейтинг локаций в «Дроп + Маг» — метрика × соответствие (rzBoost выше rzRaw)',
+  рейтинг.synthetic.dropMagicOrder,
+  ['rzBoost', 'rzRaw', 'rzMid', 'rzLowDrop'],
+)
+равно(
+  'Споты: в «Дроп + Все» локации идут по сырой метрике',
+  рейтинг.synthetic.dropAllOrder,
+  ['rzRaw', 'rzBoost', 'rzMid', 'rzLowDrop'],
+)
+равно(
+  'Споты: при смене метрики на «Опыт + Маг» порядок считается по опыту × соответствию',
+  рейтинг.synthetic.xpMagicOrder,
+  ['rzMid', 'rzLowDrop', 'rzRaw', 'rzBoost'],
+)
+равно(
+  'Споты: рейтинг локации равен avg × compat, а низкий дроп не спасает максимальный коэффициент',
+  [
+    рейтинг.synthetic.boostDropMagic,
+    рейтинг.synthetic.rawDropMagic,
+    рейтинг.synthetic.lowDropMagic,
+  ],
+  [
+    { rating: 280, avg: 200, compat: 1.4 },
+    { rating: 260, avg: 260, compat: 1 },
+    { rating: 154, avg: 110, compat: 1.4 },
+  ],
+)
+правда(
+  'Споты (66, Маг): Blazing Swamp не первый по дропу, порядок рейтингов не растёт',
+  рейтинг.realDropMagic66.top !== 'blazing-swamp' &&
+    рейтинг.realDropMagic66.blazingIndex !== 0 &&
+    рейтинг.realDropMagic66.orderOk &&
+    рейтинг.realDropMagic66.topIsMax,
+  JSON.stringify(рейтинг.realDropMagic66),
+)
+правда(
+  'Споты (66, Маг): порядок локаций по опыту тоже не растёт сверху вниз',
+  рейтинг.realXpMagic66.orderOk,
+  JSON.stringify(рейтинг.realXpMagic66),
+)
+правда(
+  'Споты: во всех метриках и режимах урона рейтинг равен avg × compat и отсортирован по убыванию',
+  рейтинг.bad.length === 0,
+  рейтинг.bad.slice(0, 5).join('; '),
+)
+
+равно(
+  'Споты: лимит 250 режет только по целым локациям (8×30, девятая не влезает)',
+  [
+    данные.spotCap.limit,
+    данные.spotCap.groupIds,
+    данные.spotCap.rowsPerGroup,
+    данные.spotCap.shownRows,
+    данные.spotCap.totalRows,
+    данные.spotCap.totalGroups,
+    данные.spotCap.truncated,
+  ],
+  [
+    250,
+    ['sz0', 'sz1', 'sz2', 'sz3', 'sz4', 'sz5', 'sz6', 'sz7'],
+    [30, 30, 30, 30, 30, 30, 30, 30],
+    240,
+    270,
+    9,
+    true,
+  ],
+)
+равно(
+  'Споты: большая первая локация не дробится даже сверх лимита',
+  [
+    данные.spotCap.oversizeGroups,
+    данные.spotCap.oversizeShownRows,
+    данные.spotCap.oversizeTotalRows,
+    данные.spotCap.oversizeTruncated,
+  ],
+  [[['big', 260]], 260, 261, true],
+)
+
+// «Добавить моба» в «Просчитать спот»: пустой запрос — только выбранная
+// локация, введённый запрос ищет по всем монстрам справочника.
+const поиск = данные.spotSearchInfo
+равно(
+  'Просчитать спот: пустой запрос каталога — только монстры выбранной локации',
+  поиск.emptyIds,
+  поиск.expectedEmptyIds,
+)
+равно(
+  'Просчитать спот: в каталоге выбранной локации нет чужих монстров',
+  поиск.emptyHasAmon,
+  false,
+)
+равно(
+  'Просчитать спот: запрос ищет по всем локациям и находит Amon',
+  поиск.amonIds,
+  поиск.expectedAmonIds,
+)
+правда(
+  'Просчитать спот: поиск находит монстров из других локаций',
+  поиск.amonIds.includes(5080) &&
+    поиск.amonZones.includes('tower-of-insolence-13th-floor') &&
+    поиск.amonZones.includes('tower-of-insolence-11th-floor'),
+  JSON.stringify(поиск.amonZones),
+)
+равно('Просчитать спот: поиск по id монстра', поиск.byId, [5080])
+правда('Просчитать спот: поиск не зависит от регистра', поиск.caseInsensitive)
+
+// Покрытие ценами рынка: авто-¼ NPC и архив не покрывают позицию, свежая
+// продажа (включая «устаревшую», но не архивную) и явный сундучок — покрывают.
+const покр = данные.coverageInfo
+равно('Покрытие ценами: порог архива — 30 дней', покр.archiveDays, 30)
+равно('Покрытие ценами: свежая продажа и явный сундучок покрывают, авто и архив — нет', покр.direct, {
+  exactly30: false,
+  justBefore30: true,
+  stale20: true,
+  explicitChestOld: true,
+  autoNpc: false,
+  noPrice: false,
+  noDate: false,
+})
+равно(
+  'Покрытие ценами: статусы позиций — авто ¼ NPC и архив не покрыты, свежие продажи и сундучок покрыты',
+  покр.items,
+  {
+    fresh: { price: 1000, src: 'база пати', chest: null, covered: true },
+    stale: { price: 2000, src: 'база пати', chest: null, covered: true },
+    archive: { price: 3000, src: 'база пати', chest: null, covered: false },
+    autoNpc: { price: 1000, src: '¼ NPC (авто)', chest: 'off', covered: false },
+    chest: { price: 1000, src: 'сундучок', chest: 'on', covered: true },
+    buyOnly: { price: 1000, src: '¼ NPC (авто)', chest: 'off', covered: false },
+    noPrice: { price: null, src: null, chest: null, covered: false },
+    justBeforeArchive: { price: 4000, src: 'база пати', chest: null, covered: true },
+  },
+)
+равно(
+  'Покрытие ценами: счётчик позиций монстра исключает авто ¼ NPC и архив',
+  {
+    lootN: покр.monster.lootN,
+    pricedN: покр.monster.pricedN,
+    cov: покр.monster.cov,
+  },
+  { lootN: 8, pricedN: 4, cov: 0.5 },
+)
+равно(
+  'Покрытие ценами: выручка монстра по-прежнему считает авто и архивные цены',
+  [
+    покр.monster.dropM,
+    покр.monster.adena,
+    покр.monster.drop,
+    покр.monster.spoil,
+    покр.monster.total,
+  ],
+  [5000, 100, 5100, 16000, 21100],
+)
+
+// Штрафы уровня в «Спотах»: эффективные значения меняют порядок монстров,
+// рейтинг локаций, статистику в час и соответствие урону.
+const шт = данные.penaltyInfo
+равно(
+  'Штрафы уровня: эффективные опыт и выручка монстра считаются с штрафом',
+  [шт.effA, шт.effB, шт.metricA],
+  [
+    { diff: 5, xpPct: 15, lootPct: 30, xp: 850, drop: 700 },
+    { diff: 0, xp: 900, drop: 900 },
+    [850, 700],
+  ],
+)
+равно(
+  'Штрафы уровня: штраф меняет порядок монстров по опыту и по дропу',
+  [шт.xpOrder, шт.dropOrder, шт.xpGroupOrder, шт.dropGroupOrder],
+  [[2, 1], [2, 1], ['zB', 'zA'], ['zB', 'zA']],
+)
+равно(
+  'Штрафы уровня: статистика локаций в час считается по эффективным значениям',
+  [
+    шт.xpZoneStats.zA,
+    шт.xpZoneStats.zB,
+    шт.dropZoneStats.zA,
+    шт.dropZoneStats.zB,
+  ],
+  [
+    { n: 1, pts: 1, hourly: 51000, avg: 51000 },
+    { n: 1, pts: 1, hourly: 54000, avg: 54000 },
+    { avg: 42000 },
+    { avg: 54000 },
+  ],
+)
+правда(
+  'Штрафы уровня: соответствие локации урону взвешивается с учётом штрафов',
+  Math.abs(шт.compat.actual - шт.compat.expected) < 1e-9 &&
+    Math.abs(шт.compat.actual - шт.compat.unweighted) > 1e-6,
+  JSON.stringify(шт.compat),
+)
+равно(
+  'Штрафы уровня: монстры с штрафом 50% и выше не попадают в подходящие споты',
+  [шт.suitability.c, шт.suitability.d, шт.suitability.eligible],
+  [true, false, [23]],
+)
+правда(
+  'Штрафы уровня: у Blazing Swamp на 67-м уровне штрафы видны в списке и статистике',
+  шт.real.inBlazing &&
+    шт.real.penalizedXp > 0 &&
+    шт.real.penalizedLoot > 0 &&
+    шт.real.m5054?.xpPct === 15 &&
+    шт.real.m5054?.lootPct === 30 &&
+    Math.abs(шт.real.m5054.xp - 14994 * 0.85) < 1e-6 &&
+    шт.real.statPts === шт.real.expectedPts &&
+    шт.real.zoneAvg < шт.real.baseAvg &&
+    Math.abs(шт.real.zoneAvg - шт.real.expectedAvg) < 1e-6 &&
+    шт.real.groupRows === шт.real.filteredRows,
+  JSON.stringify(шт.real),
+)
 
 // Reagent Carrier: грейд кеша по уровню, иконка в карточке и у пина.
 равно('Reagent Cache: грейд по уровню на границах диапазонов', данные.reagent.boundaries, [
@@ -1160,6 +1921,18 @@ const statsRule = farmCss.match(/\.ex-spot-zone-stats\s*\{([^}]*)\}/)?.[1] ?? ''
     farmList.includes("'выручка / в час'") &&
     farmList.includes('/ в час`') &&
     !farmList.includes('точка в час'),
+)
+правда(
+  'споты: список не режет spotList до группировки',
+  !farmList.includes('spotList.slice(0, LIST_LIMIT)') &&
+    farmList.includes('buildSpotGroups(') &&
+    farmList.includes('Показаны первые'),
+)
+правда(
+  'споты: шапка локации показывает рейтинг метрики с поправкой на урон',
+  farmList.includes('stats?.rating') &&
+    farmList.includes('metric.fmt(rating)') &&
+    farmList.includes('×${damageShort}/ч'),
 )
 правда(
   'споты: колонка статистики вмещает «выручка / в час» и не залезает на локацию',
