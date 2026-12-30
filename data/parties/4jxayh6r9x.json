@@ -6,329 +6,32 @@
   "tokens": [],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T07:42:36.341Z",
+    "updatedAt": "2026-12-30T19:37:02.216Z",
     "updatedBy": "Мастер",
     "chars": [
       {
-        "id": "cmy7thmus1kyh0l",
-        "name": "Staya",
-        "cls": "Warlord",
+        "id": "cmyaj6itw1xkxe3",
+        "name": "AnomalyArrow",
+        "cls": "Silver Ranger",
         "level": 75,
         "affil": "roster",
         "slots": {
           "rhand": [
             {
-              "itemId": 305,
-              "mod": 1,
-              "sa": "Health"
+              "itemId": 289,
+              "sa": "Focus",
+              "rare": true,
+              "mod": 4
             }
           ],
           "lhand": [
             {
-              "itemId": 305,
-              "mod": 1,
+              "itemId": 289,
+              "sa": "Focus",
+              "rare": true,
               "spans": true,
-              "sa": "Health"
+              "mod": 4
             }
-          ],
-          "head": [
-            {
-              "itemId": 547
-            }
-          ],
-          "chest": [
-            {
-              "itemId": 2382
-            }
-          ],
-          "legs": [
-            {
-              "itemId": 2382,
-              "spans": true
-            }
-          ],
-          "gloves": [
-            {
-              "itemId": 5768
-            }
-          ],
-          "feet": [
-            {
-              "itemId": 5780
-            }
-          ],
-          "neck": [
-            {
-              "itemId": 924
-            }
-          ],
-          "ear": [
-            {
-              "itemId": 862
-            },
-            {
-              "itemId": 871
-            }
-          ],
-          "ring": [
-            {
-              "itemId": 893
-            },
-            {
-              "itemId": 893
-            }
-          ]
-        },
-        "talents": [
-          {
-            "name": "",
-            "talents": {
-              "24937": 3,
-              "24948": 1,
-              "24988": 1
-            }
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          }
-        ],
-        "tattoos": [
-          4614,
-          null,
-          null
-        ],
-        "subUnlocked": true,
-        "subs": [
-          {
-            "id": "smy7tqexz1p6lz8",
-            "cls": "Bounty Hunter",
-            "level": 54,
-            "slots": {
-              "rhand": [
-                {
-                  "itemId": 34934,
-                  "mod": 5
-                }
-              ],
-              "lhand": [
-                {
-                  "itemId": 34934,
-                  "mod": 5,
-                  "spans": true
-                }
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "id": "smy7tr50z2wdq97",
-            "cls": "Elemental Summoner",
-            "level": 60,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "id": "smy7tr6o93cksev",
-            "cls": "Silver Ranger",
-            "level": 56,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          }
-        ],
-        "away": {},
-        "pa": {
-          "from": "2026-11-02",
-          "days": 100
-        },
-        "autoloot": {
-          "from": "2026-12-16",
-          "days": 100
-        },
-        "updatedAt": "2026-12-29T07:37:07.794Z"
-      },
-      {
-        "id": "cmy807qtx1roc50",
-        "name": "D4vyJones",
-        "cls": "Bishop",
-        "level": 75,
-        "affil": "roster",
-        "slots": {
-          "rhand": [
-            {
-              "itemId": 7894,
-              "sa": "Acumen",
-              "rare": true
-            }
-          ],
-          "lhand": [
-            null
           ],
           "head": [
             {
@@ -338,49 +41,56 @@
           ],
           "chest": [
             {
-              "itemId": 2409,
-              "mod": 5
+              "itemId": 2395,
+              "mod": 4
             }
           ],
           "legs": [
             {
-              "itemId": 2409,
-              "mod": 5,
-              "spans": true
+              "itemId": 2395,
+              "spans": true,
+              "mod": 4
             }
           ],
           "gloves": [
             {
-              "itemId": 5776,
+              "itemId": 5775,
               "mod": 3
             }
           ],
           "feet": [
             {
-              "itemId": 5788,
+              "itemId": 5787,
               "mod": 3
             }
           ],
           "neck": [
             {
-              "itemId": 924
+              "itemId": 933,
+              "rare": true,
+              "mod": 4
             }
           ],
           "ear": [
             {
-              "itemId": 862
+              "itemId": 862,
+              "mod": 3
             },
             {
-              "itemId": 862
+              "itemId": 862,
+              "mod": 3
             }
           ],
           "ring": [
             {
-              "itemId": 6662,
-              "mod": 6
+              "itemId": 893,
+              "rare": true,
+              "mod": 3
             },
             {
-              "itemId": 893
+              "itemId": 902,
+              "rare": true,
+              "mod": 4
             }
           ]
         },
@@ -410,209 +120,8 @@
         "subUnlocked": true,
         "subs": [
           {
-            "id": "smy80c9f21kuut0",
-            "cls": "Bladedancer",
-            "level": 64,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          }
-        ],
-        "away": {},
-        "updatedAt": "2026-12-29T06:49:07.565Z"
-      },
-      {
-        "id": "cmy8dqg6n1sk0bb",
-        "name": "Surov",
-        "cls": "Abyss Walker",
-        "level": 75,
-        "affil": "roster",
-        "slots": {
-          "rhand": [
-            {
-              "itemId": 236,
-              "mod": 6,
-              "sa": "Critical Damage",
-              "rare": true
-            }
-          ],
-          "lhand": [
-            null
-          ],
-          "head": [
-            null
-          ],
-          "chest": [
-            null
-          ],
-          "legs": [
-            null
-          ],
-          "gloves": [
-            null
-          ],
-          "feet": [
-            null
-          ],
-          "neck": [
-            null
-          ],
-          "ear": [
-            null,
-            null
-          ],
-          "ring": [
-            null,
-            {
-              "itemId": 6660,
-              "mod": 6
-            }
-          ]
-        },
-        "talents": [
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          }
-        ],
-        "tattoos": [
-          null,
-          null,
-          null
-        ],
-        "subUnlocked": true,
-        "subs": [
-          {
-            "id": "smy8dqijy34kuea",
+            "id": "smyaj6vho3a5pn3",
             "cls": "Phantom Summoner",
-            "level": 65,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "id": "smy8dr3e54iydz1",
-            "cls": "Hawkeye",
             "level": 75,
             "slots": {
               "rhand": [
@@ -673,9 +182,9 @@
             ]
           },
           {
-            "id": "smy8dr5w5532v7y",
-            "cls": "Bounty Hunter",
-            "level": 50,
+            "id": "smyajc7ps4m9t98",
+            "cls": "",
+            "level": 0,
             "slots": {
               "rhand": [
                 null
@@ -736,281 +245,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T07:42:33.322Z"
-      },
-      {
-        "id": "cmy8dtkd36whwyi",
-        "name": "MyFirsTank",
-        "cls": "Shillien Knight",
-        "level": 75,
-        "affil": "roster",
-        "slots": {
-          "rhand": [
-            {
-              "itemId": 79,
-              "sa": "Health"
-            }
-          ],
-          "lhand": [
-            {
-              "itemId": 641
-            }
-          ],
-          "head": [
-            {
-              "itemId": 512
-            }
-          ],
-          "chest": [
-            {
-              "itemId": 365
-            }
-          ],
-          "legs": [
-            {
-              "itemId": 388
-            }
-          ],
-          "gloves": [
-            {
-              "itemId": 5765
-            }
-          ],
-          "feet": [
-            {
-              "itemId": 5777
-            }
-          ],
-          "neck": [
-            null
-          ],
-          "ear": [
-            null,
-            null
-          ],
-          "ring": [
-            {
-              "itemId": 893
-            },
-            {
-              "itemId": 893
-            }
-          ]
-        },
-        "talents": [
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          },
-          {
-            "name": "",
-            "talents": {}
-          }
-        ],
-        "tattoos": [
-          null,
-          null,
-          null
-        ],
-        "subUnlocked": true,
-        "subs": [
-          {
-            "id": "smy8e9vohbazs11",
-            "cls": "Warsmith",
-            "level": 55,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "id": "smy8ea529clxa0w",
-            "cls": "Overlord",
-            "level": 60,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          },
-          {
-            "id": "smy8eahc9dr2ew0",
-            "cls": "Warlock",
-            "level": 50,
-            "slots": {
-              "rhand": [
-                null
-              ],
-              "lhand": [
-                null
-              ],
-              "head": [
-                null
-              ],
-              "chest": [
-                null
-              ],
-              "legs": [
-                null
-              ],
-              "gloves": [
-                null
-              ],
-              "feet": [
-                null
-              ],
-              "neck": [
-                null
-              ],
-              "ear": [
-                null,
-                null
-              ],
-              "ring": [
-                null,
-                null
-              ]
-            },
-            "talents": [
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              },
-              {
-                "name": "",
-                "talents": {}
-              }
-            ],
-            "tattoos": [
-              null,
-              null,
-              null
-            ]
-          }
-        ],
-        "away": {},
-        "updatedAt": "2026-12-29T07:41:12.490Z"
+        "updatedAt": "2026-12-30T19:35:53.872Z"
       }
     ],
     "warehouse": {
@@ -1028,707 +263,590 @@
     },
     "history": [
       {
-        "ts": "2026-12-28T21:59:23.347Z",
+        "ts": "2026-12-30T19:33:01.810Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "rhand",
-        "subId": "smy7thyz03qj0uq",
+        "subId": null,
         "было": [
           null
         ],
         "стало": [
           {
-            "itemId": 305,
+            "itemId": 289,
             "mod": 0,
-            "sa": "Health"
+            "sa": "Focus",
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-28T21:59:23.347Z",
+        "ts": "2026-12-30T19:33:01.810Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "lhand",
-        "subId": "smy7thyz03qj0uq",
+        "subId": null,
         "было": [
           null
         ],
         "стало": [
           {
-            "itemId": 305,
+            "itemId": 289,
             "mod": 0,
-            "sa": "Health"
+            "sa": "Focus",
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-28T21:59:25.812Z",
+        "ts": "2026-12-30T19:33:03.411Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "rhand",
-        "subId": "smy7thyz03qj0uq",
+        "subId": null,
         "было": [
           {
-            "itemId": 305,
+            "itemId": 289,
             "mod": 0,
-            "sa": "Health"
+            "sa": "Focus",
+            "rare": true
           }
         ],
         "стало": [
           {
-            "itemId": 305,
+            "itemId": 289,
             "mod": 1,
-            "sa": "Health"
+            "sa": "Focus",
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-28T21:59:25.812Z",
+        "ts": "2026-12-30T19:33:03.411Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "lhand",
-        "subId": "smy7thyz03qj0uq",
+        "subId": null,
         "было": [
           {
-            "itemId": 305,
+            "itemId": 289,
             "mod": 0,
-            "sa": "Health"
+            "sa": "Focus",
+            "rare": true
           }
         ],
         "стало": [
           {
-            "itemId": 305,
+            "itemId": 289,
             "mod": 1,
-            "sa": "Health"
+            "sa": "Focus",
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-28T21:59:36.181Z",
+        "ts": "2026-12-30T19:33:03.580Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 289,
+            "mod": 1,
+            "sa": "Focus",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 289,
+            "mod": 2,
+            "sa": "Focus",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:03.580Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 289,
+            "mod": 1,
+            "sa": "Focus",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 289,
+            "mod": 2,
+            "sa": "Focus",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:03.753Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 289,
+            "mod": 2,
+            "sa": "Focus",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 289,
+            "mod": 3,
+            "sa": "Focus",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:03.753Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 289,
+            "mod": 2,
+            "sa": "Focus",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 289,
+            "mod": 3,
+            "sa": "Focus",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:03.921Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "rhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 289,
+            "mod": 3,
+            "sa": "Focus",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 289,
+            "mod": 4,
+            "sa": "Focus",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:03.921Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "lhand",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 289,
+            "mod": 3,
+            "sa": "Focus",
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 289,
+            "mod": 4,
+            "sa": "Focus",
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:26.234Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "head",
-        "subId": "smy7thyz03qj0uq",
+        "subId": null,
         "было": [
           null
         ],
         "стало": [
           {
-            "itemId": 547,
+            "itemId": 2419,
             "mod": 0
           }
         ]
       },
       {
-        "ts": "2026-12-28T21:59:50.602Z",
+        "ts": "2026-12-30T19:33:27.982Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "head",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 2419,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 2419,
+            "mod": 1
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:28.168Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "head",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 2419,
+            "mod": 1
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 2419,
+            "mod": 2
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:28.321Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "head",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 2419,
+            "mod": 2
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 2419,
+            "mod": 3
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:41.365Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "chest",
-        "subId": "smy7thyz03qj0uq",
+        "subId": null,
         "было": [
           null
         ],
         "стало": [
           {
-            "itemId": 2382,
+            "itemId": 2395,
             "mod": 0
           }
         ]
       },
       {
-        "ts": "2026-12-28T21:59:50.602Z",
+        "ts": "2026-12-30T19:33:41.365Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "legs",
-        "subId": "smy7thyz03qj0uq",
+        "subId": null,
         "было": [
           null
         ],
         "стало": [
           {
-            "itemId": 2382,
+            "itemId": 2395,
             "mod": 0
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:00:05.618Z",
+        "ts": "2026-12-30T19:33:42.982Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "gloves",
-        "subId": "smy7thyz03qj0uq",
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 5768,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:00:15.135Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "feet",
-        "subId": "smy7thyz03qj0uq",
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 5780,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:00:24.054Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "neck",
-        "subId": "smy7thyz03qj0uq",
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 924,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:00:28.405Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "ear",
-        "subId": "smy7thyz03qj0uq",
-        "было": [
-          null,
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 862,
-            "mod": 0
-          },
-          null
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:00:36.139Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "ear",
-        "subId": "smy7thyz03qj0uq",
+        "слот": "chest",
+        "subId": null,
         "было": [
           {
-            "itemId": 862,
-            "mod": 0
-          },
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 862,
-            "mod": 0
-          },
-          {
-            "itemId": 871,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:00:40.307Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": "smy7thyz03qj0uq",
-        "было": [
-          null,
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 893,
-            "mod": 0
-          },
-          null
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:00:52.942Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": "smy7thyz03qj0uq",
-        "было": [
-          {
-            "itemId": 893,
-            "mod": 0
-          },
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 893,
-            "mod": 0
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:03:13.501Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "уровень",
-        "было": 0,
-        "стало": 75
-      },
-      {
-        "ts": "2026-12-28T22:09:18.641Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": "smy7tqexz1p6lz8",
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 34934,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:09:18.641Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "lhand",
-        "subId": "smy7tqexz1p6lz8",
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 34934,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:09:20.548Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": "smy7tqexz1p6lz8",
-        "было": [
-          {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 0
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 1
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:20.548Z",
+        "ts": "2026-12-30T19:33:42.982Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "lhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "legs",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 0
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 1
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:21.030Z",
+        "ts": "2026-12-30T19:33:43.176Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "rhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "chest",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 1
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 2
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:21.030Z",
+        "ts": "2026-12-30T19:33:43.176Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "lhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "legs",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 1
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 2
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:21.630Z",
+        "ts": "2026-12-30T19:33:43.357Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "rhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "chest",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 2
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 3
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:21.630Z",
+        "ts": "2026-12-30T19:33:43.357Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "lhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "legs",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 2
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 3
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:22.296Z",
+        "ts": "2026-12-30T19:33:43.544Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "rhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "chest",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 3
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 4
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:22.296Z",
+        "ts": "2026-12-30T19:33:43.544Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "lhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "legs",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 3
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 4
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:23.697Z",
+        "ts": "2026-12-30T19:33:43.951Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "rhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "chest",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 4
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 5
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:09:23.697Z",
+        "ts": "2026-12-30T19:33:43.951Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "lhand",
-        "subId": "smy7tqexz1p6lz8",
+        "слот": "legs",
+        "subId": null,
         "было": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 4
           }
         ],
         "стало": [
           {
-            "itemId": 34934,
+            "itemId": 2395,
             "mod": 5
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:49:44.343Z",
+        "ts": "2026-12-30T19:33:44.593Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "chest",
         "subId": null,
         "было": [
           {
-            "itemId": 2382,
-            "mod": 0
+            "itemId": 2395,
+            "mod": 5
           }
         ],
         "стало": [
           {
-            "itemId": 2382,
-            "mod": 1
+            "itemId": 2395,
+            "mod": 4
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:49:44.343Z",
+        "ts": "2026-12-30T19:33:44.593Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "legs",
         "subId": null,
         "было": [
           {
-            "itemId": 2382,
-            "mod": 0
+            "itemId": 2395,
+            "mod": 5
           }
         ],
         "стало": [
           {
-            "itemId": 2382,
-            "mod": 1
+            "itemId": 2395,
+            "mod": 4
           }
         ]
       },
       {
-        "ts": "2026-12-28T22:49:45.090Z",
+        "ts": "2026-12-30T19:33:55.890Z",
         "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2382,
-            "mod": 1
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2382,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-28T22:49:45.090Z",
-        "кто": "Мастер",
-        "charId": "cmy7thmus1kyh0l",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2382,
-            "mod": 1
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2382,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:06:00.206Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 7894,
-            "mod": 0,
-            "rare": true
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:06:05.093Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 7894,
-            "mod": 0,
-            "rare": true
-          }
-        ],
-        "стало": [
-          null
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:06:11.665Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 7894,
-            "mod": 0,
-            "sa": "Acumen",
-            "rare": true
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:06:27.459Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "head",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 2419,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:06:36.717Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:06:36.717Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:06:48.893Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "gloves",
         "subId": null,
@@ -1737,15 +855,115 @@
         ],
         "стало": [
           {
-            "itemId": 5776,
+            "itemId": 5775,
             "mod": 0
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:00.937Z",
+        "ts": "2026-12-30T19:33:57.300Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "gloves",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 5775,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 5775,
+            "mod": 1
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:57.479Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "gloves",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 5775,
+            "mod": 1
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 5775,
+            "mod": 2
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:57.672Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "gloves",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 5775,
+            "mod": 2
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 5775,
+            "mod": 3
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:57.829Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "gloves",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 5775,
+            "mod": 3
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 5775,
+            "mod": 4
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:33:58.627Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "gloves",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 5775,
+            "mod": 4
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 5775,
+            "mod": 3
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:08.114Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "feet",
         "subId": null,
@@ -1754,315 +972,115 @@
         ],
         "стало": [
           {
-            "itemId": 5788,
+            "itemId": 5787,
             "mod": 0
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:02.937Z",
+        "ts": "2026-12-30T19:34:09.988Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "feet",
         "subId": null,
         "было": [
           {
-            "itemId": 5788,
+            "itemId": 5787,
             "mod": 0
           }
         ],
         "стало": [
           {
-            "itemId": 5788,
+            "itemId": 5787,
             "mod": 1
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:04.251Z",
+        "ts": "2026-12-30T19:34:10.173Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "feet",
         "subId": null,
         "было": [
           {
-            "itemId": 5788,
+            "itemId": 5787,
             "mod": 1
           }
         ],
         "стало": [
           {
-            "itemId": 5788,
+            "itemId": 5787,
             "mod": 2
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:05.141Z",
+        "ts": "2026-12-30T19:34:10.355Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "feet",
         "subId": null,
         "было": [
           {
-            "itemId": 5788,
+            "itemId": 5787,
             "mod": 2
           }
         ],
         "стало": [
           {
-            "itemId": 5788,
+            "itemId": 5787,
             "mod": 3
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:06.540Z",
+        "ts": "2026-12-30T19:34:10.526Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "gloves",
+        "слот": "feet",
         "subId": null,
         "было": [
           {
-            "itemId": 5776,
-            "mod": 0
+            "itemId": 5787,
+            "mod": 3
           }
         ],
         "стало": [
           {
-            "itemId": 5776,
-            "mod": 1
+            "itemId": 5787,
+            "mod": 4
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:07.077Z",
+        "ts": "2026-12-30T19:34:11.339Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "gloves",
+        "слот": "feet",
         "subId": null,
         "было": [
           {
-            "itemId": 5776,
-            "mod": 1
+            "itemId": 5787,
+            "mod": 4
           }
         ],
         "стало": [
           {
-            "itemId": 5776,
-            "mod": 2
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:07.561Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "gloves",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 5776,
-            "mod": 2
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 5776,
+            "itemId": 5787,
             "mod": 3
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:08.461Z",
+        "ts": "2026-12-30T19:34:19.943Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 1
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:08.461Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 1
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:08.945Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 1
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 2
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:08.945Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 1
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 2
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:09.357Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 2
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 3
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:09.357Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 2
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 3
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:09.844Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "head",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2419,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2419,
-            "mod": 1
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:10.141Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "head",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2419,
-            "mod": 1
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2419,
-            "mod": 2
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:10.613Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "head",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2419,
-            "mod": 2
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2419,
-            "mod": 3
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:16.248Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "neck",
         "subId": null,
@@ -2071,15 +1089,104 @@
         ],
         "стало": [
           {
-            "itemId": 924,
-            "mod": 0
+            "itemId": 933,
+            "mod": 0,
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-29T01:07:24.489Z",
+        "ts": "2026-12-30T19:34:21.524Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "neck",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 933,
+            "mod": 0,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 933,
+            "mod": 1,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:21.691Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "neck",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 933,
+            "mod": 1,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 933,
+            "mod": 2,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:21.882Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "neck",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 933,
+            "mod": 2,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 933,
+            "mod": 3,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:22.269Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "neck",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 933,
+            "mod": 3,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 933,
+            "mod": 4,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:28.114Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "ear",
         "subId": null,
@@ -2096,9 +1203,9 @@
         ]
       },
       {
-        "ts": "2026-12-29T01:07:32.927Z",
+        "ts": "2026-12-30T19:34:30.072Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "ear",
         "subId": null,
@@ -2112,7 +1219,73 @@
         "стало": [
           {
             "itemId": 862,
-            "mod": 0
+            "mod": 1
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:30.239Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 1
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 2
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:30.415Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 2
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:36.758Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 3
           },
           {
             "itemId": 862,
@@ -2121,9 +1294,149 @@
         ]
       },
       {
-        "ts": "2026-12-29T01:07:37.381Z",
+        "ts": "2026-12-30T19:34:38.001Z",
         "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 0
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 1
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:38.171Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 1
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 2
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:38.342Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 2
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 3
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:38.518Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 3
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 4
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:39.509Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ear",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 4
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 862,
+            "mod": 3
+          },
+          {
+            "itemId": 862,
+            "mod": 3
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:44.052Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "ring",
         "subId": null,
@@ -2133,856 +1446,238 @@
         ],
         "стало": [
           {
-            "itemId": 6662,
-            "mod": 0
-          },
-          null
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:07:42.267Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 6662,
-            "mod": 0
-          },
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 6662,
-            "mod": 0
-          },
-          {
             "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:09:04.804Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "уровень",
-        "было": 0,
-        "стало": 75
-      },
-      {
-        "ts": "2026-12-29T01:09:15.959Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 3
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 4
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:09:15.959Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 3
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 4
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:09:16.340Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 4
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 5
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T01:09:16.340Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 2409,
-            "mod": 4
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 2409,
-            "mod": 5
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T06:47:24.453Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 6662,
-            "mod": 0
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 6662,
-            "mod": 1
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T06:47:25.284Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 6662,
-            "mod": 1
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 6662,
-            "mod": 2
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T06:47:26.102Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 6662,
-            "mod": 2
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 6662,
-            "mod": 3
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T06:47:26.935Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 6662,
-            "mod": 3
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 6662,
-            "mod": 4
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T06:47:27.734Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 6662,
-            "mod": 4
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 6662,
-            "mod": 5
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T06:47:28.635Z",
-        "кто": "Мастер",
-        "charId": "cmy807qtx1roc50",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 6662,
-            "mod": 5
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 6662,
-            "mod": 6
-          },
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:24:58.237Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 236,
             "mod": 0,
-            "sa": "Critical Damage",
             "rare": true
-          }
+          },
+          null
         ]
       },
       {
-        "ts": "2026-12-29T07:25:00.342Z",
+        "ts": "2026-12-30T19:34:45.524Z",
         "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "rhand",
+        "слот": "ring",
         "subId": null,
         "было": [
           {
-            "itemId": 236,
+            "itemId": 893,
             "mod": 0,
-            "sa": "Critical Damage",
             "rare": true
-          }
+          },
+          null
         ],
         "стало": [
           {
-            "itemId": 236,
+            "itemId": 893,
             "mod": 1,
-            "sa": "Critical Damage",
             "rare": true
-          }
+          },
+          null
         ]
       },
       {
-        "ts": "2026-12-29T07:25:00.790Z",
+        "ts": "2026-12-30T19:34:45.710Z",
         "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "rhand",
+        "слот": "ring",
         "subId": null,
         "было": [
           {
-            "itemId": 236,
+            "itemId": 893,
             "mod": 1,
-            "sa": "Critical Damage",
             "rare": true
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 236,
-            "mod": 2,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:01.222Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 236,
-            "mod": 2,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 236,
-            "mod": 3,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:01.942Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 236,
-            "mod": 3,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 236,
-            "mod": 4,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:03.277Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 236,
-            "mod": 4,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 236,
-            "mod": 5,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:04.008Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
-          {
-            "itemId": 236,
-            "mod": 5,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 236,
-            "mod": 6,
-            "sa": "Critical Damage",
-            "rare": true
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:22.077Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          null
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:24.020Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 1
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:24.222Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 1
-          }
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 2
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:24.404Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 2
-          }
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 3
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:24.604Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 3
-          }
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 4
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:24.972Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 4
-          }
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 5
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:25:25.637Z",
-        "кто": "Мастер",
-        "charId": "cmy8dqg6n1sk0bb",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 5
-          }
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 6660,
-            "mod": 6
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:38:13.186Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": null,
-        "было": [
+          },
           null
         ],
         "стало": [
           {
-            "itemId": 79,
+            "itemId": 893,
+            "mod": 2,
+            "rare": true
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:46.145Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 893,
+            "mod": 2,
+            "rare": true
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          },
+          null
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:51.125Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          },
+          {
+            "itemId": 902,
             "mod": 0,
-            "sa": "Health"
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-29T07:39:52.705Z",
+        "ts": "2026-12-30T19:34:52.398Z",
         "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "ring",
-        "subId": "smy8eahc9dr2ew0",
+        "subId": null,
         "было": [
-          null,
-          null
-        ],
-        "стало": [
-          null,
           {
             "itemId": 893,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:39:57.878Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": "smy8eahc9dr2ew0",
-        "было": [
-          null,
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 893,
-            "mod": 0
+            "mod": 3,
+            "rare": true
           },
           {
-            "itemId": 893,
-            "mod": 0
+            "itemId": 902,
+            "mod": 0,
+            "rare": true
           }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:19.571Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": "smy8eahc9dr2ew0",
-        "было": [
+        ],
+        "стало": [
           {
             "itemId": 893,
-            "mod": 0
+            "mod": 3,
+            "rare": true
           },
           {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          null,
-          {
-            "itemId": 893,
-            "mod": 0
+            "itemId": 902,
+            "mod": 1,
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-29T07:40:20.473Z",
+        "ts": "2026-12-30T19:34:52.553Z",
         "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": "smy8eahc9dr2ew0",
-        "было": [
-          null,
-          {
-            "itemId": 893,
-            "mod": 0
-          }
-        ],
-        "стало": [
-          null,
-          null
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:27.754Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "head",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 512,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:30.258Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "chest",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 365,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:32.551Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "legs",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 388,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:34.825Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "gloves",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 5765,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:37.259Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "feet",
-        "subId": null,
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 5777,
-            "mod": 0
-          }
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:44.116Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
-        "вид": "слот",
-        "слот": "ring",
-        "subId": null,
-        "было": [
-          null,
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 893,
-            "mod": 0
-          },
-          null
-        ]
-      },
-      {
-        "ts": "2026-12-29T07:40:48.200Z",
-        "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
         "слот": "ring",
         "subId": null,
         "было": [
           {
             "itemId": 893,
-            "mod": 0
+            "mod": 3,
+            "rare": true
           },
-          null
+          {
+            "itemId": 902,
+            "mod": 1,
+            "rare": true
+          }
         ],
         "стало": [
           {
             "itemId": 893,
-            "mod": 0
+            "mod": 3,
+            "rare": true
           },
           {
-            "itemId": 893,
-            "mod": 0
+            "itemId": 902,
+            "mod": 2,
+            "rare": true
           }
         ]
       },
       {
-        "ts": "2026-12-29T07:41:12.490Z",
+        "ts": "2026-12-30T19:34:52.717Z",
         "кто": "Мастер",
-        "charId": "cmy8dtkd36whwyi",
+        "charId": "cmyaj6itw1xkxe3",
         "вид": "слот",
-        "слот": "lhand",
+        "слот": "ring",
         "subId": null,
         "было": [
-          null
+          {
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          },
+          {
+            "itemId": 902,
+            "mod": 2,
+            "rare": true
+          }
         ],
         "стало": [
           {
-            "itemId": 641,
-            "mod": 0
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          },
+          {
+            "itemId": 902,
+            "mod": 3,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2026-12-30T19:34:52.887Z",
+        "кто": "Мастер",
+        "charId": "cmyaj6itw1xkxe3",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          },
+          {
+            "itemId": 902,
+            "mod": 3,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          },
+          {
+            "itemId": 902,
+            "mod": 4,
+            "rare": true
           }
         ]
       }
@@ -3017,8 +1712,7 @@
         "role": "heal"
       },
       {
-        "role": "heal",
-        "cls": "Bishop"
+        "role": "heal"
       },
       {
         "role": "bard"
