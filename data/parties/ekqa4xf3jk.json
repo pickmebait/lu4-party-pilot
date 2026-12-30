@@ -57,13 +57,13 @@
       "charId": "cmy2oj1193l45da",
       "charName": "INTELLEKT",
       "createdAt": "2026-12-29T10:43:51.294Z",
-      "lastUsedAt": "2026-12-29T18:49:47.668Z"
+      "lastUsedAt": "2026-12-30T13:25:35.954Z"
     }
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2026-12-29T19:02:41.144Z",
-    "updatedBy": "Мастер",
+    "updatedAt": "2026-12-30T13:25:35.954Z",
+    "updatedBy": "INTELLEKT",
     "chars": [
       {
         "id": "cmwq61oy41h41b9",
@@ -2259,7 +2259,7 @@
           {
             "id": "smy8lees73hwlfb",
             "cls": "Warcryer",
-            "level": 52,
+            "level": 53,
             "slots": {
               "rhand": [
                 {
@@ -2355,7 +2355,7 @@
           }
         ],
         "away": {},
-        "updatedAt": "2026-12-29T18:49:44.587Z"
+        "updatedAt": "2026-12-30T13:25:33.014Z"
       }
     ],
     "warehouse": {
