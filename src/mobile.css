@@ -538,6 +538,17 @@
     flex: none;
   }
 
+  .chars-filters .chars-search {
+    width: 170px;
+    height: 30px;
+  }
+
+  .chars-filters .chars-attn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
   .chars-filters .head-note {
     flex: none;
     align-self: center;

@@ -15,9 +15,17 @@ import {
   PARTY_TIME_ZONE,
   dayShiftBetween,
   formatZoneWindow,
+  inUserZone,
   partyWindowFromClock,
   userWindow,
 } from '@/lib/timezone'
+import {
+  eventAt,
+  eventRepeatLabel,
+  eventTimeLabel,
+  partyEventToGame,
+  partyOccurrenceDate,
+} from '@/lib/l2events'
 import {
   assignPrime,
   clearAway,
@@ -26,6 +34,7 @@ import {
   clearPrime,
   getDb,
   markOffs,
+  removePartyEventDays,
   setAway,
   setLate,
   unmarkOffs,
@@ -89,6 +98,34 @@ export function PultEditor({
   const [тема, setТема] = useState('')
   const первый = выбор[0]
   const n = выбор.length
+
+  /* Ивенты пати, которые попадают на выбранные дни (включая диапазоны). */
+  const ивентыВыбора = useMemo(() => {
+    if (!выбор.length) return []
+    return сейчас.partyEvents
+      .filter((pe) => {
+        const событие = partyEventToGame(pe)
+        return выбор.some((key) => eventAt(событие, key, пояс) !== null)
+      })
+      .map((pe) => {
+        const событие = partyEventToGame(pe)
+        const начало = inUserZone(pe.date, pe.time, пояс)
+        const конец = pe.endDate ? inUserZone(pe.endDate, pe.time, пояс) : null
+        const конецТекст = конец && конец.key !== начало.key ? formatDay(конец.key) : ''
+        const повтор = eventRepeatLabel(событие)
+        const даты = выбор
+          .map((key) => partyOccurrenceDate(событие, key, пояс))
+          .filter((key): key is string => Boolean(key))
+        return {
+          pe,
+          даты,
+          когда: повтор
+            ? `${повтор}${конецТекст ? ` до ${конецТекст}` : ''}`
+            : `${formatDay(начало.key)}${конецТекст ? ` – ${конецТекст}` : ''}`,
+          время: eventTimeLabel(событие, начало.key, пояс),
+        }
+      })
+  }, [выбор, пояс, сейчас.partyEvents])
 
   /*
    * Подставляем то, что уже стоит на первом выбранном дне. Перечитываем
@@ -348,6 +385,39 @@ export function PultEditor({
           </p>
         )}
       </div>
+
+      {ивентыВыбора.length > 0 && (
+        <div className="pult-ed-block pult-ed-party-block">
+          <div className="pult-ed-title">
+            <span className="pult-ed-ic party" aria-hidden="true">
+              ◆
+            </span>
+            Ивенты пати
+            <span className="pult-ed-title-cnt">{ивентыВыбора.length}</span>
+          </div>
+          <ul className="pult-ed-party-list">
+            {ивентыВыбора.map(({ pe, даты, когда, время }) => (
+              <li key={pe.id}>
+                <span className="pult-ev-dot party" aria-hidden="true" />
+                <span className="pult-ed-party-main">
+                  <b>{pe.name}</b>
+                  <small>
+                    {когда} · {время}
+                  </small>
+                </span>
+                <button
+                  className="pult-btn danger sm"
+                  type="button"
+                  title={`Удалить ивент пати «${pe.name}» только с выбранных дней`}
+                  onClick={() => removePartyEventDays(pe.id, даты)}
+                >
+                  Удалить
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="pult-ed-block">
         <div className="pult-ed-title">

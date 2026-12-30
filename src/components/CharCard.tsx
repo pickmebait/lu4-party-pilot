@@ -18,6 +18,7 @@ import { SubBar } from './SubBar'
 import { AutolootChip } from './AutolootChip'
 import { PaChip } from './PaChip'
 import { ПлашкаТега } from './CharTag'
+import { ClassIcon } from './ClassIcon'
 
 /**
  * Карточка персонажа: шапка, переключатель веток и снаряжение.
@@ -165,9 +166,10 @@ export function CharCard({
             <div className="char-meta">
               {саб && <span className="chip branch" title="Показан саб-класс">саб</span>}
               {cls && (
-                <span className="chip cls">
-                  {cls}
-                  {level > 0 && <span className="meta-lvl"> {level}</span>}
+                <span className="chip cls" title={`Класс: ${cls}`}>
+                  <ClassIcon cls={cls} />
+                  <span className="cls-name">{cls}</span>
+                  {level > 0 && <span className="meta-lvl">{level}</span>}
                 </span>
               )}
               {!cls && level > 0 && <span className="chip lvl">ур. {level}</span>}

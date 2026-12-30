@@ -39,11 +39,16 @@ import {
 import { dayInfo, holidayName, type DayInfo } from '@/lib/holidays'
 import {
   GAME_EVENTS,
+  eventAt,
+  eventClock,
+  eventDateRange,
+  eventRepeatLabel,
   eventSchedule,
   eventTimeLabel,
   eventTitle,
   eventWindow,
   eventsOn,
+  partyEventToGame,
   type EventKind,
   type GameEvent,
 } from '@/lib/l2events'
@@ -67,6 +72,7 @@ import { useКалендарь, type Режим } from '@/lib/useScheduleCalenda
 import { roleOfClass } from '@/lib/roles'
 import { plural } from '@/lib/util'
 import { PultEditor } from './SchedulePultEditor'
+import { PartyEventModal } from './SchedulePartyEventModal'
 
 /* ------------------------------------------------------------------ словари */
 
@@ -224,6 +230,22 @@ function RoleDot({ char }: { char: Char }) {
 
 /* ------------------------------------------------------- модель дня «пульта» */
 
+/**
+ * События дня: серверные по календарю Lu4 и добавленные мастером ивенты пати.
+ *
+ * Серверные идут в прежнем порядке объявления, ивенты пати встают рядом по
+ * времени начала. Для показа и подсчёта окна ивент пати превращается в
+ * обычное событие вида party.
+ */
+function eventsForDay(schedule: Schedule, key: string, timeZone: string): GameEvent[] {
+  const свои = (schedule.partyEvents ?? [])
+    .map(partyEventToGame)
+    .filter((event) => eventAt(event, key, timeZone) !== null)
+  return [...eventsOn(key, timeZone), ...свои].sort(
+    (a, b) => eventClock(a, key, timeZone) - eventClock(b, key, timeZone),
+  )
+}
+
 export interface PultEvent {
   event: GameEvent
   kind: EventKind
@@ -310,7 +332,7 @@ export function buildPultDay(cell: DayCell, ctx: PultContext): PultDay {
   const localLabel = local ? formatZoneWindow(local) : null
   const shift = local ? dayShiftBetween(key, local.from.key) : 0
 
-  const events: PultEvent[] = eventsOn(key, ctx.timeZone).map((event) => {
+  const events: PultEvent[] = eventsForDay(ctx.schedule, key, ctx.timeZone).map((event) => {
     const окно = eventWindow(event, key, ctx.timeZone)
     const from = окно ? окно.from.minutes : 0
     const to = окно ? (окно.to.key > окно.from.key ? окно.to.minutes + 1440 : окно.to.minutes) : 0
@@ -625,21 +647,61 @@ function whenText(daysAhead: number): string {
   return `через ${daysAhead} ${plural(daysAhead, 'день', 'дня', 'дней')}`
 }
 
+/** Подпись дня у события в ленте: диапазон, повтор или обычная дата. */
+function eventWhenText(
+  event: GameEvent,
+  date: Date,
+  key: string,
+  timeZone: string,
+  short: boolean,
+): string {
+  const range = eventDateRange(event, timeZone)
+  if (range) return range
+  const repeat = eventRepeatLabel(event)
+  if (repeat) return `по ${repeat}`
+  return short
+    ? `${ДНИ_КОРОТКО[date.getDay()]}, ${date.getDate()} ${МЕСЯЦЫ_КОРОТКО[date.getMonth()]}`
+    : `${ДНИ_КОРОТКО[date.getDay()]}, ${formatDay(key)}`
+}
+
 export function PultNextCard({
   items,
   timeZone,
   onGo,
+  isMaster = false,
+  onAddEvent,
 }: {
   items: PultUpcoming[]
   timeZone: string
   onGo: (key: string) => void
+  /** Мастеру доступна кнопка добавления ивента пати. */
+  isMaster?: boolean
+  onAddEvent?: () => void
 }) {
+  const head = (
+    <div className="pult-nx-head">
+      <span className="pult-nx-kicker">События рядом</span>
+      {isMaster && onAddEvent ? (
+        <button
+          type="button"
+          className="pult-nx-add"
+          title={`Добавить ивент пати${items.length ? ` · ${items.length} на 45 дней` : ''}`}
+          onClick={onAddEvent}
+        >
+          <span className="pult-nx-add-plus" aria-hidden="true">
+            +
+          </span>
+          Добавить
+        </button>
+      ) : (
+        items.length > 0 && <span className="pult-nx-count">{items.length} на 45 дней</span>
+      )}
+    </div>
+  )
   if (!items.length) {
     return (
       <section className="pult-next" aria-label="События сервера рядом">
-        <div className="pult-nx-head">
-          <span className="pult-nx-kicker">События рядом</span>
-        </div>
+        {head}
         <div className="pult-empty-hint">В ближайшие недели событий нет</div>
       </section>
     )
@@ -648,13 +710,11 @@ export function PultNextCard({
   const rest = others.slice(0, 4)
   return (
     <section className="pult-next" aria-label="События сервера рядом">
-      <div className="pult-nx-head">
-        <span className="pult-nx-kicker">События рядом</span>
-        <span className="pult-nx-count">{items.length} на 45 дней</span>
-      </div>
+      {head}
       <button
         className="pult-nx-hero"
         type="button"
+        data-kind={first.event.kind}
         title={`Открыть день: ${eventTitle(first.event, timeZone, first.key)}`}
         onClick={() => onGo(first.key)}
       >
@@ -662,8 +722,8 @@ export function PultNextCard({
         <span className="pult-nx-info">
           <span className="pult-nx-name">{first.event.name}</span>
           <span className="pult-nx-meta">
-            {ДНИ_КОРОТКО[first.date.getDay()]}, {first.date.getDate()}{' '}
-            {МЕСЯЦЫ_КОРОТКО[first.date.getMonth()]} · {first.timeLabel}
+            {eventWhenText(first.event, first.date, first.key, timeZone, true)} ·{' '}
+            {first.timeLabel}
           </span>
         </span>
         <span className="pult-nx-when">{whenText(first.daysAhead)}</span>
@@ -674,6 +734,7 @@ export function PultNextCard({
             key={`${key}-${event.id}-${index}`}
             className="pult-nx-row"
             type="button"
+            data-kind={event.kind}
             title={`Открыть день: ${eventTitle(event, timeZone, key)}`}
             onClick={() => onGo(key)}
           >
@@ -691,7 +752,7 @@ export function PultNextCard({
                 )}
               </span>
               <span className="pult-nx-sub">
-                {ДНИ_КОРОТКО[date.getDay()]}, {formatDay(key)}
+                {eventWhenText(event, date, key, timeZone, false)}
               </span>
             </span>
             <span className="pult-nx-time">{timeLabel}</span>
@@ -709,7 +770,11 @@ export function PultHero({
   selectedCount,
   свой,
   next,
+  upcoming,
   timeZone,
+  onGo,
+  isMaster,
+  onAddEvent,
   onOwnAway,
   onOwnLate,
 }: {
@@ -717,7 +782,12 @@ export function PultHero({
   selectedCount: number
   свой?: Char
   next: PultUpcoming | null
+  /** События рядом: блок встроен в героя справа. */
+  upcoming?: PultUpcoming[]
   timeZone: string
+  onGo?: (key: string) => void
+  isMaster?: boolean
+  onAddEvent?: () => void
   onOwnAway: () => void
   onOwnLate: () => void
 }) {
@@ -827,7 +897,7 @@ export function PultHero({
       </div>
       <div className="pult-hero-main">
         <div className="pult-hero-info">
-          <div className="pult-hero-label">{p.kind === 'окно' ? 'Прайм вечера' : 'План вечера'}</div>
+          <div className="pult-hero-label">{p.kind === 'окно' ? 'Прайм' : 'План вечера'}</div>
           <div
             className={`pult-hero-time num${timeCls}`}
             title={
@@ -980,6 +1050,15 @@ export function PultHero({
           </>
         )}
       </div>
+      {upcoming && onGo && (
+        <PultNextCard
+          items={upcoming}
+          timeZone={timeZone}
+          onGo={onGo}
+          isMaster={isMaster}
+          onAddEvent={onAddEvent}
+        />
+      )}
     </section>
   )
 }
@@ -1062,7 +1141,7 @@ export function PultDayCard({
       {day.events.length > 0 && (
         <div className="pult-dc-block">
           <div className="pult-dc-block-title">
-            События сервера <span className="cnt">{day.events.length}</span>
+            События <span className="cnt">{day.events.length}</span>
           </div>
           <div className="pult-ev-list">
             {day.events.map((ev, index) => (
@@ -1339,8 +1418,10 @@ export function PultNearestCard({
         ? day.theme
         : 'без темы'
       : day.note || (p.kind === 'выходной' ? 'выходной пати' : 'время не выбрано')
-  const ev = day.events[0]
+  const показанные = day.events.slice(0, 2)
+  const скрыто = day.events.length - показанные.length
   const evTitle = day.events.map((e) => e.title).join('; ')
+  const moreTitle = `Ещё ${скрыто} ${plural(скрыто, 'событие', 'события', 'событий')}`
 
   return (
     <div className={dayClasses(day, 'pult-nc')} {...cellA11y(day, handlers)}>
@@ -1361,12 +1442,23 @@ export function PultNearestCard({
       </div>
       <div className="pult-nc-axis">
         <DayAxis day={day} />
-        {ev ? (
-          <div className={`pult-nc-ev ${ev.kind}`} title={evTitle}>
-            {ev.event.name} {ev.timeLabel}
+        {показанные.length > 0 && (
+          <div className="pult-nc-events" title={evTitle}>
+            {показанные.map((ev, index) => (
+              <div
+                key={`${ev.event.id}-${index}`}
+                className={`pult-nc-ev ${ev.kind}`}
+                title={ev.title}
+              >
+                {ev.event.name} {ev.timeLabel}
+              </div>
+            ))}
+            {скрыто > 0 && (
+              <span className="pult-ev-more pult-nc-more" title={moreTitle}>
+                +{скрыто}
+              </span>
+            )}
           </div>
-        ) : (
-          <div className="pult-nc-ev" />
         )}
       </div>
       <div className="pult-nc-att">
@@ -1443,6 +1535,9 @@ export function PultWeekRow({
       </span>
     )
   const evText = day.events.map((ev) => `${ev.event.name} ${ev.timeLabel}`).join(' · ')
+  const показанные = day.events.slice(0, 2)
+  const скрыто = day.events.length - показанные.length
+  const moreTitle = `Ещё ${скрыто} ${plural(скрыто, 'событие', 'события', 'событий')}`
 
   return (
     <div className={dayClasses(day, 'pult-ag-row')} {...cellA11y(day, handlers)}>
@@ -1461,11 +1556,20 @@ export function PultWeekRow({
       </div>
       <div className="pult-ag-axis">
         <DayAxis day={day} />
-        <div
-          className={`pult-ag-evline${day.events[0] ? ` ${day.events[0].kind}` : ''}`}
-          title={evText || undefined}
-        >
-          {evText}
+        <div className="pult-ag-evline" title={evText || undefined}>
+          {показанные.map((ev, index) => (
+            <span
+              key={`${ev.event.id}-${index}`}
+              className={`pult-ag-ev ${ev.kind}`}
+            >
+              {ev.event.name} {ev.timeLabel}
+            </span>
+          ))}
+          {скрыто > 0 && (
+            <span className="pult-ev-more pult-ag-more" title={moreTitle}>
+              +{скрыто}
+            </span>
+          )}
         </div>
       </div>
       <div className="pult-ag-att">
@@ -1561,17 +1665,29 @@ export function PultMonthCell({
           onLateClick={handlers.onOwnLate}
         />
       </div>
-      {day.events.length > 0 && (
-        <div className="pult-mc-events">
-          {day.events.map((ev, index) => (
-            <div key={`${ev.event.id}-${index}`} className={`pult-mc-ev ${ev.kind}`} title={ev.title}>
-              <span className={`pult-ev-dot ${ev.kind}`} aria-hidden="true" />
-              <b>{ev.event.name}</b>
-              <span className="num">{ev.timeLabel}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {day.events.length > 0 && (() => {
+        const показанные = day.events.slice(0, 2)
+        const скрыто = day.events.length - показанные.length
+        return (
+          <div className="pult-mc-events">
+            {показанные.map((ev, index) => (
+              <div key={`${ev.event.id}-${index}`} className={`pult-mc-ev ${ev.kind}`} title={ev.title}>
+                <span className={`pult-ev-dot ${ev.kind}`} aria-hidden="true" />
+                <b>{ev.event.name}</b>
+                <span className="num">{ev.timeLabel}</span>
+              </div>
+            ))}
+            {скрыто > 0 && (
+              <span
+                className="pult-ev-more pult-mc-more"
+                title={`Ещё ${скрыто} ${plural(скрыто, 'событие', 'события', 'событий')}`}
+              >
+                +{скрыто}
+              </span>
+            )}
+          </div>
+        )
+      })()}
       <div className="pult-mc-mid">
         <div className="pult-mc-att">
           <b className="num">
@@ -1618,6 +1734,7 @@ export function ScheduleView() {
   const свой = !мастер && свойId ? db.chars.find((c) => c.id === свойId) : undefined
   const [кто, setКто] = useState('')
   const [вкладка, setВкладка] = useState<'день' | 'редактор'>('день')
+  const [ивентОткрыт, setИвентОткрыт] = useState(false)
   const календарь = useRef<HTMLDivElement>(null)
   const боковаяПанель = useRef<HTMLDivElement>(null)
 
@@ -1722,13 +1839,20 @@ export function ScheduleView() {
   const ближайшие = useMemo<PultUpcoming[]>(() => {
     const out: PultUpcoming[] = []
     let key = сегодня
+    const показанныеИвенты = new Set<string>()
     for (let ahead = 0; ahead < 45; ahead += 1) {
       const date = parseKey(key)
-      const events = eventsOn(key, пояс)
+      const events = eventsForDay(db.schedule, key, пояс)
       if (events.length) {
         const модель =
           дниПоКлючу.get(key) ?? buildPultDay(cellFromKey(key, сегодня), ctx)
         for (const event of events) {
+          // Диапазон ивента пати не повторяем каждый день в ленте: показываем
+          // его один раз — в первый попавшийся день окна.
+          if (event.kind === 'party') {
+            if (показанныеИвенты.has(event.id)) continue
+            показанныеИвенты.add(event.id)
+          }
           out.push({
             key,
             date,
@@ -1742,7 +1866,7 @@ export function ScheduleView() {
       key = isoKey(addDays(parseKey(key), 1))
     }
     return out
-  }, [сегодня, пояс, ctx, дниПоКлючу])
+  }, [сегодня, пояс, ctx, дниПоКлючу, db.schedule])
 
   const своихКлеток = useMemo(() => клетки.filter((к) => !к.чужой), [клетки])
   const выходныхВПериоде = useMemo(
@@ -1851,12 +1975,14 @@ export function ScheduleView() {
             selectedCount={выбор.length}
             свой={свой}
             next={ближайшие[0] ?? null}
+            upcoming={ближайшие}
             timeZone={пояс}
+            onGo={перейтиКДню}
+            isMaster={мастер}
+            onAddEvent={() => setИвентОткрыт(true)}
             onOwnAway={() => переключитьСвоё(выбранныйКлюч)}
             onOwnLate={() => переключитьОпоздание(выбранныйКлюч)}
           />
-
-          <PultNextCard items={ближайшие} timeZone={пояс} onGo={перейтиКДню} />
 
           <section className="pult-cal" aria-label="Календарь">
             <div className="pult-cal-head">
@@ -2039,6 +2165,13 @@ export function ScheduleView() {
                     </span>
                   </span>
                 ))}
+                <span
+                  className="pult-legend-item"
+                  title="Ивент, добавленный мастером в «Событиях рядом»"
+                >
+                  <span className="pult-ev-dot party" aria-hidden="true" />
+                  ивент пати
+                </span>
               </div>
               <div className="pult-legend-sep" aria-hidden="true" />
               <div className="pult-legend-group">
@@ -2149,6 +2282,14 @@ export function ScheduleView() {
           </div>
         </div>
       </div>
+      {мастер && ивентОткрыт && (
+        <PartyEventModal
+          initialDate={выбранныйКлюч}
+          initialTime={formatMinutes(выбранныйДень.localWindow?.from ?? 20 * 60)}
+          timeZone={пояс}
+          onClose={() => setИвентОткрыт(false)}
+        />
+      )}
     </section>
   )
 }

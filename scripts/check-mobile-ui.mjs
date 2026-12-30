@@ -105,10 +105,19 @@ const порядок = (подпись, текст, раньше, позже) =>
 есть(
   'на телефоне пульт становится одной колонкой',
   расписаниеПульт,
-  "    grid-template-areas:\n      'hero'\n      'cal'\n      'next'\n      'side';",
+  "    grid-template-areas:\n      'hero'\n      'cal'\n      'side';",
 )
-есть('высота героя на телефоне 420px', расписаниеПульт, '--pult-hero-h: 420px;')
-есть('герой на телефоне перестраивается в колонку', расписаниеПульт, '.pult-hero {\n    display: flex;\n    flex-direction: column;')
+есть(
+  'на телефоне лента событий живёт внутри героя',
+  расписаниеПульт,
+  "  .pult-hero > .pult-next {\n    grid-column: 1 / -1;\n    grid-row: 4;",
+)
+есть('герой на телефоне не фиксирует высоту', расписаниеПульт, '--pult-next-h: 262px;')
+есть(
+  'герой на телефоне перестраивается в колонку',
+  расписаниеПульт,
+  '  .pult-hero {\n    --pult-hero-px: 12px;\n    --pult-hero-pb: 9px;\n    display: flex;\n    flex-direction: column;',
+)
 есть('циферблат на телефоне 140px', расписаниеПульт, '.pult-dial {\n    width: 140px;\n    height: 140px;\n  }')
 есть('циферблат на телефоне встаёт в поток', расписаниеПульт, '  .pult-hero-dial {\n    grid-column: auto;\n    grid-row: auto;\n    order: 2;')
 есть('шапка пульта на телефоне без заголовка', расписаниеПульт, '.pult-head {\n    justify-content: flex-start;\n  }')
@@ -131,6 +140,11 @@ const порядок = (подпись, текст, раньше, позже) =>
   'правая колонка пульта на ПК — 372px',
   расписаниеПульт,
   '.pult-layout {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 372px;',
+)
+есть(
+  'герой и календарь делят левую колонку с правой боковой карточкой',
+  расписаниеПульт,
+  "grid-template-areas:\n    'hero side'\n    'cal side';",
 )
 есть('карточка ролей на ПК считает ширину контейнером', стили, 'container-type: inline-size;\n  container-name: vc-card;')
 есть('кнопка снятия на ПК показывается по наведению', стили, '.gear-cell.filled:hover .cell-remove')

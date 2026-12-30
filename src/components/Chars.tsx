@@ -5,10 +5,12 @@ import { useAccess } from '@/lib/access'
 import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { addChar, emptyChar, useDb } from '@/lib/store'
 import { sortedChars } from '@/lib/derived'
+import { charMatchesQuery, needsAttention } from '@/lib/charAttention'
 import { СписокПерсонажей, type Вид, type Фильтр } from './CharList'
 import { QuickAddForm } from './QuickAddForm'
 import { SegPill } from './SegPill'
 import { SlotPicker, type PickerTarget } from './SlotPicker'
+import { IconSearch } from './Icons'
 
 /*
  * Вид и фильтр начинаются с одного и того же места при каждом входе в раздел:
@@ -34,6 +36,8 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
   const [quickAdd, setQuickAdd] = useState(false)
   const [фильтр, setФильтр] = useState<Фильтр>(НАЧАЛЬНЫЙ_ФИЛЬТР)
   const [вид, setВид] = useState<Вид>(НАЧАЛЬНЫЙ_ВИД)
+  const [поиск, setПоиск] = useState('')
+  const [внимание, setВнимание] = useState(false)
   useEscapeClose(() => setQuickAdd(false), quickAdd)
   const quickAddBackdrop = useBackdropDismiss(() => setQuickAdd(false))
 
@@ -49,15 +53,26 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
   // Свой персонаж — сверху: его ищут в первую очередь, а найти его в
   // середине списка приходилось бы перебирать чужие карточки.
   const все = sortedChars(db.chars, ownCharId)
-  const показанные = фильтр === 'все' ? все : все.filter((c) => c.affil === фильтр)
+  const поПринадлежности = фильтр === 'все' ? все : все.filter((c) => c.affil === фильтр)
+  const показанные = поПринадлежности.filter((c) => {
+    if (внимание && !needsAttention(c)) return false
+    return charMatchesQuery(c, поиск, db.charTags?.[c.id])
+  })
+  const требуютВнимания = все.filter((c) => needsAttention(c)).length
+  const фильтрыВключены = фильтр !== 'все' || внимание || поиск.trim().length > 0
+  const сброситьФильтры = () => {
+    setФильтр('все')
+    setПоиск('')
+    setВнимание(false)
+  }
 
   return (
     <section className="view">
       <div className="view-head chars-head">
         <div className="view-actions affil chars-filters">
           {/*
-           * Фильтр и вид стоят слева, как в расписании и сводке: заголовок
-           * раздела повторял бы подпись вкладки, а место нужно самим
+           * Порядок шапки: принадлежность → вид → «Требуют внимания» → поиск.
+           * Заголовок раздела повторял бы подпись вкладки, а место нужно самим
            * карточкам. Кнопка добавления — справа, у неё другое назначение.
            */}
           <SegPill
@@ -76,7 +91,35 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
             onВыбрать={выбратьВид}
             ariaLabel="Вид раздела"
           />
-          {фильтр !== 'все' && (
+          <button
+            type="button"
+            className={`chars-attn${внимание ? ' on' : ''}`}
+            aria-pressed={внимание}
+            title={`${
+              внимание ? 'Показать всех' : 'Показать только тех, у кого есть что заполнить'
+            } · ${требуютВнимания} из ${все.length} требуют внимания: неполные слоты, контакты, ПА, автолут или таланты`}
+            onClick={() => setВнимание((v) => !v)}
+          >
+            <span className="chars-attn-label" data-label="Требуют внимания">
+              Требуют внимания
+            </span>
+            <span className="chars-attn-count">{требуютВнимания}</span>
+          </button>
+          <label
+            className="chars-search"
+            title="Найти героя по имени, классу, роли, принадлежности, тегу, сабу или контактам"
+          >
+            <IconSearch size={14} />
+            <input
+              type="search"
+              value={поиск}
+              placeholder="Найти героя"
+              aria-label="Найти героя"
+              autoComplete="off"
+              onChange={(e) => setПоиск(e.target.value)}
+            />
+          </label>
+          {фильтрыВключены && (
             <span className="head-note">
               показано {показанные.length} из {все.length}
             </span>
@@ -102,7 +145,9 @@ export function CharsView({ catalog }: { catalog: CatalogApi }) {
           chars={показанные}
           всего={все.length}
           фильтр={фильтр}
-          сбросить={() => выбратьФильтр('все')}
+          поискАктивен={поиск.trim().length > 0}
+          вниманиеАктивно={внимание}
+          сбросить={сброситьФильтры}
           catalog={catalog}
           onPick={(ветка, slot, index) => setTarget({ ...ветка, slot, index })}
           charTags={db.charTags}

@@ -1105,7 +1105,7 @@ function слитьМассивы(
 function ключЭлемента(путь: string): ((элемент: unknown) => string | null) | null {
   const последний = путь.split('.').pop() ?? ''
 
-  if (['chars', 'goals', 'sets', 'checklist', 'subs'].includes(последний)) {
+  if (['chars', 'goals', 'sets', 'checklist', 'partyEvents', 'subs'].includes(последний)) {
     return (элемент) =>
       этоОбъект(элемент) && typeof элемент.id === 'string' ? элемент.id : null
   }

@@ -21,12 +21,13 @@ const ТЕСТ = `
 import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PultEditor } from '@/components/SchedulePultEditor.tsx'
+import { PartyEventModal } from '@/components/SchedulePartyEventModal.tsx'
 import { PultHero, PultDayCard, PultNextCard, PultNearestCard, PultWeekRow, PultMonthCell, buildPultDay, cellFromKey } from '@/components/Schedule.tsx'
 import { ChecklistModal } from '@/components/ChecklistModal.tsx'
 import { SummaryView } from '@/components/Summary.tsx'
 import { GAME_EVENTS, eventsOn } from '@/lib/l2events.ts'
 import { roleOfClass, rolesOfSubs } from '@/lib/roles.ts'
-import { emptyChar, emptyDb, replaceDb } from '@/lib/store.ts'
+import { addPartyEvent, emptyChar, emptyDb, getDb, removePartyEvent, removePartyEventDays, replaceDb } from '@/lib/store.ts'
 
 let пройдено = 0
 const ошибки: string[] = []
@@ -142,7 +143,8 @@ const геройМастер = renderToStaticMarkup(
 есть('в центре циферблата тема', геройМастер, '«Осада»</text>')
 есть('подпись оси вечера', геройМастер, 'ОСЬ ВЕЧЕРА · 18:00–02:00')
 есть('время дня крупно', геройМастер, '>21:00–23:30</div>')
-есть('название колонки — прайм вечера', геройМастер, '>Прайм вечера</div>')
+есть('название колонки — прайм', геройМастер, '>Прайм</div>')
+нет('старое название «Прайм вечера» убрано', геройМастер, 'Прайм вечера')
 есть('длительность словами', геройМастер, '<b>2 ч 30 мин</b>')
 есть('тема прайма плашкой', геройМастер, 'Тема · Осада')
 есть('слот тревоги есть всегда', геройМастер, 'class="pult-hero-alert-slot"')
@@ -394,6 +396,166 @@ const рейлПусто = renderToStaticMarkup(
   <PultNextCard items={[]} timeZone="Europe/Moscow" onGo={нетОп} />,
 )
 есть('пустой рейл объяснён', рейлПусто, 'В ближайшие недели событий нет')
+const рейлМастер = renderToStaticMarkup(
+  <PultNextCard items={событияРядом} timeZone="Europe/Moscow" onGo={нетОп} isMaster={true} onAddEvent={нетОп} />,
+)
+есть('мастеру в ленте доступна кнопка добавить', рейлМастер, 'class="pult-nx-add"')
+есть('кнопка добавить подписана', рейлМастер, 'Добавить')
+const рейлГость = renderToStaticMarkup(
+  <PultNextCard items={событияРядом} timeZone="Europe/Moscow" onGo={нетОп} isMaster={false} />,
+)
+нет('без мастера кнопки добавить нет', рейлГость, 'pult-nx-add')
+
+/* Ивент пати: добавление, отдельный цвет и легенда. */
+replaceDb(emptyDb())
+const идИвента = addPartyEvent({ name: 'Сбор на фарм', date: '2026-11-08', time: 20 * 60 })
+есть('ивент пати добавился в базу', идИвента ? 'да' : 'нет', 'да')
+есть('у ивента пати есть название', JSON.stringify(getDb().schedule.partyEvents), 'Сбор на фарм')
+const дбИвент = { ...getDb(), chars: базаПулта().chars }
+дбИвент.schedule.prime['2026-11-08'] = { from: 21 * 60, to: 23 * 60 + 30 }
+const деньИвент = модельДня(дбИвент, '2026-11-08', ['2026-11-08'])
+есть('ивент пати попадает в события дня', деньИвент.events.some((e) => e.event.kind === 'party' && e.event.name === 'Сбор на фарм') ? 'да' : 'нет', 'да')
+const карточкаДняИвент = renderToStaticMarkup(
+  <PultDayCard day={деньИвент} selectedCount={1} isMaster={true} onEdit={нетОп} onOwnAway={нетОп} onOwnLate={нетОп} />,
+)
+есть('в карточке дня ивент пати отмечен своим классом', карточкаДняИвент, 'pult-ev-chip party')
+const месячнаяИвент = renderToStaticMarkup(
+  <PultMonthCell day={деньИвент} handlers={действия} />,
+)
+есть('в календаре ивент пати отмечен своим классом', месячнаяИвент, 'pult-mc-ev party')
+const модалкаИвента = renderToStaticMarkup(
+  <PartyEventModal initialDate="2026-11-08" initialTime="21:00" timeZone="Europe/Moscow" onClose={нетОп} />,
+)
+есть('модалка ивента пати отрисована', модалкаИвента, 'Добавить ивент пати')
+есть('в модалке есть поле названия', модалкаИвента, 'Название')
+есть('в модалке есть поле даты', модалкаИвента, 'type="date"')
+есть('в модалке есть поле времени', модалкаИвента, 'type="time"')
+есть('в модалке есть необязательная дата окончания', модалкаИвента, 'Дата окончания')
+есть('в модалке есть необязательное время окончания', модалкаИвента, 'Время окончания')
+есть('в модалке есть повтор по дням недели', модалкаИвента, 'Повтор по дням недели')
+есть('в модалке есть чекбоксы дней недели', модалкаИвента, 'type="checkbox"')
+есть('в модалке перечислены добавленные ивенты', модалкаИвента, 'Сбор на фарм')
+removePartyEvent(идИвента)
+равно('ивент пати удаляется', getDb().schedule.partyEvents.length, 0)
+
+/* Диапазон ивента пати: дата окончания необязательна, но даёт несколько дней. */
+const идДиапазона = addPartyEvent({
+  name: 'Диапазонный ивент',
+  date: '2026-11-08',
+  endDate: '2026-11-10',
+  time: 20 * 60,
+  endTime: 22 * 60,
+})
+const дбДиапазон = { ...getDb(), chars: базаПулта().chars }
+дбДиапазон.schedule.prime['2026-11-08'] = { from: 21 * 60, to: 23 * 60 + 30 }
+const деньДиапазонНачало = модельДня(дбДиапазон, '2026-11-08', ['2026-11-08'])
+const деньДиапазонКонец = модельДня(дбДиапазон, '2026-11-10', ['2026-11-10'])
+const деньДиапазонПосле = модельДня(дбДиапазон, '2026-11-11', ['2026-11-11'])
+есть('ивент пати с окончанием есть в первый день', деньДиапазонНачало.events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+есть('ивент пати с окончанием есть в последний день', деньДиапазонКонец.events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+нет('после даты окончания ивента пати уже нет', деньДиапазонПосле.events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+const событиеДиапазона = деньДиапазонНачало.events.find((e) => e.event.kind === 'party')
+есть('в подписи ивента пати виден диапазон дат', событиеДиапазона?.title ?? '', '8 ноя – 10 ноя')
+есть('ивент пати показывает диапазон времени', событиеДиапазона?.timeLabel ?? '', '20:00–22:00')
+const идЧасов = addPartyEvent({ name: 'Часовой ивент', date: '2026-11-08', time: 21 * 60, endTime: 23 * 60 })
+const деньЧасов = модельДня({ ...getDb(), chars: базаПулта().chars }, '2026-11-08')
+есть('ивент пати может быть диапазоном часов в один день', деньЧасов.events.find((e) => e.event.name === 'Часовой ивент')?.timeLabel ?? '', '21:00–23:00')
+removePartyEvent(идЧасов)
+const неделяСмешанная = renderToStaticMarkup(
+  <PultWeekRow day={деньДиапазонНачало} handlers={действия} />,
+)
+есть('в строке недели серверное событие своего цвета', неделяСмешанная, 'class="pult-ag-ev siege"')
+есть('в строке недели ивент пати своего цвета', неделяСмешанная, 'class="pult-ag-ev party"')
+
+/* Удаление ивента пати из редактора выбранного дня. */
+replaceDb(дбДиапазон)
+const редакторИвента = renderToStaticMarkup(
+  <PultEditor
+    выбор={['2026-11-10']}
+    герой="c1"
+    chars={базаПулта().chars}
+    onСменаГероя={нетОп}
+    onСнятьВыделение={нетОп}
+  />,
+)
+есть('в редакторе дня виден блок ивентов пати', редакторИвента, 'Ивенты пати')
+есть('в редакторе дня виден ивент выбранного дня', редакторИвента, 'Диапазонный ивент')
+есть('в редакторе дня виден диапазон ивента', редакторИвента, '8 ноября – 10 ноября')
+есть('в редакторе дня есть кнопка удалить ивент', редакторИвента, 'Удалить')
+removePartyEventDays(идДиапазона, ['2026-11-09'])
+const дбПослеДня = { ...getDb(), chars: базаПулта().chars }
+нет('удаление из редактора убирает ивент только с выбранного дня', модельДня(дбПослеДня, '2026-11-09').events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+есть('на соседних днях диапазона ивент остался', модельДня(дбПослеДня, '2026-11-10').events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+равно('запись ивента осталась после удаления одного дня', getDb().schedule.partyEvents.length, 1)
+removePartyEvent(идДиапазона)
+равно('удаление в модалке убирает все копии ивента', getDb().schedule.partyEvents.length, 0)
+
+/* Повтор ивента пати по дням недели. */
+replaceDb(emptyDb())
+const идПовтора = addPartyEvent({
+  name: 'Повторный ивент',
+  date: '2026-11-09',
+  endDate: '2026-11-15',
+  time: 20 * 60,
+  weekdays: [1, 3],
+})
+const дбПовтор = { ...getDb(), chars: базаПулта().chars }
+const деньПовтораПн = модельДня(дбПовтор, '2026-11-09')
+const деньПовтораВт = модельДня(дбПовтор, '2026-11-10')
+const деньПовтораСр = модельДня(дбПовтор, '2026-11-11')
+есть('повтор по дням недели попадает в понедельник', деньПовтораПн.events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+нет('повтор по дням недели не попадает во вторник', деньПовтораВт.events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+есть('повтор по дням недели попадает в среду', деньПовтораСр.events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+const повторСобытие = деньПовтораПн.events.find((e) => e.event.kind === 'party')
+есть('в подписи повтора названы дни недели', повторСобытие?.title ?? '', 'по пн, ср')
+removePartyEventDays(идПовтора, ['2026-11-11'])
+const дбПовторПосле = { ...getDb(), chars: базаПулта().chars }
+нет('удаление дня повтора убирает только среду', модельДня(дбПовторПосле, '2026-11-11').events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+есть('понедельник повтора остался', модельДня(дбПовторПосле, '2026-11-09').events.some((e) => e.event.kind === 'party') ? 'да' : 'нет', 'да')
+removePartyEventDays(идПовтора, ['2026-11-09'])
+равно('опустевший диапазон повтора исчезает целиком', getDb().schedule.partyEvents.length, 0)
+
+/* Несколько событий в дне: лишние сворачиваются в +N. */
+replaceDb(emptyDb())
+for (let i = 1; i <= 4; i += 1) {
+  addPartyEvent({ name: 'Событие ' + i, date: '2026-11-10', time: (18 + i) * 60 })
+}
+const дбМного = { ...getDb(), chars: базаПулта().chars }
+const деньМного = модельДня(дбМного, '2026-11-10')
+равно('в дне собрались четыре события', деньМного.events.length, 4)
+const ближняяМного = renderToStaticMarkup(
+  <PultNearestCard day={деньМного} handlers={действия} />,
+)
+равно('в ближайшем показаны два события', ближняяМного.split('pult-nc-ev ').length - 1, 2)
+есть('в ближайшем лишние события сворачиваются в +2', ближняяМного, '>+2<')
+const неделяМного = renderToStaticMarkup(
+  <PultWeekRow day={деньМного} handlers={действия} />,
+)
+есть('в неделе лишние события сворачиваются в +2', неделяМного, '>+2<')
+const месяцМного = renderToStaticMarkup(
+  <PultMonthCell day={деньМного} handlers={действия} />,
+)
+есть('в месяце лишние события сворачиваются в +2', месяцМного, '>+2<')
+replaceDb(emptyDb())
+
+/* Лента событий встроена в героя справа. */
+const геройСЛентой = renderToStaticMarkup(
+  <PultHero
+    day={деньПрайм}
+    selectedCount={1}
+    next={событияРядом[0]}
+    upcoming={событияРядом}
+    timeZone="Europe/Moscow"
+    onGo={нетОп}
+    onOwnAway={нетОп}
+    onOwnLate={нетОп}
+  />,
+)
+const началоHero = геройСЛентой.indexOf('class="pult-hero"')
+const началоNext = геройСЛентой.indexOf('class="pult-next"')
+const конецHero = геройСЛентой.lastIndexOf('</section>')
+есть('лента событий отрисована внутри героя', началоHero >= 0 && началоNext > началоHero && началоNext < конецHero ? 'да' : 'нет', 'да')
+есть('лента событий в герое называет события рядом', геройСЛентой.slice(началоNext), 'События рядом')
 
 /* Редактор пульта. */
 const дбРед = базаПулта()
@@ -514,8 +676,27 @@ const исходникПулта = readFileSync('src/components/Schedule.tsx', '
 есть('слот тревоги в герое есть в разметке', исходникПулта, 'pult-hero-alert-slot')
 есть('у выходного свой градиент', исходникПулта, 'pultOffGrad')
 
-const стилиПулта = readFileSync('src/schedule-pult.css', 'utf8')
-есть('циферблат стоит по центру: колонки симметричны', стилиПулта, 'grid-template-columns: minmax(0, 1fr) clamp(156px, 15.5vw, 204px) minmax(0, 1fr)')
+const стилиПулта = readFileSync('src/schedule-pult.css', 'utf8').split(String.fromCharCode(13)).join('')
+есть('в герое три колонки и встроенная справа лента', стилиПулта, 'grid-template-columns: minmax(0, 1.1fr) clamp(160px, 15vw, 200px) minmax(0, 0.8fr) clamp(220px, 19vw, 300px);')
+есть('циферблат стал больше за счёт явки', стилиПулта, 'clamp(160px, 15vw, 200px) minmax(0, 0.8fr)')
+есть('кнопки редактора стали компактнее', стилиПулта, '.pult-ed .pult-btn {' + String.fromCharCode(10) + '  padding: 4px 7px;')
+есть('ивент пати в неделе красится отдельно', стилиПулта, '.pult-ag-ev.party {')
+есть('ивент пати помнит дату окончания', readFileSync('src/components/SchedulePartyEventModal.tsx', 'utf8'), 'Дата окончания')
+есть('ивент пати помнит время окончания', readFileSync('src/components/SchedulePartyEventModal.tsx', 'utf8'), 'Время окончания')
+есть('ивент пати помнит повтор по дням недели', readFileSync('src/components/SchedulePartyEventModal.tsx', 'utf8'), 'Повтор по дням недели')
+есть('ближайшие плитки могут расти по высоте', стилиПулта, 'min-height: 232px;')
+есть('в неделе лишние события получают +N', стилиПулта, '.pult-ag-more {')
+есть('лента событий в герое занимает правую колонку', стилиПулта, '.pult-hero > .pult-next {' + String.fromCharCode(10) + '  grid-column: 4;' + String.fromCharCode(10) + '  grid-row: 1 / -1;')
+есть('раскладка пульта: герой и календарь слева, правая колонка на всю высоту', стилиПулта, 'grid-template-areas:' + String.fromCharCode(10) + "    'hero side'" + String.fromCharCode(10) + "    'cal side';")
+есть('боковая карточка занимает правую область сетки', стилиПулта, '.pult-side-cell {' + String.fromCharCode(10) + '  grid-area: side;')
+нет('лента событий больше не отдельная колонка сетки', стилиПулта, "'hero next'")
+есть('у ивента пати свой цвет в палитре', readFileSync('src/styles.css', 'utf8'), '--event-party:')
+есть('лента событий в герое прижата к правому краю', стилиПулта, 'margin: calc(-1 * var(--pult-hero-pt)) 0 calc(-1 * var(--pult-hero-pb)) 0;')
+есть('ивент пати отмечен в легенде', исходникПулта, 'pult-ev-dot party')
+есть('легенда называет ивент пати', исходникПулта, 'ивент пати')
+есть('у ивента пати свой цвет точки', стилиПулта, '.pult-ev-dot.party {')
+есть('в ленте есть кнопка добавления для мастера', исходникПулта, 'isMaster && onAddEvent')
+есть('ивент пати может стоять отдельным видом события', readFileSync('src/lib/l2events.ts', 'utf8'), "export type EventKind = 'epic' | 'siege' | 'party'")
 есть('у выходного гладкая дуга без пунктира', стилиПулта, '.pult-dial-track.off {')
 есть('дуга выходного берёт красный градиент', стилиПулта, 'stroke: url(#pultOffGrad);')
 нет('пунктирной дуги выходного больше нет', стилиПулта, 'stroke-dasharray: 3 6')

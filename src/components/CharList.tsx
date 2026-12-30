@@ -27,6 +27,8 @@ export function СписокПерсонажей({
   chars,
   всего,
   фильтр,
+  поискАктивен = false,
+  вниманиеАктивно = false,
   сбросить,
   catalog,
   onPick,
@@ -36,6 +38,10 @@ export function СписокПерсонажей({
   chars: Char[]
   всего: number
   фильтр: Фильтр
+  /** Активен поиск: пустой результат объясняем иначе, чем пустую группу. */
+  поискАктивен?: boolean
+  /** Активен фильтр «Требуют внимания». */
+  вниманиеАктивно?: boolean
   сбросить: () => void
   catalog: CatalogApi
   onPick: (ветка: Branch, slot: SlotKey, index: number) => void
@@ -60,9 +66,17 @@ export function СписокПерсонажей({
    * персонажи пропали.
    */
   if (chars.length === 0) {
+    const скрытоФильтрами = поискАктивен || вниманиеАктивно
     return (
       <div className="empty">
-        <p>В группе «{affiliationLabel(фильтр)}» никого нет.</p>
+        <p>
+          {скрытоФильтрами
+            ? 'Ничего не найдено.'
+            : `В группе «${affiliationLabel(фильтр)}» никого нет.`}
+        </p>
+        {скрытоФильтрами ? (
+          <p className="hint">Измените запрос или снимите фильтр «Требуют внимания».</p>
+        ) : null}
         <p className="hint">
           <button className="link-btn" onClick={сбросить}>
             Показать всех

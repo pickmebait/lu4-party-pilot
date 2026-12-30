@@ -40,6 +40,8 @@
      быть видно, что это, а не какой сегодня оттенок интерфейса. */
   --event-epic: #7db8ff;
   --event-siege: #b18cff;
+  /* Ивенты пати: отдельный тёплый цвет, чтобы не путать с серверными. */
+  --event-party: #ff9f6e;
   /* Пятно света за шапкой. Тоже часть палитры, иначе при переключении
      оставалось бы тёмное пятно на другом фоне. */
   --glow: #1a2133;
@@ -249,6 +251,7 @@
   --err-pale: #7f1d1d;
   --event-epic: #2f6fbf;
   --event-siege: #7a4bbf;
+  --event-party: #c2410c;
   --surface-deep: color-mix(in srgb, var(--bg) 88%, #000);
   --shadow: 0 10px 30px rgba(20, 30, 60, 0.14);
   --bg-1: #f1f3f8;
@@ -2339,6 +2342,119 @@ main {
   white-space: nowrap;
 }
 
+/* Поиск и «Требуют внимания» в шапке списка персонажей. */
+.chars-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  width: 210px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--bg-2);
+  color: var(--muted);
+  transition: border-color 0.12s;
+}
+
+.chars-search:focus-within {
+  border-color: var(--accent);
+}
+
+.chars-search svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.chars-search input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.chars-search input::placeholder {
+  color: var(--muted);
+}
+
+.chars-attn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--bg-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
+}
+
+.chars-attn:hover {
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.chars-attn.on {
+  border-color: var(--accent-line);
+  background: var(--accent-deep);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+
+/* Ширина считается сразу по полужирному тексту — при включении кнопка не дёргается. */
+.chars-attn-label {
+  display: inline-block;
+}
+
+.chars-attn-label::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.chars-attn-count {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  min-width: 22px;
+  height: 18px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--bg-3);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chars-attn.on .chars-attn-count {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent-2);
+}
+
 /*
  * Короткая подпись кнопки добавления нужна только на телефоне, где она
  * делит строку с фильтрами. На широком экране остаётся прежняя длинная.
@@ -3351,6 +3467,7 @@ a.mx-link:hover {
   color: var(--muted);
   font-size: 9.5px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .sub-tabs button.on .sub-gs {
@@ -3428,7 +3545,22 @@ a.mx-link:hover {
  * складываются. Обрезать надо что-то другое.
  */
 .char-meta .chip.cls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex: none;
+}
+
+.char-meta .chip.cls .cls-ico {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  color: var(--accent-2);
+  opacity: 0.9;
+}
+
+.char-meta .chip.cls .cls-name {
+  min-width: 0;
 }
 
 /*

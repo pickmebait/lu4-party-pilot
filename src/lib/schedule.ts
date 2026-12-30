@@ -321,6 +321,16 @@ export function cleanPrimeTheme(value: unknown): string {
   return Array.from(текст).slice(0, MAX_PRIME_THEME).join('')
 }
 
+/** Сколько символов помещается в название ивента пати. */
+export const MAX_PARTY_EVENT_NAME = 48
+
+/** Название ивента пати без переносов, двойных пробелов и хвостов. */
+export function cleanPartyEventName(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  const текст = value.trim().replace(/\s+/g, ' ')
+  return Array.from(текст).slice(0, MAX_PARTY_EVENT_NAME).join('').trim()
+}
+
 /**
  * Записывает тему на дни. Пустая тема удаляет подпись: «стереть» и
  * «оставить как было» — разные действия, и второе здесь не нужно.

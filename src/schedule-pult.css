@@ -28,8 +28,10 @@
   --pult-ok-line: color-mix(in srgb, var(--ok) 34%, transparent);
   --pult-epic: var(--event-epic);
   --pult-siege: var(--event-siege);
+  --pult-party: var(--event-party);
   --pult-epic-text: color-mix(in srgb, var(--event-epic) 68%, var(--text));
   --pult-siege-text: color-mix(in srgb, var(--event-siege) 68%, var(--text));
+  --pult-party-text: color-mix(in srgb, var(--event-party) 70%, var(--text));
   --pult-card: linear-gradient(
     180deg,
     color-mix(in srgb, var(--bg-3) 72%, var(--bg-2)),
@@ -151,16 +153,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 372px;
   grid-template-areas:
-    'hero next'
+    'hero side'
     'cal side';
   gap: 14px 16px;
   align-items: start;
 }
 .pult-hero {
   grid-area: hero;
-}
-.pult-next {
-  grid-area: next;
 }
 .pult-cal {
   grid-area: cal;
@@ -476,18 +475,21 @@
 
 /* ------------------------------------------------------------- герой вечера */
 .pult-hero {
+  --pult-hero-pt: 11px;
+  --pult-hero-pb: 10px;
+  --pult-hero-px: 18px;
   position: relative;
   overflow: hidden;
   height: var(--pult-hero-h);
   display: grid;
-  /* Колонки симметричны: циферблат в средней колонке стоит ровно по центру
-     карточки, а не смещается вправо из-за перекоса 1.06 / 0.94. */
-  grid-template-columns: minmax(0, 1fr) clamp(156px, 15.5vw, 204px) minmax(0, 1fr);
+  /* Три колонки героя + встроенная справа лента событий. Справа у героя
+     нет отступа: лента доходит до края карточки. */
+  grid-template-columns: minmax(0, 1.1fr) clamp(160px, 15vw, 200px) minmax(0, 0.8fr) clamp(220px, 19vw, 300px);
   grid-template-rows: auto 1fr auto;
   column-gap: 14px;
   align-items: center;
   border-radius: 22px;
-  padding: 11px 18px 10px;
+  padding: var(--pult-hero-pt) 0 var(--pult-hero-pb) var(--pult-hero-px);
   border: 1px solid var(--pult-line);
   background: var(--pult-hero-bg);
   box-shadow: var(--shadow);
@@ -502,7 +504,7 @@
 .pult-hero-top {
   position: relative;
   z-index: 2;
-  grid-column: 1 / -1;
+  grid-column: 1 / 4;
   grid-row: 1;
   display: flex;
   justify-content: space-between;
@@ -745,11 +747,17 @@
 .pult-dial-ev.siege {
   fill: var(--pult-siege);
 }
+.pult-dial-ev.party {
+  fill: var(--pult-party);
+}
 .pult-dial-halo.epic {
   fill: color-mix(in srgb, var(--event-epic) 22%, transparent);
 }
 .pult-dial-halo.siege {
   fill: color-mix(in srgb, var(--event-siege) 22%, transparent);
+}
+.pult-dial-halo.party {
+  fill: color-mix(in srgb, var(--event-party) 22%, transparent);
 }
 .pult-dial-cap {
   fill: var(--pult-dim);
@@ -951,7 +959,7 @@
 .pult-hero-foot {
   position: relative;
   z-index: 2;
-  grid-column: 1 / -1;
+  grid-column: 1 / 4;
   grid-row: 3;
   display: flex;
   align-items: center;
@@ -1000,6 +1008,11 @@
   border-color: color-mix(in srgb, var(--event-siege) 32%, transparent);
   background: color-mix(in srgb, var(--event-siege) 11%, transparent);
 }
+.pult-ev-tag.party {
+  color: var(--pult-party-text);
+  border-color: color-mix(in srgb, var(--event-party) 38%, transparent);
+  background: color-mix(in srgb, var(--event-party) 12%, transparent);
+}
 .pult-ev-time {
   opacity: 0.72;
   font-weight: 500;
@@ -1019,6 +1032,10 @@
 .pult-ev-dot.siege {
   background: var(--pult-siege);
   box-shadow: 0 0 8px color-mix(in srgb, var(--event-siege) 65%, transparent);
+}
+.pult-ev-dot.party {
+  background: var(--pult-party);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--event-party) 65%, transparent);
 }
 .pult-foot-next {
   color: var(--pult-muted);
@@ -1052,12 +1069,27 @@
   padding: 13px 14px 12px;
   box-shadow: var(--shadow);
 }
+/* Внутри героя лента — его правая полоса во всю высоту, без отдельной
+   рамки и скруглений: она прижата к правому краю карточки. */
+.pult-hero > .pult-next {
+  grid-column: 4;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  height: auto;
+  min-height: 0;
+  margin: calc(-1 * var(--pult-hero-pt)) 0 calc(-1 * var(--pult-hero-pb)) 0;
+  padding: 10px 11px 10px;
+  border: 0;
+  border-left: 1px solid var(--pult-line);
+  border-radius: 0;
+  box-shadow: none;
+}
 .pult-nx-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .pult-nx-kicker {
   font-size: 10px;
@@ -1069,6 +1101,34 @@
 .pult-nx-count {
   font-size: 10px;
   color: var(--pult-dim);
+}
+.pult-view .pult-nx-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  border: 1px solid var(--pult-accent-line);
+  border-radius: 7px;
+  background: var(--pult-accent-bg);
+  color: var(--pult-accent-2);
+  padding: 1px 7px 1px 5px;
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.pult-view .pult-nx-add:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--pult-accent-2);
+}
+.pult-nx-add-plus {
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 500;
+  margin-top: -1px;
 }
 .pult-nx-hero {
   width: 100%;
@@ -1127,7 +1187,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 2px;
-  margin-top: 7px;
+  margin-top: 5px;
 }
 .pult-nx-row {
   display: flex;
@@ -1202,6 +1262,23 @@
   color: var(--pult-warn);
   font-size: 10px;
   flex: none;
+}
+.pult-nx-hero[data-kind='party'] {
+  border-color: color-mix(in srgb, var(--event-party) 32%, transparent);
+}
+.pult-nx-hero[data-kind='party']:hover {
+  border-color: color-mix(in srgb, var(--event-party) 52%, transparent);
+}
+.pult-nx-hero[data-kind='party'] .pult-nx-name {
+  color: var(--pult-party-text);
+}
+.pult-nx-hero[data-kind='party'] .pult-nx-when {
+  color: var(--pult-party-text);
+  background: color-mix(in srgb, var(--event-party) 13%, transparent);
+  border-color: color-mix(in srgb, var(--event-party) 32%, transparent);
+}
+.pult-nx-row[data-kind='party'] .pult-nx-t b {
+  color: var(--pult-party-text);
 }
 .pult-empty-hint {
   font-size: 11px;
@@ -1362,7 +1439,8 @@
 .pult-nc {
   position: relative;
   min-width: 0;
-  height: 188px;
+  height: auto;
+  min-height: 232px;
   padding: 9px 9px 8px;
   display: flex;
   flex-direction: column;
@@ -1499,8 +1577,18 @@
 .pult-nc-axis {
   position: relative;
   flex: none;
-  height: 40px;
+  min-height: 40px;
   padding-top: 4px;
+}
+.pult-nc-events {
+  margin-top: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pult-nc-events .pult-nc-ev {
+  margin-top: 0;
 }
 .pult-axis-track {
   position: relative;
@@ -1536,6 +1624,10 @@
   background: var(--pult-siege);
   box-shadow: 0 0 6px color-mix(in srgb, var(--event-siege) 55%, transparent);
 }
+.pult-axis-mark.party {
+  background: var(--pult-party);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--event-party) 55%, transparent);
+}
 .pult-axis-ticks {
   display: flex;
   justify-content: space-between;
@@ -1557,6 +1649,19 @@
 }
 .pult-nc-ev.siege {
   color: var(--pult-siege-text);
+}
+.pult-nc-ev.party {
+  color: var(--pult-party-text);
+}
+.pult-ev-more {
+  display: block;
+  color: var(--pult-dim);
+  font-weight: 600;
+  line-height: 12px;
+  font-size: 9px;
+}
+.pult-nc-more {
+  height: 12px;
 }
 .pult-nc-att {
   display: flex;
@@ -1856,16 +1961,34 @@
 }
 .pult-ag-evline {
   margin-top: 2px;
-  height: 11px;
-  line-height: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
   font-size: 9px;
-  color: var(--pult-epic-text);
+  line-height: 11px;
+  color: var(--pult-muted);
+  overflow: hidden;
+}
+.pult-ag-ev {
+  display: block;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.pult-ag-evline.siege {
+.pult-ag-ev.epic {
+  color: var(--pult-epic-text);
+}
+.pult-ag-ev.siege {
   color: var(--pult-siege-text);
+}
+.pult-ag-ev.party {
+  color: var(--pult-party-text);
+}
+.pult-ag-more {
+  font-size: 9px;
+  line-height: 11px;
 }
 .pult-ag-att {
   min-width: 0;
@@ -2000,6 +2123,9 @@
 .pult-mc-ev.siege {
   color: var(--pult-siege-text);
 }
+.pult-mc-ev.party {
+  color: var(--pult-party-text);
+}
 .pult-mc-ev b {
   font-weight: 600;
   overflow: hidden;
@@ -2013,6 +2139,11 @@
   opacity: 0.68;
   font-size: 8.5px;
   flex: none;
+}
+.pult-mc-more {
+  font-size: 9px;
+  line-height: 1.25;
+  padding-left: 2px;
 }
 .pult-mc-mid {
   margin-top: auto;
@@ -2366,6 +2497,11 @@
   border-color: color-mix(in srgb, var(--event-siege) 26%, transparent);
   background: color-mix(in srgb, var(--event-siege) 10%, transparent);
 }
+.pult-ev-chip.party {
+  color: var(--pult-party-text);
+  border-color: color-mix(in srgb, var(--event-party) 30%, transparent);
+  background: color-mix(in srgb, var(--event-party) 11%, transparent);
+}
 .pult-dc-alert {
   display: flex;
   gap: 6px;
@@ -2580,6 +2716,83 @@
   background: var(--pult-accent-bg);
   border-color: var(--pult-accent-line);
 }
+.pult-ed-ic.party {
+  color: var(--pult-party-text);
+  background: color-mix(in srgb, var(--event-party) 12%, transparent);
+  border-color: color-mix(in srgb, var(--event-party) 34%, transparent);
+}
+.pult-ed-title-cnt {
+  margin-left: auto;
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--pult-party-text);
+  background: color-mix(in srgb, var(--event-party) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--event-party) 28%, transparent);
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.pult-ed .pult-btn {
+  padding: 4px 7px;
+  font-size: 11px;
+  line-height: 1.25;
+  border-radius: 8px;
+}
+.pult-ed .pult-btn.sm {
+  padding: 3px 7px;
+  font-size: 10px;
+  border-radius: 7px;
+}
+.pult-ed .pult-ed-row .pult-btn,
+.pult-ed .pult-ed-marks .pult-btn {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+.pult-ed-party-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pult-ed-party-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 6px;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--event-party) 22%, transparent);
+  background: color-mix(in srgb, var(--event-party) 7%, transparent);
+}
+.pult-ed-party-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pult-ed-party-main b {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--pult-party-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pult-ed-party-main small {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: var(--pult-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pult-ed-party-list .pult-btn {
+  flex: none;
+}
 .pult-ed-times {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2687,6 +2900,146 @@
   font-weight: 600;
 }
 
+/* ------------------------------------------------------------- ивент пати */
+.pult-view .pult-pe-modal {
+  width: min(430px, calc(100vw - 40px));
+  max-width: calc(100vw - 40px);
+}
+.pult-pe-form label {
+  margin-bottom: 10px;
+}
+.pult-pe-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 9px;
+}
+.pult-pe-end-row {
+  margin-top: -1px;
+}
+.pult-pe-repeat {
+  margin-bottom: 10px;
+}
+.pult-pe-repeat-label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.pult-pe-days {
+  display: flex;
+  gap: 4px;
+}
+.pult-pe-form .pult-pe-day {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.pult-pe-form .pult-pe-day:hover {
+  border-color: var(--line);
+  color: var(--text);
+}
+.pult-pe-form .pult-pe-day.on {
+  border-color: var(--pult-accent-line);
+  background: var(--pult-accent-bg);
+  color: var(--pult-accent-2);
+}
+.pult-pe-form .pult-pe-day:focus-within {
+  outline: 2px solid var(--pult-accent);
+  outline-offset: 1px;
+}
+.pult-pe-form .pult-pe-day input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.pult-pe-error {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--err);
+  margin: -2px 0 8px;
+}
+.pult-pe-existing {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pult-line);
+}
+.pult-pe-existing-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--pult-muted);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.pult-pe-existing-title .cnt {
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--pult-dim);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+.pult-pe-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 170px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.pult-pe-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 2px;
+  border-top: 1px solid color-mix(in srgb, var(--pult-line) 65%, transparent);
+  font-size: 11px;
+}
+.pult-pe-list li:first-child {
+  border-top: 0;
+}
+.pult-pe-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.pult-pe-when {
+  flex: none;
+  color: var(--pult-muted);
+  font-size: 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ------------------------------------------------------------- адаптив */
 @media (max-width: 1380px) {
   .pult-layout {
@@ -2695,7 +3048,8 @@
 }
 @media (max-width: 1240px) {
   .pult-hero {
-    padding: 11px 15px 10px;
+    --pult-hero-px: 15px;
+    padding: var(--pult-hero-pt) 0 var(--pult-hero-pb) var(--pult-hero-px);
     column-gap: 12px;
   }
   /* На узкой карточке метаданные занимают до трёх строк — резервируем их. */
@@ -2703,16 +3057,23 @@
     min-height: 51px;
   }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1300px) {
+  /* Герой забирает всю ширину, а календарь и карточка дня снова делят ряд. */
   .pult-layout {
-    grid-template-columns: minmax(0, 1fr) 372px;
     grid-template-areas:
       'hero hero'
-      'cal cal'
-      'next side';
+      'cal side';
   }
-  /* Здесь карточка дня стоит рядом с «Событиями рядом», а не с календарём:
-     пусть снова занимает свою естественную высоту без прокрутки. */
+}
+@media (max-width: 1000px) {
+  .pult-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'hero'
+      'cal'
+      'side';
+  }
+  /* Карточка дня занимает свою естественную высоту без внутренней прокрутки. */
   .pult-side-cell {
     position: static;
     min-height: 0;
@@ -2737,8 +3098,34 @@
     grid-template-areas:
       'hero'
       'cal'
-      'next'
       'side';
+  }
+  /* Лента событий уходит вниз внутри героя во всю ширину карточки. */
+  .pult-hero {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr) clamp(150px, 18vw, 190px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto;
+    padding: var(--pult-hero-pt) var(--pult-hero-px) var(--pult-hero-pb);
+  }
+  .pult-hero-top,
+  .pult-hero-foot {
+    grid-column: 1 / -1;
+  }
+  .pult-hero-foot {
+    grid-row: 3;
+  }
+  .pult-hero > .pult-next {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    height: var(--pult-next-h);
+    margin: 12px calc(-1 * var(--pult-hero-px)) calc(-1 * var(--pult-hero-pb));
+    padding: 13px 14px 12px;
+    border-top: 1px solid var(--pult-line);
+    border-left: 0;
+  }
+  .pult-side-cell {
+    justify-self: stretch;
+    max-width: none;
   }
   .pult-seg button {
     padding: 6px 10px;
@@ -2761,19 +3148,20 @@
 }
 @media (max-width: 700px) {
   .pult-layout {
-    --pult-hero-h: 420px;
     --pult-next-h: 262px;
   }
   .pult-hero {
+    --pult-hero-px: 12px;
+    --pult-hero-pb: 9px;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 11px 12px 9px;
+    padding: var(--pult-hero-pt) var(--pult-hero-px) var(--pult-hero-pb);
     border-radius: 20px;
   }
   .pult-hero-main {
     display: grid;
-    flex: 1;
+    flex: none;
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) 140px;
     gap: 8px 10px;
@@ -2878,7 +3266,8 @@
     white-space: normal;
   }
   .pult-hero {
-    padding: 11px 11px 10px;
+    --pult-hero-px: 11px;
+    --pult-hero-pb: 10px;
   }
   .pult-hero-time {
     font-size: 30px;

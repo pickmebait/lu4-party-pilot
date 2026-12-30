@@ -36,6 +36,7 @@ import {
   type MediaTag,
   type MediaVideo,
   type Pa,
+  type PartyEvent,
   type PrimeWindow,
   type RaidAccount,
   type RaidKill,
@@ -75,6 +76,7 @@ import {
 } from './slots'
 import {
   addOffs,
+  cleanPartyEventName,
   cleanPrimeTheme,
   clearPrime as clearPrimeRule,
   clearPrimeTheme,
@@ -85,7 +87,8 @@ import {
   setPrimeTheme,
 } from './schedule'
 import { uid } from './util'
-import { isValidTimeZone, setTokenTimeZone, userTimeZone } from './timezone'
+import { addDaysKey, isValidTimeZone, setTokenTimeZone, userTimeZone } from './timezone'
+import { eventOn, partyEventToGame } from './l2events'
 import { нормализоватьСостав } from './roles'
 import { привестиНик } from './nick'
 import { migrateTwoHanded, twoHandedIds } from './migrations'
@@ -308,7 +311,7 @@ function normalizeCharTags(
 
 /** Расписание без праймов — чтобы правила создания не расходились. */
 export function emptySchedule(): Schedule {
-  return { prime: {}, primeTheme: {}, offs: [], checklist: [] }
+  return { prime: {}, primeTheme: {}, offs: [], checklist: [], partyEvents: [] }
 }
 
 /**
@@ -822,6 +825,74 @@ function normalizeSchedule(сырое: unknown): Schedule {
         text: typeof i.text === 'string' ? i.text.trim() : '',
       }))
       .filter((i) => i.text.length > 0)
+  }
+
+  /*
+   * Ивенты пати: только с настоящей датой, временем в пределах суток и
+   * непустым названием. Чужие id заменяем, повторы отбрасываем, чтобы
+   * список можно было безопасно сравнивать и сливать по id.
+   */
+  const partyEvents = s.partyEvents
+  if (Array.isArray(partyEvents)) {
+    const занятые = new Set<string>()
+    for (const raw of partyEvents) {
+      if (!raw || typeof raw !== 'object') continue
+      const p = raw as Partial<PartyEvent>
+      const name = cleanPartyEventName(p.name)
+      if (!name || !isDateKey(p.date)) continue
+      const timeRaw = Number(p.time)
+      if (!Number.isFinite(timeRaw)) continue
+      const durationRaw = Number(p.duration)
+      const duration = Number.isFinite(durationRaw)
+        ? Math.min(24 * 60, Math.max(0, Math.round(durationRaw)))
+        : 0
+      const endTimeRaw = Number(p.endTime)
+      const endTime =
+        p.endTime !== undefined && p.endTime !== null && Number.isFinite(endTimeRaw)
+          ? Math.min(1439, Math.max(0, Math.round(endTimeRaw)))
+          : undefined
+      const weekdays = Array.isArray(p.weekdays)
+        ? [
+            ...new Set(
+              p.weekdays.filter(
+                (d): d is number =>
+                  typeof d === 'number' && Number.isInteger(d) && d >= 1 && d <= 7,
+              ),
+            ),
+          ].sort((a, b) => a - b)
+        : []
+      const endDate =
+        isDateKey(p.endDate) &&
+        (p.endDate > p.date || (weekdays.length > 0 && p.endDate === p.date))
+          ? p.endDate
+          : undefined
+      const excludedDates = Array.isArray(p.excludedDates)
+        ? [
+            ...new Set(
+              p.excludedDates.filter(
+                (d): d is string => typeof d === 'string' && isDateKey(d),
+              ),
+            ),
+          ].sort()
+        : []
+      let id = typeof p.id === 'string' && p.id ? p.id : uid('pe')
+      while (занятые.has(id)) id = uid('pe')
+      занятые.add(id)
+      out.partyEvents.push({
+        id,
+        name,
+        date: p.date,
+        ...(endDate ? { endDate } : {}),
+        time: Math.min(1439, Math.max(0, Math.round(timeRaw))),
+        ...(endTime !== undefined ? { endTime } : {}),
+        ...(weekdays.length ? { weekdays } : {}),
+        ...(excludedDates.length ? { excludedDates } : {}),
+        duration,
+      })
+    }
+    out.partyEvents.sort(
+      (a, b) => a.date.localeCompare(b.date) || a.time - b.time || a.name.localeCompare(b.name, 'ru'),
+    )
   }
 
   return out
@@ -2421,6 +2492,137 @@ export function markOffs(days: string[]): void {
 export function unmarkOffs(days: string[]): void {
   const s = db.schedule
   commit({ ...db, schedule: { ...s, offs: removeOffs(s.offs, days) } })
+}
+
+/**
+ * Добавляет ивент пати. Дата и время уже московские — так их хранит база.
+ *
+ * Пустое название, кривая дата или время вне суток не создают запись:
+ * вернём null, чтобы форма могла не закрыться, если поля не дозаполнены.
+ */
+export function addPartyEvent(input: {
+  name: string
+  date: string
+  endDate?: string
+  time: number
+  endTime?: number
+  weekdays?: number[]
+  duration?: number
+}): string | null {
+  const name = cleanPartyEventName(input.name)
+  if (!name || !isDateKey(input.date)) return null
+  const timeRaw = Number(input.time)
+  if (!Number.isFinite(timeRaw)) return null
+  const time = Math.min(1439, Math.max(0, Math.round(timeRaw)))
+  const weekdays = Array.isArray(input.weekdays)
+    ? [
+        ...new Set(
+          input.weekdays.filter(
+            (d) => Number.isInteger(d) && d >= 1 && d <= 7,
+          ),
+        ),
+      ].sort((a, b) => a - b)
+    : []
+  let endDate: string | undefined
+  if (input.endDate) {
+    if (!isDateKey(input.endDate) || input.endDate < input.date) return null
+    if (input.endDate > input.date || (weekdays.length > 0 && input.endDate === input.date)) {
+      endDate = input.endDate
+    }
+  }
+  let endTime: number | undefined
+  if (input.endTime !== undefined) {
+    const endTimeRaw = Number(input.endTime)
+    if (!Number.isFinite(endTimeRaw)) return null
+    const cleanEndTime = Math.min(1439, Math.max(0, Math.round(endTimeRaw)))
+    if (cleanEndTime !== time) endTime = cleanEndTime
+  }
+  const durationRaw = Number(input.duration ?? 0)
+  const duration = Number.isFinite(durationRaw)
+    ? Math.min(24 * 60, Math.max(0, Math.round(durationRaw)))
+    : 0
+  const event: PartyEvent = {
+    id: uid('pe'),
+    name,
+    date: input.date,
+    ...(endDate ? { endDate } : {}),
+    time,
+    ...(endTime !== undefined ? { endTime } : {}),
+    ...(weekdays.length ? { weekdays } : {}),
+    duration,
+  }
+  const partyEvents = [...db.schedule.partyEvents, event].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.time - b.time || a.name.localeCompare(b.name, 'ru'),
+  )
+  commit({ ...db, schedule: { ...db.schedule, partyEvents } })
+  return event.id
+}
+
+/** Удаляет ивент пати целиком — со всеми повторами и диапазоном. */
+export function removePartyEvent(id: string): void {
+  if (!db.schedule.partyEvents.some((e) => e.id === id)) return
+  commit({
+    ...db,
+    schedule: {
+      ...db.schedule,
+      partyEvents: db.schedule.partyEvents.filter((e) => e.id !== id),
+    },
+  })
+}
+
+/**
+ * Убирает ивент пати только с указанных московских дат.
+ *
+ * Одиночный ивент удаляется целиком, а у диапазона или повтора дата
+ * запоминается в excludedDates — остальные копии остаются на месте. Если
+ * ограниченный диапазон опустел полностью, запись тоже удаляется.
+ */
+export function removePartyEventDays(id: string, dates: string[]): void {
+  const event = db.schedule.partyEvents.find((e) => e.id === id)
+  if (!event) return
+  const убрать = [...new Set(dates.filter((d) => isDateKey(d)))]
+  if (!убрать.length) return
+
+  if (!event.endDate && !event.weekdays?.length) {
+    if (убрать.includes(event.date)) removePartyEvent(id)
+    return
+  }
+
+  const excluded = new Set([...(event.excludedDates ?? []), ...убрать])
+  let осталось = !event.endDate
+  if (event.endDate) {
+    const base = partyEventToGame({ ...event, excludedDates: [] })
+    let key = event.date
+    while (key <= event.endDate) {
+      if (!excluded.has(key) && eventOn(base, key)) {
+        осталось = true
+        break
+      }
+      key = addDaysKey(key, 1)
+    }
+  }
+
+  if (!осталось) {
+    commit({
+      ...db,
+      schedule: {
+        ...db.schedule,
+        partyEvents: db.schedule.partyEvents.filter((e) => e.id !== id),
+      },
+    })
+    return
+  }
+
+  const excludedDates = [...excluded].sort()
+  commit({
+    ...db,
+    schedule: {
+      ...db.schedule,
+      partyEvents: db.schedule.partyEvents.map((e) =>
+        e.id === id ? { ...e, excludedDates } : e,
+      ),
+    },
+  })
 }
 
 /**

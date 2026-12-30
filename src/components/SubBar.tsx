@@ -138,7 +138,7 @@ export function SubBar({
             onClick={() => onSelect(null)}
           >
             <span className="sub-label">Осн.</span>
-            {оценка(null) && <span className="sub-gs">{оценка(null)!.total}</span>}
+            {оценка(null) && <span className="sub-gs">GS {оценка(null)!.total}</span>}
           </button>
           {сабы.map((s, i) => (
             <button
@@ -152,7 +152,7 @@ export function SubBar({
               onClick={() => onSelect(s.id)}
             >
               <span className="sub-label">{s.cls || `Саб ${i + 1}`}</span>
-              {оценка(s.id) && <span className="sub-gs">{оценка(s.id)!.total}</span>}
+              {оценка(s.id) && <span className="sub-gs">GS {оценка(s.id)!.total}</span>}
             </button>
           ))}
         </div>
@@ -171,7 +171,7 @@ export function SubBar({
             onClick={() => onSelect(null)}
           >
             <span className="sub-label">Осн.</span>
-            {оценка(null) && <span className="sub-gs">{оценка(null)!.total}</span>}
+            {оценка(null) && <span className="sub-gs">GS {оценка(null)!.total}</span>}
           </button>
         </div>
       )}

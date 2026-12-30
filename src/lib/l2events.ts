@@ -12,6 +12,7 @@
  * и рисовать догадки о прошлом нельзя: «две недели назад» могло быть и не быть.
  * Поэтому дата-якорь — это первое событие, а не любое старое.
  */
+import type { PartyEvent } from '@/types'
 import {
   PARTY_TIME_ZONE,
   addDaysKey,
@@ -23,10 +24,10 @@ import {
   type WallTime,
 } from './timezone'
 
-export type EventKind = 'epic' | 'siege'
+export type EventKind = 'epic' | 'siege' | 'party'
 
 export interface GameEvent {
-  id: 'ant-queen' | 'orfen' | 'core' | 'kh-siege' | 'castle-siege'
+  id: string
   /** Полное название для клетки, подсказки и сводки. */
   name: string
   kind: EventKind
@@ -43,6 +44,10 @@ export interface GameEvent {
    * отмена на сервере). Дальше расписание продолжается как обычно.
    */
   skipped?: readonly string[]
+  /** Для ивента пати: последняя московская дата диапазона включительно. */
+  until?: string
+  /** Для ивента пати: дни недели повтора (1 — пн … 7 — вс). */
+  weekdays?: readonly number[]
 }
 
 export const GAME_EVENTS: readonly GameEvent[] = [
@@ -105,8 +110,28 @@ function номерДня(key: string): number {
   return Math.floor(Date.UTC(год, месяц - 1, день) / 86_400_000)
 }
 
+/** День недели даты: 1 — понедельник … 7 — воскресенье. */
+function isoWeekday(key: string): number {
+  const номер = номерДня(key)
+  if (!Number.isFinite(номер)) return 0
+  // 1970-01-01 — четверг (4); в JS 0 — воскресенье.
+  const воскресный = (((номер + 4) % 7) + 7) % 7
+  return ((воскресный + 6) % 7) + 1
+}
+
 /** Было ли событие в этот день по московскому календарю. */
 export function eventOn(event: GameEvent, key: string): boolean {
+  // Ивент пати — разовый, диапазон дат или повтор по отмеченным дням недели.
+  if (event.kind === 'party') {
+    if (event.skipped?.includes(key)) return false
+    if (event.weekdays?.length) {
+      if (key < event.nearest) return false
+      if (event.until && key > event.until) return false
+      return event.weekdays.includes(isoWeekday(key))
+    }
+    if (key === event.nearest) return true
+    return Boolean(event.until && key > event.nearest && key <= event.until)
+  }
   if (event.skipped?.includes(key)) return false
   const разница = номерДня(key) - номерДня(event.nearest)
   if (!Number.isFinite(разница) || разница < 0) return false
@@ -136,10 +161,56 @@ export function eventAt(
   return null
 }
 
+/**
+ * Московская дата ивента пати, которая показывается в этом локальном дне.
+ * Нужна, чтобы убрать ивент только с выбранного дня, не трогая остальные.
+ */
+export function partyOccurrenceDate(
+  event: GameEvent,
+  localKey: string,
+  timeZone = PARTY_TIME_ZONE,
+): string | null {
+  if (event.kind !== 'party') return null
+  const zone = zoneOrParty(timeZone)
+  for (const key of [addDaysKey(localKey, -1), localKey, addDaysKey(localKey, 1)]) {
+    if (!eventOn(event, key)) continue
+    const wall = inUserZone(key, event.timeMinutes, zone)
+    if (wall.key === localKey) return key
+  }
+  return null
+}
+
 /** Что происходит в этот локальный день, в порядке объявления. */
 export function eventsOn(key: string, timeZone = PARTY_TIME_ZONE): GameEvent[] {
   const zone = zoneOrParty(timeZone)
   return GAME_EVENTS.filter((e) => eventAt(e, key, zone) !== null)
+}
+
+/**
+ * Ивент пати в виде обычного события расписания.
+ *
+ * Так его можно считать теми же функциями окна, времени и подписи, что и
+ * серверные события: eventOn для вида party проверяет одну дату без повтора.
+ */
+export function partyEventToGame(event: PartyEvent): GameEvent {
+  const durationMinutes =
+    event.endTime !== undefined
+      ? event.endTime === event.time
+        ? 0
+        : (event.endTime - event.time + 24 * 60) % (24 * 60)
+      : event.duration
+  return {
+    id: `party:${event.id}`,
+    name: event.name,
+    kind: 'party',
+    timeMinutes: event.time,
+    durationMinutes,
+    nearest: event.date,
+    everyDays: 0,
+    until: event.endDate && event.endDate > event.date ? event.endDate : undefined,
+    weekdays: event.weekdays?.length ? event.weekdays : undefined,
+    skipped: event.excludedDates?.length ? event.excludedDates : undefined,
+  }
 }
 
 /** Что происходит в каждом из дней: для календаря и подсказок. */
@@ -230,16 +301,52 @@ export function eventTimeLabel(
   return `${начало}–${конец}${окно.to.key > окно.from.key ? ' +1' : ''}`
 }
 
-/** Подпись для подсказки: имя, вид и время на часах пользователя. */
+/** Короткая дата для диапазона ивента пати: «30 дек». */
+function shortEventDate(key: string): string {
+  const дата = new Date(`${key}T00:00:00Z`)
+  const месяцы = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+  return `${дата.getUTCDate()} ${месяцы[дата.getUTCMonth()]}`
+}
+
+/** Диапазон дат ивента пати в поясе пользователя: «30 дек – 2 янв». */
+export function eventDateRange(
+  event: GameEvent,
+  timeZone = PARTY_TIME_ZONE,
+): string {
+  if (event.kind !== 'party' || !event.until || event.until <= event.nearest) return ''
+  const zone = zoneOrParty(timeZone)
+  const from = inUserZone(event.nearest, event.timeMinutes, zone)
+  const to = inUserZone(event.until, event.timeMinutes, zone)
+  if (from.key === to.key) return ''
+  return `${shortEventDate(from.key)} – ${shortEventDate(to.key)}`
+}
+
+const ДНИ_НЕДЕЛИ_КОРОТКО = ['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']
+
+/** Дни недели повтора ивента пати: «пн, ср, пт»; пусто — повтора нет. */
+export function eventRepeatLabel(event: GameEvent): string {
+  if (event.kind !== 'party' || !event.weekdays?.length) return ''
+  return [...event.weekdays]
+    .sort((a, b) => a - b)
+    .map((d) => ДНИ_НЕДЕЛИ_КОРОТКО[d] ?? '')
+    .filter(Boolean)
+    .join(', ')
+}
+
+/** Подпись для подсказки: имя, вид, повтор, диапазон дат и время у ивента пати. */
 export function eventTitle(
   event: GameEvent,
   timeZone = PARTY_TIME_ZONE,
   localKey?: string,
 ): string {
-  const вид = event.kind === 'epic' ? 'эпический босс' : 'осада'
+  const вид = event.kind === 'epic' ? 'эпический босс' : event.kind === 'siege' ? 'осада' : 'ивент пати'
   const zone = zoneOrParty(timeZone)
   const время = eventTimeLabel(event, localKey, zone)
-  const база = `${event.name} · ${вид} · ${время}`
+  const диапазон = eventDateRange(event, zone)
+  const повтор = eventRepeatLabel(event)
+  const база = `${event.name} · ${вид}${повтор ? ` · по ${повтор}` : ''}${
+    диапазон ? ` · ${диапазон}` : ''
+  } · ${время}`
   return zone === PARTY_TIME_ZONE
     ? база
     : `${база} (по Москве ${formatClock(event.timeMinutes)})`
