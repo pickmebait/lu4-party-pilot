@@ -1289,6 +1289,15 @@ ${renderCta(
 
 /* --------------------------------------------------------- генерация и sitemap */
 
+/** Сколько адресов кладём в один файл sitemap: мелкие файлы надёжнее для поисковиков. */
+export const SITEMAP_CHUNK_SIZE = 200
+
+function chunk(list, size) {
+  const out = []
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
+  return out
+}
+
 function buildSitemap(urls, lastmod) {
   const rows = urls
     .map(
@@ -1303,6 +1312,32 @@ function buildSitemap(urls, lastmod) {
     ' http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n' +
     `${rows}\n</urlset>\n`
   )
+}
+
+function buildSitemapIndex(files, lastmod) {
+  const rows = files
+    .map(
+      (file) =>
+        `  <sitemap>\n    <loc>${esc(`${SITE_URL}${file}`)}</loc>\n    <lastmod>${esc(lastmod)}</lastmod>\n  </sitemap>`,
+    )
+    .join('\n')
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' +
+    ' xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"' +
+    ' xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9' +
+    ' http://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd">\n' +
+    `${rows}\n</sitemapindex>\n`
+  )
+}
+
+function cleanOldSitemaps(outDir) {
+  for (const entry of readdirSync(outDir, { withFileTypes: true })) {
+    if (!entry.isFile()) continue
+    if (entry.name === 'sitemap.xml' || /^sitemap-[a-z0-9-]+\.xml$/.test(entry.name)) {
+      rmSync(join(outDir, entry.name), { force: true })
+    }
+  }
 }
 
 function cleanOldGeneratedPages(outDir) {
@@ -1365,24 +1400,47 @@ export function generateReferencePages({
   writePage(outDir, 'sets/', renderSetsHub(setEntries, now))
   for (const entry of setEntries) writePage(outDir, entry.route, renderSetPage(entry, context))
 
-  const urls = [
+  const hubUrls = [
     SITE_URL,
     // Публичный Писькамер живёт по адресу /schlongoscope/ — отдельный вход Vite.
     `${SITE_URL}schlongoscope/`,
     `${SITE_URL}raids/`,
-    ...raidEntries.map((entry) => entry.canonical),
     `${SITE_URL}monsters/`,
-    ...monsterEntries.map((entry) => entry.canonical),
     `${SITE_URL}sets/`,
-    ...setEntries.map((entry) => entry.canonical),
   ]
+  const raidUrls = raidEntries.map((entry) => entry.canonical)
+  const monsterUrls = monsterEntries.map((entry) => entry.canonical)
+  const setUrls = setEntries.map((entry) => entry.canonical)
+  const urls = [...hubUrls, ...raidUrls, ...monsterUrls, ...setUrls]
   const lastmod = now.toISOString().slice(0, 10)
-  writeFileSync(join(outDir, 'sitemap.xml'), buildSitemap(urls, lastmod), 'utf8')
+  const sitemaps = [
+    { file: 'sitemap-main.xml', urls: hubUrls },
+    { file: 'sitemap-raids.xml', urls: raidUrls },
+    ...chunk(monsterUrls, SITEMAP_CHUNK_SIZE).map((part, index) => ({
+      file: `sitemap-monsters-${index + 1}.xml`,
+      urls: part,
+    })),
+    { file: 'sitemap-sets.xml', urls: setUrls },
+  ].filter((part) => part.urls.length > 0)
+
+  cleanOldSitemaps(outDir)
+  for (const part of sitemaps) {
+    writeFileSync(join(outDir, part.file), buildSitemap(part.urls, lastmod), 'utf8')
+  }
+  writeFileSync(
+    join(outDir, 'sitemap.xml'),
+    buildSitemapIndex(
+      sitemaps.map((part) => part.file),
+      lastmod,
+    ),
+    'utf8',
+  )
 
   return {
     outDir,
     lastmod,
     urls,
+    sitemaps,
     counts: {
       raids: raidEntries.length,
       monsters: monsterEntries.length,
@@ -1529,14 +1587,24 @@ if (isMain) {
   }
   const result = generateReferencePages({ outDir })
   const landingBytes = await prerenderLanding({ outDir })
-  // Копия sitemap в public нужна, чтобы файл в репозитории не отставал от данных.
+  // Копия sitemap в public нужна, чтобы файлы в репозитории не отставали от данных.
+  const keep = new Set(['sitemap.xml', ...result.sitemaps.map((part) => part.file)])
+  for (const entry of readdirSync(DEFAULT_PUBLIC, { withFileTypes: true })) {
+    if (!entry.isFile()) continue
+    if (entry.name === 'sitemap.xml' || /^sitemap-[a-z0-9-]+\.xml$/.test(entry.name)) {
+      if (!keep.has(entry.name)) rmSync(join(DEFAULT_PUBLIC, entry.name), { force: true })
+    }
+  }
+  for (const part of result.sitemaps) {
+    writeFileSync(join(DEFAULT_PUBLIC, part.file), readFileSync(join(outDir, part.file)))
+  }
   writeFileSync(
     join(DEFAULT_PUBLIC, 'sitemap.xml'),
     readFileSync(join(outDir, 'sitemap.xml')),
   )
   console.log(
     `SEO: ${result.counts.raids} боссов, ${result.counts.monsters} монстров, ${result.counts.sets} комплектов, ` +
-      `${result.urls.length} адресов в sitemap.xml, лендинг в index.html (${Math.round(
+      `${result.urls.length} адресов в ${result.sitemaps.length} файлах sitemap (индекс sitemap.xml), лендинг в index.html (${Math.round(
         landingBytes / 1024,
       )} КБ).`,
   )

@@ -38,15 +38,24 @@ function findKey() {
 }
 
 /** Адреса берём из живого sitemap.xml: после деплоя там уже актуальный список. */
-async function loadUrls() {
-  const response = await fetch(`${SITE_URL}sitemap.xml`, {
+async function fetchSitemap(url) {
+  const response = await fetch(url, {
     headers: { 'User-Agent': 'lu4-party-pilot-indexnow' },
   })
-  if (!response.ok) throw new Error(`sitemap.xml вернул ${response.status}`)
+  if (!response.ok) throw new Error(`${url} вернул ${response.status}`)
   const xml = await response.text()
-  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
     match[1].replace(/&amp;/g, '&'),
   )
+  if (/<sitemapindex\b/.test(xml)) {
+    const parts = await Promise.all(locs.map((child) => fetchSitemap(child)))
+    return parts.flat()
+  }
+  return locs
+}
+
+async function loadUrls() {
+  return fetchSitemap(`${SITE_URL}sitemap.xml`)
 }
 
 async function checkKeyFile(keyLocation, key) {

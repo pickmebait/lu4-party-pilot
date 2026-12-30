@@ -219,25 +219,81 @@ try {
   правда('все адреса с https и подпапкой сайта', result.urls.every((url) => url.startsWith(SITE_URL)))
   равно('адреса в sitemap не повторяются', new Set(result.urls).size, result.urls.length)
 
-  const sitemap = readFileSync(join(tempDist, 'sitemap.xml'), 'utf8')
-  const адресаИзКарты = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => распаковать(m[1]))
-  равно('sitemap.xml перечисляет те же адреса', адресаИзКарты, result.urls)
-  const датыИзКарты = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1])
+  const sitemapIndex = readFileSync(join(tempDist, 'sitemap.xml'), 'utf8')
+  const файлыИзИндекса = [...sitemapIndex.matchAll(/<sitemap>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<\/sitemap>/g)].map(
+    (m) => распаковать(m[1]),
+  )
+  равно(
+    'sitemap.xml — индекс частей',
+    файлыИзИндекса,
+    result.sitemaps.map((part) => `${SITE_URL}${part.file}`),
+  )
+  правда(
+    'индекс sitemap лёгкий (меньше 4 КБ)',
+    Buffer.byteLength(sitemapIndex) < 4096,
+    String(Buffer.byteLength(sitemapIndex)),
+  )
+  const адресаИзКарты = []
+  const датыИзКарты = []
+  const частиКарты = []
+  for (const part of result.sitemaps) {
+    const xml = readFileSync(join(tempDist, part.file), 'utf8')
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => распаковать(m[1]))
+    const dates = [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1])
+    частиКарты.push({
+      file: part.file,
+      urls: locs.length,
+      bytes: Buffer.byteLength(xml),
+      header: xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'),
+      schema: xml.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'),
+    })
+    адресаИзКарты.push(...locs)
+    датыИзКарты.push(...dates)
+  }
+  равно('части sitemap перечисляют те же адреса', адресаИзКарты, result.urls)
+  равно(
+    'части sitemap совпадают с разбивкой',
+    частиКарты.map((part) => part.urls),
+    result.sitemaps.map((part) => part.urls.length),
+  )
+  правда(
+    'каждая часть sitemap не больше 200 адресов',
+    частиКарты.every((part) => part.urls <= 200),
+    JSON.stringify(частиКарты),
+  )
+  правда(
+    'каждая часть sitemap небольшая по размеру (меньше 50 КБ)',
+    частиКарты.every((part) => part.bytes < 50 * 1024),
+    JSON.stringify(частиКарты.map((part) => part.bytes)),
+  )
+  правда('у всех частей sitemap правильный заголовок и схема', частиКарты.every((part) => part.header && part.schema))
   равно('у каждой страницы в sitemap свежая дата', new Set(датыИзКарты), new Set(['2026-12-27']))
   равно('дат в sitemap столько же, сколько адресов', датыИзКарты.length, result.urls.length)
-  правда('sitemap.xml начинается с xml-заголовка', sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
-  есть('sitemap.xml объявляет схему sitemap', sitemap, 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
-  есть('sitemap.xml указывает XSD-схему', sitemap, 'xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd"')
+  правда('sitemap.xml начинается с xml-заголовка', sitemapIndex.startsWith('<?xml version="1.0" encoding="UTF-8"?>'))
+  есть('sitemap.xml объявляет схему sitemap', sitemapIndex, 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"')
+  есть(
+    'sitemap.xml указывает XSD-схему',
+    sitemapIndex,
+    'xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd"',
+  )
 
-  const publicSitemap = читать('public/sitemap.xml')
-  const адресаПубличнойКарты = [...publicSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) =>
-    распаковать(m[1]),
+  const publicIndex = читать('public/sitemap.xml')
+  const публичныеЧасти = [...publicIndex.matchAll(/<sitemap>[\s\S]*?<loc>([^<]+)<\/loc>[\s\S]*?<\/sitemap>/g)].map(
+    (m) => распаковать(m[1]),
   )
   равно(
     'public/sitemap.xml не отстал от данных (обновится при npm run build)',
-    адресаПубличнойКарты,
-    result.urls,
+    публичныеЧасти,
+    result.sitemaps.map((part) => `${SITE_URL}${part.file}`),
   )
+  const публичныеАдреса = []
+  for (const part of result.sitemaps) {
+    const xml = читать(`public/${part.file}`)
+    публичныеАдреса.push(
+      ...[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => распаковать(m[1])),
+    )
+  }
+  равно('части public/sitemap не отстали от данных', публичныеАдреса, result.urls)
 
   /* --------------------------------------------------------- страницы справочника */
 
