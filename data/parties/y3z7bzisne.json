@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2027-01-01T14:05:02.512Z",
+    "updatedAt": "2027-01-01T14:05:08.384Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -136,7 +136,11 @@
               "itemId": 893,
               "mod": 3
             },
-            null
+            {
+              "itemId": 893,
+              "rare": true,
+              "mod": 3
+            }
           ]
         },
         "extraWeaponSets": [
@@ -592,7 +596,7 @@
           "from": "2026-12-13",
           "days": 100
         },
-        "updatedAt": "2027-01-01T14:04:59.278Z"
+        "updatedAt": "2027-01-01T14:05:05.329Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
@@ -3381,86 +3385,6 @@
       "partyEvents": []
     },
     "history": [
-      {
-        "ts": "2026-10-22T15:15:14.782Z",
-        "кто": "Мастер",
-        "charId": "cmvjobl1z1pc1lm",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": "smvjom2r34az0e1",
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 7882,
-            "mod": 0,
-            "sa": "Focus"
-          }
-        ]
-      },
-      {
-        "ts": "2026-10-22T15:15:14.782Z",
-        "кто": "Мастер",
-        "charId": "cmvjobl1z1pc1lm",
-        "вид": "слот",
-        "слот": "lhand",
-        "subId": "smvjom2r34az0e1",
-        "было": [
-          null
-        ],
-        "стало": [
-          {
-            "itemId": 7882,
-            "mod": 0,
-            "sa": "Focus"
-          }
-        ]
-      },
-      {
-        "ts": "2026-10-22T15:15:16.178Z",
-        "кто": "Мастер",
-        "charId": "cmvjobl1z1pc1lm",
-        "вид": "слот",
-        "слот": "rhand",
-        "subId": "smvjom2r34az0e1",
-        "было": [
-          {
-            "itemId": 7882,
-            "mod": 0,
-            "sa": "Focus"
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 7882,
-            "mod": 1,
-            "sa": "Focus"
-          }
-        ]
-      },
-      {
-        "ts": "2026-10-22T15:15:16.178Z",
-        "кто": "Мастер",
-        "charId": "cmvjobl1z1pc1lm",
-        "вид": "слот",
-        "слот": "lhand",
-        "subId": "smvjom2r34az0e1",
-        "было": [
-          {
-            "itemId": 7882,
-            "mod": 0,
-            "sa": "Focus"
-          }
-        ],
-        "стало": [
-          {
-            "itemId": 7882,
-            "mod": 1,
-            "sa": "Focus"
-          }
-        ]
-      },
       {
         "ts": "2026-10-22T15:15:16.456Z",
         "кто": "Мастер",
@@ -13643,6 +13567,122 @@
             "mod": 3
           },
           null
+        ]
+      },
+      {
+        "ts": "2027-01-01T14:05:03.556Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          null
+        ],
+        "стало": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          {
+            "itemId": 893,
+            "mod": 0,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2027-01-01T14:05:04.826Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          {
+            "itemId": 893,
+            "mod": 0,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          {
+            "itemId": 893,
+            "mod": 1,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2027-01-01T14:05:05.101Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          {
+            "itemId": 893,
+            "mod": 1,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          {
+            "itemId": 893,
+            "mod": 2,
+            "rare": true
+          }
+        ]
+      },
+      {
+        "ts": "2027-01-01T14:05:05.329Z",
+        "кто": "Мастер",
+        "charId": "cmvjobl1z1pc1lm",
+        "вид": "слот",
+        "слот": "ring",
+        "subId": null,
+        "было": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          {
+            "itemId": 893,
+            "mod": 2,
+            "rare": true
+          }
+        ],
+        "стало": [
+          {
+            "itemId": 893,
+            "mod": 3
+          },
+          {
+            "itemId": 893,
+            "mod": 3,
+            "rare": true
+          }
         ]
       }
     ],
