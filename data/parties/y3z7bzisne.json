@@ -62,7 +62,7 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2027-01-01T13:39:00.720Z",
+    "updatedAt": "2027-01-01T14:04:29.774Z",
     "updatedBy": "Мастер",
     "chars": [
       {
@@ -331,7 +331,7 @@
           {
             "id": "smvjom1e73m4i48",
             "cls": "Spellhowler",
-            "level": 65,
+            "level": 66,
             "slots": {
               "rhand": [
                 {
@@ -596,7 +596,7 @@
           "from": "2026-12-13",
           "days": 100
         },
-        "updatedAt": "2027-01-01T13:38:57.541Z"
+        "updatedAt": "2027-01-01T14:04:26.252Z"
       },
       {
         "id": "cmvjp58n81jv6ki",
