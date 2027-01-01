@@ -403,7 +403,19 @@
           ]
         }
       ],
-      "inlayCount": 0
+      "inlayCount": 0,
+      "unseal": {
+        "base": {
+          "a": 126,
+          "b": 180,
+          "adena": 2100000
+        },
+        "rare": {
+          "a": 165,
+          "b": 240,
+          "adena": 3500000
+        }
+      }
     },
     {
       "id": "jewelry-phoenix-set",
@@ -455,7 +467,19 @@
           ]
         }
       ],
-      "inlayCount": 0
+      "inlayCount": 0,
+      "unseal": {
+        "base": {
+          "a": 84,
+          "b": 126,
+          "adena": 1470000
+        },
+        "rare": {
+          "a": 110,
+          "b": 165,
+          "adena": 1950000
+        }
+      }
     },
     {
       "id": "jewelry-protection-set",
@@ -2423,7 +2447,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 180,
+          "b": 270,
+          "adena": 3000000
+        },
+        "rare": {
+          "a": 300,
+          "b": 450,
+          "adena": 5000000
+        }
+      }
     },
     {
       "id": "set-dark-crystal-set-light",
@@ -3011,7 +3047,19 @@
           }
         ]
       },
-      "inlayCount": 40
+      "inlayCount": 40,
+      "unseal": {
+        "base": {
+          "a": 180,
+          "b": 270,
+          "adena": 3000000
+        },
+        "rare": {
+          "a": 300,
+          "b": 450,
+          "adena": 5000000
+        }
+      }
     },
     {
       "id": "set-dark-crystal-set-magic",
@@ -3523,7 +3571,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 180,
+          "b": 270,
+          "adena": 3000000
+        },
+        "rare": {
+          "a": 300,
+          "b": 450,
+          "adena": 5000000
+        }
+      }
     },
     {
       "id": "set-demon-s-set-magic",
@@ -5618,7 +5678,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 270,
+          "b": 405,
+          "adena": 4500000
+        },
+        "rare": {
+          "a": 450,
+          "b": 675,
+          "adena": 7500000
+        }
+      }
     },
     {
       "id": "set-majestic-set-light",
@@ -6203,7 +6275,19 @@
           }
         ]
       },
-      "inlayCount": 40
+      "inlayCount": 40,
+      "unseal": {
+        "base": {
+          "a": 270,
+          "b": 405,
+          "adena": 4500000
+        },
+        "rare": {
+          "a": 450,
+          "b": 675,
+          "adena": 7500000
+        }
+      }
     },
     {
       "id": "set-majestic-set-magic",
@@ -6711,7 +6795,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 270,
+          "b": 405,
+          "adena": 4500000
+        },
+        "rare": {
+          "a": 450,
+          "b": 675,
+          "adena": 7500000
+        }
+      }
     },
     {
       "id": "set-manticore-skin-set-light",
@@ -7529,7 +7625,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 270,
+          "b": 405,
+          "adena": 4500000
+        },
+        "rare": {
+          "a": 450,
+          "b": 675,
+          "adena": 7500000
+        }
+      }
     },
     {
       "id": "set-nightmare-set-light",
@@ -8115,7 +8223,19 @@
           }
         ]
       },
-      "inlayCount": 40
+      "inlayCount": 40,
+      "unseal": {
+        "base": {
+          "a": 270,
+          "b": 405,
+          "adena": 4500000
+        },
+        "rare": {
+          "a": 450,
+          "b": 675,
+          "adena": 7500000
+        }
+      }
     },
     {
       "id": "set-nightmare-set-magic",
@@ -8623,7 +8743,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 270,
+          "b": 405,
+          "adena": 4500000
+        },
+        "rare": {
+          "a": 450,
+          "b": 675,
+          "adena": 7500000
+        }
+      }
     },
     {
       "id": "set-piece-bone-set-heavy",
@@ -10185,7 +10317,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 180,
+          "b": 270,
+          "adena": 3000000
+        },
+        "rare": {
+          "a": 300,
+          "b": 450,
+          "adena": 5000000
+        }
+      }
     },
     {
       "id": "set-tallum-set-light",
@@ -10776,7 +10920,19 @@
           }
         ]
       },
-      "inlayCount": 40
+      "inlayCount": 40,
+      "unseal": {
+        "base": {
+          "a": 180,
+          "b": 270,
+          "adena": 3000000
+        },
+        "rare": {
+          "a": 300,
+          "b": 450,
+          "adena": 5000000
+        }
+      }
     },
     {
       "id": "set-tallum-set-magic",
@@ -11290,7 +11446,19 @@
           }
         ]
       },
-      "inlayCount": 32
+      "inlayCount": 32,
+      "unseal": {
+        "base": {
+          "a": 180,
+          "b": 270,
+          "adena": 3000000
+        },
+        "rare": {
+          "a": 300,
+          "b": 450,
+          "adena": 5000000
+        }
+      }
     },
     {
       "id": "set-theca-leather-set-light",
@@ -158102,7 +158270,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5416-recipe-sealed-dark-crystal-breastplate60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 60,
+        "b": 90,
+        "adena": 990000
+      }
     },
     {
       "id": 5288,
@@ -158323,7 +158496,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5424-recipe-sealed-dark-crystal-gaiters60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 48,
+        "b": 72,
+        "adena": 810000
+      }
     },
     {
       "id": 5289,
@@ -158545,7 +158723,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5426-recipe-sealed-dark-crystal-helmet60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 36,
+        "b": 54,
+        "adena": 600000
+      }
     },
     {
       "id": 5290,
@@ -158784,7 +158967,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5392-recipe-sealed-dark-crystal-gloves60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 18,
+        "b": 27,
+        "adena": 300000
+      }
     },
     {
       "id": 5291,
@@ -159023,7 +159211,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5368-recipe-sealed-dark-crystal-boots60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 18,
+        "b": 27,
+        "adena": 300000
+      }
     },
     {
       "id": 5292,
@@ -159275,7 +159468,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5364-recipe-sealed-dark-crystal-shield60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 18,
+        "b": 27,
+        "adena": 315000
+      }
     },
     {
       "id": 5293,
@@ -159513,7 +159711,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5418-recipe-sealed-tallum-plate-armor60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 108,
+        "b": 162,
+        "adena": 1800000
+      }
     },
     {
       "id": 5294,
@@ -159735,7 +159938,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5428-recipe-sealed-tallum-helmet60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 36,
+        "b": 54,
+        "adena": 600000
+      }
     },
     {
       "id": 5295,
@@ -159974,7 +160182,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5394-recipe-sealed-tallum-gloves60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 18,
+        "b": 27,
+        "adena": 300000
+      }
     },
     {
       "id": 5296,
@@ -160213,7 +160426,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5370-recipe-sealed-tallum-boots60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 18,
+        "b": 27,
+        "adena": 300000
+      }
     },
     {
       "id": 5297,
@@ -160450,7 +160668,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5332-recipe-sealed-dark-crystal-leather-armor60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 60,
+        "b": 90,
+        "adena": 990000
+      }
     },
     {
       "id": 5298,
@@ -160687,7 +160910,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5340-recipe-sealed-dark-crystal-leggings60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 48,
+        "b": 72,
+        "adena": 810000
+      }
     },
     {
       "id": 5301,
@@ -160941,7 +161169,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5334-recipe-sealed-tallum-leather-armor60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 108,
+        "b": 162,
+        "adena": 1800000
+      }
     },
     {
       "id": 5304,
@@ -161179,7 +161412,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5346-recipe-sealed-tallum-tunic60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 60,
+        "b": 90,
+        "adena": 990000
+      }
     },
     {
       "id": 5305,
@@ -161417,7 +161655,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5354-recipe-sealed-tallum-stockings60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 48,
+        "b": 72,
+        "adena": 810000
+      }
     },
     {
       "id": 5308,
@@ -161672,7 +161915,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5348-recipe-sealed-dark-crystal-robe60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 108,
+        "b": 162,
+        "adena": 1800000
+      }
     },
     {
       "id": 5311,
@@ -161910,7 +162158,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5420-recipe-sealed-armor-of-nightmare60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 160,
+        "b": 240,
+        "adena": 2700000
+      }
     },
     {
       "id": 5312,
@@ -162132,7 +162385,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5430-recipe-sealed-helm-of-nightmare60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 54,
+        "b": 85,
+        "adena": 900000
+      }
     },
     {
       "id": 5313,
@@ -162371,7 +162629,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5404-recipe-sealed-gauntlets-of-nightmare60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 28,
+        "b": 40,
+        "adena": 450000
+      }
     },
     {
       "id": 5314,
@@ -162610,7 +162873,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5380-recipe-sealed-boots-of-nightmare60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 28,
+        "b": 40,
+        "adena": 450000
+      }
     },
     {
       "id": 5315,
@@ -162862,7 +163130,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5366-recipe-sealed-shield-of-nightmare60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 27,
+        "b": 36,
+        "adena": 450000
+      }
     },
     {
       "id": 5316,
@@ -163100,7 +163373,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5422-recipe-sealed-majestic-plate-armor60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 160,
+        "b": 240,
+        "adena": 2700000
+      }
     },
     {
       "id": 5317,
@@ -163322,7 +163600,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5432-recipe-sealed-majestic-circlet-60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 54,
+        "b": 85,
+        "adena": 900000
+      }
     },
     {
       "id": 5318,
@@ -163561,7 +163844,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5406-recipe-sealed-majestic-gauntlets60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 28,
+        "b": 40,
+        "adena": 450000
+      }
     },
     {
       "id": 5319,
@@ -163800,7 +164088,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5382-recipe-sealed-majestic-boots60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 28,
+        "b": 40,
+        "adena": 450000
+      }
     },
     {
       "id": 5320,
@@ -164054,7 +164347,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5336-recipe-sealed-leather-armor-of-nightmare60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 160,
+        "b": 240,
+        "adena": 2700000
+      }
     },
     {
       "id": 5323,
@@ -164308,7 +164606,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5338-recipe-sealed-majestic-leather-armor60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 160,
+        "b": 240,
+        "adena": 2700000
+      }
     },
     {
       "id": 5326,
@@ -164563,7 +164866,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5350-recipe-sealed-robe-of-nightmare60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 160,
+        "b": 240,
+        "adena": 2700000
+      }
     },
     {
       "id": 5329,
@@ -164818,7 +165126,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/5352-recipe-sealed-majestic-robe60"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 160,
+        "b": 240,
+        "adena": 2700000
+      }
     },
     {
       "id": 5332,
@@ -194083,7 +194396,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/6329-recipe-sealed-phoenix-necklace70"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 24,
+        "b": 36,
+        "adena": 420000
+      }
     },
     {
       "id": 6324,
@@ -194318,7 +194636,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/6331-recipe-sealed-phoenix-earring70"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 18,
+        "b": 27,
+        "adena": 315000
+      }
     },
     {
       "id": 6325,
@@ -194553,7 +194876,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/6333-recipe-sealed-phoenix-ring70"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 12,
+        "b": 18,
+        "adena": 210000
+      }
     },
     {
       "id": 6326,
@@ -194788,7 +195116,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/6335-recipe-sealed-majestic-necklace70"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 36,
+        "b": 54,
+        "adena": 600000
+      }
     },
     {
       "id": 6327,
@@ -195023,7 +195356,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/6337-recipe-sealed-majestic-earring70"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 27,
+        "b": 36,
+        "adena": 450000
+      }
     },
     {
       "id": 6328,
@@ -195258,7 +195596,12 @@
             "url": "https://masterwork.wiki/lu4-gamma/item/6339-recipe-sealed-majestic-ring70"
           }
         }
-      ]
+      ],
+      "unseal": {
+        "a": 18,
+        "b": 27,
+        "adena": 300000
+      }
     },
     {
       "id": 6329,
@@ -256483,7 +256826,12 @@
       "armorItemType": "bottom",
       "physDef": 107,
       "npcPrice": 835000,
-      "crystalCount": 178
+      "crystalCount": 178,
+      "unseal": {
+        "a": 80,
+        "b": 120,
+        "adena": 1350000
+      }
     },
     {
       "id": 11421,
@@ -256517,7 +256865,12 @@
       "armorItemType": "gloves",
       "physDef": 46,
       "npcPrice": 445000,
-      "crystalCount": 71
+      "crystalCount": 71,
+      "unseal": {
+        "a": 30,
+        "b": 45,
+        "adena": 500000
+      }
     },
     {
       "id": 11422,
@@ -256549,7 +256902,12 @@
       "armorItemType": "top",
       "physDef": 128,
       "npcPrice": 1335500,
-      "crystalCount": 214
+      "crystalCount": 214,
+      "unseal": {
+        "a": 100,
+        "b": 150,
+        "adena": 1650000
+      }
     },
     {
       "id": 11423,
@@ -256583,7 +256941,12 @@
       "physDef": 139,
       "mpIncrease": 665,
       "npcPrice": 2170500,
-      "crystalCount": 347
+      "crystalCount": 347,
+      "unseal": {
+        "a": 180,
+        "b": 270,
+        "adena": 3000000
+      }
     },
     {
       "id": 11424,
@@ -256617,7 +256980,12 @@
       "armorItemType": "boots",
       "physDef": 46,
       "npcPrice": 445000,
-      "crystalCount": 71
+      "crystalCount": 71,
+      "unseal": {
+        "a": 30,
+        "b": 45,
+        "adena": 500000
+      }
     },
     {
       "id": 11425,
@@ -256648,7 +257016,12 @@
       "armorItemType": "shield",
       "physDef": 243,
       "npcPrice": 467500,
-      "crystalCount": 75
+      "crystalCount": 75,
+      "unseal": {
+        "a": 30,
+        "b": 45,
+        "adena": 525000
+      }
     },
     {
       "id": 11426,
@@ -256681,7 +257054,12 @@
       "armorItemType": "helmet",
       "physDef": 69,
       "npcPrice": 668000,
-      "crystalCount": 107
+      "crystalCount": 107,
+      "unseal": {
+        "a": 60,
+        "b": 90,
+        "adena": 1000000
+      }
     },
     {
       "id": 11427,
@@ -256713,7 +257091,12 @@
       "armorItemType": "top",
       "physDef": 171,
       "npcPrice": 1335500,
-      "crystalCount": 285
+      "crystalCount": 285,
+      "unseal": {
+        "a": 100,
+        "b": 150,
+        "adena": 1650000
+      }
     },
     {
       "id": 11428,
@@ -256745,7 +257128,12 @@
       "armorItemType": "bottom",
       "physDef": 80,
       "npcPrice": 835000,
-      "crystalCount": 134
+      "crystalCount": 134,
+      "unseal": {
+        "a": 80,
+        "b": 120,
+        "adena": 1350000
+      }
     },
     {
       "id": 11429,
@@ -256779,7 +257167,12 @@
       "armorItemType": "gloves",
       "physDef": 46,
       "npcPrice": 445000,
-      "crystalCount": 71
+      "crystalCount": 71,
+      "unseal": {
+        "a": 30,
+        "b": 45,
+        "adena": 500000
+      }
     },
     {
       "id": 11430,
@@ -256812,7 +257205,12 @@
       "fullbody": true,
       "physDef": 209,
       "npcPrice": 2170500,
-      "crystalCount": 347
+      "crystalCount": 347,
+      "unseal": {
+        "a": 180,
+        "b": 270,
+        "adena": 3000000
+      }
     },
     {
       "id": 11431,
@@ -256846,7 +257244,12 @@
       "armorItemType": "boots",
       "physDef": 46,
       "npcPrice": 445000,
-      "crystalCount": 71
+      "crystalCount": 71,
+      "unseal": {
+        "a": 30,
+        "b": 45,
+        "adena": 500000
+      }
     },
     {
       "id": 11432,
@@ -256879,7 +257282,12 @@
       "physDef": 86,
       "mpIncrease": 409,
       "npcPrice": 1335500,
-      "crystalCount": 214
+      "crystalCount": 214,
+      "unseal": {
+        "a": 100,
+        "b": 150,
+        "adena": 1650000
+      }
     },
     {
       "id": 11433,
@@ -256912,7 +257320,12 @@
       "fullbody": true,
       "physDef": 278,
       "npcPrice": 2170500,
-      "crystalCount": 463
+      "crystalCount": 463,
+      "unseal": {
+        "a": 180,
+        "b": 270,
+        "adena": 3000000
+      }
     },
     {
       "id": 11434,
@@ -256945,7 +257358,12 @@
       "armorItemType": "helmet",
       "physDef": 69,
       "npcPrice": 668000,
-      "crystalCount": 107
+      "crystalCount": 107,
+      "unseal": {
+        "a": 60,
+        "b": 90,
+        "adena": 1000000
+      }
     },
     {
       "id": 11435,
@@ -256978,7 +257396,12 @@
       "physDef": 53,
       "mpIncrease": 256,
       "npcPrice": 835000,
-      "crystalCount": 134
+      "crystalCount": 134,
+      "unseal": {
+        "a": 80,
+        "b": 120,
+        "adena": 1350000
+      }
     },
     {
       "id": 11437,
@@ -262095,7 +262518,12 @@
       "armorItemType": "gloves",
       "physDef": 49,
       "npcPrice": 677500,
-      "crystalCount": 108
+      "crystalCount": 108,
+      "unseal": {
+        "a": 45,
+        "b": 65,
+        "adena": 750000
+      }
     },
     {
       "id": 11459,
@@ -262128,7 +262556,12 @@
       "fullbody": true,
       "physDef": 220,
       "npcPrice": 3301500,
-      "crystalCount": 528
+      "crystalCount": 528,
+      "unseal": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      }
     },
     {
       "id": 11460,
@@ -262162,7 +262595,12 @@
       "physDef": 147,
       "mpIncrease": 718,
       "npcPrice": 3301500,
-      "crystalCount": 528
+      "crystalCount": 528,
+      "unseal": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      }
     },
     {
       "id": 11461,
@@ -262196,7 +262634,12 @@
       "armorItemType": "boots",
       "physDef": 49,
       "npcPrice": 677500,
-      "crystalCount": 108
+      "crystalCount": 108,
+      "unseal": {
+        "a": 45,
+        "b": 65,
+        "adena": 750000
+      }
     },
     {
       "id": 11462,
@@ -262229,7 +262672,12 @@
       "armorItemType": "helmet",
       "physDef": 73,
       "npcPrice": 1016000,
-      "crystalCount": 163
+      "crystalCount": 163,
+      "unseal": {
+        "a": 90,
+        "b": 140,
+        "adena": 1500000
+      }
     },
     {
       "id": 11463,
@@ -262262,7 +262710,12 @@
       "fullbody": true,
       "physDef": 293,
       "npcPrice": 3301500,
-      "crystalCount": 704
+      "crystalCount": 704,
+      "unseal": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      }
     },
     {
       "id": 11464,
@@ -262295,7 +262748,12 @@
       "fullbody": true,
       "physDef": 293,
       "npcPrice": 3301500,
-      "crystalCount": 704
+      "crystalCount": 704,
+      "unseal": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      }
     },
     {
       "id": 11465,
@@ -262329,7 +262787,12 @@
       "armorItemType": "gloves",
       "physDef": 49,
       "npcPrice": 677500,
-      "crystalCount": 108
+      "crystalCount": 108,
+      "unseal": {
+        "a": 45,
+        "b": 65,
+        "adena": 750000
+      }
     },
     {
       "id": 11466,
@@ -262362,7 +262825,12 @@
       "fullbody": true,
       "physDef": 220,
       "npcPrice": 3301500,
-      "crystalCount": 528
+      "crystalCount": 528,
+      "unseal": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      }
     },
     {
       "id": 11467,
@@ -262396,7 +262864,12 @@
       "physDef": 147,
       "mpIncrease": 718,
       "npcPrice": 3301500,
-      "crystalCount": 528
+      "crystalCount": 528,
+      "unseal": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      }
     },
     {
       "id": 11468,
@@ -262430,7 +262903,12 @@
       "armorItemType": "boots",
       "physDef": 49,
       "npcPrice": 677500,
-      "crystalCount": 108
+      "crystalCount": 108,
+      "unseal": {
+        "a": 45,
+        "b": 65,
+        "adena": 750000
+      }
     },
     {
       "id": 11469,
@@ -262461,7 +262939,12 @@
       "armorItemType": "shield",
       "physDef": 256,
       "npcPrice": 711000,
-      "crystalCount": 114
+      "crystalCount": 114,
+      "unseal": {
+        "a": 45,
+        "b": 60,
+        "adena": 750000
+      }
     },
     {
       "id": 11470,
@@ -262494,7 +262977,12 @@
       "armorItemType": "helmet",
       "physDef": 73,
       "npcPrice": 1016000,
-      "crystalCount": 163
+      "crystalCount": 163,
+      "unseal": {
+        "a": 90,
+        "b": 140,
+        "adena": 1500000
+      }
     },
     {
       "id": 11471,
@@ -266667,7 +267155,12 @@
       "mpIncrease": 26,
       "jewelryType": "necklace",
       "npcPrice": 670000,
-      "crystalCount": 107
+      "crystalCount": 107,
+      "unseal": {
+        "a": 40,
+        "b": 60,
+        "adena": 700000
+      }
     },
     {
       "id": 11582,
@@ -266697,7 +267190,12 @@
       "mpIncrease": 13,
       "jewelryType": "ring",
       "npcPrice": 335000,
-      "crystalCount": 54
+      "crystalCount": 54,
+      "unseal": {
+        "a": 20,
+        "b": 30,
+        "adena": 350000
+      }
     },
     {
       "id": 11583,
@@ -266727,7 +267225,12 @@
       "mpIncrease": 20,
       "jewelryType": "earring",
       "npcPrice": 502500,
-      "crystalCount": 80
+      "crystalCount": 80,
+      "unseal": {
+        "a": 30,
+        "b": 45,
+        "adena": 525000
+      }
     },
     {
       "id": 11584,
@@ -268227,7 +268730,12 @@
       "mpIncrease": 33,
       "jewelryType": "necklace",
       "npcPrice": 999000,
-      "crystalCount": 160
+      "crystalCount": 160,
+      "unseal": {
+        "a": 60,
+        "b": 90,
+        "adena": 1000000
+      }
     },
     {
       "id": 11591,
@@ -268257,7 +268765,12 @@
       "mpIncrease": 17,
       "jewelryType": "ring",
       "npcPrice": 499500,
-      "crystalCount": 80
+      "crystalCount": 80,
+      "unseal": {
+        "a": 30,
+        "b": 45,
+        "adena": 500000
+      }
     },
     {
       "id": 11592,
@@ -268287,7 +268800,12 @@
       "mpIncrease": 25,
       "jewelryType": "earring",
       "npcPrice": 749000,
-      "crystalCount": 120
+      "crystalCount": 120,
+      "unseal": {
+        "a": 45,
+        "b": 60,
+        "adena": 750000
+      }
     },
     {
       "id": 12761,

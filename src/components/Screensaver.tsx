@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { pickScreensaverScene, readNewYearCountdown, type NewYearCountdown, type ScreensaverScene } from '@/lib/newyear'
+import { pickScreensaverScene, type ScreensaverScene } from '@/lib/newyear'
 import { Portal } from './Portal'
 import { ScreensaverSceneA } from './ScreensaverSceneA'
 import { ScreensaverSceneB } from './ScreensaverSceneB'
@@ -11,21 +11,8 @@ const IDLE_MS = 120_000
 const ACTIVITY = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'touchmove', 'scroll'] as const
 
 const SCENE_LABELS: Record<ScreensaverScene, string> = {
-  a: 'Заставка «Полярная ночь»: созвездие-компас, снегопад, ели с огоньками и обратный отсчёт до Нового года',
-  b: 'Заставка «Снежный шар»: стеклянный шар с компасом, елями и домиком, снег внутри и обратный отсчёт до Нового года',
-}
-
-/** Обратный отсчёт обновляется, только пока заставка видна. */
-function useCountdown(active: boolean): NewYearCountdown {
-  const [countdown, setCountdown] = useState<NewYearCountdown>(() => readNewYearCountdown())
-  useEffect(() => {
-    if (!active) return
-    const tick = () => setCountdown(readNewYearCountdown())
-    tick()
-    const id = window.setInterval(tick, 250)
-    return () => window.clearInterval(id)
-  }, [active])
-  return countdown
+  a: 'Заставка «Полярная ночь»: созвездие-компас, снегопад, ели с огоньками и надпись «С Новым Годом!»',
+  b: 'Заставка «Снежный шар»: стеклянный шар с компасом, елями и домиком, снег внутри и надпись «С Новым Годом!»',
 }
 
 /**
@@ -44,7 +31,6 @@ function useCountdown(active: boolean): NewYearCountdown {
 export function Screensaver() {
   const [scene, setScene] = useState<ScreensaverScene | null>(null)
   const [shown, setShown] = useState(false)
-  const countdown = useCountdown(shown)
 
   useEffect(() => {
     const root = document.documentElement
@@ -158,8 +144,8 @@ export function Screensaver() {
         role="img"
         aria-label={scene ? SCENE_LABELS[scene] : undefined}
       >
-        {scene === 'a' && <ScreensaverSceneA active={shown} countdown={countdown} />}
-        {scene === 'b' && <ScreensaverSceneB active={shown} countdown={countdown} />}
+        {scene === 'a' && <ScreensaverSceneA active={shown} />}
+        {scene === 'b' && <ScreensaverSceneB active={shown} />}
         <div className="saver-hint">
           <svg viewBox="0 0 12 17" fill="none" aria-hidden="true">
             <rect x="1" y="1" width="10" height="15" rx="5" stroke="currentColor" strokeWidth="1.4" />

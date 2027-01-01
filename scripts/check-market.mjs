@@ -23,6 +23,7 @@ import {
   formatDateTime,
   parsePrice,
   staleOf,
+  unsealCostInAdena,
 } from '@/lib/market.ts'
 
 let пройдено = 0
@@ -185,6 +186,24 @@ const эффективная4 = createEffectivePriceResolver(поId, (id) => ц�
   ['all', 'base', 'rare', 'sealed', 'inlay', 'sa', 'recipe', 'part'],
 )
 
+/* ------------------------------------------- распечатка (пост вики 616) */
+
+равно(
+  'итог распечатки в адене по ценам кристаллов',
+  unsealCostInAdena({ a: 36, b: 54, adena: 600_000 }, 44_500, 24_000),
+  3_498_000,
+)
+равно(
+  'без цены кристалла итог распечатки не считается',
+  unsealCostInAdena({ a: 36, b: 54, adena: 600_000 }, 44_500, null),
+  null,
+)
+равно(
+  'без данных распечатки итога нет',
+  unsealCostInAdena(null, 44_500, 24_000),
+  null,
+)
+
 export default { пройдено, ошибки }
 `
 
@@ -277,12 +296,78 @@ try {
       ),
     ),
   )
+
+  // Распечатка: 70 запечатанных A-предметов и 14 A-сетов (пост вики 616).
+  const sealedA = market.items.filter(
+    (item) =>
+      item.top === 'equipment' && /^Sealed\s+/i.test(item.name) && item.grade === 'A',
+  )
+  const unsealSets = market.sets.filter((set) => set.unseal)
+  const aSets = market.sets.filter((set) => set.grade === 'A')
+  check(
+    'стоимость распечатки есть у 70 запечатанных A-предметов',
+    sealedA.length === 70 &&
+      sealedA.every(
+        (item) =>
+          item.unseal &&
+          item.unseal.a > 0 &&
+          item.unseal.b > 0 &&
+          item.unseal.adena > 0,
+      ),
+  )
+  check(
+    'стоимость распечатки есть ровно у 14 A-сетов',
+    aSets.length === 14 &&
+      unsealSets.length === 14 &&
+      aSets.every(
+        (set) =>
+          set.unseal &&
+          set.unseal.base?.a > 0 &&
+          set.unseal.base?.b > 0 &&
+          set.unseal.base?.adena > 0 &&
+          set.unseal.rare?.a > 0 &&
+          set.unseal.rare?.b > 0 &&
+          set.unseal.rare?.adena > 0,
+      ),
+  )
+  check(
+    'распечатка Sealed Dark Crystal Helmet: 36A/54B/600k и 60A/90B/1M',
+    JSON.stringify(market.items.find((item) => item.id === 5289)?.unseal) ===
+      JSON.stringify({ a: 36, b: 54, adena: 600_000 }) &&
+      JSON.stringify(market.items.find((item) => item.id === 11426)?.unseal) ===
+        JSON.stringify({ a: 60, b: 90, adena: 1_000_000 }),
+  )
+  check(
+    'распечатка сетов Dark Crystal Heavy и Phoenix Jewelry по вики',
+    JSON.stringify(
+      market.sets.find((set) => set.id === 'set-dark-crystal-set-heavy')?.unseal,
+    ) ===
+      JSON.stringify({
+        base: { a: 180, b: 270, adena: 3_000_000 },
+        rare: { a: 300, b: 450, adena: 5_000_000 },
+      }) &&
+      JSON.stringify(
+        market.sets.find((set) => set.id === 'jewelry-phoenix-set')?.unseal,
+      ) ===
+        JSON.stringify({
+          base: { a: 84, b: 126, adena: 1_470_000 },
+          rare: { a: 110, b: 165, adena: 1_950_000 },
+        }),
+  )
+  check(
+    'у каждого запечатанного A-предмета есть сет со стоимостью распечатки',
+    sealedA.every((item) =>
+      market.sets.some(
+        (set) => set.name === item.set && set.group === item.group && set.unseal,
+      ),
+    ),
+  )
   if (dataErrors.length) {
-    console.error(`ПРОВАЛЕНЫ ДАННЫЕ ИНКРУСТАЦИЙ (${dataErrors.length}):`)
+    console.error(`ПРОВАЛЕНЫ ДАННЫЕ (${dataErrors.length}):`)
     for (const error of dataErrors) console.error('  ✗ ' + error)
     process.exit(1)
   }
-  console.log(`ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ (${пройдено} + данные инкрустаций)`)
+  console.log(`ВСЕ ПРОВЕРКИ ПРОЙДЕНЫ (${пройдено} + данные инкрустаций и распечатки)`)
 } finally {
   rmSync(папка, { recursive: true, force: true })
 }

@@ -122,8 +122,23 @@ export interface MarketItem {
   epicBonuses?: string[] | null
   /** Инкрустация: опция, уровень и признак редкого варианта Foundation. */
   inlay?: MarketInlay | null
+  /** Стоимость распечатки запечатанного предмета (пост вики 616). */
+  unseal?: MarketUnsealCost | null
   twoHanded?: boolean | null
   dual?: boolean | null
+}
+
+/** Стоимость распечатки запечатанного предмета: кристаллы A/B и адена. */
+export interface MarketUnsealCost {
+  a: number
+  b: number
+  adena: number
+}
+
+/** Стоимость распечатки сета для обычных и редких частей. */
+export interface MarketUnsealSetCost {
+  base: MarketUnsealCost
+  rare: MarketUnsealCost
 }
 
 /** Умение опции инкрустации (из поста 803). */
@@ -201,6 +216,8 @@ export interface MarketSet {
   setEnchant?: { mod: number; bonuses: string[] }[] | null
   /** Инкрустации комплекта: базовый предмет и опции с бонусами по уровням. */
   inlays?: MarketInlaySet | null
+  /** Стоимость распечатки сета: обычные и редкие части (пост вики 616). */
+  unseal?: MarketUnsealSetCost | null
   isEpic: boolean
   itemCount: number
   baseCount: number
@@ -757,6 +774,16 @@ export function assetUrl(icon: string | null | undefined): string {
 
 export function iconUrl(item: MarketItem): string {
   return assetUrl(item.icon)
+}
+
+/** Итог распечатки в адене: кристаллы A/B по ценам рынка плюс адена. */
+export function unsealCostInAdena(
+  cost: MarketUnsealCost | null | undefined,
+  priceA: number | null | undefined,
+  priceB: number | null | undefined,
+): number | null {
+  if (!cost || priceA == null || priceB == null) return null
+  return cost.a * priceA + cost.b * priceB + cost.adena
 }
 
 export function meta(item: MarketItem): string {

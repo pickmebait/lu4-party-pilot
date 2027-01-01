@@ -4519,6 +4519,15 @@
   text-transform: uppercase;
 }
 
+.mk-b-unseal .mk-b-tree {
+  margin-top: 0;
+}
+
+.mk-b-unseal .mk-b-tree-head b {
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .mk-b-tree-head b {
   color: var(--muted);
   font-weight: 600;
@@ -5697,6 +5706,92 @@
   color: var(--muted-2);
 }
 
+/* Запечатанные сеты: блоки редких и обычных частей + стоимость распечатки. */
+.mk-vb-sgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 13px 6px;
+  border-top: 1px solid var(--line-soft);
+  border-bottom: 1px solid rgba(42, 50, 68, .42);
+  background: rgba(255, 255, 255, .015);
+}
+
+.mk-vb-rows > .mk-vb-sgroup:first-child {
+  border-top: 0;
+}
+
+.mk-vb-sgroup.mk-rare {
+  border-top-color: rgba(212, 175, 55, .26);
+  border-bottom-color: rgba(212, 175, 55, .16);
+  background: rgba(212, 175, 55, .04);
+}
+
+.mk-vb-sgroup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mk-vb-sgroup-title {
+  color: var(--muted);
+  font: 700 8px/1.2 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.mk-vb-sgroup.mk-rare .mk-vb-sgroup-title {
+  color: var(--accent-2);
+}
+
+.mk-vb-sgroup-count {
+  color: var(--muted-2);
+  font: 600 8px/1.2 var(--mono);
+  white-space: nowrap;
+}
+
+.mk-vb-sgroup-cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 7px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.mk-vb-unseal-title {
+  color: var(--muted-2);
+  font: 600 7.5px/1.2 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.mk-vb-unseal-part {
+  color: var(--text);
+  font: 600 8.5px/1.25 var(--mono);
+  white-space: nowrap;
+}
+
+.mk-vb-unseal-total {
+  margin-left: auto;
+  color: #8fd8ae;
+  font: 650 9px/1.2 var(--mono);
+  white-space: nowrap;
+}
+
+.mk-vb-unseal-hint {
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 8.5px;
+}
+
+.mk-vb-unseal-free {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
 .mk-vb-cfoot {
   display: flex;
   flex-wrap: wrap;
@@ -5886,6 +5981,11 @@
 
   .mk-vb-bonus,
   .mk-vb-rare {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .mk-vb-sgroup {
     padding-left: 10px;
     padding-right: 10px;
   }

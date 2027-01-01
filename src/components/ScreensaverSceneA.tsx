@@ -1,5 +1,4 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
-import type { NewYearCountdown } from '@/lib/newyear'
 
 const SA_LIGHTS: [number, number, number, string, string][] = [
   // Левая большая ель
@@ -107,13 +106,7 @@ const STAR_COLORS = [
  * параллакс-снегопад. HTML/CSS: созвездие-компас, горизонт с елями и домиком.
  * При prefers-reduced-motion рисуется один статичный кадр без анимации.
  */
-export function ScreensaverSceneA({
-  active,
-  countdown,
-}: {
-  active: boolean
-  countdown: NewYearCountdown
-}) {
+export function ScreensaverSceneA({ active }: { active: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const skyRef = useRef<HTMLCanvasElement>(null)
   const snowRef = useRef<HTMLCanvasElement>(null)
@@ -481,36 +474,7 @@ export function ScreensaverSceneA({
         </div>
 
         <p className="sa-kicker">Полярная ночь</p>
-        <h1 className="sa-title">С наступающим Новым Годом!</h1>
-        <p className="sa-sub">до Нового года осталось</p>
-
-        <div className="sa-count">
-          <div className="sa-unit">
-            <b>{countdown.days.value}</b>
-            <span>{countdown.days.label}</span>
-          </div>
-          <span className="sa-sep" aria-hidden="true">
-            :
-          </span>
-          <div className="sa-unit">
-            <b>{countdown.hours.value}</b>
-            <span>{countdown.hours.label}</span>
-          </div>
-          <span className="sa-sep" aria-hidden="true">
-            :
-          </span>
-          <div className="sa-unit">
-            <b>{countdown.minutes.value}</b>
-            <span>{countdown.minutes.label}</span>
-          </div>
-          <span className="sa-sep" aria-hidden="true">
-            :
-          </span>
-          <div className="sa-unit">
-            <b>{countdown.seconds.value}</b>
-            <span>{countdown.seconds.label}</span>
-          </div>
-        </div>
+        <h1 className="sa-title">С Новым Годом!</h1>
       </div>
 
       <div className="sa-horizon" aria-hidden="true">

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { APP_NAME } from '@/lib/brand'
-import type { NewYearCountdown } from '@/lib/newyear'
 
 const TAU = Math.PI * 2
 const BOKEH_COLORS = ['255, 214, 140', '255, 176, 104', '242, 108, 92', '255, 240, 214', '255, 196, 120']
@@ -136,13 +135,7 @@ function Garland({ side, bulbs }: { side: 'l' | 'r'; bulbs: Bulb[] }) {
  * CSS: покачивание шара на подставке, боке-гирлянды, блики стекла.
  * При prefers-reduced-motion — статичный кадр без анимаций и встряхиваний.
  */
-export function ScreensaverSceneB({
-  active,
-  countdown,
-}: {
-  active: boolean
-  countdown: NewYearCountdown
-}) {
+export function ScreensaverSceneB({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const globeRef = useRef<HTMLDivElement>(null)
   const joltRef = useRef<HTMLDivElement>(null)
@@ -425,8 +418,7 @@ export function ScreensaverSceneB({
       <div className="sb-content">
         <div className="sb-head">
           <p className="sb-kicker">Снежный шар</p>
-          <h1 className="sb-title">С наступающим Новым Годом!</h1>
-          <p className="sb-sub">до Нового года осталось</p>
+          <h1 className="sb-title">С Новым Годом!</h1>
         </div>
 
         <div className="sb-stage">
@@ -635,34 +627,6 @@ export function ScreensaverSceneB({
               </div>
             </div>
           </div>
-        </div>
-
-        <div className="sb-count">
-          <span className="sb-cd">
-            <b>{countdown.days.value}</b>
-            <i>{countdown.days.label}</i>
-          </span>
-          <span className="sb-dot" aria-hidden="true">
-            ·
-          </span>
-          <span className="sb-cd">
-            <b>{countdown.hours.value}</b>
-            <i>{countdown.hours.label}</i>
-          </span>
-          <span className="sb-dot" aria-hidden="true">
-            ·
-          </span>
-          <span className="sb-cd">
-            <b>{countdown.minutes.value}</b>
-            <i>{countdown.minutes.label}</i>
-          </span>
-          <span className="sb-dot" aria-hidden="true">
-            ·
-          </span>
-          <span className="sb-cd">
-            <b>{countdown.seconds.value}</b>
-            <i>{countdown.seconds.label}</i>
-          </span>
         </div>
       </div>
     </div>

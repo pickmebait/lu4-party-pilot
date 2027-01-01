@@ -1,0 +1,794 @@
+{
+  "kind": "unseal",
+  "sourceUrl": "https://masterwork.wiki/gamma/posts/post/616-unsealing-cost",
+  "sourceTitle": "Lu4: Gamma Wiki: Стоимость распечатки",
+  "scrapedAt": "2027-01-01T08:21:19.657Z",
+  "items": [
+    {
+      "id": 5287,
+      "name": "Sealed Dark Crystal Breastplate",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 60,
+      "b": 90,
+      "adena": 990000
+    },
+    {
+      "id": 5288,
+      "name": "Sealed Dark Crystal Gaiters",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 48,
+      "b": 72,
+      "adena": 810000
+    },
+    {
+      "id": 5289,
+      "name": "Sealed Dark Crystal Helmet",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 36,
+      "b": 54,
+      "adena": 600000
+    },
+    {
+      "id": 5290,
+      "name": "Sealed Dark Crystal Gloves",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 18,
+      "b": 27,
+      "adena": 300000
+    },
+    {
+      "id": 5291,
+      "name": "Sealed Dark Crystal Boots",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 18,
+      "b": 27,
+      "adena": 300000
+    },
+    {
+      "id": 5292,
+      "name": "Sealed Dark Crystal Shield",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 18,
+      "b": 27,
+      "adena": 315000
+    },
+    {
+      "id": 5293,
+      "name": "Sealed Tallum Plate Armor",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": false,
+      "a": 108,
+      "b": 162,
+      "adena": 1800000
+    },
+    {
+      "id": 5294,
+      "name": "Sealed Tallum Helmet",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": false,
+      "a": 36,
+      "b": 54,
+      "adena": 600000
+    },
+    {
+      "id": 5295,
+      "name": "Sealed Tallum Gloves",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": false,
+      "a": 18,
+      "b": 27,
+      "adena": 300000
+    },
+    {
+      "id": 5296,
+      "name": "Sealed Tallum Boots",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": false,
+      "a": 18,
+      "b": 27,
+      "adena": 300000
+    },
+    {
+      "id": 5297,
+      "name": "Sealed Dark Crystal Leather Armor",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 60,
+      "b": 90,
+      "adena": 990000
+    },
+    {
+      "id": 5298,
+      "name": "Sealed Dark Crystal Leggings",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 48,
+      "b": 72,
+      "adena": 810000
+    },
+    {
+      "id": 5301,
+      "name": "Sealed Tallum Leather Armor",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": false,
+      "a": 108,
+      "b": 162,
+      "adena": 1800000
+    },
+    {
+      "id": 5304,
+      "name": "Sealed Tallum Tunic",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": false,
+      "a": 60,
+      "b": 90,
+      "adena": 990000
+    },
+    {
+      "id": 5305,
+      "name": "Sealed Tallum Stockings",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": false,
+      "a": 48,
+      "b": 72,
+      "adena": 810000
+    },
+    {
+      "id": 5308,
+      "name": "Sealed Dark Crystal Robe",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": false,
+      "a": 108,
+      "b": 162,
+      "adena": 1800000
+    },
+    {
+      "id": 5311,
+      "name": "Sealed Armor of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": false,
+      "a": 160,
+      "b": 240,
+      "adena": 2700000
+    },
+    {
+      "id": 5312,
+      "name": "Sealed Helm of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": false,
+      "a": 54,
+      "b": 85,
+      "adena": 900000
+    },
+    {
+      "id": 5313,
+      "name": "Sealed Gauntlets of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": false,
+      "a": 28,
+      "b": 40,
+      "adena": 450000
+    },
+    {
+      "id": 5314,
+      "name": "Sealed Boots of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": false,
+      "a": 28,
+      "b": 40,
+      "adena": 450000
+    },
+    {
+      "id": 5315,
+      "name": "Sealed Shield of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": false,
+      "a": 27,
+      "b": 36,
+      "adena": 450000
+    },
+    {
+      "id": 5316,
+      "name": "Sealed Majestic Plate Armor",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 160,
+      "b": 240,
+      "adena": 2700000
+    },
+    {
+      "id": 5317,
+      "name": "Sealed Majestic Circlet",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 54,
+      "b": 85,
+      "adena": 900000
+    },
+    {
+      "id": 5318,
+      "name": "Sealed Majestic Gauntlets",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 28,
+      "b": 40,
+      "adena": 450000
+    },
+    {
+      "id": 5319,
+      "name": "Sealed Majestic Boots",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 28,
+      "b": 40,
+      "adena": 450000
+    },
+    {
+      "id": 5320,
+      "name": "Sealed Leather Armor of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": false,
+      "a": 160,
+      "b": 240,
+      "adena": 2700000
+    },
+    {
+      "id": 5323,
+      "name": "Sealed Majestic Leather Armor",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 160,
+      "b": 240,
+      "adena": 2700000
+    },
+    {
+      "id": 5326,
+      "name": "Sealed Robe of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": false,
+      "a": 160,
+      "b": 240,
+      "adena": 2700000
+    },
+    {
+      "id": 5329,
+      "name": "Sealed Majestic Robe",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 160,
+      "b": 240,
+      "adena": 2700000
+    },
+    {
+      "id": 6323,
+      "name": "Sealed Phoenix Necklace",
+      "group": "Бижутерия",
+      "set": "Phoenix Set",
+      "rare": false,
+      "a": 24,
+      "b": 36,
+      "adena": 420000
+    },
+    {
+      "id": 6324,
+      "name": "Sealed Phoenix Earring",
+      "group": "Бижутерия",
+      "set": "Phoenix Set",
+      "rare": false,
+      "a": 18,
+      "b": 27,
+      "adena": 315000
+    },
+    {
+      "id": 6325,
+      "name": "Sealed Phoenix Ring",
+      "group": "Бижутерия",
+      "set": "Phoenix Set",
+      "rare": false,
+      "a": 12,
+      "b": 18,
+      "adena": 210000
+    },
+    {
+      "id": 6326,
+      "name": "Sealed Majestic Necklace",
+      "group": "Бижутерия",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 36,
+      "b": 54,
+      "adena": 600000
+    },
+    {
+      "id": 6327,
+      "name": "Sealed Majestic Earring",
+      "group": "Бижутерия",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 27,
+      "b": 36,
+      "adena": 450000
+    },
+    {
+      "id": 6328,
+      "name": "Sealed Majestic Ring",
+      "group": "Бижутерия",
+      "set": "Majestic Set",
+      "rare": false,
+      "a": 18,
+      "b": 27,
+      "adena": 300000
+    },
+    {
+      "id": 11420,
+      "name": "Sealed Dark Crystal Gaiters",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 80,
+      "b": 120,
+      "adena": 1350000
+    },
+    {
+      "id": 11421,
+      "name": "Sealed Dark Crystal Gloves",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 30,
+      "b": 45,
+      "adena": 500000
+    },
+    {
+      "id": 11422,
+      "name": "Sealed Dark Crystal Leather Armor",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 100,
+      "b": 150,
+      "adena": 1650000
+    },
+    {
+      "id": 11423,
+      "name": "Sealed Dark Crystal Robe",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 180,
+      "b": 270,
+      "adena": 3000000
+    },
+    {
+      "id": 11424,
+      "name": "Sealed Dark Crystal Boots",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 30,
+      "b": 45,
+      "adena": 500000
+    },
+    {
+      "id": 11425,
+      "name": "Sealed Dark Crystal Shield",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 30,
+      "b": 45,
+      "adena": 525000
+    },
+    {
+      "id": 11426,
+      "name": "Sealed Dark Crystal Helmet",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 60,
+      "b": 90,
+      "adena": 1000000
+    },
+    {
+      "id": 11427,
+      "name": "Sealed Dark Crystal Breastplate",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 100,
+      "b": 150,
+      "adena": 1650000
+    },
+    {
+      "id": 11428,
+      "name": "Sealed Dark Crystal Leggings",
+      "group": "Броня",
+      "set": "Dark Crystal Set",
+      "rare": true,
+      "a": 80,
+      "b": 120,
+      "adena": 1350000
+    },
+    {
+      "id": 11429,
+      "name": "Sealed Tallum Gloves",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": true,
+      "a": 30,
+      "b": 45,
+      "adena": 500000
+    },
+    {
+      "id": 11430,
+      "name": "Sealed Tallum Leather Armor",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": true,
+      "a": 180,
+      "b": 270,
+      "adena": 3000000
+    },
+    {
+      "id": 11431,
+      "name": "Sealed Tallum Boots",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": true,
+      "a": 30,
+      "b": 45,
+      "adena": 500000
+    },
+    {
+      "id": 11432,
+      "name": "Sealed Tallum Tunic",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": true,
+      "a": 100,
+      "b": 150,
+      "adena": 1650000
+    },
+    {
+      "id": 11433,
+      "name": "Sealed Tallum Plate Armor",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": true,
+      "a": 180,
+      "b": 270,
+      "adena": 3000000
+    },
+    {
+      "id": 11434,
+      "name": "Sealed Tallum Helmet",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": true,
+      "a": 60,
+      "b": 90,
+      "adena": 1000000
+    },
+    {
+      "id": 11435,
+      "name": "Sealed Tallum Stockings",
+      "group": "Броня",
+      "set": "Tallum Set",
+      "rare": true,
+      "a": 80,
+      "b": 120,
+      "adena": 1350000
+    },
+    {
+      "id": 11458,
+      "name": "Sealed Majestic Gauntlets",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 45,
+      "b": 65,
+      "adena": 750000
+    },
+    {
+      "id": 11459,
+      "name": "Sealed Majestic Leather Armor",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 270,
+      "b": 405,
+      "adena": 4500000
+    },
+    {
+      "id": 11460,
+      "name": "Sealed Majestic Robe",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 270,
+      "b": 405,
+      "adena": 4500000
+    },
+    {
+      "id": 11461,
+      "name": "Sealed Majestic Boots",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 45,
+      "b": 65,
+      "adena": 750000
+    },
+    {
+      "id": 11462,
+      "name": "Sealed Majestic Circlet",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 90,
+      "b": 140,
+      "adena": 1500000
+    },
+    {
+      "id": 11463,
+      "name": "Sealed Majestic Plate Armor",
+      "group": "Броня",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 270,
+      "b": 405,
+      "adena": 4500000
+    },
+    {
+      "id": 11464,
+      "name": "Sealed Armor of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": true,
+      "a": 270,
+      "b": 405,
+      "adena": 4500000
+    },
+    {
+      "id": 11465,
+      "name": "Sealed Gauntlets of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": true,
+      "a": 45,
+      "b": 65,
+      "adena": 750000
+    },
+    {
+      "id": 11466,
+      "name": "Sealed Leather Armor of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": true,
+      "a": 270,
+      "b": 405,
+      "adena": 4500000
+    },
+    {
+      "id": 11467,
+      "name": "Sealed Robe of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": true,
+      "a": 270,
+      "b": 405,
+      "adena": 4500000
+    },
+    {
+      "id": 11468,
+      "name": "Sealed Boots of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": true,
+      "a": 45,
+      "b": 65,
+      "adena": 750000
+    },
+    {
+      "id": 11469,
+      "name": "Sealed Shield of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": true,
+      "a": 45,
+      "b": 60,
+      "adena": 750000
+    },
+    {
+      "id": 11470,
+      "name": "Sealed Helm of Nightmare",
+      "group": "Броня",
+      "set": "Nightmare Set",
+      "rare": true,
+      "a": 90,
+      "b": 140,
+      "adena": 1500000
+    },
+    {
+      "id": 11581,
+      "name": "Sealed Phoenix Necklace",
+      "group": "Бижутерия",
+      "set": "Phoenix Set",
+      "rare": true,
+      "a": 40,
+      "b": 60,
+      "adena": 700000
+    },
+    {
+      "id": 11582,
+      "name": "Sealed Phoenix Ring",
+      "group": "Бижутерия",
+      "set": "Phoenix Set",
+      "rare": true,
+      "a": 20,
+      "b": 30,
+      "adena": 350000
+    },
+    {
+      "id": 11583,
+      "name": "Sealed Phoenix Earring",
+      "group": "Бижутерия",
+      "set": "Phoenix Set",
+      "rare": true,
+      "a": 30,
+      "b": 45,
+      "adena": 525000
+    },
+    {
+      "id": 11590,
+      "name": "Sealed Majestic Necklace",
+      "group": "Бижутерия",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 60,
+      "b": 90,
+      "adena": 1000000
+    },
+    {
+      "id": 11591,
+      "name": "Sealed Majestic Ring",
+      "group": "Бижутерия",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 30,
+      "b": 45,
+      "adena": 500000
+    },
+    {
+      "id": 11592,
+      "name": "Sealed Majestic Earring",
+      "group": "Бижутерия",
+      "set": "Majestic Set",
+      "rare": true,
+      "a": 45,
+      "b": 60,
+      "adena": 750000
+    }
+  ],
+  "sets": [
+    {
+      "group": "Броня",
+      "name": "Dark Crystal Set",
+      "base": {
+        "a": 180,
+        "b": 270,
+        "adena": 3000000
+      },
+      "rare": {
+        "a": 300,
+        "b": 450,
+        "adena": 5000000
+      }
+    },
+    {
+      "group": "Броня",
+      "name": "Tallum Set",
+      "base": {
+        "a": 180,
+        "b": 270,
+        "adena": 3000000
+      },
+      "rare": {
+        "a": 300,
+        "b": 450,
+        "adena": 5000000
+      }
+    },
+    {
+      "group": "Броня",
+      "name": "Nightmare Set",
+      "base": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      },
+      "rare": {
+        "a": 450,
+        "b": 675,
+        "adena": 7500000
+      }
+    },
+    {
+      "group": "Броня",
+      "name": "Majestic Set",
+      "base": {
+        "a": 270,
+        "b": 405,
+        "adena": 4500000
+      },
+      "rare": {
+        "a": 450,
+        "b": 675,
+        "adena": 7500000
+      }
+    },
+    {
+      "group": "Бижутерия",
+      "name": "Phoenix Set",
+      "base": {
+        "a": 84,
+        "b": 126,
+        "adena": 1470000
+      },
+      "rare": {
+        "a": 110,
+        "b": 165,
+        "adena": 1950000
+      }
+    },
+    {
+      "group": "Бижутерия",
+      "name": "Majestic Set",
+      "base": {
+        "a": 126,
+        "b": 180,
+        "adena": 2100000
+      },
+      "rare": {
+        "a": 165,
+        "b": 240,
+        "adena": 3500000
+      }
+    }
+  ]
+}

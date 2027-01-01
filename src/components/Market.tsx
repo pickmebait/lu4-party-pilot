@@ -52,6 +52,7 @@ import {
   sourceLabel,
   staleOf,
   tileMeta,
+  unsealCostInAdena,
   useMarketStore,
   type FreshKey,
   type MarketData,
@@ -64,6 +65,7 @@ import {
   type MarketSet,
   type MarketStale,
   type MarketStats,
+  type MarketUnsealCost,
   type PriceEntry,
   type PriceSide,
 } from '@/lib/market'
@@ -952,6 +954,7 @@ function BSetCard({
   rareMode,
   inlayMode = false,
   hideBonuses = false,
+  unsealPrices,
   onOpenSet,
   favorites,
   entryOf,
@@ -969,12 +972,73 @@ function BSetCard({
   inlayMode?: boolean
   /** Запечатанные вещи показываем без бонусов сета и редких частей. */
   hideBonuses?: boolean
+  /** Цены Crystal (A-Grade) и Crystal (B-Grade) для итога распечатки сета. */
+  unsealPrices?: { a: number | null; b: number | null }
   onOpenSet: (set: MarketSet) => void
 } & MarketTileProps) {
   const { set, items } = card
   const grade = setGrade(set)
   const isEpicItemCard = set.id.startsWith('epic-item-')
   const shown = sortSetItems(items)
+  const sealedMode = hideBonuses
+  const rareShown = sealedMode ? shown.filter((item) => item.kind === 'rare') : []
+  const plainShown = sealedMode ? shown.filter((item) => item.kind !== 'rare') : []
+  const sealedBlocks: {
+    key: 'rare' | 'base'
+    label: string
+    items: MarketItem[]
+    cost: MarketUnsealCost | null
+  }[] = []
+  if (sealedMode) {
+    if (rareShown.length > 0) {
+      sealedBlocks.push({
+        key: 'rare',
+        label: 'Рарные',
+        items: rareShown,
+        cost: set.unseal?.rare ?? null,
+      })
+    }
+    if (plainShown.length > 0) {
+      sealedBlocks.push({
+        key: 'base',
+        label: 'Обычные',
+        items: plainShown,
+        cost: set.unseal?.base ?? null,
+      })
+    }
+  }
+  const renderUnsealCost = (cost: MarketUnsealCost) => {
+    const total = unsealCostInAdena(cost, unsealPrices?.a, unsealPrices?.b)
+    return (
+      <div className="mk-vb-sgroup-cost">
+        <span className="mk-vb-unseal-title">Распечатка сета</span>
+        <span className="mk-vb-unseal-part" title="Crystal (A-Grade)">
+          A-крист. ×{formatPrice(cost.a)}
+        </span>
+        <span className="mk-vb-unseal-part" title="Crystal (B-Grade)">
+          B-крист. ×{formatPrice(cost.b)}
+        </span>
+        <span className="mk-vb-unseal-part" title="Adena">
+          адена {formatPrice(cost.adena)}
+        </span>
+        {total != null ? (
+          <b
+            className="mk-vb-unseal-total"
+            title="Общая стоимость распечатки сета в адене по ценам кристаллов"
+          >
+            ≈ {formatPrice(total)} ₳
+          </b>
+        ) : (
+          <span
+            className="mk-vb-unseal-hint"
+            title="Укажите цены Crystal (A-Grade) и Crystal (B-Grade)"
+          >
+            цены кристаллов не заданы
+          </span>
+        )}
+      </div>
+    )
+  }
   const inlayBase = inlayMode ? set.inlays?.base ?? shown[0]?.inlay?.base ?? '' : ''
   const totals = (set.totals || []).filter(Boolean)
   const bonuses = (set.bonuses || []).filter(Boolean)
@@ -1015,6 +1079,25 @@ function BSetCard({
       : plural(shown.length, 'часть', 'части', 'частей')
   const rowMeta = (item: MarketItem) =>
     setItemMeta(item) + (item.kind === 'part' && item.amount ? ` · ${item.amount} шт.` : '')
+  const renderRow = (item: MarketItem) => (
+    <BItemRow
+      key={item.id}
+      item={item}
+      metaText={rowMeta(item)}
+      showGrade={item.top === 'equipment'}
+      entry={entryOf(item.id, 'sale')}
+      buyEntry={entryOf(item.id, 'buy')}
+      stale={staleFor(item.id, 'sale')}
+      buyStale={staleFor(item.id, 'buy')}
+      active={favorites.has(item.id)}
+      npcMode={npcMode}
+      onOpen={onOpen}
+      onToggle={onToggle}
+      onToggleChest={onToggleChest}
+      onSave={onSave}
+      notify={notify}
+    />
+  )
 
   return (
     <article className={`mk-vb-card mk-vb-set-card${set.isEpic ? ' mk-epic' : ''}`}>
@@ -1077,25 +1160,29 @@ function BSetCard({
       )}
       <BListHead />
       <div className="mk-vb-rows">
-        {shown.map((item) => (
-          <BItemRow
-            key={item.id}
-            item={item}
-            metaText={rowMeta(item)}
-            showGrade={item.top === 'equipment'}
-            entry={entryOf(item.id, 'sale')}
-            buyEntry={entryOf(item.id, 'buy')}
-            stale={staleFor(item.id, 'sale')}
-            buyStale={staleFor(item.id, 'buy')}
-            active={favorites.has(item.id)}
-            npcMode={npcMode}
-            onOpen={onOpen}
-            onToggle={onToggle}
-            onToggleChest={onToggleChest}
-            onSave={onSave}
-            notify={notify}
-          />
-        ))}
+        {sealedMode
+          ? sealedBlocks.map((block) => (
+              <Fragment key={block.key}>
+                <div className={`mk-vb-sgroup${block.key === 'rare' ? ' mk-rare' : ''}`}>
+                  <div className="mk-vb-sgroup-head">
+                    <span className="mk-vb-sgroup-title">{block.label}</span>
+                    <span className="mk-vb-sgroup-count">
+                      {formatPrice(block.items.length)}{' '}
+                      {plural(block.items.length, 'часть', 'части', 'частей')}
+                    </span>
+                  </div>
+                  {block.cost ? (
+                    renderUnsealCost(block.cost)
+                  ) : grade === 'B' ? (
+                    <div className="mk-vb-sgroup-cost">
+                      <span className="mk-vb-unseal-free">Распечатка бесплатно</span>
+                    </div>
+                  ) : null}
+                </div>
+                {block.items.map(renderRow)}
+              </Fragment>
+            ))
+          : shown.map(renderRow)}
       </div>
       <footer className="mk-vb-cfoot">
         {footTotals.length > 0 ? (
@@ -3506,6 +3593,85 @@ function MarketDetailModal({
   const expectedCostOver =
     expectedCost != null && craftResultValue != null && expectedCost > craftResultValue
 
+  /* Распечатка запечатанного A-предмета: те же строки ингредиентов и цен, что
+     в дереве крафта, но без вложенных веток — только кристаллы A/B и адена. */
+  const unsealCost =
+    isSealedEquipment(item) && itemGrade(item) === 'A' ? item.unseal ?? null : null
+  const unsealRows = (() => {
+    if (!unsealCost) return []
+    const crystalA = crystalByGrade.get('A') ?? null
+    const crystalB = crystalByGrade.get('B') ?? null
+    const adenaIcon =
+      item.recipe?.ingredients.find((link) => isAdenaLink(link))?.icon ??
+      'icons-mw/etc_adena_i00.png'
+    const links: MarketRecipeLink[] = [
+      {
+        id: crystalA?.id ?? 1461,
+        name: crystalA?.name ?? 'Crystal (A-Grade)',
+        grade: crystalA?.grade ?? 'A',
+        icon: crystalA?.icon ?? null,
+        url: crystalA?.url ?? null,
+        amount: unsealCost.a,
+        kind: 'material',
+      },
+      {
+        id: crystalB?.id ?? 1460,
+        name: crystalB?.name ?? 'Crystal (B-Grade)',
+        grade: crystalB?.grade ?? 'B',
+        icon: crystalB?.icon ?? null,
+        url: crystalB?.url ?? null,
+        amount: unsealCost.b,
+        kind: 'material',
+      },
+      {
+        id: 57,
+        name: 'Adena',
+        grade: 'NG',
+        icon: adenaIcon,
+        url: null,
+        amount: unsealCost.adena,
+        kind: 'material',
+      },
+    ]
+    return links.map((link, index) => {
+      const target = linkTarget(link)
+      const adena = isAdenaLink(link)
+      const amount = link.amount ?? 1
+      const effective = !adena && target ? effectivePriceOf(target) : null
+      const unitPrice = adena ? 1 : effective?.price ?? null
+      return {
+        key: `unseal-${index}`,
+        target,
+        link,
+        amount,
+        unitPrice,
+        totalPrice: unitPrice != null ? unitPrice * amount : null,
+        stale: target && !adena ? staleOf(target.id, historyOf, now) : null,
+        mode: adena ? ('adena' as const) : effective?.mode ?? null,
+        marketPrice: effective?.marketPrice ?? null,
+      }
+    })
+  })()
+  const unsealNodes: ModalCraftNode[] = unsealRows.map((row) => ({
+    key: row.key,
+    target: row.target,
+    name: row.link.name,
+    icon: row.link.icon ?? row.target?.icon ?? null,
+    grade: row.link.grade ?? row.target?.grade ?? null,
+    amount: row.amount,
+    unitPrice: row.unitPrice,
+    totalPrice: row.totalPrice,
+    mode: row.mode,
+    marketPrice: row.marketPrice,
+    recipe: null,
+    stale: row.stale,
+    children: [],
+  }))
+  const unsealTotal =
+    unsealRows.length > 0 && unsealRows.every((row) => row.unitPrice != null)
+      ? unsealRows.reduce((sum, row) => sum + (row.unitPrice ?? 0) * row.amount, 0)
+      : null
+
   // Рецепт, который откроет мастерская по кнопке «В крафт»: для страницы
   // рецепта — сам рецепт, для предмета — рецепт-предмет, делающий результат
   // выбранного рецепта, либо встроенный рецепт с синтетическим id -item.id.
@@ -4196,6 +4362,61 @@ function MarketDetailModal({
     })
   }
 
+  if (unsealCost && unsealNodes.length > 0) {
+    sections.push({
+      key: 'unseal',
+      title: 'Стоимость распечатки',
+      nav: 'Распечатка',
+      aside: item.kind === 'rare' ? 'редкий' : 'обычный',
+      content: (
+        <div className="mk-b-panel mk-b-craft mk-b-unseal">
+          <div className="mk-b-chips">
+            <span className={`mk-b-chip${item.kind === 'rare' ? ' mk-b-chip-rare' : ''}`}>
+              {item.kind === 'rare' ? 'Редкий предмет' : 'Обычный предмет'}
+            </span>
+            {unsealTotal != null ? (
+              <span
+                className="mk-b-chip mk-b-chip-cost"
+                title="Стоимость распечатки в адене по ценам кристаллов"
+              >
+                <b>{formatPrice(unsealTotal)} ₳</b> за распечатку
+              </span>
+            ) : (
+              <span
+                className="mk-b-chip mk-b-chip-muted"
+                title="Укажите цены Crystal (A-Grade) и Crystal (B-Grade)"
+              >
+                Укажите цены кристаллов
+              </span>
+            )}
+          </div>
+          <div className="mk-b-tree">
+            <div className="mk-b-tree-head">
+              <span>
+                Ингредиенты{' '}
+                <b>
+                  {unsealNodes.length}{' '}
+                  {plural(unsealNodes.length, 'позиция', 'позиции', 'позиций')}
+                </b>
+              </span>
+            </div>
+            <div className="mk-b-tree-body">
+              {unsealNodes.map((node) => (
+                <ModalCraftTreeNode
+                  key={node.key}
+                  node={node}
+                  open={{}}
+                  onToggle={() => undefined}
+                  onOpenItem={onOpenItem}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      ),
+    })
+  }
+
   const targetPage =
     item.kind === 'recipe' || item.kind === 'recipe-other' || item.kind === 'part'
 
@@ -4722,6 +4943,22 @@ function MarketBody({ data }: { data: MarketData }) {
   }, [])
 
   const byId = useMemo(() => new Map(data.items.map((item) => [item.id, item])), [data.items])
+  // Цены кристаллов A и B для итога распечатки сета в карточках запечатанных вещей.
+  const unsealCrystalIds = useMemo(() => {
+    let a: number | null = null
+    let b: number | null = null
+    for (const item of data.items) {
+      if (item.name === 'Crystal (A-Grade)') a = item.id
+      else if (item.name === 'Crystal (B-Grade)') b = item.id
+    }
+    return { a, b }
+  }, [data.items])
+  const unsealPrices = {
+    a:
+      unsealCrystalIds.a != null ? store.priceOf(unsealCrystalIds.a)?.price ?? null : null,
+    b:
+      unsealCrystalIds.b != null ? store.priceOf(unsealCrystalIds.b)?.price ?? null : null,
+  }
   // Варианты с уже вставленным SA не засоряют общий список и таблицу «Все
   // предметы»: в разделе «Оружие» они раскрываются внутри группы базовой вещи.
   const listItems = useMemo(
@@ -6976,6 +7213,7 @@ function MarketBody({ data }: { data: MarketData }) {
                     rareMode={filters.kind === 'rare'}
                     inlayMode={filters.kind === 'inlay'}
                     hideBonuses={filters.kind === 'sealed'}
+                    unsealPrices={unsealPrices}
                     entryOf={(id, side) =>
                       side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
                     }
@@ -7079,6 +7317,7 @@ function MarketBody({ data }: { data: MarketData }) {
                               rareMode={filters.kind === 'rare'}
                               inlayMode={filters.kind === 'inlay'}
                               hideBonuses={filters.kind === 'sealed'}
+                              unsealPrices={unsealPrices}
                               entryOf={(id, side) =>
                                 side === 'buy' ? store.buyPriceOf(id) : store.priceOf(id)
                               }

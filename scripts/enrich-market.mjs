@@ -2520,6 +2520,32 @@ market.generatedAt = new Date().toISOString()
 market.items.sort((a, b) => Number(a.id) - Number(b.id))
 market.sets.sort((a, b) => String(a.id).localeCompare(String(b.id)))
 
+// Стоимость распечатки запечатанных A-предметов и сетов (пост вики 616).
+const UNSEAL_PATH = join(ROOT, 'data/masterwork/posts/unseal.json')
+if (existsSync(UNSEAL_PATH)) {
+  const unseal = JSON.parse(readFileSync(UNSEAL_PATH, 'utf8'))
+  const byId = new Map(market.items.map((item) => [Number(item.id), item]))
+  let itemsUpdated = 0
+  for (const row of unseal.items ?? []) {
+    const item = byId.get(Number(row.id))
+    if (!item) continue
+    item.unseal = { a: row.a, b: row.b, adena: row.adena }
+    itemsUpdated += 1
+  }
+  let setsUpdated = 0
+  for (const row of unseal.sets ?? []) {
+    for (const set of market.sets) {
+      if (set.name !== row.name || set.group !== row.group) continue
+      set.unseal = {
+        base: { a: row.base.a, b: row.base.b, adena: row.base.adena },
+        rare: { a: row.rare.a, b: row.rare.b, adena: row.rare.adena },
+      }
+      setsUpdated += 1
+    }
+  }
+  console.log('Распечатка: предметов', itemsUpdated, '· сетов', setsUpdated)
+}
+
 writeFileSync(MARKET_PATH, `${JSON.stringify(market, null, 2)}\n`, 'utf8')
 
 console.log('Скрыто рецептов A Grade 100%:', hiddenRecipes)

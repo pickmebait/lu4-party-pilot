@@ -22,6 +22,7 @@ const ТЕСТ = `
 import {
   buildCraftModel,
   buildRoute,
+  clampCraftCount,
   scaleTree,
   treeStats,
 } from '@/components/MarketCraft.tsx'
@@ -63,6 +64,26 @@ const items = [
   предмет(102, 'Recipe: B', рецепт(2, 'B', 5, [ссылка(3, 'C', 1)])),
   предмет(103, 'Recipe: C', рецепт(3, 'C', 1, [ссылка(4, 'D', 2)])),
   предмет(105, 'Recipe: E', рецепт(5, 'E', 1, [ссылка(2, 'B', 1)])),
+  {
+    id: 6,
+    name: 'Sealed Test',
+    kind: 'base',
+    top: 'equipment',
+    group: 'Броня',
+    grade: 'A',
+    unseal: { a: 10, b: 20, adena: 300000 },
+  },
+  {
+    id: 7,
+    name: 'Sealed Bundle',
+    kind: 'base',
+    top: 'equipment',
+    group: 'Броня',
+    grade: 'A',
+    unseal: { a: 10, b: 20, adena: 300000 },
+  },
+  предмет(106, 'Recipe: Sealed Test', рецепт(6, 'Sealed Test', 1, [ссылка(4, 'D', 2)])),
+  предмет(107, 'Recipe: Sealed Bundle', рецепт(7, 'Sealed Bundle', 3, [ссылка(4, 'D', 2)])),
 ]
 const model = buildCraftModel({ items } as any)
 
@@ -123,6 +144,77 @@ const routeTwo = buildRoute(
 )
 равно('два корня: крафтов 2 (корни) + 1 (B) + 1 (C) = 4', routeTwo.stats.crafts, 4)
 равно('два корня: шагов 2 (корни) + 2 (слои) = 4', routeTwo.steps, 4)
+
+/* --- распечатка запечатанного A-предмета --- */
+const byId = new Map(items.map((item) => [item.id, item]))
+const getItem = (id: number) => (byId.get(id) as any) ?? null
+const routeUnsealOff = buildRoute(
+  [{ recipeId: 106, count: 2 }],
+  model.getTree,
+  getItem,
+)
+равно(
+  'без отметки распечатки слоя нет',
+  [routeUnsealOff.unseals.length, routeUnsealOff.unsealTotals.a, routeUnsealOff.unsealTotals.adena],
+  [0, 0, 0],
+)
+const routeUnseal = buildRoute(
+  [{ recipeId: 106, count: 2, unseal: true }],
+  model.getTree,
+  getItem,
+)
+равно(
+  'распечатка ×2: один предмет и итоги',
+  [
+    routeUnseal.unseals.length,
+    routeUnseal.unseals[0].units,
+    routeUnseal.unseals[0].a,
+    routeUnseal.unseals[0].b,
+    routeUnseal.unseals[0].adena,
+  ],
+  [1, 2, 20, 40, 600000],
+)
+равно(
+  'распечатка: итоги и дополнительный шаг',
+  [routeUnseal.unsealTotals, routeUnseal.steps - routeUnsealOff.steps],
+  [{ a: 20, b: 40, adena: 600000 }, 1],
+)
+равно('распечатка: ключ привязан к рецепту', routeUnseal.unseals[0].recipeId, 106)
+const routeUnsealBundle = buildRoute(
+  [{ recipeId: 107, count: 2, unseal: true }],
+  model.getTree,
+  getItem,
+)
+равно(
+  'распечатка с выходом ×3: 2 крафта = 6 предметов',
+  [
+    routeUnsealBundle.unseals[0].units,
+    routeUnsealBundle.unseals[0].a,
+    routeUnsealBundle.unseals[0].b,
+    routeUnsealBundle.unseals[0].adena,
+  ],
+  [6, 60, 120, 1800000],
+)
+const routeUnsealBoth = buildRoute(
+  [
+    { recipeId: 106, count: 2, unseal: true },
+    { recipeId: 107, count: 1, unseal: true },
+  ],
+  model.getTree,
+  getItem,
+)
+равно(
+  'распечатка двух предметов: общие итоги',
+  routeUnsealBoth.unsealTotals,
+  { a: 50, b: 100, adena: 1500000 },
+)
+
+/* --- количество крафтов 1..9999 --- */
+равно(
+  'количество крафтов ограничено 1..9999',
+  [clampCraftCount(0), clampCraftCount(-5), clampCraftCount(5), clampCraftCount(10000), clampCraftCount(12.9)],
+  [1, 1, 5, 9999, 12],
+)
 
 export default { пройдено, ошибки }
 `

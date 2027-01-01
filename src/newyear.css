@@ -599,67 +599,6 @@ html.ny-saver-on #root {
   filter: drop-shadow(0 2px 20px rgba(255, 208, 110, 0.26));
 }
 
-.sa-sub {
-  margin: clamp(7px, 1.2vh, 10px) 0 clamp(11px, 1.9vh, 16px);
-  color: #a8bdd9;
-  font-size: clamp(12px, 1.25vw, 14px);
-  letter-spacing: 0.02em;
-  line-height: 1.3;
-}
-
-.sa-count {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: clamp(5px, 0.9vw, 11px);
-}
-
-.sa-unit {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  min-width: clamp(58px, 6.4vw, 84px);
-  padding: clamp(8px, 1.1vh, 12px) clamp(7px, 0.9vw, 13px) clamp(6px, 0.9vh, 9px);
-  border: 1px solid rgba(207, 232, 255, 0.15);
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(26, 48, 84, 0.56), rgba(9, 20, 40, 0.64));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 12px 30px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-.sa-unit b {
-  font-family: 'Unbounded', system-ui, sans-serif;
-  font-size: clamp(19px, 2.3vw, 29px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  color: #ffe9ad;
-  text-shadow: 0 0 18px rgba(255, 214, 120, 0.35);
-  font-variant-numeric: tabular-nums;
-}
-
-.sa-unit span {
-  color: #8ea6c6;
-  font-size: clamp(8px, 0.8vw, 9.5px);
-  font-weight: 650;
-  letter-spacing: 0.13em;
-  line-height: 1.15;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.sa-sep {
-  padding-top: clamp(10px, 1.5vh, 15px);
-  color: rgba(255, 226, 150, 0.42);
-  font-family: 'Unbounded', system-ui, sans-serif;
-  font-size: clamp(15px, 1.8vw, 22px);
-  line-height: 1;
-}
-
 /* Горизонт: ели, домик, огоньки */
 
 .sa-horizon {
@@ -900,14 +839,6 @@ html.ny-saver-on #root {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 2px 20px rgba(255, 168, 80, 0.26));
-}
-
-.sb-sub {
-  margin: clamp(6px, 1vh, 9px) 0 0;
-  color: #d6b291;
-  font-size: clamp(12px, 1.25vw, 14px);
-  letter-spacing: 0.02em;
-  line-height: 1.3;
 }
 
 /* Сцена с шаром */
@@ -1169,48 +1100,6 @@ html.ny-saver-on #root {
   white-space: nowrap;
 }
 
-/* Обратный отсчёт B */
-
-.sb-count {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px 10px;
-  color: #e7c7a4;
-}
-
-.sb-cd {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  white-space: nowrap;
-}
-
-.sb-cd b {
-  font-family: 'Unbounded', system-ui, sans-serif;
-  font-size: clamp(16px, 2vw, 23px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  color: #ffdf9e;
-  text-shadow: 0 0 16px rgba(255, 190, 90, 0.35);
-  font-variant-numeric: tabular-nums;
-}
-
-.sb-cd i {
-  color: #d3ad8a;
-  font-size: clamp(10.5px, 1.05vw, 12px);
-  font-style: normal;
-  line-height: 1;
-}
-
-.sb-dot {
-  color: rgba(255, 205, 140, 0.45);
-  font-size: 13px;
-  line-height: 1;
-}
-
 @keyframes sbFloat {
   from {
     transform: translate3d(0, 0, 0) scale(1);
@@ -1299,14 +1188,6 @@ html.ny-saver-on #root {
   .scene-b {
     --d: min(37vh, 70vw, 390px);
   }
-
-  .sb-dot {
-    display: none;
-  }
-
-  .sb-count {
-    gap: 4px 14px;
-  }
 }
 
 @media (max-height: 660px) {
@@ -1320,10 +1201,6 @@ html.ny-saver-on #root {
     margin-bottom: 2px;
   }
 
-  .sa-sub {
-    margin-bottom: 8px;
-  }
-
   .sb-content {
     padding-top: 10px;
     padding-bottom: 40px;
@@ -1335,10 +1212,6 @@ html.ny-saver-on #root {
 
   .sb-stage {
     margin: 6px 0 8px;
-  }
-
-  .sb-sub {
-    display: none;
   }
 }
 
