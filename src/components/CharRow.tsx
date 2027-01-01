@@ -10,6 +10,7 @@ import {
   type SlotEntry,
   type SlotKey,
 } from '@/types'
+import { siteAsset } from '@/lib/assets'
 import type { CatalogApi } from '@/lib/catalog'
 import { removeTattoo, setTattoo, type Branch } from '@/lib/store'
 import { armorSetSlots, armorSetsOf, weaponSetSlots, weaponSetsOf } from '@/lib/slots'
@@ -763,7 +764,7 @@ function TattooSlot({
       {dye ? (
         <img
           className="tattoo-mx-icon"
-          src={`${import.meta.env.BASE_URL}${dye.icon}`}
+          src={siteAsset(dye.icon)}
           alt=""
           width={22}
           height={22}

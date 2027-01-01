@@ -70,7 +70,7 @@
 .landing .head-in {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 16px;
   min-height: 68px;
 }
 
@@ -122,14 +122,15 @@
 .landing .nav {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   margin-left: auto;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .landing .nav a {
   padding: 6px 0;
+  white-space: nowrap;
   transition: color 0.15s;
 }
 
@@ -154,11 +155,27 @@
   flex: none;
 }
 
+/* Ряд палитры в шапке компактнее, чем в блоке настроек: восемь тем должны
+   поместиться на одной строке с меню, демо, входом и созданием пати. */
+.landing .head-palette .palettes {
+  gap: 3px;
+  padding: 4px 5px;
+}
+
+.landing .head-palette .palette {
+  width: 14px;
+  height: 14px;
+}
+
 .landing .head-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex: none;
+}
+
+.landing .head-actions .btn {
+  padding: 0 11px;
 }
 
 /* ---------------------------------------------------------------- кнопки */

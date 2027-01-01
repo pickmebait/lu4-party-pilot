@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { exitDemoParty } from '@/lib/demo'
+import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { useDb, useSession } from '@/lib/store'
 import { IconGear } from './Icons'
 import { PartySettings } from './PartySettings'
+import { Portal } from './Portal'
 
 /**
  * Кнопка пати в шапке и вход в настройки пати.
@@ -11,6 +14,8 @@ import { PartySettings } from './PartySettings'
  * Состав пати, Доступ и токены) — перенесённое из мок-апа full.html.
  * У токена персонажа настройки открываются в режиме только для просмотра,
  * а действия с токенами и названием доступны мастер-токену.
+ *
+ * В демо-пати настроек нет: вместо них открывается памятка о песочнице.
  */
 export function PartyMenu() {
   const session = useSession()
@@ -19,6 +24,7 @@ export function PartyMenu() {
 
   if (!session) return null
 
+  const демо = session.demo === true
   const мастер = session.role === 'master'
   const свой = session.role === 'char' ? session.charId : null
   const имяСвоего = свой ? (db.chars.find((c) => c.id === свой)?.name?.trim() ?? '') : ''
@@ -30,7 +36,7 @@ export function PartyMenu() {
    * по имени, а зелёная плашка отличает вход от мастерского так же, как
    * раньше.
    */
-  const видТокена = мастер ? 'мастер-токен' : имяСвоего || 'персонаж'
+  const видТокена = демо ? 'песочница' : мастер ? 'мастер-токен' : имяСвоего || 'персонаж'
 
   return (
     <div className="party">
@@ -43,14 +49,67 @@ export function PartyMenu() {
       >
         <span className="party-btn-main">
           <span className="party-name">{session.name}</span>
-          <span className={`party-role ${мастер ? 'master' : 'char'}`}>{видТокена}</span>
+          <span className={`party-role ${демо ? 'demo' : мастер ? 'master' : 'char'}`}>
+            {видТокена}
+          </span>
         </span>
         <span className="party-gear">
           <IconGear size={14} />
         </span>
       </button>
 
-      {open && <PartySettings onClose={() => setOpen(false)} />}
+      {open &&
+        (демо ? (
+          <DemoInfoModal onClose={() => setOpen(false)} />
+        ) : (
+          <PartySettings onClose={() => setOpen(false)} />
+        ))}
     </div>
+  )
+}
+
+function DemoInfoModal({ onClose }: { onClose: () => void }) {
+  useEscapeClose(onClose)
+  const backdrop = useBackdropDismiss(onClose)
+
+  return (
+    <Portal>
+      <div className="modal-backdrop" {...backdrop}>
+        <div
+          className="modal small demo-info-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="demo-info-title"
+        >
+          <h3 id="demo-info-title">Демо-пати — песочница</h3>
+          <p className="hint">
+            Это снимок пати «Поросята» для знакомства с приложением. Здесь можно всё
+            нажимать и править без риска для настоящих данных.
+          </p>
+          <ul className="demo-info-list">
+            <li>Изменения сохраняются только в вашем браузере.</li>
+            <li>На сервер ничего не отправляется, токены и доступы не нужны.</li>
+            <li>
+              Вернуть исходные данные можно кнопкой «Сбросить» в полосе демо под шапкой.
+            </li>
+            <li>Настоящая пати заводится отдельно — кнопкой «Создать свою пати».</li>
+          </ul>
+          <div className="form-actions">
+            <button
+              className="btn primary"
+              onClick={() => {
+                onClose()
+                exitDemoParty('create')
+              }}
+            >
+              Создать свою пати
+            </button>
+            <button className="btn" onClick={onClose} autoFocus>
+              Понятно
+            </button>
+          </div>
+        </div>
+      </div>
+    </Portal>
   )
 }

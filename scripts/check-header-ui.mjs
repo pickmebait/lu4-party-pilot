@@ -31,6 +31,7 @@ const главныйВход = читать('src/main.tsx')
 const палитра = читать('src/components/PaletteMenu.tsx')
 const донат = читать('src/components/DonateButton.tsx')
 const лендингШапка = читать('src/components/LandingSections.tsx')
+const стилиЛендинга = читать('src/landing.css')
 const писькамер = читать('src/piskamer/NightClub.tsx')
 const писькамерВход = читать('src/piskamer/main.tsx')
 const синхронизация = читать('src/components/SyncBar.tsx')
@@ -77,7 +78,7 @@ const блок = (текст, селектор) => {
 есть(
   'у токена персонажа на виду только ник',
   меню,
-  "const видТокена = мастер ? 'мастер-токен' : имяСвоего || 'персонаж'",
+  "const видТокена = демо ? 'песочница' : мастер ? 'мастер-токен' : имяСвоего || 'персонаж'",
 )
 нет('надписи «токен персонажа:» больше нет', меню, 'токен персонажа:')
 нет('шаблон с прежней подписью убран', меню, '`токен персонажа${')
@@ -115,7 +116,7 @@ const зелёнаяПлашка = блок(стили, '.party-role.char')
 есть(
   'кнопка пати живёт среди инструментов шапки',
   приложение,
-  '<div className="head-tools">\n          <DbStatus />\n          <PaletteMenu />\n          <DonateButton />\n          <PartyMenu />',
+  '<div className="head-tools">\n          {!демо && <DbStatus />}\n          <PaletteMenu />\n          <DonateButton />\n          <PartyMenu />',
 )
 нет('старый ряд палитры убран из шапки', приложение, 'PaletteBar')
 есть('вкладка показывает значок', приложение, '<TabIcon name={t.key} />')
@@ -293,6 +294,11 @@ const поповер = блок(стили, '.palette-pop')
   лендингШапка,
   '<DonateButton />',
   'className="btn ghost head-login"',
+)
+есть(
+  'пункты меню лендинга не переносятся на вторую строку',
+  стилиЛендинга,
+  '.landing .nav a {\n  padding: 6px 0;\n  white-space: nowrap;',
 )
 есть('пончик есть в шапке Писькамера', писькамер, '<DonateButton />')
 порядок(

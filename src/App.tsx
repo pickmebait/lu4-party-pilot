@@ -9,6 +9,7 @@ import './media.css'
 import { CharsView } from './components/Chars'
 import { PaletteMenu } from './components/PaletteMenu'
 import { DbStatus } from './components/DbStatus'
+import { DemoBar } from './components/DemoBar'
 import { SyncBar } from './components/SyncBar'
 import { DonateButton } from './components/DonateButton'
 import { PartyMenu } from './components/PartyMenu'
@@ -264,6 +265,7 @@ function бейдж(t: (typeof TABS)[number], db: Db): 'new' | 'wip' | '!' | nul
 export default function App() {
   const db = useDb()
   const session = useSession()
+  const демо = session?.demo === true
   const [tab, setTab] = useState<Tab>(прочитатьВкладку)
   const [менюРазделов, setМенюРазделов] = useState(false)
   const естьСессия = Boolean(session)
@@ -484,7 +486,9 @@ export default function App() {
    */
   const items = catalog.catalog?.items
   useEffect(() => {
-    if (session?.role !== 'master' || !items?.length) return
+    // В демо не мигрируем: снимок уже в актуальном виде, а правка снимка
+    // при первом открытии выглядела бы как чужая и меняла бы дату базы.
+    if (session?.demo || session?.role !== 'master' || !items?.length) return
     /*
      * Миграция меняет базу и сохраняется как обычная правка. Пока серверная
      * версия ни разу не прочитана, локальная копия может быть старой — и
@@ -494,14 +498,16 @@ export default function App() {
      */
     if (!session.lastSyncedAt) return
     migrateGear(items)
-  }, [items, db, session?.role, session?.lastSyncedAt])
+  }, [items, db, session?.demo, session?.role, session?.lastSyncedAt])
 
   // Без токена пати приложением пользоваться нельзя: вся база живёт на сервере.
   // Гостя сюда не пускает Root, но на случай выхода посреди кадра — пустой экран.
   if (!session) return null
 
   return (
-    <div className={`app${tab === 'schedule' ? ' app-schedule' : ''}${tab === 'farm' ? ' app-farm' : ''}`}>
+    <div
+      className={`app${демо ? ' app-demo' : ''}${tab === 'schedule' ? ' app-schedule' : ''}${tab === 'farm' ? ' app-farm' : ''}`}
+    >
       {/*
         «Тихий пульт»: одна строка, разделы по центру, инструменты справа.
         Ссылка на Telegram стоит в строке названия, палитра ужата до одного
@@ -574,13 +580,15 @@ export default function App() {
         </nav>
 
         <div className="head-tools">
-          <DbStatus />
+          {!демо && <DbStatus />}
           <PaletteMenu />
           <DonateButton />
           <PartyMenu />
         </div>
-        <SyncBar />
+        {!демо && <SyncBar />}
       </header>
+
+      {демо && <DemoBar />}
 
       {менюРазделов && (
         <div className="tabs-sheet-backdrop" {...sheetBackdrop}>

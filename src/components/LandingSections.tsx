@@ -27,7 +27,7 @@ const РАЗДЕЛЫ_ПОДВАЛА: РазделНавигации[] = [
   { href: '#login', label: 'Вход' },
 ]
 
-/** Шапка лендинга: название, разделы, палитра, вход и создание пати. */
+/** Шапка лендинга: название, разделы, палитра, демо, вход и создание пати. */
 export function LandingHeader({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
   return (
     <header className="site-head">
@@ -61,6 +61,9 @@ export function LandingHeader({ onEnter }: { onEnter: (mode: AuthMode) => void }
         </div>
         <div className="head-actions">
           <DonateButton />
+          <a className="btn demo head-demo" href="./demo/">
+            Демо-пати
+          </a>
           <a className="btn ghost head-login" href="#login" onClick={() => onEnter('enter')}>
             Войти
           </a>
@@ -165,6 +168,16 @@ export function LandingHero({
             пати. Вход по токену — без почты, паролей и платных тарифов.
           </p>
           <PartyCounter />
+          <div className="hero-demo">
+            <a className="btn demo big hero-demo-btn" href="./demo/">
+              <span className="demo-play" aria-hidden="true" />
+              Открыть демо-пати
+            </a>
+            <span className="hero-demo-note">
+              Без токена и регистрации: все 9 разделов с данными пати. Правки остаются только
+              в вашем браузере.
+            </span>
+          </div>
         </div>
 
         <div className="hero-extra">
@@ -281,7 +294,7 @@ export function LandingStart() {
   )
 }
 
-/** Нижний призыв: те же два входа, что и на первом экране. */
+/** Нижний призыв: те же входы, что и на первом экране, плюс демо. */
 export function LandingCta({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
   return (
     <section className="cta" id="cta">
@@ -305,7 +318,13 @@ export function LandingCta({ onEnter }: { onEnter: (mode: AuthMode) => void }) {
             <a className="btn big" href="#login" onClick={() => onEnter('create')}>
               Создать пати
             </a>
-            <small>Токен хранится в браузере. Данные — в вашем репозитории.</small>
+            <a className="btn demo big" href="./demo/">
+              Открыть демо-пати
+            </a>
+            <small>
+              Токен хранится в браузере. Данные — в вашем репозитории. Демо-пати открывается
+              без токена и ничего не отправляет на сервер.
+            </small>
             <a
               className="cta-piskamer"
               href="./schlongoscope"

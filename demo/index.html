@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru" data-page="demo">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="Демо-пати Const Party Pilot: все девять разделов трекера Lineage 2 Lu4: Gamma на демонстрационных данных пати «Поросята». Без токена и регистрации — правки остаются только в вашем браузере."
+    />
+    <meta name="robots" content="noindex, follow" />
+    <title>Демо-пати — Const Party Pilot</title>
+    <link rel="canonical" href="https://pickmebait.github.io/lu4-party-pilot/demo/" />
+    <meta name="theme-color" content="#0d1117" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="Const Party Pilot" />
+    <meta property="og:title" content="Демо-пати — Const Party Pilot" />
+    <meta
+      property="og:description"
+      content="Все девять разделов трекера пати Lineage 2 Lu4: Gamma на демонстрационных данных. Без токена и регистрации, правки остаются в вашем браузере."
+    />
+    <meta property="og:url" content="https://pickmebait.github.io/lu4-party-pilot/demo/" />
+    <meta property="og:image" content="https://pickmebait.github.io/lu4-party-pilot/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Демо-пати — Const Party Pilot" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Демо-пати — Const Party Pilot" />
+    <meta
+      name="twitter:description"
+      content="Все девять разделов трекера пати Lineage 2 Lu4: Gamma на демонстрационных данных. Без токена и регистрации."
+    />
+    <meta name="twitter:image" content="https://pickmebait.github.io/lu4-party-pilot/og-image.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!--
+      Палитра ставится до первой отрисовки, как и на главной: иначе при входе
+      в демо-пати на секунду мелькнёт стандартная тема, а потом уже своя.
+      Список сверяется с src/lib/palette.ts проверкой check-palette-html.
+    -->
+    <script>
+      (function () {
+        try {
+          var v = localStorage.getItem('pp:palette')
+          if (v && ['gold', 'blood', 'emerald', 'ice', 'amethyst', 'coal', 'light', 'graphite'].indexOf(v) !== -1) {
+            document.documentElement.dataset.palette = v
+          }
+        } catch (e) {
+          /* приватный режим — останется палитра по умолчанию */
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/demo/main.tsx"></script>
+  </body>
+</html>

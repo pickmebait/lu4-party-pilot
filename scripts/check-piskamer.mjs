@@ -115,7 +115,7 @@ try {
   const медиа = readFileSync(resolve('src/components/Media.tsx'), 'utf8')
   правда(
     'в разделе медиа есть кнопка Писькамера в новом окне',
-    медиа.includes('href="./schlongoscope"') &&
+    медиа.includes("href={siteAsset('schlongoscope')}") &&
       медиа.includes('media-piskamer') &&
       медиа.includes('target="_blank"'),
   )

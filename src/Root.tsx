@@ -16,6 +16,12 @@ const Трекер = lazy(() => import('./App'))
 
 export default function Root() {
   const session = useSession()
+  /*
+   * Демо-сессия относится только к странице /demo/. Если она осталась в
+   * браузере, а человек открыл главную, показываем лендинг: адрес демо-пати
+   * один — /demo/, и кнопка «Демо-пати» вернёт в песочницу с теми же правками.
+   */
+  const активная = session?.demo ? null : session
 
   /*
    * Сохранённая сессия проверяется, а не принимается на веру.
@@ -29,7 +35,8 @@ export default function Root() {
    * выбрасывать его из пати на этом основании нельзя.
    */
   useEffect(() => {
-    if (!session) return
+    // Демо-пати живёт без сервера: проверять её токен негде и незачем.
+    if (!session || session.demo) return
     let отменено = false
 
     openSession(session.apiUrl, session.token).then((res) => {
@@ -68,15 +75,15 @@ export default function Root() {
    * раздел, в котором были в прошлый раз.
    */
   useEffect(() => {
-    if (session) return
+    if (активная) return
     try {
       sessionStorage.removeItem('pp:tab')
     } catch {
       /* приватный режим — нечего чистить */
     }
-  }, [session])
+  }, [активная])
 
-  if (!session) return <Landing />
+  if (!активная) return <Landing />
 
   return (
     <Suspense

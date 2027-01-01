@@ -5,6 +5,7 @@ import {
   TALENT_PRESETS,
   type TalentPreset,
 } from '@/types'
+import { siteAsset } from '@/lib/assets'
 import {
   clearTalentPreset,
   setTalentLevel,
@@ -251,7 +252,7 @@ function TalentInspector({
       <div className="pl-insp-hero">
         <span className="pl-insp-icon">
           <img
-            src={`${import.meta.env.BASE_URL}${talent.icon}`}
+            src={siteAsset(talent.icon)}
             alt=""
             width={46}
             height={46}
@@ -671,7 +672,7 @@ export function TalentModal({
                       >
                         <span className="pl-chosen-icon">
                           <img
-                            src={`${import.meta.env.BASE_URL}${talent.icon}`}
+                            src={siteAsset(talent.icon)}
                             alt=""
                             width={19}
                             height={19}
@@ -771,7 +772,7 @@ export function TalentModal({
                         >
                           <span className="pl-tile-icon">
                             <img
-                              src={`${import.meta.env.BASE_URL}${talent.icon}`}
+                              src={siteAsset(talent.icon)}
                               alt=""
                               width={40}
                               height={40}

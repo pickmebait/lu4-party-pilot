@@ -10,6 +10,7 @@ import {
 } from 'react'
 import type { RaidAccount, RaidKill, RaidKillDrop } from '@/types'
 import { useAccess } from '@/lib/access'
+import { siteAsset } from '@/lib/assets'
 import {
   DEFAULT_NICK_COLOR,
   RAID_NICK_COLORS,
@@ -112,7 +113,7 @@ const STATUS_FILTERS: readonly { key: RaidStatusFilter; label: string }[] = [
   { key: 'overdue', label: 'Просрочено' },
 ]
 
-const MAP_URL = `${import.meta.env.BASE_URL}raids/map-labels.webp`
+const MAP_URL = siteAsset('raids/map-labels.webp')
 
 /*
  * Масштаб карты. По умолчанию открываем 300%: на таком увеличении подписи
@@ -308,7 +309,7 @@ function raidAsset(path?: string | null): string | null {
   // В справочнике только локальные пути. Если туда попал внешний адрес,
   // лучше показать букву, чем снова тянуть картинку с вики.
   if (/^(?:[a-z]+:)?\/\//i.test(path) || path.startsWith('data:')) return null
-  return `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
+  return siteAsset(path)
 }
 
 /** Картинка с буквой-заглушкой: часть иконок может не отдаться. */

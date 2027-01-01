@@ -9,6 +9,7 @@
  */
 
 import type { MarketPriceEntry } from '@/types'
+import { siteAsset } from './assets'
 import { chestPrice } from './chestPrice'
 import { priceSideOf, type PriceEntry } from './market'
 import { userTimeZone, wallTimeAt } from './timezone'
@@ -476,7 +477,7 @@ export interface FarmModel {
 
 // ------------------------------------------------------------------ загрузка
 
-const FARM_URL = `${import.meta.env.BASE_URL}farm.json`
+const FARM_URL = siteAsset('farm.json')
 
 let farmPromise: Promise<FarmData> | null = null
 

@@ -3,6 +3,7 @@
  * тепловые кластеры и пины. Перенесено из мокапа варианта C
  * (design-mockups/farm-common.js, класс FarmMap).
  */
+import { siteAsset } from './assets'
 import {
   CANVAS_TONES,
   esc,
@@ -90,12 +91,9 @@ export interface FarmMapViewport {
 
 type FitPoint = { x: number; y: number } | [number, number]
 
-/** Путь к иконке из public с учётом base Vite (в тестах без Vite — './'). */
+/** Путь к иконке из public от корня сайта (в тестах без Vite — как раньше). */
 function assetSrc(path: string): string {
-  if (!path) return ''
-  if (/^(https?:)?\/\//.test(path) || path.startsWith('/') || path.startsWith('data:')) return path
-  const env = (import.meta as unknown as { env?: { BASE_URL?: string } }).env
-  return `${env?.BASE_URL ?? './'}${path}`
+  return siteAsset(path)
 }
 
 export class FarmMap {

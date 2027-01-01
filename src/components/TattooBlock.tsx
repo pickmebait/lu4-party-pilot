@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { TATTOO_SLOTS } from '@/types'
+import { siteAsset } from '@/lib/assets'
 import { removeTattoo, setTattoo, type Branch } from '@/lib/store'
 import { TATTOO_BY_ID, TATTOO_DYES, TATTOO_STATS } from '@/lib/tattoos'
 import { Portal } from './Portal'
@@ -73,7 +74,7 @@ export function TattooBlock({
                 >
                   {dye ? (
                     <img
-                      src={`${import.meta.env.BASE_URL}${dye.icon}`}
+                      src={siteAsset(dye.icon)}
                       alt=""
                       width={16}
                       height={16}
@@ -199,7 +200,7 @@ export function TattooPicker({
                 title={`${dye.name} · #${dye.id}`}
                 onClick={() => onPick(dye.id)}
               >
-                <img src={`${import.meta.env.BASE_URL}${dye.icon}`} alt="" width={28} height={28} loading="lazy" />
+                <img src={siteAsset(dye.icon)} alt="" width={28} height={28} loading="lazy" />
                 <span>
                   <b>{dye.label}</b>
                   <small>{dye.name}</small>

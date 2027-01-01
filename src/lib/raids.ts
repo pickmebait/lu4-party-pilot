@@ -7,6 +7,7 @@
  */
 import type { RaidKill, RaidKillDrop } from '@/types'
 import { useEffect, useState } from 'react'
+import { siteAsset } from './assets'
 import { GAME_EVENTS, eventAt, type GameEvent } from './l2events'
 import {
   addDaysKey,
@@ -17,10 +18,7 @@ import {
 } from './timezone'
 import { normalize } from './util'
 
-const RAIDS_URL = new URL(
-  'raids.json',
-  typeof document === 'undefined' ? 'http://localhost/' : document.baseURI,
-).href
+const RAIDS_URL = siteAsset('raids.json')
 
 /* ------------------------------------------------------------------ цвета */
 

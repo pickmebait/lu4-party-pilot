@@ -65,6 +65,35 @@ export default defineConfig({
         })
       },
     },
+    {
+      /*
+       * Адрес /demo/ — публичная демо-пати.
+       *
+       * В сборке это каталог demo/index.html, и GitHub Pages отдаёт его по
+       * /demo/. В dev-режиме переписываем /demo/ на demo/index.html, а /demo
+       * без хвостового слэша перенаправляем на /demo/, чтобы относительные
+       * ссылки внутри страницы считались от папки демо.
+       */
+      name: 'demo-route',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const url = req.url || ''
+          const queryAt = url.indexOf('?')
+          const pathname = queryAt === -1 ? url : url.slice(0, queryAt)
+          const query = queryAt === -1 ? '' : url.slice(queryAt)
+          if (pathname === '/demo') {
+            res.statusCode = 302
+            res.setHeader('Location', `/demo/${query}`)
+            res.end()
+            return
+          }
+          if (pathname === '/demo/') {
+            req.url = `/demo/index.html${query}`
+          }
+          next()
+        })
+      },
+    },
   ],
   resolve: {
     alias: {
@@ -93,14 +122,15 @@ export default defineConfig({
     assetsDir: 'assets',
     rollupOptions: {
       /*
-       * Две страницы: основное приложение (лендинг + трекер) и публичный
-       * «Писькамер» по адресу /schlongoscope/. Отдельный вход нужен, чтобы
-       * тяжёлый трекер не попадал в сборку Писькамера, а ссылка с лендинга
-       * открывалась новой вкладкой без токена и без входа в пати.
+       * Три страницы: основное приложение (лендинг + трекер), публичный
+       * «Писькамер» по адресу /schlongoscope/ и демо-пати по адресу /demo/.
+       * Отдельные входы нужны, чтобы тяжёлый трекер не попадал в лёгкие
+       * страницы, а демо открывалось прямой ссылкой без лендинга.
        */
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         schlongoscope: fileURLToPath(new URL('./schlongoscope/index.html', import.meta.url)),
+        demo: fileURLToPath(new URL('./demo/index.html', import.meta.url)),
       },
     },
   },

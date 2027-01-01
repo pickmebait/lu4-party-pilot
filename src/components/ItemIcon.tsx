@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { siteAsset } from '@/lib/assets'
 import type { MarketItem } from '@/lib/market'
 
 /**
@@ -39,7 +40,7 @@ export function ItemIcon({
   return (
     <img
       className="icon"
-      src={`${import.meta.env.BASE_URL}${src}`}
+      src={siteAsset(src)}
       alt=""
       width={size}
       height={size}

@@ -190,6 +190,20 @@ const BASE_KEY = 'pp:base'
  */
 const SESSION_KEY = 'pp:session'
 
+/*
+ * Демо-пати живёт рядом с настоящей, но в собственных ключах.
+ *
+ * Сессия, база и её основа демо не должны пересекаться с рабочими ключами:
+ * иначе вход в демо перетёр бы локальную копию настоящей пати, а выход из
+ * настоящей — правки в песочнице. id демо-пати постоянный, по нему store
+ * выбирает нужный ключ хранилища.
+ */
+export const DEMO_PARTY_ID = 'demo-party'
+export const DEMO_SEED_KEY = 'pp:demo:seed'
+const DEMO_SESSION_KEY = 'pp:demo:session'
+const DEMO_DB_KEY = 'pp:demo:db'
+const DEMO_BASE_KEY = 'pp:demo:base'
+
 export function emptyChar(): Char {
   return {
     id: uid('c'),
@@ -1216,6 +1230,7 @@ export function запомнитьОснову(next: unknown): void {
  * метка предыдущей, и сравнение с ней выдало бы чужое время за своё.
  */
 function меткаСервера(partyId: string): string {
+  if (partyId === DEMO_PARTY_ID) return ''
   if (typeof localStorage === 'undefined') return ''
   try {
     const raw = localStorage.getItem(SESSION_KEY)
@@ -1241,7 +1256,7 @@ function loadState(partyId = dbPartyId): Db {
   dbГрязная = false
   if (typeof localStorage === 'undefined') return emptyDb()
   try {
-    const raw = localStorage.getItem(DB_KEY)
+    const raw = localStorage.getItem(partyId === DEMO_PARTY_ID ? DEMO_DB_KEY : DB_KEY)
     if (!raw) return emptyDb()
     const сохранённое = JSON.parse(raw) as { partyId?: string; db?: unknown; dirty?: unknown }
     // База, сохранённая до появления пометки, чужой считается: чей это id,
@@ -1277,7 +1292,8 @@ function loadState(partyId = dbPartyId): Db {
 function saveState(next: Db, dirty: boolean): void {
   dbГрязная = dirty
   try {
-    localStorage.setItem(DB_KEY, JSON.stringify({ partyId: dbPartyId, db: next, dirty }))
+    const key = dbPartyId === DEMO_PARTY_ID ? DEMO_DB_KEY : DB_KEY
+    localStorage.setItem(key, JSON.stringify({ partyId: dbPartyId, db: next, dirty }))
   } catch {
     /* приватный режим или переполнение — работаем без сохранения */
   }
@@ -1293,7 +1309,7 @@ function saveState(next: Db, dirty: boolean): void {
 function loadBase(partyId = dbPartyId): Db | null {
   if (typeof localStorage === 'undefined') return null
   try {
-    const raw = localStorage.getItem(BASE_KEY)
+    const raw = localStorage.getItem(partyId === DEMO_PARTY_ID ? DEMO_BASE_KEY : BASE_KEY)
     if (!raw) return null
     const сохранённое = JSON.parse(raw) as { partyId?: unknown; db?: unknown }
     if (сохранённое.partyId !== partyId) return null
@@ -1306,8 +1322,9 @@ function loadBase(partyId = dbPartyId): Db | null {
 
 function saveBase(next: Db | null): void {
   try {
-    if (next) localStorage.setItem(BASE_KEY, JSON.stringify({ partyId: dbPartyId, db: next }))
-    else localStorage.removeItem(BASE_KEY)
+    const key = dbPartyId === DEMO_PARTY_ID ? DEMO_BASE_KEY : BASE_KEY
+    if (next) localStorage.setItem(key, JSON.stringify({ partyId: dbPartyId, db: next }))
+    else localStorage.removeItem(key)
   } catch {
     /* приватный режим или переполнение — слияние будет недоступно */
   }
@@ -3537,23 +3554,60 @@ export interface PartySession {
    * что лежит на сервере, — сохранение проходит без конфликта.
    */
   lastSyncedAt: string
+  /**
+   * Сессия демо-пати: токена и сервера нет, база живёт только в этом браузере.
+   * Настоящие сессии поля не имеют.
+   */
+  demo?: boolean
 }
 
 let session: PartySession | null = loadSession()
 // При запуске сразу приводим пояс интерфейса к поясу сохранённого токена.
 syncTokenTimeZone()
 
-function loadSession(): PartySession | null {
+function readStoredJson(key: string): unknown {
   if (typeof localStorage === 'undefined') return null
   try {
-    const raw = localStorage.getItem(SESSION_KEY)
-    if (!raw) return null
-    const s = JSON.parse(raw) as PartySession
-    if (!s?.token || !s?.apiUrl) return null
-    return s
+    const raw = localStorage.getItem(key)
+    return raw ? (JSON.parse(raw) as unknown) : null
   } catch {
     return null
   }
+}
+
+function realSessionFrom(raw: unknown): PartySession | null {
+  if (!raw || typeof raw !== 'object') return null
+  const s = raw as PartySession
+  if (s.demo === true) return null
+  if (!s.token || !s.apiUrl || !s.partyId || !s.name) return null
+  if (s.role !== 'master' && s.role !== 'char') return null
+  return s
+}
+
+function demoSessionFrom(raw: unknown): PartySession | null {
+  if (!raw || typeof raw !== 'object') return null
+  const s = raw as PartySession
+  if (s.demo !== true || s.partyId !== DEMO_PARTY_ID || s.role !== 'master') return null
+  if (typeof s.name !== 'string' || !s.name) return null
+  return {
+    token: typeof s.token === 'string' ? s.token : 'demo',
+    partyId: DEMO_PARTY_ID,
+    name: s.name,
+    role: 'master',
+    charId: null,
+    apiUrl: '',
+    lastSyncedAt: '',
+    demo: true,
+  }
+}
+
+function loadSession(): PartySession | null {
+  // Настоящая сессия важнее: она могла остаться от рабочей пати, пока человек
+  // смотрел демо на /demo/. Сама страница демо всё равно включает песочницу
+  // заново при загрузке, а на главной должна открыться настоящая пати.
+  const real = realSessionFrom(readStoredJson(SESSION_KEY))
+  if (real) return real
+  return demoSessionFrom(readStoredJson(DEMO_SESSION_KEY))
 }
 
 const sessionListeners = new Set<() => void>()
@@ -3574,15 +3628,48 @@ export function getSession(): PartySession | null {
 }
 
 function saveSession(next: PartySession | null): void {
+  const было = session
   session = next
   try {
-    if (next) localStorage.setItem(SESSION_KEY, JSON.stringify(next))
-    else localStorage.removeItem(SESSION_KEY)
+    if (next?.demo) {
+      localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(next))
+    } else if (next) {
+      // Настоящий вход вытесняет демо-сессию, но не трогает демо-базу:
+      // вернуться в песочницу можно с теми же правками.
+      localStorage.removeItem(DEMO_SESSION_KEY)
+      localStorage.setItem(SESSION_KEY, JSON.stringify(next))
+    } else if (было?.demo) {
+      localStorage.removeItem(DEMO_SESSION_KEY)
+    } else {
+      localStorage.removeItem(SESSION_KEY)
+    }
   } catch {
     /* приватный режим — сессия живёт только до перезагрузки */
   }
   syncTokenTimeZone()
   for (const l of sessionListeners) l()
+}
+
+function hasDemoCache(): boolean {
+  const raw = readStoredJson(DEMO_DB_KEY)
+  if (!raw || typeof raw !== 'object') return false
+  const saved = raw as { partyId?: unknown; db?: unknown }
+  if (saved.partyId !== DEMO_PARTY_ID) return false
+  if (!saved.db || typeof saved.db !== 'object') return false
+  return Array.isArray((saved.db as { chars?: unknown }).chars)
+}
+
+function demoSession(name: string): PartySession {
+  return {
+    token: 'demo',
+    partyId: DEMO_PARTY_ID,
+    name,
+    role: 'master',
+    charId: null,
+    apiUrl: '',
+    lastSyncedAt: '',
+    demo: true,
+  }
 }
 
 /**
@@ -3607,6 +3694,57 @@ export function signIn(next: PartySession): void {
     emit()
   }
   saveSession(next)
+}
+
+/**
+ * Включает демо-пати.
+ *
+ * Снимок — обычная база пати без токенов и сервера. При повторном входе с тем
+ * же снимком правки из браузера сохраняются; если снимок обновился или кэша
+ * нет, песочница начинается заново. Настоящие ключи браузера не трогаются.
+ */
+export function startDemoParty(
+  snapshot: unknown,
+  name = 'Поросята · демо',
+  reuseCached = true,
+): void {
+  dbPartyId = DEMO_PARTY_ID
+  if (reuseCached && hasDemoCache()) {
+    db = loadState(DEMO_PARTY_ID)
+    dbОснова = loadBase(DEMO_PARTY_ID)
+    if (!dbОснова) {
+      dbОснова = основаИзЧистой(db)
+      if (dbОснова) saveBase(dbОснова)
+    }
+  } else {
+    db = normalizeDb(snapshot)
+    dbПрочитана = true
+    dbГрязная = false
+    saveState(db, false)
+    dbОснова = db
+    saveBase(dbОснова)
+  }
+  emit()
+  saveSession(demoSession(name))
+}
+
+/** Возвращает демо-пати к исходному снимку, не выходя из песочницы. */
+export function resetDemoParty(snapshot: unknown): void {
+  dbPartyId = DEMO_PARTY_ID
+  db = normalizeDb(snapshot)
+  dbПрочитана = true
+  dbГрязная = false
+  saveState(db, false)
+  dbОснова = db
+  saveBase(dbОснова)
+  syncTokenTimeZone()
+  emit()
+}
+
+/** Выходит из демо-пати на лендинг. Локальные правки песочницы остаются. */
+export function leaveDemoParty(): void {
+  if (session?.demo) saveSession(null)
+  else if (session) signOut()
 }
 
 /** Точечное изменение сессии — метки синхронизации, например. */

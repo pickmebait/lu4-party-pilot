@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { MarketVariant } from '@/types'
+import { siteAsset } from './assets'
 import { buildMarketVariants, isBaseEquipment } from './catalog-variants'
 import type { MarketData, MarketItem } from './market'
 import { normalize } from './util'
@@ -9,7 +10,7 @@ import { normalize } from './util'
  * «Персонажи» и «Рынок» смотрят на один и тот же источник. Здесь только
  * загрузка, индекс базовой экипировки и строки-варианты для пикера.
  */
-const MARKET_URL = `${import.meta.env.BASE_URL}market.json`
+const MARKET_URL = siteAsset('market.json')
 
 interface CatalogState {
   loading: boolean

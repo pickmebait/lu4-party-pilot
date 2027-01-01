@@ -17,12 +17,13 @@ import {
   toggleMarketFavorite,
   useDb,
 } from './store'
+import { siteAsset } from './assets'
 import { userTimeZone } from './timezone'
 
 const DAY = 86_400_000
 const PRICE_KEY = 'lu4.market.prices.v2'
 const FAV_KEY = 'lu4.market.favorites.v1'
-const MARKET_URL = `${import.meta.env.BASE_URL}market.json`
+const MARKET_URL = siteAsset('market.json')
 
 export interface MarketRecipeLink {
   id: number | null
@@ -766,10 +767,7 @@ export const gradeClass = (grade: string): string => String(grade || 'NG').toLow
 export { displayName, prettyName } from './market-text'
 
 export function assetUrl(icon: string | null | undefined): string {
-  const value = String(icon || '')
-  if (!value) return ''
-  if (/^(https?:)?\/\//.test(value) || value.startsWith('/')) return value
-  return `${import.meta.env.BASE_URL}${value}`
+  return siteAsset(icon)
 }
 
 export function iconUrl(item: MarketItem): string {

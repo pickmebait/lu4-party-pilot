@@ -6,6 +6,7 @@ import './styles.css'
 import './landing.css'
 import './mobile.css'
 import './newyear.css'
+import './demo.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

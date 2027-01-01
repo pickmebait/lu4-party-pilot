@@ -46,6 +46,7 @@ import {
   useSession,
 } from '@/lib/store'
 import { useAccess } from '@/lib/access'
+import { siteAsset } from '@/lib/assets'
 import { useBackdropDismiss, useEscapeClose } from '@/lib/modal'
 import { plural } from '@/lib/util'
 import type { PiskamerFeed } from '@shared/piskamer'
@@ -561,14 +562,14 @@ export function MediaView() {
             </span>
             <a
               className="btn media-piskamer"
-              href="./schlongoscope"
+              href={siteAsset('schlongoscope')}
               target="_blank"
               rel="noopener noreferrer"
               title="Открыть Писькамер в новом окне"
             >
               <img
                 className="media-piskamer-logo"
-                src="./schlongoscope.svg"
+                src={siteAsset('schlongoscope.svg')}
                 alt=""
                 width="18"
                 height="18"

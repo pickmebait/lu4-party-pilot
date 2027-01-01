@@ -1,0 +1,283 @@
+/*
+ * Демо-режим.
+ *
+ * Здесь только то, чего нет у обычной пати: кнопки входа в песочницу на
+ * лендинге, полоса предупреждения под шапкой приложения и памятка вместо
+ * настроек пати. Цвета берутся из палитры, поэтому демо остаётся своим в
+ * каждой теме, включая светлую.
+ */
+
+/* ------------------------------------------- демо на лендинге */
+
+.landing .btn.demo {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--line-2));
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg-3));
+  color: var(--accent-2);
+}
+
+.landing .btn.demo:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 19%, var(--bg-3));
+}
+
+.landing .hero-demo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  max-width: 560px;
+  margin-top: 16px;
+}
+
+.landing .hero-demo-btn {
+  flex: none;
+}
+
+.landing .demo-play {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid currentColor;
+}
+
+.landing .hero-demo-note {
+  flex: 1 1 220px;
+  max-width: 360px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------- загрузка страницы /demo/ */
+
+.demo-boot {
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.demo-boot-card {
+  width: min(460px, 100%);
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 14px);
+  background: var(--bg-2);
+  box-shadow: var(--shadow, none);
+  text-align: left;
+}
+
+.demo-boot-card h1 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.demo-boot-card p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.demo-boot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ------------------------------------------- полоса демо в приложении */
+
+.party-role.demo {
+  background: color-mix(in srgb, var(--in) 18%, transparent);
+  color: var(--in);
+}
+
+.demo-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  padding: 7px 10px 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg-2));
+}
+
+.demo-bar-copy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.demo-bar-copy b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.demo-bar-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  color: var(--on-accent, #17130a);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.demo-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.demo-bar-done {
+  color: var(--ok-text);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.demo-bar-done:empty {
+  display: none;
+}
+
+.demo-bar-btn {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--bg-3);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
+}
+
+.demo-bar-btn:hover {
+  border-color: var(--accent);
+}
+
+.demo-bar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.demo-bar-btn.primary {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--bg));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 42%, var(--bg)),
+    color-mix(in srgb, var(--accent) 24%, var(--bg))
+  );
+  color: var(--accent-2);
+}
+
+.demo-bar-btn.primary:hover {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 54%, var(--bg)),
+    color-mix(in srgb, var(--accent) 34%, var(--bg))
+  );
+}
+
+/* ------------------------------------------- памятка и подтверждение */
+
+.demo-info-modal,
+.demo-reset-modal {
+  width: 460px;
+}
+
+.demo-info-modal .hint,
+.demo-reset-modal .hint {
+  margin: 8px 0 0;
+}
+
+.demo-info-list {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.demo-info-list li::marker {
+  color: var(--accent);
+}
+
+.demo-reset-modal .auth-error {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--err-line);
+  border-radius: 8px;
+  background: var(--err-soft, color-mix(in srgb, var(--err) 12%, transparent));
+  color: var(--err-text);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .landing .head-demo {
+    display: none;
+  }
+
+  .landing .hero-demo {
+    margin-top: 14px;
+  }
+
+  .landing .hero-demo-btn {
+    width: 100%;
+  }
+
+  .landing .hero-demo-note {
+    max-width: none;
+  }
+
+  .demo-bar {
+    gap: 6px 10px;
+    padding: 7px 9px;
+    margin-top: 6px;
+  }
+
+  .demo-bar-copy {
+    gap: 7px;
+    font-size: 11.5px;
+  }
+
+  .demo-bar-extra {
+    display: none;
+  }
+
+  .demo-bar-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .demo-bar-done {
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .demo-bar-btn {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+}
