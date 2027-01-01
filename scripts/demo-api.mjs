@@ -1,8 +1,8 @@
 /**
- * Локальный API для демо-пати «Поросята».
+ * Локальный API для демо-пати «Полночные Грифоны».
  *
- * Отдаёт приложению те же ответы, что и Worker, но читает базу из
- * data/parties/y3z7bzisne.json и пишет изменения в data/parties/demo-local.json.
+ * Отдаёт приложению те же ответы, что и Worker, но читает публичный снимок
+ * public/demo-party.json и пишет изменения в data/parties/demo-local.json.
  * Папка data/parties/ уже в .gitignore, поэтому демо-правки не попадут в git.
  *
  * Это не боевой Worker: здесь нет GitHub и деплоя, а токены персонажей лежат
@@ -20,7 +20,7 @@ import { countPartyFiles } from './party-count.mjs'
 import { buildDemoPiskamerVideos, seedDemoPiskamerRaw } from './demo-piskamer.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const SEED_FILE = join(ROOT, 'data', 'parties', 'y3z7bzisne.json')
+const SEED_FILE = join(ROOT, 'public', 'demo-party.json')
 const STATE_FILE = join(ROOT, 'data', 'parties', 'demo-local.json')
 const PISKAMER_STATE_FILE = join(ROOT, 'data', 'parties', 'demo-piskamer.json')
 
@@ -51,7 +51,7 @@ export const DEMO_TOKEN = 'demo-master-token'
 export const DEMO_PARTY_ID = 'demo-local'
 
 /** Название в шапке приложения. */
-export const DEMO_NAME = 'Поросята · локально'
+export const DEMO_NAME = 'Полночные Грифоны · демо'
 
 /** Секрет подписи токенов зрителей Писькамера в локальном демо. */
 const PISKAMER_SECRET = 'lu4-piskamer-demo-secret'
@@ -134,7 +134,7 @@ function loadParty({ reset = false } = {}) {
 
   return {
     partyId: DEMO_PARTY_ID,
-    name: saved?.name || DEMO_NAME,
+    name: saved?.name || seed.name || DEMO_NAME,
     createdAt: saved?.createdAt || seed.createdAt || new Date().toISOString(),
     updatedAt: saved?.updatedAt || db.updatedAt || new Date().toISOString(),
     tokens: Array.isArray(saved?.tokens) ? saved.tokens : [],

@@ -3705,7 +3705,7 @@ export function signIn(next: PartySession): void {
  */
 export function startDemoParty(
   snapshot: unknown,
-  name = 'Поросята · демо',
+  name = 'Полночные Грифоны · демо',
   reuseCached = true,
 ): void {
   dbPartyId = DEMO_PARTY_ID

@@ -50,7 +50,9 @@ try {
 
 if (снимок) {
   правда('у снимка есть версия seed', typeof снимок.seed === 'string' && снимок.seed.trim().length > 0)
+  правда('снимок собран заново, а не на старой версии', снимок.seed !== '2027-01-01.1')
   правда('у снимка есть название пати', typeof снимок.name === 'string' && снимок.name.trim().length > 0)
+  правда('снимок называется «Полночные Грифоны · демо»', снимок.name === 'Полночные Грифоны · демо')
   правда('у снимка есть база пати', !!снимок.db && typeof снимок.db === 'object' && !Array.isArray(снимок.db))
 
   const db = снимок.db ?? {}
@@ -61,7 +63,13 @@ if (снимок) {
   const market = JSON.parse(читать('public/market.json'))
   const itemIds = new Set(market.items.map((i) => i.id))
 
-  правда('в снимке не меньше десяти персонажей', chars.length >= 10)
+  const поПринадлежности = (key) => chars.filter((c) => c.affil === key).length
+  правда('в снимке ровно девятнадцать вымышленных персонажей', chars.length === 19)
+  правда('в снимке нет повторяющихся id персонажей', new Set(chars.map((c) => c.id)).size === chars.length)
+  правда(
+    'персонажи разложены по принадлежности: 9 в составе, 4 в десятке, 6 в окне',
+    поПринадлежности('roster') === 9 && поПринадлежности('decade') === 4 && поПринадлежности('window') === 6,
+  )
   правда('снимок собран на текущей версии схемы', Number(db.version) >= 21)
   правда('в базе есть расписание, рынок, казна, цели и медиатека', !!(db.schedule && db.market && db.warehouse && Array.isArray(db.goals) && db.media))
 
@@ -71,6 +79,10 @@ if (снимок) {
   правда(
     'в истории нет записей с несуществующими персонажами',
     история.every((h) => h && (h.charId === null || h.charId === undefined || charIds.has(h.charId))),
+  )
+  правда(
+    'история изменений идёт в хронологическом порядке',
+    история.every((h, i) => i === 0 || (Number.isFinite(Date.parse(h.ts)) && h.ts >= история[i - 1].ts)),
   )
 
   /* --- рейды --- */
@@ -161,6 +173,7 @@ if (снимок) {
     'медиатека наполнена роликами YouTube',
     videos.length >= 6 &&
       new Set(videos.map((v) => v.id)).size === videos.length &&
+      new Set(videos.map((v) => v.youtubeId)).size === videos.length &&
       videos.every(
         (v) =>
           /^[A-Za-z0-9_-]{11}$/.test(v.youtubeId) &&
@@ -190,6 +203,64 @@ if (снимок) {
     'цены в рынке — реальные товары с историей',
     Object.entries(db.market?.prices ?? {}).every(([id, rows]) => itemIds.has(Number(id)) && Array.isArray(rows) && rows.length > 0),
   )
+
+  /* --- рынок: достаточно данных для аналитики и возможностей --- */
+  const цены = db.market?.prices ?? {}
+  const itemById = new Map(market.items.map((i) => [i.id, i]))
+  const ценыНа = (accept) => Object.entries(цены).filter(([id]) => accept(itemById.get(Number(id)))).length
+  const всеЦены = Object.values(цены)
+  const всеСтроки = всеЦены.flat()
+  const первыеДаты = всеСтроки.map((r) => r.at).filter((v) => Number.isFinite(v))
+  const последниеДаты = первыеДаты.length ? Math.max(...первыеДаты) : 0
+  const ранниеДаты = первыеДаты.length ? Math.min(...первыеДаты) : 0
+  const днейИстории = первыеДаты.length ? Math.round((последниеДаты - ранниеДаты) / 86_400_000) : 0
+  правда('в рынке есть история Master Coin для метрики MC', (цены['4037'] ?? []).length >= 2)
+  правда(
+    'в рынке есть цены на рецепты, материалы, расходники и экипировку',
+    ценыНа((i) => i?.kind === 'recipe' || i?.kind === 'recipe-other') >= 8 &&
+      ценыНа((i) => i?.kind === 'material' || i?.top === 'resources') >= 8 &&
+      ценыНа((i) => i?.top === 'consumable' || i?.top === 'alchemy') >= 6 &&
+      ценыНа((i) => i?.top === 'equipment') >= 8,
+  )
+  правда(
+    'цены в рынке разные по времени и по сторонам',
+    днейИстории >= 60 &&
+      всеЦены.every((rows) => new Set(rows.map((r) => r.price)).size >= 2) &&
+      всеСтроки.some((r) => r.side === 'buy') &&
+      всеСтроки.some((r) => r.side !== 'buy'),
+  )
+  const прибыльныеФлипы = всеЦены.filter((rows) => {
+    const продажа = [...rows].filter((r) => r.side !== 'buy').sort((a, b) => a.at - b.at).at(-1)
+    const скупка = [...rows].filter((r) => r.side === 'buy').sort((a, b) => a.at - b.at).at(-1)
+    return продажа && скупка && продажа.price > скупка.price
+  }).length
+  правда('в рынке минимум флипов — основу возможностей дают крафт и переработка', прибыльныеФлипы > 0 && прибыльныеФлипы <= 6)
+
+  /* --- расписание: два месяца вперёд, пропуски и опоздания --- */
+  const прайм = db.schedule?.prime ?? {}
+  const дниПрайма = Object.keys(прайм).sort()
+  правда(
+    'расписание заполнено минимум на два месяца вперёд',
+    дниПрайма.some((d) => d >= '2027-02-28') &&
+      дниПрайма.filter((d) => d >= '2027-01-01' && d <= '2027-02-28').length >= 40,
+  )
+  const пропускиБудущие = chars.flatMap((c) =>
+    Object.keys(c.away ?? {}).filter((d) => d >= '2027-01-05' && d <= '2027-02-28').map((d) => [c.id, d]),
+  )
+  const опозданияБудущие = chars.flatMap((c) =>
+    Object.keys(c.late ?? {}).filter((d) => d >= '2027-01-05' && d <= '2027-02-28').map((d) => [c.id, d]),
+  )
+  правда(
+    'на два месяца вперёд отмечены пропуски и опоздания разных персонажей',
+    пропускиБудущие.length >= 15 &&
+      опозданияБудущие.length >= 15 &&
+      new Set(пропускиБудущие.map(([id]) => id)).size >= 8 &&
+      new Set(опозданияБудущие.map(([id]) => id)).size >= 8,
+  )
+  правда(
+    'ни один день не отмечен одновременно пропуском и опозданием',
+    chars.every((c) => !Object.keys(c.away ?? {}).some((d) => d in (c.late ?? {}))),
+  )
   const eventы = db.schedule?.partyEvents ?? []
   правда(
     'ивенты пати осмысленные и с настоящими датами',
@@ -197,10 +268,18 @@ if (снимок) {
       eventы.every((e) => e.name && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Number.isFinite(e.time) && !/^[а-яё]{1,3}$/i.test(e.name)) &&
       eventы.some((e) => Array.isArray(e.weekdays) && e.weekdays.length > 0),
   )
+  правда(
+    'ивенты с повтором доходят до конца февраля',
+    eventы.some((e) => Array.isArray(e.weekdays) && e.weekdays.length > 0 && typeof e.endDate === 'string' && e.endDate >= '2027-02-20'),
+  )
   const темы = Object.entries(db.schedule?.primeTheme ?? {})
   правда(
     'темы прайма привязаны к дням прайма',
     темы.length >= 5 && темы.every(([key, text]) => key in (db.schedule?.prime ?? {}) && typeof text === 'string' && text.length <= 20),
+  )
+  правда(
+    'темы прайма заполнены и на февраль',
+    темы.filter(([key]) => key >= '2027-02-01' && key <= '2027-02-28').length >= 5,
   )
 
   /* --- личные данные и служебные секреты --- */
@@ -208,6 +287,11 @@ if (снимок) {
   правда('в снимке нет телефонных номеров', !/\+7\s?\d{3}[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/.test(сырой))
   правда('в снимке нет почтовых адресов', !/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/i.test(сырой))
   правда('в снимке нет старых настоящих контактов', !/crnrs|neprefit|Sergey_Tikhanov|Sarg0r|Otmun/i.test(сырой))
+  правда(
+    'в снимке нет старых ников из прежней демо-базы',
+    !/PickMeBait|PigWithBigDick|DaintyWilder|band1tos|Zarra|DOKTOP|Sargor|PickMeBaby|Swine|wmz|pigger|VirginMLT|Ellina/.test(сырой),
+  )
+  правда('в снимке нет прежнего названия пати', !/Поросята/.test(сырой))
   правда('в снимке нет локального имени демо-базы', !/demo-local/.test(сырой))
   const аккаунты = Object.values(db.raids?.accounts ?? {})
   правда(
@@ -259,9 +343,11 @@ const рынок = читать('src/lib/market.ts')
 const рейды = читать('src/lib/raids.ts')
 const фарм = читать('src/lib/farm.ts')
 const медиа = читать('src/components/Media.tsx')
+const локальныйApi = читать('scripts/demo-api.mjs')
 
 есть('снимок грузится с уровня выше страницы /demo/', демо, "new URL('../demo-party.json', document.baseURI)")
 есть('снимок всегда свежий, без кэша браузера', демо, "cache: 'no-store'")
+есть('запасное имя демо — новая пати', демо, "'Полночные Грифоны · демо'")
 есть('ошибка демо показывается понятным текстом', демо, 'Не удалось открыть демо-пати:')
 есть('есть вход в демо', демо, 'export async function enterDemoParty')
 есть('есть сброс демо к снимку', демо, 'export async function resetDemoFromSnapshot')
@@ -279,6 +365,7 @@ const медиа = читать('src/components/Media.tsx')
 есть('у демо помнится версия снимка', стор, "export const DEMO_SEED_KEY = 'pp:demo:seed'")
 есть('демо не считает себя синхронизированным', стор, 'if (partyId === DEMO_PARTY_ID) return \'\'')
 есть('включение демо сохраняет кэш той же версии', стор, 'export function startDemoParty(')
+есть('у демо по умолчанию новая пати', стор, "name = 'Полночные Грифоны · демо'")
 есть('есть сброс демо', стор, 'export function resetDemoParty(')
 есть('есть выход из демо', стор, 'export function leaveDemoParty(')
 есть('кэш демо проверяется по id пати и персонажам', стор, 'function hasDemoCache(): boolean')
@@ -307,6 +394,7 @@ const медиа = читать('src/components/Media.tsx')
 есть('кнопка создания открывает карточку создания', полоса, "exitDemoParty('create')")
 есть('сброс сообщает о результате', полоса, 'Демо-пати сброшена')
 
+есть('описание демо называет новую пати', страницаДемо, 'пати «Полночные Грифоны»')
 есть('у демо своя страница index.html', страницаДемо, '<div id="root"></div>')
 есть('страница демо помечена для скриптов', страницаДемо, 'data-page="demo"')
 есть('страница демо подключает свой вход', страницаДемо, 'src="/src/demo/main.tsx"')
@@ -359,6 +447,10 @@ const медиа = читать('src/components/Media.tsx')
 )
 
 есть('в меню пати у демо своя подпись', меню, "демо ? 'песочница'")
+есть('в меню пати описание называет новую пати', меню, 'снимок пати «Полночные Грифоны»')
+есть('локальный демо-API читает публичный снимок', локальныйApi, "join(ROOT, 'public', 'demo-party.json')")
+есть('локальный демо-API берёт название из снимка', локальныйApi, 'saved?.name || seed.name || DEMO_NAME')
+есть('локальный демо-API показывает новую пати', локальныйApi, "DEMO_NAME = 'Полночные Грифоны · демо'")
 есть('у плашки демо свой цвет', меню, 'demo')
 есть('стили демо подключены', вход, "import './demo.css'")
 есть('стили демо описывают полосу', стили, '.demo-bar {')

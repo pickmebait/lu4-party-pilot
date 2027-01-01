@@ -19,7 +19,7 @@ export interface DemoSnapshot {
   db: unknown
 }
 
-const DEFAULT_DEMO_NAME = 'Поросята · демо'
+const DEFAULT_DEMO_NAME = 'Полночные Грифоны · демо'
 const CREATE_INTENT_KEY = 'pp:landing-auth'
 
 function snapshotUrl(): string {
