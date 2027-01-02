@@ -918,6 +918,79 @@
   color: var(--accent-2);
 }
 
+/* Выбор варианта распечатки: кристаллы или алхимия. */
+.craft-view .cv-unseal-opts {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  min-width: 158px;
+}
+
+.craft-view .cv-unseal-opt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--lift) 2%, transparent);
+  color: var(--muted);
+  font: inherit;
+  font-size: 9px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.craft-view .cv-unseal-opt:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.craft-view .cv-unseal-opt:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.craft-view .cv-unseal-opt b {
+  margin-left: auto;
+  color: var(--text);
+  font: 600 9px/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.craft-view .cv-unseal-opt i {
+  padding: 1px 4px;
+  border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok-text);
+  font: 600 7px/1.3 var(--mono);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.craft-view .cv-unseal-opt.is-active {
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-2);
+}
+
+.craft-view .cv-unseal-opt.is-active b {
+  color: var(--accent-2);
+}
+
+.craft-view .cv-unseal-opt.is-best {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 16%, transparent);
+}
+
+.craft-view .cv-unseal-opt.is-active.is-best {
+  border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+}
+
 .craft-view .cv-stats {
   flex: none;
   display: grid;

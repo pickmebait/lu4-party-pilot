@@ -20,7 +20,10 @@ import {
   SUB_ORDERS,
   TOP_ICONS,
   TOP_NAMES,
+  UNSEAL_CATALYST_ID,
+  UNSEAL_CATALYST_NAME,
   assetUrl,
+  cheaperUnsealOption,
   createEffectivePriceDetails,
   displayName,
   formatAge,
@@ -3594,17 +3597,59 @@ function MarketDetailModal({
     expectedCost != null && craftResultValue != null && expectedCost > craftResultValue
 
   /* Распечатка запечатанного A-предмета: те же строки ингредиентов и цен, что
-     в дереве крафта, но без вложенных веток — только кристаллы A/B и адена. */
+     в дереве крафта, но без вложенных веток — кристаллы A/B или катализатор
+     алхимии плюс адена. */
   const unsealCost =
     isSealedEquipment(item) && itemGrade(item) === 'A' ? item.unseal ?? null : null
-  const unsealRows = (() => {
+  const unsealAlternative = unsealCost?.alternative ?? null
+  const adenaIcon =
+    item.recipe?.ingredients.find((link) => isAdenaLink(link))?.icon ??
+    'icons-mw/etc_adena_i00.png'
+  const buildUnseal = (links: MarketRecipeLink[], keyPrefix: string) => {
+    const rows = links.map((link, index) => {
+      const target = linkTarget(link)
+      const adena = isAdenaLink(link)
+      const amount = link.amount ?? 1
+      const effective = !adena && target ? effectivePriceOf(target) : null
+      const unitPrice = adena ? 1 : effective?.price ?? null
+      return {
+        key: `${keyPrefix}-${index}`,
+        target,
+        link,
+        amount,
+        unitPrice,
+        totalPrice: unitPrice != null ? unitPrice * amount : null,
+        stale: target && !adena ? staleOf(target.id, historyOf, now) : null,
+        mode: adena ? ('adena' as const) : effective?.mode ?? null,
+        marketPrice: effective?.marketPrice ?? null,
+      }
+    })
+    const nodes: ModalCraftNode[] = rows.map((row) => ({
+      key: row.key,
+      target: row.target,
+      name: row.link.name,
+      icon: row.link.icon ?? row.target?.icon ?? null,
+      grade: row.link.grade ?? row.target?.grade ?? null,
+      amount: row.amount,
+      unitPrice: row.unitPrice,
+      totalPrice: row.totalPrice,
+      mode: row.mode,
+      marketPrice: row.marketPrice,
+      recipe: null,
+      stale: row.stale,
+      children: [],
+    }))
+    const total =
+      rows.length > 0 && rows.every((row) => row.unitPrice != null)
+        ? rows.reduce((sum, row) => sum + (row.unitPrice ?? 0) * row.amount, 0)
+        : null
+    return { nodes, total }
+  }
+  const unsealCrystalLinks: MarketRecipeLink[] = (() => {
     if (!unsealCost) return []
     const crystalA = crystalByGrade.get('A') ?? null
     const crystalB = crystalByGrade.get('B') ?? null
-    const adenaIcon =
-      item.recipe?.ingredients.find((link) => isAdenaLink(link))?.icon ??
-      'icons-mw/etc_adena_i00.png'
-    const links: MarketRecipeLink[] = [
+    return [
       {
         id: crystalA?.id ?? 1461,
         name: crystalA?.name ?? 'Crystal (A-Grade)',
@@ -3633,43 +3678,44 @@ function MarketDetailModal({
         kind: 'material',
       },
     ]
-    return links.map((link, index) => {
-      const target = linkTarget(link)
-      const adena = isAdenaLink(link)
-      const amount = link.amount ?? 1
-      const effective = !adena && target ? effectivePriceOf(target) : null
-      const unitPrice = adena ? 1 : effective?.price ?? null
-      return {
-        key: `unseal-${index}`,
-        target,
-        link,
-        amount,
-        unitPrice,
-        totalPrice: unitPrice != null ? unitPrice * amount : null,
-        stale: target && !adena ? staleOf(target.id, historyOf, now) : null,
-        mode: adena ? ('adena' as const) : effective?.mode ?? null,
-        marketPrice: effective?.marketPrice ?? null,
-      }
-    })
   })()
-  const unsealNodes: ModalCraftNode[] = unsealRows.map((row) => ({
-    key: row.key,
-    target: row.target,
-    name: row.link.name,
-    icon: row.link.icon ?? row.target?.icon ?? null,
-    grade: row.link.grade ?? row.target?.grade ?? null,
-    amount: row.amount,
-    unitPrice: row.unitPrice,
-    totalPrice: row.totalPrice,
-    mode: row.mode,
-    marketPrice: row.marketPrice,
-    recipe: null,
-    stale: row.stale,
-    children: [],
-  }))
-  const unsealTotal =
-    unsealRows.length > 0 && unsealRows.every((row) => row.unitPrice != null)
-      ? unsealRows.reduce((sum, row) => sum + (row.unitPrice ?? 0) * row.amount, 0)
+  const unsealCrystal = buildUnseal(unsealCrystalLinks, 'unseal')
+  const unsealNodes = unsealCrystal.nodes
+  const unsealTotal = unsealCrystal.total
+  const catalystItem =
+    itemsById.get(UNSEAL_CATALYST_ID) ??
+    itemByName.get(UNSEAL_CATALYST_NAME) ??
+    null
+  const unsealAlternativeLinks: MarketRecipeLink[] =
+    unsealCost && unsealAlternative
+      ? [
+          {
+            id: catalystItem?.id ?? UNSEAL_CATALYST_ID,
+            name: catalystItem?.name ?? UNSEAL_CATALYST_NAME,
+            grade: catalystItem?.grade ?? 'NG',
+            icon: catalystItem?.icon ?? null,
+            url: catalystItem?.url ?? null,
+            amount: unsealAlternative.catalyst,
+            kind: 'material',
+          },
+          {
+            id: 57,
+            name: 'Adena',
+            grade: 'NG',
+            icon: adenaIcon,
+            url: null,
+            amount: unsealAlternative.adena,
+            kind: 'material',
+          },
+        ]
+      : []
+  const unsealAlternativeResult = buildUnseal(unsealAlternativeLinks, 'unseal-alt')
+  const unsealAlternativeNodes = unsealAlternativeResult.nodes
+  const unsealAlternativeTotal = unsealAlternativeResult.total
+  const unsealBest = cheaperUnsealOption(unsealTotal, unsealAlternativeTotal)
+  const unsealDiff =
+    unsealBest != null && unsealTotal != null && unsealAlternativeTotal != null
+      ? Math.abs(unsealTotal - unsealAlternativeTotal)
       : null
 
   // Рецепт, который откроет мастерская по кнопке «В крафт»: для страницы
@@ -4363,6 +4409,35 @@ function MarketDetailModal({
   }
 
   if (unsealCost && unsealNodes.length > 0) {
+    const kindChip = (
+      <span className={`mk-b-chip${item.kind === 'rare' ? ' mk-b-chip-rare' : ''}`}>
+        {item.kind === 'rare' ? 'Редкий предмет' : 'Обычный предмет'}
+      </span>
+    )
+    const renderUnsealTree = (nodes: ModalCraftNode[]) => (
+      <div className="mk-b-tree">
+        <div className="mk-b-tree-head">
+          <span>
+            Ингредиенты{' '}
+            <b>
+              {nodes.length}{' '}
+              {plural(nodes.length, 'позиция', 'позиции', 'позиций')}
+            </b>
+          </span>
+        </div>
+        <div className="mk-b-tree-body">
+          {nodes.map((node) => (
+            <ModalCraftTreeNode
+              key={node.key}
+              node={node}
+              open={{}}
+              onToggle={() => undefined}
+              onOpenItem={onOpenItem}
+            />
+          ))}
+        </div>
+      </div>
+    )
     sections.push({
       key: 'unseal',
       title: 'Стоимость распечатки',
@@ -4370,48 +4445,139 @@ function MarketDetailModal({
       aside: item.kind === 'rare' ? 'редкий' : 'обычный',
       content: (
         <div className="mk-b-panel mk-b-craft mk-b-unseal">
-          <div className="mk-b-chips">
-            <span className={`mk-b-chip${item.kind === 'rare' ? ' mk-b-chip-rare' : ''}`}>
-              {item.kind === 'rare' ? 'Редкий предмет' : 'Обычный предмет'}
-            </span>
-            {unsealTotal != null ? (
-              <span
-                className="mk-b-chip mk-b-chip-cost"
-                title="Стоимость распечатки в адене по ценам кристаллов"
-              >
-                <b>{formatPrice(unsealTotal)} ₳</b> за распечатку
-              </span>
-            ) : (
-              <span
-                className="mk-b-chip mk-b-chip-muted"
-                title="Укажите цены Crystal (A-Grade) и Crystal (B-Grade)"
-              >
-                Укажите цены кристаллов
-              </span>
-            )}
-          </div>
-          <div className="mk-b-tree">
-            <div className="mk-b-tree-head">
-              <span>
-                Ингредиенты{' '}
-                <b>
-                  {unsealNodes.length}{' '}
-                  {plural(unsealNodes.length, 'позиция', 'позиции', 'позиций')}
-                </b>
-              </span>
-            </div>
-            <div className="mk-b-tree-body">
-              {unsealNodes.map((node) => (
-                <ModalCraftTreeNode
-                  key={node.key}
-                  node={node}
-                  open={{}}
-                  onToggle={() => undefined}
-                  onOpenItem={onOpenItem}
-                />
-              ))}
-            </div>
-          </div>
+          {unsealAlternative ? (
+            <>
+              <div className="mk-b-chips">
+                {kindChip}
+                {unsealTotal != null ? (
+                  <span
+                    className={`mk-b-chip${
+                      unsealBest === 'crystals'
+                        ? ' mk-b-chip-cost mk-unseal-chip-best'
+                        : ''
+                    }`}
+                    title={
+                      unsealBest === 'crystals' && unsealDiff != null
+                        ? `Кристаллами дешевле на ${formatPrice(unsealDiff)} ₳`
+                        : 'Стоимость распечатки в адене по ценам кристаллов'
+                    }
+                  >
+                    Кристаллами <b>{formatPrice(unsealTotal)} ₳</b>
+                  </span>
+                ) : (
+                  <span
+                    className="mk-b-chip mk-b-chip-muted"
+                    title="Укажите цены Crystal (A-Grade) и Crystal (B-Grade)"
+                  >
+                    Кристаллами — укажите цены
+                  </span>
+                )}
+                {unsealAlternativeTotal != null ? (
+                  <span
+                    className={`mk-b-chip${
+                      unsealBest === 'alchemy'
+                        ? ' mk-b-chip-cost mk-unseal-chip-best'
+                        : ''
+                    }`}
+                    title={
+                      unsealBest === 'alchemy' && unsealDiff != null
+                        ? `Алхимией дешевле на ${formatPrice(unsealDiff)} ₳`
+                        : 'Стоимость распечатки алхимией по цене катализатора'
+                    }
+                  >
+                    Алхимией <b>{formatPrice(unsealAlternativeTotal)} ₳</b>
+                  </span>
+                ) : (
+                  <span
+                    className="mk-b-chip mk-b-chip-muted"
+                    title={`Укажите цену ${UNSEAL_CATALYST_NAME}`}
+                  >
+                    Алхимией — укажите цену катализатора
+                  </span>
+                )}
+                {unsealBest == null &&
+                  unsealTotal != null &&
+                  unsealAlternativeTotal != null && (
+                    <span
+                      className="mk-b-chip"
+                      title="Оба варианта распечатки стоят одинаково"
+                    >
+                      Одинаковая стоимость
+                    </span>
+                  )}
+              </div>
+              <div className="mk-unseal-compare">
+                <section
+                  className={`mk-unseal-variant${
+                    unsealBest === 'crystals' ? ' is-best' : ''
+                  }`}
+                  aria-label="Распечатка кристаллами"
+                >
+                  <header className="mk-unseal-vhead">
+                    <span className="mk-unseal-vtitle">Кристаллами</span>
+                    {unsealBest === 'crystals' && (
+                      <span className="mk-unseal-vbadge">выгоднее</span>
+                    )}
+                    <b
+                      className={`mk-unseal-vtotal${
+                        unsealTotal == null ? ' is-empty' : ''
+                      }`}
+                    >
+                      {unsealTotal != null
+                        ? `${formatPrice(unsealTotal)} ₳`
+                        : 'нет цены'}
+                    </b>
+                  </header>
+                  {renderUnsealTree(unsealNodes)}
+                </section>
+                <section
+                  className={`mk-unseal-variant${
+                    unsealBest === 'alchemy' ? ' is-best' : ''
+                  }`}
+                  aria-label="Распечатка алхимией"
+                >
+                  <header className="mk-unseal-vhead">
+                    <span className="mk-unseal-vtitle">Алхимией</span>
+                    {unsealBest === 'alchemy' && (
+                      <span className="mk-unseal-vbadge">выгоднее</span>
+                    )}
+                    <b
+                      className={`mk-unseal-vtotal${
+                        unsealAlternativeTotal == null ? ' is-empty' : ''
+                      }`}
+                    >
+                      {unsealAlternativeTotal != null
+                        ? `${formatPrice(unsealAlternativeTotal)} ₳`
+                        : 'нет цены'}
+                    </b>
+                  </header>
+                  {renderUnsealTree(unsealAlternativeNodes)}
+                </section>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="mk-b-chips">
+                {kindChip}
+                {unsealTotal != null ? (
+                  <span
+                    className="mk-b-chip mk-b-chip-cost"
+                    title="Стоимость распечатки в адене по ценам кристаллов"
+                  >
+                    <b>{formatPrice(unsealTotal)} ₳</b> за распечатку
+                  </span>
+                ) : (
+                  <span
+                    className="mk-b-chip mk-b-chip-muted"
+                    title="Укажите цены Crystal (A-Grade) и Crystal (B-Grade)"
+                  >
+                    Укажите цены кристаллов
+                  </span>
+                )}
+              </div>
+              {renderUnsealTree(unsealNodes)}
+            </>
+          )}
         </div>
       ),
     })

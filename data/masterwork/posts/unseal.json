@@ -12,7 +12,11 @@
       "rare": false,
       "a": 60,
       "b": 90,
-      "adena": 990000
+      "adena": 990000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 990000
+      }
     },
     {
       "id": 5288,
@@ -22,7 +26,11 @@
       "rare": false,
       "a": 48,
       "b": 72,
-      "adena": 810000
+      "adena": 810000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 810000
+      }
     },
     {
       "id": 5289,
@@ -72,7 +80,11 @@
       "rare": false,
       "a": 108,
       "b": 162,
-      "adena": 1800000
+      "adena": 1800000,
+      "alternative": {
+        "catalyst": 2,
+        "adena": 1800000
+      }
     },
     {
       "id": 5294,
@@ -112,7 +124,11 @@
       "rare": false,
       "a": 60,
       "b": 90,
-      "adena": 990000
+      "adena": 990000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 990000
+      }
     },
     {
       "id": 5298,
@@ -122,7 +138,11 @@
       "rare": false,
       "a": 48,
       "b": 72,
-      "adena": 810000
+      "adena": 810000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 810000
+      }
     },
     {
       "id": 5301,
@@ -132,7 +152,11 @@
       "rare": false,
       "a": 108,
       "b": 162,
-      "adena": 1800000
+      "adena": 1800000,
+      "alternative": {
+        "catalyst": 2,
+        "adena": 1800000
+      }
     },
     {
       "id": 5304,
@@ -142,7 +166,11 @@
       "rare": false,
       "a": 60,
       "b": 90,
-      "adena": 990000
+      "adena": 990000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 990000
+      }
     },
     {
       "id": 5305,
@@ -152,7 +180,11 @@
       "rare": false,
       "a": 48,
       "b": 72,
-      "adena": 810000
+      "adena": 810000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 810000
+      }
     },
     {
       "id": 5308,
@@ -162,7 +194,11 @@
       "rare": false,
       "a": 108,
       "b": 162,
-      "adena": 1800000
+      "adena": 1800000,
+      "alternative": {
+        "catalyst": 2,
+        "adena": 1800000
+      }
     },
     {
       "id": 5311,
@@ -172,7 +208,11 @@
       "rare": false,
       "a": 160,
       "b": 240,
-      "adena": 2700000
+      "adena": 2700000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 2700000
+      }
     },
     {
       "id": 5312,
@@ -222,7 +262,11 @@
       "rare": false,
       "a": 160,
       "b": 240,
-      "adena": 2700000
+      "adena": 2700000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 2700000
+      }
     },
     {
       "id": 5317,
@@ -262,7 +306,11 @@
       "rare": false,
       "a": 160,
       "b": 240,
-      "adena": 2700000
+      "adena": 2700000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 2700000
+      }
     },
     {
       "id": 5323,
@@ -272,7 +320,11 @@
       "rare": false,
       "a": 160,
       "b": 240,
-      "adena": 2700000
+      "adena": 2700000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 2700000
+      }
     },
     {
       "id": 5326,
@@ -282,7 +334,11 @@
       "rare": false,
       "a": 160,
       "b": 240,
-      "adena": 2700000
+      "adena": 2700000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 2700000
+      }
     },
     {
       "id": 5329,
@@ -292,7 +348,11 @@
       "rare": false,
       "a": 160,
       "b": 240,
-      "adena": 2700000
+      "adena": 2700000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 2700000
+      }
     },
     {
       "id": 6323,
@@ -362,7 +422,11 @@
       "rare": true,
       "a": 80,
       "b": 120,
-      "adena": 1350000
+      "adena": 1350000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 1350000
+      }
     },
     {
       "id": 11421,
@@ -382,7 +446,11 @@
       "rare": true,
       "a": 100,
       "b": 150,
-      "adena": 1650000
+      "adena": 1650000,
+      "alternative": {
+        "catalyst": 2,
+        "adena": 1650000
+      }
     },
     {
       "id": 11423,
@@ -392,7 +460,11 @@
       "rare": true,
       "a": 180,
       "b": 270,
-      "adena": 3000000
+      "adena": 3000000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 3000000
+      }
     },
     {
       "id": 11424,
@@ -432,7 +504,11 @@
       "rare": true,
       "a": 100,
       "b": 150,
-      "adena": 1650000
+      "adena": 1650000,
+      "alternative": {
+        "catalyst": 2,
+        "adena": 1650000
+      }
     },
     {
       "id": 11428,
@@ -442,7 +518,11 @@
       "rare": true,
       "a": 80,
       "b": 120,
-      "adena": 1350000
+      "adena": 1350000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 1350000
+      }
     },
     {
       "id": 11429,
@@ -462,7 +542,11 @@
       "rare": true,
       "a": 180,
       "b": 270,
-      "adena": 3000000
+      "adena": 3000000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 3000000
+      }
     },
     {
       "id": 11431,
@@ -482,7 +566,11 @@
       "rare": true,
       "a": 100,
       "b": 150,
-      "adena": 1650000
+      "adena": 1650000,
+      "alternative": {
+        "catalyst": 2,
+        "adena": 1650000
+      }
     },
     {
       "id": 11433,
@@ -492,7 +580,11 @@
       "rare": true,
       "a": 180,
       "b": 270,
-      "adena": 3000000
+      "adena": 3000000,
+      "alternative": {
+        "catalyst": 3,
+        "adena": 3000000
+      }
     },
     {
       "id": 11434,
@@ -512,7 +604,11 @@
       "rare": true,
       "a": 80,
       "b": 120,
-      "adena": 1350000
+      "adena": 1350000,
+      "alternative": {
+        "catalyst": 1,
+        "adena": 1350000
+      }
     },
     {
       "id": 11458,
@@ -532,7 +628,11 @@
       "rare": true,
       "a": 270,
       "b": 405,
-      "adena": 4500000
+      "adena": 4500000,
+      "alternative": {
+        "catalyst": 5,
+        "adena": 4500000
+      }
     },
     {
       "id": 11460,
@@ -542,7 +642,11 @@
       "rare": true,
       "a": 270,
       "b": 405,
-      "adena": 4500000
+      "adena": 4500000,
+      "alternative": {
+        "catalyst": 5,
+        "adena": 4500000
+      }
     },
     {
       "id": 11461,
@@ -572,7 +676,11 @@
       "rare": true,
       "a": 270,
       "b": 405,
-      "adena": 4500000
+      "adena": 4500000,
+      "alternative": {
+        "catalyst": 5,
+        "adena": 4500000
+      }
     },
     {
       "id": 11464,
@@ -582,7 +690,11 @@
       "rare": true,
       "a": 270,
       "b": 405,
-      "adena": 4500000
+      "adena": 4500000,
+      "alternative": {
+        "catalyst": 5,
+        "adena": 4500000
+      }
     },
     {
       "id": 11465,
@@ -602,7 +714,11 @@
       "rare": true,
       "a": 270,
       "b": 405,
-      "adena": 4500000
+      "adena": 4500000,
+      "alternative": {
+        "catalyst": 5,
+        "adena": 4500000
+      }
     },
     {
       "id": 11467,
@@ -612,7 +728,11 @@
       "rare": true,
       "a": 270,
       "b": 405,
-      "adena": 4500000
+      "adena": 4500000,
+      "alternative": {
+        "catalyst": 5,
+        "adena": 4500000
+      }
     },
     {
       "id": 11468,

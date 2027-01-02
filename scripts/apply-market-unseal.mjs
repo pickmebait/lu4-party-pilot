@@ -3,6 +3,8 @@
 //
 // Запечатанным предметам A-грейда добавляется unseal = { a, b, adena } —
 // сколько Crystal (A-Grade), Crystal (B-Grade) и адены нужно на распечатку.
+// Для части предметов есть альтернатива: unseal.alternative = { catalyst, adena } —
+// распечатка алхимией через Gilded Unsealing Catalyst Tier A (id 39649).
 // Сетам добавляется unseal = { base, rare } — суммарная стоимость распечатки
 // всего сета для обычных и редких частей по данным вики.
 //
@@ -20,7 +22,19 @@ const UNSEAL_PATH = join(ROOT, 'data/masterwork/posts/unseal.json')
 const market = JSON.parse(readFileSync(MARKET_PATH, 'utf8'))
 const unseal = JSON.parse(readFileSync(UNSEAL_PATH, 'utf8'))
 
-const costOf = (row) => ({ a: row.a, b: row.b, adena: row.adena })
+const costOf = (row) => ({
+  a: row.a,
+  b: row.b,
+  adena: row.adena,
+  ...(row.alternative
+    ? {
+        alternative: {
+          catalyst: row.alternative.catalyst,
+          adena: row.alternative.adena,
+        },
+      }
+    : {}),
+})
 const itemsById = new Map(market.items.map((item) => [Number(item.id), item]))
 
 let itemsUpdated = 0

@@ -158274,7 +158274,11 @@
       "unseal": {
         "a": 60,
         "b": 90,
-        "adena": 990000
+        "adena": 990000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 990000
+        }
       }
     },
     {
@@ -158500,7 +158504,11 @@
       "unseal": {
         "a": 48,
         "b": 72,
-        "adena": 810000
+        "adena": 810000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 810000
+        }
       }
     },
     {
@@ -159715,7 +159723,11 @@
       "unseal": {
         "a": 108,
         "b": 162,
-        "adena": 1800000
+        "adena": 1800000,
+        "alternative": {
+          "catalyst": 2,
+          "adena": 1800000
+        }
       }
     },
     {
@@ -160672,7 +160684,11 @@
       "unseal": {
         "a": 60,
         "b": 90,
-        "adena": 990000
+        "adena": 990000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 990000
+        }
       }
     },
     {
@@ -160914,7 +160930,11 @@
       "unseal": {
         "a": 48,
         "b": 72,
-        "adena": 810000
+        "adena": 810000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 810000
+        }
       }
     },
     {
@@ -161173,7 +161193,11 @@
       "unseal": {
         "a": 108,
         "b": 162,
-        "adena": 1800000
+        "adena": 1800000,
+        "alternative": {
+          "catalyst": 2,
+          "adena": 1800000
+        }
       }
     },
     {
@@ -161416,7 +161440,11 @@
       "unseal": {
         "a": 60,
         "b": 90,
-        "adena": 990000
+        "adena": 990000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 990000
+        }
       }
     },
     {
@@ -161659,7 +161687,11 @@
       "unseal": {
         "a": 48,
         "b": 72,
-        "adena": 810000
+        "adena": 810000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 810000
+        }
       }
     },
     {
@@ -161919,7 +161951,11 @@
       "unseal": {
         "a": 108,
         "b": 162,
-        "adena": 1800000
+        "adena": 1800000,
+        "alternative": {
+          "catalyst": 2,
+          "adena": 1800000
+        }
       }
     },
     {
@@ -162162,7 +162198,11 @@
       "unseal": {
         "a": 160,
         "b": 240,
-        "adena": 2700000
+        "adena": 2700000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 2700000
+        }
       }
     },
     {
@@ -163377,7 +163417,11 @@
       "unseal": {
         "a": 160,
         "b": 240,
-        "adena": 2700000
+        "adena": 2700000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 2700000
+        }
       }
     },
     {
@@ -164351,7 +164395,11 @@
       "unseal": {
         "a": 160,
         "b": 240,
-        "adena": 2700000
+        "adena": 2700000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 2700000
+        }
       }
     },
     {
@@ -164610,7 +164658,11 @@
       "unseal": {
         "a": 160,
         "b": 240,
-        "adena": 2700000
+        "adena": 2700000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 2700000
+        }
       }
     },
     {
@@ -164870,7 +164922,11 @@
       "unseal": {
         "a": 160,
         "b": 240,
-        "adena": 2700000
+        "adena": 2700000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 2700000
+        }
       }
     },
     {
@@ -165130,7 +165186,11 @@
       "unseal": {
         "a": 160,
         "b": 240,
-        "adena": 2700000
+        "adena": 2700000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 2700000
+        }
       }
     },
     {
@@ -256830,7 +256890,11 @@
       "unseal": {
         "a": 80,
         "b": 120,
-        "adena": 1350000
+        "adena": 1350000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 1350000
+        }
       }
     },
     {
@@ -256906,7 +256970,11 @@
       "unseal": {
         "a": 100,
         "b": 150,
-        "adena": 1650000
+        "adena": 1650000,
+        "alternative": {
+          "catalyst": 2,
+          "adena": 1650000
+        }
       }
     },
     {
@@ -256945,7 +257013,11 @@
       "unseal": {
         "a": 180,
         "b": 270,
-        "adena": 3000000
+        "adena": 3000000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 3000000
+        }
       }
     },
     {
@@ -257095,7 +257167,11 @@
       "unseal": {
         "a": 100,
         "b": 150,
-        "adena": 1650000
+        "adena": 1650000,
+        "alternative": {
+          "catalyst": 2,
+          "adena": 1650000
+        }
       }
     },
     {
@@ -257132,7 +257208,11 @@
       "unseal": {
         "a": 80,
         "b": 120,
-        "adena": 1350000
+        "adena": 1350000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 1350000
+        }
       }
     },
     {
@@ -257209,7 +257289,11 @@
       "unseal": {
         "a": 180,
         "b": 270,
-        "adena": 3000000
+        "adena": 3000000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 3000000
+        }
       }
     },
     {
@@ -257286,7 +257370,11 @@
       "unseal": {
         "a": 100,
         "b": 150,
-        "adena": 1650000
+        "adena": 1650000,
+        "alternative": {
+          "catalyst": 2,
+          "adena": 1650000
+        }
       }
     },
     {
@@ -257324,7 +257412,11 @@
       "unseal": {
         "a": 180,
         "b": 270,
-        "adena": 3000000
+        "adena": 3000000,
+        "alternative": {
+          "catalyst": 3,
+          "adena": 3000000
+        }
       }
     },
     {
@@ -257400,7 +257492,11 @@
       "unseal": {
         "a": 80,
         "b": 120,
-        "adena": 1350000
+        "adena": 1350000,
+        "alternative": {
+          "catalyst": 1,
+          "adena": 1350000
+        }
       }
     },
     {
@@ -262560,7 +262656,11 @@
       "unseal": {
         "a": 270,
         "b": 405,
-        "adena": 4500000
+        "adena": 4500000,
+        "alternative": {
+          "catalyst": 5,
+          "adena": 4500000
+        }
       }
     },
     {
@@ -262599,7 +262699,11 @@
       "unseal": {
         "a": 270,
         "b": 405,
-        "adena": 4500000
+        "adena": 4500000,
+        "alternative": {
+          "catalyst": 5,
+          "adena": 4500000
+        }
       }
     },
     {
@@ -262714,7 +262818,11 @@
       "unseal": {
         "a": 270,
         "b": 405,
-        "adena": 4500000
+        "adena": 4500000,
+        "alternative": {
+          "catalyst": 5,
+          "adena": 4500000
+        }
       }
     },
     {
@@ -262752,7 +262860,11 @@
       "unseal": {
         "a": 270,
         "b": 405,
-        "adena": 4500000
+        "adena": 4500000,
+        "alternative": {
+          "catalyst": 5,
+          "adena": 4500000
+        }
       }
     },
     {
@@ -262829,7 +262941,11 @@
       "unseal": {
         "a": 270,
         "b": 405,
-        "adena": 4500000
+        "adena": 4500000,
+        "alternative": {
+          "catalyst": 5,
+          "adena": 4500000
+        }
       }
     },
     {
@@ -262868,7 +262984,11 @@
       "unseal": {
         "a": 270,
         "b": 405,
-        "adena": 4500000
+        "adena": 4500000,
+        "alternative": {
+          "catalyst": 5,
+          "adena": 4500000
+        }
       }
     },
     {

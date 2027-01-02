@@ -17,12 +17,14 @@ const ТЕСТ = `
 import {
   ALL_EQUIPMENT_KIND_TABS,
   KIND_TABS,
+  cheaperUnsealOption,
   createEffectivePriceResolver,
   formatAge,
   formatDate,
   formatDateTime,
   parsePrice,
   staleOf,
+  unsealAlternativeInAdena,
   unsealCostInAdena,
 } from '@/lib/market.ts'
 
@@ -203,6 +205,41 @@ const эффективная4 = createEffectivePriceResolver(поId, (id) => ц�
   unsealCostInAdena(null, 44_500, 24_000),
   null,
 )
+равно(
+  'итог распечатки алхимией: катализаторы по цене рынка плюс адена',
+  unsealAlternativeInAdena({ catalyst: 2, adena: 1_650_000 }, 4_800_000),
+  11_250_000,
+)
+равно(
+  'без цены катализатора итог алхимии не считается',
+  unsealAlternativeInAdena({ catalyst: 2, adena: 1_650_000 }, null),
+  null,
+)
+равно(
+  'без альтернативы итога алхимии нет',
+  unsealAlternativeInAdena(undefined, 4_800_000),
+  null,
+)
+равно(
+  'выгоднее кристаллы, когда они дешевле',
+  cheaperUnsealOption(3_498_000, 11_250_000),
+  'crystals',
+)
+равно(
+  'выгоднее алхимия, когда она дешевле',
+  cheaperUnsealOption(11_250_000, 7_100_000),
+  'alchemy',
+)
+равно(
+  'равная стоимость — выгодного варианта нет',
+  cheaperUnsealOption(5_000_000, 5_000_000),
+  null,
+)
+равно(
+  'без цены одного из вариантов выгодный не определяется',
+  cheaperUnsealOption(5_000_000, null),
+  null,
+)
 
 export default { пройдено, ошибки }
 `
@@ -353,6 +390,61 @@ try {
           base: { a: 84, b: 126, adena: 1_470_000 },
           rare: { a: 110, b: 165, adena: 1_950_000 },
         }),
+  )
+  const withAlternative = sealedA.filter((item) => item.unseal?.alternative)
+  check(
+    'альтернатива алхимией есть ровно у 30 запечатанных A-предметов',
+    withAlternative.length === 30 &&
+      withAlternative.every(
+        (item) =>
+          item.unseal.alternative.catalyst > 0 &&
+          item.unseal.alternative.adena === item.unseal.adena,
+      ) &&
+      sealedA
+        .filter((item) => !item.unseal.alternative)
+        .every(
+          (item) =>
+            !('alternative' in item.unseal) ||
+            item.unseal.alternative == null,
+        ),
+  )
+  check(
+    'альтернатива алхимией: катализатор и адена по видам брони',
+    JSON.stringify([
+      market.items.find((item) => item.id === 5287)?.unseal.alternative,
+      market.items.find((item) => item.id === 5288)?.unseal.alternative,
+      market.items.find((item) => item.id === 5293)?.unseal.alternative,
+      market.items.find((item) => item.id === 11422)?.unseal.alternative,
+      market.items.find((item) => item.id === 11420)?.unseal.alternative,
+      market.items.find((item) => item.id === 11423)?.unseal.alternative,
+      market.items.find((item) => item.id === 5311)?.unseal.alternative,
+      market.items.find((item) => item.id === 11459)?.unseal.alternative,
+    ]) ===
+      JSON.stringify([
+        { catalyst: 1, adena: 990_000 },
+        { catalyst: 1, adena: 810_000 },
+        { catalyst: 2, adena: 1_800_000 },
+        { catalyst: 2, adena: 1_650_000 },
+        { catalyst: 1, adena: 1_350_000 },
+        { catalyst: 3, adena: 3_000_000 },
+        { catalyst: 3, adena: 2_700_000 },
+        { catalyst: 5, adena: 4_500_000 },
+      ]),
+  )
+  check(
+    'у сетов нет альтернативы алхимией (она относится к конкретным вещам)',
+    unsealSets.every(
+      (set) =>
+        !('alternative' in (set.unseal.base ?? {})) &&
+        !('alternative' in (set.unseal.rare ?? {})),
+    ),
+  )
+  check(
+    'катализатор алхимии Gilded Unsealing Catalyst Tier A есть в рынке',
+    (() => {
+      const catalyst = market.items.find((item) => item.id === 39649)
+      return catalyst?.name === 'Gilded Unsealing Catalyst Tier A'
+    })(),
   )
   check(
     'у каждого запечатанного A-предмета есть сет со стоимостью распечатки',

@@ -129,12 +129,27 @@ export interface MarketItem {
   dual?: boolean | null
 }
 
+/** Альтернативная распечатка алхимией: катализатор и адена. */
+export interface MarketUnsealAlternative {
+  catalyst: number
+  adena: number
+}
+
 /** Стоимость распечатки запечатанного предмета: кристаллы A/B и адена. */
 export interface MarketUnsealCost {
   a: number
   b: number
   adena: number
+  /** Альтернативный вариант: Gilded Unsealing Catalyst Tier A + адена. */
+  alternative?: MarketUnsealAlternative | null
 }
+
+/** Вариант распечатки запечатанного предмета. */
+export type UnsealOption = 'crystals' | 'alchemy'
+
+/** Gilded Unsealing Catalyst Tier A — катализатор алхимической распечатки. */
+export const UNSEAL_CATALYST_ID = 39649
+export const UNSEAL_CATALYST_NAME = 'Gilded Unsealing Catalyst Tier A'
 
 /** Стоимость распечатки сета для обычных и редких частей. */
 export interface MarketUnsealSetCost {
@@ -782,6 +797,28 @@ export function unsealCostInAdena(
 ): number | null {
   if (!cost || priceA == null || priceB == null) return null
   return cost.a * priceA + cost.b * priceB + cost.adena
+}
+
+/** Итог альтернативной распечатки алхимией: катализатор по цене рынка плюс адена. */
+export function unsealAlternativeInAdena(
+  alternative: MarketUnsealAlternative | null | undefined,
+  catalystPrice: number | null | undefined,
+): number | null {
+  if (!alternative || catalystPrice == null) return null
+  return alternative.catalyst * catalystPrice + alternative.adena
+}
+
+/**
+ * Какой вариант распечатки выгоднее. null — если хотя бы одной цены нет
+ * или оба варианта стоят одинаково.
+ */
+export function cheaperUnsealOption(
+  crystalTotal: number | null | undefined,
+  alchemyTotal: number | null | undefined,
+): UnsealOption | null {
+  if (crystalTotal == null || alchemyTotal == null) return null
+  if (crystalTotal === alchemyTotal) return null
+  return alchemyTotal < crystalTotal ? 'alchemy' : 'crystals'
 }
 
 export function meta(item: MarketItem): string {

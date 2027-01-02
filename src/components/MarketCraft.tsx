@@ -20,11 +20,16 @@ import {
   GROUP_ORDER,
   SUB_ORDERS,
   TOP_NAMES,
+  UNSEAL_CATALYST_ID,
+  UNSEAL_CATALYST_NAME,
   assetUrl,
+  cheaperUnsealOption,
   createEffectivePriceDetails,
   formatPrice,
   itemGrade,
   recipeMarketCost,
+  unsealAlternativeInAdena,
+  unsealCostInAdena,
   type MarketData,
   type MarketItem,
   type MarketRecipe,
@@ -32,6 +37,7 @@ import {
   type MarketUnsealCost,
   type PriceEntry,
   type RecipeMarketCost,
+  type UnsealOption,
 } from '@/lib/market'
 import { plural } from '@/lib/util'
 
@@ -43,6 +49,7 @@ const CRYSTAL_A_ID = 1461
 const CRYSTAL_B_ID = 1460
 const UNSEAL_A_KEY = 'unseal:crystal-a'
 const UNSEAL_B_KEY = 'unseal:crystal-b'
+const UNSEAL_CATALYST_KEY = 'unseal:catalyst'
 const UNSEAL_ADENA_KEY = 'unseal:adena'
 const DEFAULT_PLAN = [5470, 5418]
 const GRADES = ['all', 'A', 'B', 'C', 'D', 'NG'] as const
@@ -79,8 +86,10 @@ type Notify = (text: string, kind?: 'сделано' | 'ошибка') => void
 interface CraftEntry {
   recipeId: number
   count: number
-  /** Учитывать распечатку запечатанного A-предмета (кристаллы и адена). */
+  /** Учитывать распечатку запечатанного A-предмета (кристаллы/алхимия и адена). */
   unseal?: boolean
+  /** Выбранный вариант распечатки; по умолчанию кристаллы. */
+  unsealKind?: UnsealOption
 }
 
 interface CraftOutput {
@@ -152,6 +161,8 @@ interface CraftModel {
 interface Producer {
   item: MarketItem
   recipe: MarketRecipe
+  /** Ингредиенты без лишних рецептов (с рецептом только для A/B экипировки). */
+  ingredients: MarketRecipeLink[]
 }
 
 interface RouteNode extends CraftNode {
@@ -164,6 +175,8 @@ interface CraftStats {
   adena: number
   leaves: Map<number | string, CraftNode>
   recipeIds: Set<number>
+  /** Рецепты-предметы, которые нужно купить для A/B экипировки. */
+  recipeNeeds: Map<number | string, CraftNode>
 }
 
 export interface RouteUnseal {
@@ -175,10 +188,20 @@ export interface RouteUnseal {
   group: string | null
   /** Сколько запечатанных предметов нужно распечатать. */
   units: number
-  /** Стоимость распечатки одной штуки. */
+  /** Выбранный вариант распечатки. */
+  variant: UnsealOption
+  /** Стоимость распечатки одной штуки (оба варианта). */
   cost: MarketUnsealCost
   a: number
   b: number
+  catalyst: number
+  adena: number
+}
+
+export interface UnsealTotals {
+  a: number
+  b: number
+  catalyst: number
   adena: number
 }
 
@@ -189,7 +212,26 @@ interface CraftRoute {
   entries: CraftEntry[]
   steps: number
   unseals: RouteUnseal[]
-  unsealTotals: { a: number; b: number; adena: number }
+  unsealTotals: UnsealTotals
+}
+
+interface UnsealPriceSet {
+  a: number | null
+  b: number | null
+  catalyst: number | null
+}
+
+/** Общая стоимость распечатки каждого варианта по текущим ценам. */
+function unsealVariantTotals(
+  cost: MarketUnsealCost,
+  units: number,
+  prices: UnsealPriceSet,
+): { crystals: number | null; alchemy: number | null; best: UnsealOption | null } {
+  const crystalUnit = unsealCostInAdena(cost, prices.a, prices.b)
+  const alchemyUnit = unsealAlternativeInAdena(cost.alternative, prices.catalyst)
+  const crystals = crystalUnit != null ? crystalUnit * units : null
+  const alchemy = alchemyUnit != null ? alchemyUnit * units : null
+  return { crystals, alchemy, best: cheaperUnsealOption(crystals, alchemy) }
 }
 
 interface BuyGroup {
@@ -235,10 +277,70 @@ const gradeModifier = (grade: string | null | undefined): string =>
 const isRecipeKind = (kind: string | null | undefined): boolean =>
   kind === 'recipe' || kind === 'recipe-other'
 
+const CRAFT_RECIPE_GROUPS = new Set(['Оружие', 'Броня', 'Бижутерия'])
+
+/** Рецепт-предмет расходуется на каждый крафт только у A/B экипировки. */
+const needsCraftRecipe = (item: MarketItem | null | undefined): boolean =>
+  Boolean(
+    item &&
+      item.top === 'equipment' &&
+      CRAFT_RECIPE_GROUPS.has(item.group) &&
+      (itemGrade(item) === 'A' || itemGrade(item) === 'B'),
+  )
+
 /* ------------------------------------------------------------------ модель */
 
 export function buildCraftModel(data: MarketData): CraftModel {
   const byId = new Map(data.items.map((item) => [item.id, item]))
+
+  const normalizeIngredients = (
+    recipe: MarketRecipe,
+    owner: MarketItem,
+  ): MarketRecipeLink[] => {
+    const ownerIsRecipe = isRecipeKind(owner.kind)
+    const resultId = recipe.result?.id
+    const outputItem =
+      resultId != null ? byId.get(Number(resultId)) : undefined
+    const keepRecipe = needsCraftRecipe(outputItem)
+    const links: MarketRecipeLink[] = []
+    let hasSelfRecipe = false
+    for (const link of recipe.ingredients || []) {
+      const source = link.id != null ? byId.get(Number(link.id)) : undefined
+      const kind = link.kind || source?.kind || ''
+      const isSelfRecipe =
+        ownerIsRecipe &&
+        ((link.id != null && Number(link.id) === owner.id) ||
+          (link.id == null && link.name === owner.name))
+      const isRecipeLink =
+        isRecipeKind(link.kind) ||
+        isRecipeKind(source?.kind) ||
+        isSelfRecipe ||
+        /^Recipe:/i.test(link.name || '')
+      if (isRecipeLink) {
+        if (!keepRecipe || !isSelfRecipe) continue
+        hasSelfRecipe = true
+        links.push({ ...link, kind: 'recipe' })
+        continue
+      }
+      links.push({
+        ...link,
+        kind: kind === 'recipe-other' ? 'recipe' : kind || 'material',
+      })
+    }
+    if (keepRecipe && !hasSelfRecipe && ownerIsRecipe) {
+      links.unshift({
+        id: owner.id,
+        name: owner.name,
+        grade: owner.grade,
+        icon: owner.icon,
+        url: owner.url ?? null,
+        amount: 1,
+        kind: 'recipe',
+      })
+    }
+    return links
+  }
+
   const recipes: CraftRecipe[] = []
 
   for (const item of data.items) {
@@ -247,6 +349,7 @@ export function buildCraftModel(data: MarketData): CraftModel {
     const result = recipe?.result
     if (!recipe || recipe.hidden || !result || result.id == null) continue
     const outputItem = byId.get(result.id)
+    const ingredients = normalizeIngredients(recipe, item)
     recipes.push({
       id: item.id,
       name: item.name,
@@ -264,11 +367,8 @@ export function buildCraftModel(data: MarketData): CraftModel {
         grade: result.grade || item.grade,
         group: outputItem?.group || item.group,
       },
-      ingredients: (recipe.ingredients || []).map((link) => ({
-        ...link,
-        kind: link.kind || byId.get(link.id ?? -1)?.kind || 'material',
-      })),
-      ingredientCount: (recipe.ingredients || []).length,
+      ingredients,
+      ingredientCount: ingredients.length,
     })
   }
 
@@ -307,6 +407,7 @@ export function buildCraftModel(data: MarketData): CraftModel {
     if (!recipe || recipe.hidden || !result || result.id == null) continue
     if (coveredOutputs.has(result.id)) continue
     const outputItem = byId.get(result.id)
+    const ingredients = normalizeIngredients(recipe, item)
     recipeById.set(-item.id, {
       id: -item.id,
       name: item.name,
@@ -324,11 +425,8 @@ export function buildCraftModel(data: MarketData): CraftModel {
         grade: result.grade || item.grade,
         group: outputItem?.group || item.group,
       },
-      ingredients: (recipe.ingredients || []).map((link) => ({
-        ...link,
-        kind: link.kind || byId.get(link.id ?? -1)?.kind || 'material',
-      })),
-      ingredientCount: (recipe.ingredients || []).length,
+      ingredients,
+      ingredientCount: ingredients.length,
     })
   }
 
@@ -341,7 +439,7 @@ export function buildCraftModel(data: MarketData): CraftModel {
     for (const recipe of variants) {
       if (!recipe || recipe.hidden || !recipe.result || recipe.result.id == null) continue
       const list = producers.get(recipe.result.id) || []
-      list.push({ item, recipe })
+      list.push({ item, recipe, ingredients: normalizeIngredients(recipe, item) })
       producers.set(recipe.result.id, list)
     }
   }
@@ -410,23 +508,15 @@ export function buildCraftModel(data: MarketData): CraftModel {
     node.mp = producer.recipe.mp
     node.successRate = producer.recipe.successRate
     node.yield = yieldAmount
-    node.children = (producer.recipe.ingredients || [])
-      .filter(
-        (ingredient) =>
-          !(
-            ingredient.id === producer.item.id &&
-            String(ingredient.kind || '').startsWith('recipe')
-          ),
-      )
-      .map((ingredient, childIndex) =>
-        makeNode(
-          ingredient,
-          depth + 1,
-          nextPath,
-          node.key,
-          childIndex,
-        ),
-      )
+    node.children = producer.ingredients.map((ingredient, childIndex) =>
+      makeNode(
+        ingredient,
+        depth + 1,
+        nextPath,
+        node.key,
+        childIndex,
+      ),
+    )
     return node
   }
 
@@ -454,17 +544,15 @@ export function buildCraftModel(data: MarketData): CraftModel {
       key: `t${recipe.id}`,
       depth: 0,
     }
-    root.children = recipe.ingredients
-      .filter((ingredient) => ingredient.id !== recipe.id)
-      .map((ingredient, index) =>
-        makeNode(
-          ingredient,
-          1,
-          new Set([recipe.output.id]),
-          root.key,
-          index,
-        ),
-      )
+    root.children = recipe.ingredients.map((ingredient, index) =>
+      makeNode(
+        ingredient,
+        1,
+        new Set([recipe.output.id]),
+        root.key,
+        index,
+      ),
+    )
     return { recipe, output: recipe.output, root }
   }
 
@@ -568,6 +656,7 @@ function statsOfScaledTree(root: CraftNode): CraftStats {
   let adena = 0
   const leaves = new Map<number | string, CraftNode>()
   const recipeIds = new Set<number>()
+  const recipeNeeds = new Map<number | string, CraftNode>()
 
   const walk = (node: CraftNode) => {
     maxDepth = Math.max(maxDepth, node.depth)
@@ -580,14 +669,15 @@ function statsOfScaledTree(root: CraftNode): CraftStats {
       return
     }
     if (!node.children.length || node.recipeId == null) {
-      if (node.kind !== 'recipe') addLeaf(leaves, node, node.amount)
+      if (node.kind === 'recipe') addLeaf(recipeNeeds, node, node.amount)
+      else addLeaf(leaves, node, node.amount)
       return
     }
     node.children.forEach(walk)
   }
 
   walk(root)
-  return { crafts, maxDepth, leaves, adena, recipeIds }
+  return { crafts, maxDepth, leaves, adena, recipeIds, recipeNeeds }
 }
 
 export function treeStats(root: CraftNode, count = 1): CraftStats {
@@ -712,6 +802,7 @@ export function buildRoute(
   let maxDepth = 0
   const leaves = new Map<number | string, CraftNode>()
   const recipeIds = new Set<number>()
+  const recipeNeeds = new Map<number | string, CraftNode>()
   const unseals: RouteUnseal[] = []
   const tiers = new Map<number, Map<number | string, RouteNode>>()
   let demand = new Map<number | string, PlanDemand>()
@@ -730,6 +821,9 @@ export function buildRoute(
       const cost = outputItem?.unseal
       if (outputItem && cost && isSealedAGradeItem(outputItem)) {
         const units = entryCount * Math.max(1, Number(tree.output.amount) || 1)
+        const alternative = cost.alternative ?? null
+        const variant: UnsealOption =
+          entry.unsealKind === 'alchemy' && alternative ? 'alchemy' : 'crystals'
         unseals.push({
           recipeId: entry.recipeId,
           outputId: tree.output.id,
@@ -738,10 +832,15 @@ export function buildRoute(
           grade: tree.output.grade,
           group: tree.output.group,
           units,
+          variant,
           cost,
-          a: cost.a * units,
-          b: cost.b * units,
-          adena: cost.adena * units,
+          a: variant === 'crystals' ? cost.a * units : 0,
+          b: variant === 'crystals' ? cost.b * units : 0,
+          catalyst:
+            variant === 'alchemy' && alternative ? alternative.catalyst * units : 0,
+          adena:
+            (variant === 'alchemy' && alternative ? alternative.adena : cost.adena) *
+            units,
         })
       }
     }
@@ -765,7 +864,8 @@ export function buildRoute(
       const amount = row.amount
       maxDepth = Math.max(maxDepth, node.depth)
       if (node.recipeId == null) {
-        if (node.kind !== 'recipe') addLeaf(leaves, node, amount)
+        if (node.kind === 'recipe') addLeaf(recipeNeeds, node, amount)
+        else addLeaf(leaves, node, amount)
         continue
       }
       const yieldAmount = Math.max(1, Number(node.yield) || 1)
@@ -816,16 +916,17 @@ export function buildRoute(
     (sum, row) => ({
       a: sum.a + row.a,
       b: sum.b + row.b,
+      catalyst: sum.catalyst + row.catalyst,
       adena: sum.adena + row.adena,
     }),
-    { a: 0, b: 0, adena: 0 },
+    { a: 0, b: 0, catalyst: 0, adena: 0 },
   )
   const steps =
     [...tiers.values()].reduce((sum, bucket) => sum + bucket.size, 0) +
     entries.length +
     unseals.length
   return {
-    stats: { crafts, maxDepth, leaves, adena, recipeIds },
+    stats: { crafts, maxDepth, leaves, adena, recipeIds, recipeNeeds },
     tiers,
     depths,
     entries,
@@ -892,10 +993,16 @@ function readCraftState(model: CraftModel): InitialCraft {
       if (plan.some((entry) => entry.recipeId === recipeId)) continue
       const rawCount = Number((row as { count?: unknown }).count)
       const unseal = (row as { unseal?: unknown }).unseal === true
+      const rawUnsealKind = (row as { unsealKind?: unknown }).unsealKind
+      const unsealKind: UnsealOption | undefined =
+        unseal && (rawUnsealKind === 'alchemy' || rawUnsealKind === 'crystals')
+          ? rawUnsealKind
+          : undefined
       plan.push({
         recipeId,
         count: Number.isFinite(rawCount) ? clampCraftCount(rawCount) : 1,
         ...(unseal ? { unseal: true } : {}),
+        ...(unsealKind ? { unsealKind } : {}),
       })
     }
     // Старый план мог состоять только из скрытых 100%-рецептов: заменяем
@@ -1519,7 +1626,7 @@ function CraftTreeNode({
         'ингредиентов',
       )}`
     : node.kind === 'recipe'
-      ? 'рецепт · покупается на рынке'
+      ? 'рецепт · расходуется при крафте'
       : 'базовый ресурс · закупка'
   const qty = Math.max(1, Math.round(node.amount || 1))
   const crafts = Math.max(1, node.crafts || 1)
@@ -1698,7 +1805,10 @@ function CraftItemDetail({
   unitPriceOf,
   itemOfNode,
   unsealActive,
+  unsealKind,
+  unsealPrices,
   onToggleUnseal,
+  onPickUnseal,
   onOpenItem,
   open,
   onToggle,
@@ -1716,7 +1826,10 @@ function CraftItemDetail({
   unitPriceOf: (node: CraftNode) => number | null
   itemOfNode: (node: CraftNode) => MarketItem | null
   unsealActive: boolean
+  unsealKind: UnsealOption
+  unsealPrices: UnsealPriceSet
   onToggleUnseal: () => void
+  onPickUnseal: (kind: UnsealOption) => void
   onOpenItem: (item: MarketItem) => void
   open: Set<string>
   onToggle: (key: string) => void
@@ -1734,8 +1847,16 @@ function CraftItemDetail({
   const outputUnits =
     Math.max(1, Math.floor(count) || 1) *
     Math.max(1, Number(tree.output.amount) || 1)
+  const unsealAlt = unsealCost?.alternative ?? null
+  const unsealVariant: UnsealOption =
+    unsealAlt && unsealKind === 'alchemy' ? 'alchemy' : 'crystals'
+  const unsealTotals = unsealCost
+    ? unsealVariantTotals(unsealCost, outputUnits, unsealPrices)
+    : { crystals: null, alchemy: null, best: null }
   const unsealSummary = unsealCost
-    ? `Crystal (A-Grade) ×${formatPrice(unsealCost.a * outputUnits)}, Crystal (B-Grade) ×${formatPrice(unsealCost.b * outputUnits)}, адена ${formatPrice(unsealCost.adena * outputUnits)}`
+    ? unsealVariant === 'alchemy' && unsealAlt
+      ? `${UNSEAL_CATALYST_NAME} ×${formatPrice(unsealAlt.catalyst * outputUnits)}, адена ${formatPrice(unsealAlt.adena * outputUnits)}`
+      : `Crystal (A-Grade) ×${formatPrice(unsealCost.a * outputUnits)}, Crystal (B-Grade) ×${formatPrice(unsealCost.b * outputUnits)}, адена ${formatPrice(unsealCost.adena * outputUnits)}`
     : ''
   return (
     <>
@@ -1845,6 +1966,48 @@ function CraftItemDetail({
                 </span>
                 Распечатка
               </button>
+            )}
+            {unsealCost && unsealAlt && (
+              <div
+                className="cv-unseal-opts"
+                role="group"
+                aria-label="Вариант распечатки"
+              >
+                <button
+                  type="button"
+                  className={`cv-unseal-opt${
+                    unsealActive && unsealVariant === 'crystals' ? ' is-active' : ''
+                  }${unsealTotals.best === 'crystals' ? ' is-best' : ''}`}
+                  aria-pressed={unsealActive && unsealVariant === 'crystals'}
+                  title="Распечатать кристаллами A/B"
+                  onClick={() => onPickUnseal('crystals')}
+                >
+                  <span>Кристаллами</span>
+                  <b>
+                    {unsealTotals.crystals != null
+                      ? `${formatPrice(unsealTotals.crystals)} ₳`
+                      : 'нет цен'}
+                  </b>
+                  {unsealTotals.best === 'crystals' && <i>выгоднее</i>}
+                </button>
+                <button
+                  type="button"
+                  className={`cv-unseal-opt${
+                    unsealActive && unsealVariant === 'alchemy' ? ' is-active' : ''
+                  }${unsealTotals.best === 'alchemy' ? ' is-best' : ''}`}
+                  aria-pressed={unsealActive && unsealVariant === 'alchemy'}
+                  title={`Распечатать алхимией: ${UNSEAL_CATALYST_NAME}`}
+                  onClick={() => onPickUnseal('alchemy')}
+                >
+                  <span>Алхимией</span>
+                  <b>
+                    {unsealTotals.alchemy != null
+                      ? `${formatPrice(unsealTotals.alchemy)} ₳`
+                      : 'нет цены'}
+                  </b>
+                  {unsealTotals.best === 'alchemy' && <i>выгоднее</i>}
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -1986,7 +2149,9 @@ function CraftAllPlan({
   const unsealsReady =
     route.unseals.length > 0 && unsealDone === route.unseals.length
   const shownLeaves = leaves.slice(0, 16)
-  const recipeCount = route.stats.recipeIds.size
+  const recipeNeeds = [...route.stats.recipeNeeds.values()]
+  const recipeKinds = recipeNeeds.length
+  const recipeCount = recipeNeeds.reduce((sum, node) => sum + node.amount, 0)
   const names = route.entries
     .map((entry) => getTree(entry.recipeId)?.output.name)
     .filter((name): name is string => Boolean(name))
@@ -2091,9 +2256,14 @@ function CraftAllPlan({
               <h3>Сырьё · закупка</h3>
               <span>
                 {leaves.length}{' '}
-                {plural(leaves.length, 'ресурс', 'ресурса', 'ресурсов')} ·{' '}
-                {recipeCount}{' '}
-                {plural(recipeCount, 'рецепт', 'рецепта', 'рецептов')}
+                {plural(leaves.length, 'ресурс', 'ресурса', 'ресурсов')}
+                {recipeKinds > 0 && (
+                  <>
+                    {' '}
+                    · {formatPrice(recipeKinds)}{' '}
+                    {plural(recipeKinds, 'рецепт', 'рецепта', 'рецептов')}
+                  </>
+                )}
               </span>
               <span className="cv-tier-line" />
               <span className="cv-tier-money">
@@ -2126,15 +2296,24 @@ function CraftAllPlan({
                   ×{formatPrice(route.stats.adena)}
                 </span>
               </span>
-              <span className="cv-leaf is-recipe">
-                <CraftIcon
-                  icon="icons-mw/etc_recipe_violet_i00.png"
-                  name="Рецепты"
-                  size="sm"
-                />
-                <span className="cv-leaf-name">Рецепты</span>
-                <span className="cv-leaf-qty">×{recipeCount}</span>
-              </span>
+              {recipeCount > 0 && (
+                <span
+                  className="cv-leaf is-recipe"
+                  title={recipeNeeds
+                    .map((node) => `${node.name} ×${formatPrice(node.amount)}`)
+                    .join(', ')}
+                >
+                  <CraftIcon
+                    icon="icons-mw/etc_recipe_violet_i00.png"
+                    name="Рецепты"
+                    size="sm"
+                  />
+                  <span className="cv-leaf-name">Рецепты</span>
+                  <span className="cv-leaf-qty">
+                    ×{formatPrice(recipeCount)}
+                  </span>
+                </span>
+              )}
             </div>
           </div>
 
@@ -2430,11 +2609,32 @@ function CraftAllPlan({
                     'предмет',
                     'предмета',
                     'предметов',
-                  )}{' '}
-                  ·{' '}
-                  <b>{formatPrice(route.unsealTotals.a)}</b> A-крист. ·{' '}
-                  <b>{formatPrice(route.unsealTotals.b)}</b> B-крист. ·{' '}
-                  <b>{formatPrice(route.unsealTotals.adena)}</b> адены
+                  )}
+                  {route.unsealTotals.a > 0 && (
+                    <>
+                      {' · '}
+                      <b>{formatPrice(route.unsealTotals.a)}</b> A-крист.
+                    </>
+                  )}
+                  {route.unsealTotals.b > 0 && (
+                    <>
+                      {' · '}
+                      <b>{formatPrice(route.unsealTotals.b)}</b> B-крист.
+                    </>
+                  )}
+                  {route.unsealTotals.catalyst > 0 && (
+                    <>
+                      {' · '}
+                      <b>{formatPrice(route.unsealTotals.catalyst)}</b>{' '}
+                      катализатор
+                    </>
+                  )}
+                  {route.unsealTotals.adena > 0 && (
+                    <>
+                      {' · '}
+                      <b>{formatPrice(route.unsealTotals.adena)}</b> адены
+                    </>
+                  )}
                 </span>
                 <span className="cv-tier-line" />
                 <span className="cv-tier-done">
@@ -2454,6 +2654,13 @@ function CraftAllPlan({
                     CRYSTAL_B_ID,
                     'Crystal (B-Grade)',
                   )
+                  const catalyst = itemFor(
+                    UNSEAL_CATALYST_ID,
+                    UNSEAL_CATALYST_NAME,
+                  )
+                  const byAlchemy =
+                    unseal.variant === 'alchemy' &&
+                    Boolean(unseal.cost.alternative)
                   return (
                     <article
                       key={key}
@@ -2492,8 +2699,15 @@ function CraftAllPlan({
                             распечатать <b>×{formatPrice(unseal.units)}</b>
                           </div>
                         </div>
-                        <span className="cv-card-crafts">
-                          распечатка
+                        <span
+                          className="cv-card-crafts"
+                          title={
+                            byAlchemy
+                              ? `Распечатка алхимией: ${UNSEAL_CATALYST_NAME}`
+                              : 'Распечатка кристаллами A/B'
+                          }
+                        >
+                          {byAlchemy ? 'алхимия' : 'распечатка'}
                         </span>
                         <button
                           className="cv-sc-check"
@@ -2511,40 +2725,62 @@ function CraftAllPlan({
                         </button>
                       </div>
                       <div className="cv-card-mats">
-                        <button
-                          className="cv-mat"
-                          type="button"
-                          disabled={!crystalA}
-                          title={
-                            crystalA
-                              ? 'Открыть карточку: Crystal (A-Grade)'
-                              : undefined
-                          }
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            if (crystalA) onOpenItem(crystalA)
-                          }}
-                        >
-                          Crystal (A-Grade){' '}
-                          <b>×{formatPrice(unseal.a)}</b>
-                        </button>
-                        <button
-                          className="cv-mat"
-                          type="button"
-                          disabled={!crystalB}
-                          title={
-                            crystalB
-                              ? 'Открыть карточку: Crystal (B-Grade)'
-                              : undefined
-                          }
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            if (crystalB) onOpenItem(crystalB)
-                          }}
-                        >
-                          Crystal (B-Grade){' '}
-                          <b>×{formatPrice(unseal.b)}</b>
-                        </button>
+                        {byAlchemy ? (
+                          <button
+                            className="cv-mat"
+                            type="button"
+                            disabled={!catalyst}
+                            title={
+                              catalyst
+                                ? `Открыть карточку: ${UNSEAL_CATALYST_NAME}`
+                                : UNSEAL_CATALYST_NAME
+                            }
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (catalyst) onOpenItem(catalyst)
+                            }}
+                          >
+                            {UNSEAL_CATALYST_NAME}{' '}
+                            <b>×{formatPrice(unseal.catalyst)}</b>
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              className="cv-mat"
+                              type="button"
+                              disabled={!crystalA}
+                              title={
+                                crystalA
+                                  ? 'Открыть карточку: Crystal (A-Grade)'
+                                  : undefined
+                              }
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                if (crystalA) onOpenItem(crystalA)
+                              }}
+                            >
+                              Crystal (A-Grade){' '}
+                              <b>×{formatPrice(unseal.a)}</b>
+                            </button>
+                            <button
+                              className="cv-mat"
+                              type="button"
+                              disabled={!crystalB}
+                              title={
+                                crystalB
+                                  ? 'Открыть карточку: Crystal (B-Grade)'
+                                  : undefined
+                              }
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                if (crystalB) onOpenItem(crystalB)
+                              }}
+                            >
+                              Crystal (B-Grade){' '}
+                              <b>×{formatPrice(unseal.b)}</b>
+                            </button>
+                          </>
+                        )}
                         <span>
                           Адена <b>×{formatPrice(unseal.adena)}</b>
                         </span>
@@ -2572,6 +2808,7 @@ function CraftBuyRail({
   unsealCount,
   crystalA,
   crystalB,
+  catalyst,
   positions,
   marked,
   buyDone,
@@ -2583,11 +2820,12 @@ function CraftBuyRail({
   /** Общая стоимость всего плана по рынку (включая адену из рецептов). */
   planCost: RecipeMarketCost | null
   groups: BuyGroup[]
-  recipes: CraftRecipe[]
-  unsealTotals: { a: number; b: number; adena: number }
+  recipes: CraftNode[]
+  unsealTotals: UnsealTotals
   unsealCount: number
   crystalA: MarketItem | null
   crystalB: MarketItem | null
+  catalyst: MarketItem | null
   positions: number
   marked: number
   buyDone: Set<string>
@@ -2616,6 +2854,18 @@ function CraftBuyRail({
             icon: crystalB?.icon ?? null,
             sub: 'для распечатки',
             qty: unsealTotals.b,
+            adena: false,
+          },
+        ]
+      : []),
+    ...(unsealTotals.catalyst > 0
+      ? [
+          {
+            key: UNSEAL_CATALYST_KEY,
+            name: UNSEAL_CATALYST_NAME,
+            icon: catalyst?.icon ?? null,
+            sub: 'распечатка алхимией',
+            qty: unsealTotals.catalyst,
             adena: false,
           },
         ]
@@ -2731,10 +2981,15 @@ function CraftBuyRail({
             <div className="cv-buy-group">
               Рецепты
               <span className="cv-spacer" />
-              <b>{recipes.length}</b>
+              <b>
+                {formatPrice(
+                  recipes.reduce((sum, node) => sum + node.amount, 0),
+                )}{' '}
+                шт.
+              </b>
             </div>
             {recipes.map((recipe) => {
-              const key = `recipe:${recipe.id}`
+              const key = `recipe:${nodeKey(recipe)}`
               const isDone = buyDone.has(key)
               return (
                 <button
@@ -2747,16 +3002,16 @@ function CraftBuyRail({
                     <IconCheck />
                   </span>
                   <CraftIcon
-                    icon={recipe.output.icon}
-                    name={recipe.output.name}
+                    icon={recipe.icon}
+                    name={recipe.name}
                     size="sm"
                   />
                   <span className="cv-buy-main">
                     <span className="cv-buy-name">{recipe.name}</span>
-                    <span className="cv-buy-sub">изучить один раз</span>
+                    <span className="cv-buy-sub">расходуется при крафте</span>
                   </span>
                   <span className="cv-buy-qty">
-                    <small>1</small>
+                    ×{formatPrice(recipe.amount)}
                   </span>
                 </button>
               )
@@ -2892,28 +3147,12 @@ export function MarketCraftView({
 
   /*
    * Общая цена рецепта по рынку — та же, что в карточке «Цен»: сумма
-   * эффективных цен ингредиентов (купить или скрафтить дешевле) плюс
-   * страница рецепта для экипировки A/B, если её нет среди ингредиентов.
+   * эффективных цен ингредиентов (купить или скрафтить дешевле). Рецепт-предмет
+   * входит в ингредиенты A/B экипировки и учитывается как обычный материал.
    */
   const recipeCostOf = (tree: CraftTree | null): RecipeMarketCost | null => {
     if (!tree) return null
     const recipe = tree.recipe
-    const outputItem = itemsById.get(tree.output.id) ?? null
-    const recipeItem = recipe.id > 0 ? (itemsById.get(recipe.id) ?? null) : null
-    const ingredients = recipe.ingredients.filter(
-      (link) =>
-        !(link.id != null && Number(link.id) === recipe.id) && link.name !== recipe.name,
-    )
-    const hasRecipeIngredient = ingredients.some((link) => /^Recipe:/i.test(link.name))
-    const needsRecipeItem = Boolean(
-      outputItem &&
-        recipeItem &&
-        outputItem.top === 'equipment' &&
-        (itemGrade(outputItem) === 'A' || itemGrade(outputItem) === 'B') &&
-        outputItem.kind !== 'recipe' &&
-        outputItem.kind !== 'recipe-other' &&
-        !hasRecipeIngredient,
-    )
     const unitPriceOfLink = (link: MarketRecipeLink): number | null => {
       if ((link.id != null && Number(link.id) === 57) || /^adena$/i.test(link.name)) return 1
       const target =
@@ -2923,8 +3162,10 @@ export function MarketCraftView({
       if (!target) return null
       return effectiveOf(target)?.price ?? null
     }
-    const extras = needsRecipeItem && recipeItem ? [effectiveOf(recipeItem)?.price ?? null] : []
-    return recipeMarketCost({ ingredients, successRate: recipe.successRate }, unitPriceOfLink, extras)
+    return recipeMarketCost(
+      { ingredients: recipe.ingredients, successRate: recipe.successRate },
+      unitPriceOfLink,
+    )
   }
   const initial = useMemo(() => readCraftState(model), [model])
   const [plan, setPlan] = useState<CraftEntry[]>(initial.plan)
@@ -3014,6 +3255,8 @@ export function MarketCraftView({
     : undefined
   const activeCount = activeEntry?.count ?? 1
   const unsealActive = Boolean(activeEntry?.unseal)
+  const activeUnsealKind: UnsealOption =
+    activeEntry?.unsealKind === 'alchemy' ? 'alchemy' : 'crystals'
   const detail = useMemo(() => {
     if (!activeTree) return null
     return {
@@ -3036,14 +3279,35 @@ export function MarketCraftView({
       ),
     [itemsById, model, plan],
   )
-  const crystalA =
-    itemsById.get(CRYSTAL_A_ID) ??
-    itemsByName.get('Crystal (A-Grade)') ??
-    null
-  const crystalB =
-    itemsById.get(CRYSTAL_B_ID) ??
-    itemsByName.get('Crystal (B-Grade)') ??
-    null
+  const crystalA = useMemo(
+    () =>
+      itemsById.get(CRYSTAL_A_ID) ??
+      itemsByName.get('Crystal (A-Grade)') ??
+      null,
+    [itemsById, itemsByName],
+  )
+  const crystalB = useMemo(
+    () =>
+      itemsById.get(CRYSTAL_B_ID) ??
+      itemsByName.get('Crystal (B-Grade)') ??
+      null,
+    [itemsById, itemsByName],
+  )
+  const catalyst = useMemo(
+    () =>
+      itemsById.get(UNSEAL_CATALYST_ID) ??
+      itemsByName.get(UNSEAL_CATALYST_NAME) ??
+      null,
+    [itemsById, itemsByName],
+  )
+  const unsealPrices = useMemo<UnsealPriceSet>(
+    () => ({
+      a: crystalA ? effectiveOf(crystalA)?.price ?? null : null,
+      b: crystalB ? effectiveOf(crystalB)?.price ?? null : null,
+      catalyst: catalyst ? effectiveOf(catalyst)?.price ?? null : null,
+    }),
+    [catalyst, crystalA, crystalB, effectiveOf],
+  )
   const activeCost = activeTree ? recipeCostOf(activeTree) : null
   /* Цена одной единицы ингредиента по рынку — для строк дерева крафта. */
   const unitPriceOfNode = (node: CraftNode): number | null => {
@@ -3078,13 +3342,15 @@ export function MarketCraftView({
   )
   const buyRecipes = useMemo(
     () =>
-      [...route.stats.recipeIds]
-        .map((id) => model.recipeById.get(id))
-        .filter((recipe): recipe is CraftRecipe => Boolean(recipe)),
-    [model.recipeById, route.stats.recipeIds],
+      [...route.stats.recipeNeeds.values()].sort(
+        (a, b) => b.amount - a.amount || a.name.localeCompare(b.name, 'ru'),
+      ),
+    [route.stats.recipeNeeds],
   )
   const unsealPositions = route.unseals.length
-    ? (route.unsealTotals.a > 0 ? 1 : 0) + (route.unsealTotals.b > 0 ? 1 : 0)
+    ? (route.unsealTotals.a > 0 ? 1 : 0) +
+      (route.unsealTotals.b > 0 ? 1 : 0) +
+      (route.unsealTotals.catalyst > 0 ? 1 : 0)
     : 0
   const positions =
     route.stats.leaves.size + buyRecipes.length + unsealPositions
@@ -3096,12 +3362,15 @@ export function MarketCraftView({
       }
     }
     for (const recipe of buyRecipes) {
-      if (buyDone.has(`recipe:${recipe.id}`)) count += 1
+      if (buyDone.has(`recipe:${nodeKey(recipe)}`)) count += 1
     }
     if (buyDone.has('adena')) count += 1
     if (route.unseals.length) {
       if (route.unsealTotals.a > 0 && buyDone.has(UNSEAL_A_KEY)) count += 1
       if (route.unsealTotals.b > 0 && buyDone.has(UNSEAL_B_KEY)) count += 1
+      if (route.unsealTotals.catalyst > 0 && buyDone.has(UNSEAL_CATALYST_KEY)) {
+        count += 1
+      }
       if (route.unsealTotals.adena > 0 && buyDone.has(UNSEAL_ADENA_KEY)) {
         count += 1
       }
@@ -3174,6 +3443,17 @@ export function MarketCraftView({
     }
   }
 
+  /* Выбор варианта распечатки сразу включает её в план. */
+  const pickUnseal = (recipeId: number, kind: UnsealOption) => {
+    setPlan((previous) =>
+      previous.map((row) =>
+        row.recipeId === recipeId
+          ? { ...row, unseal: true, unsealKind: kind }
+          : row,
+      ),
+    )
+  }
+
   const toggleStep = (key: string) => {
     setDone((previous) => {
       const next = new Set(previous)
@@ -3231,6 +3511,9 @@ export function MarketCraftView({
       `${activeTree.output.name} ×${formatPrice(outputUnits)} (крафтов ×${formatPrice(activeCount)})`,
       `Рецепт: ${activeTree.recipe.name}`,
       '',
+      ...[...stats.recipeNeeds.values()]
+        .sort((a, b) => b.amount - a.amount)
+        .map((node) => `${node.name} ×${formatPrice(node.amount)}`),
       ...[...stats.leaves.values()]
         .sort((a, b) => b.amount - a.amount)
         .map((leaf) => `${leaf.name} ×${formatPrice(leaf.amount)}`),
@@ -3262,7 +3545,9 @@ export function MarketCraftView({
     })
     if (buyRecipes.length) {
       lines.push('[Рецепты]')
-      buyRecipes.forEach((recipe) => lines.push(recipe.name))
+      buyRecipes.forEach((recipe) =>
+        lines.push(`${recipe.name} ×${formatPrice(recipe.amount)}`),
+      )
       lines.push('')
     }
     lines.push(`[Адена] ${formatPrice(route.stats.adena)}`)
@@ -3281,6 +3566,11 @@ export function MarketCraftView({
       if (route.unsealTotals.b > 0) {
         lines.push(
           `Crystal (B-Grade) ×${formatPrice(route.unsealTotals.b)}`,
+        )
+      }
+      if (route.unsealTotals.catalyst > 0) {
+        lines.push(
+          `${UNSEAL_CATALYST_NAME} ×${formatPrice(route.unsealTotals.catalyst)}`,
         )
       }
       if (route.unsealTotals.adena > 0) {
@@ -3340,7 +3630,10 @@ export function MarketCraftView({
               unitPriceOf={unitPriceOfNode}
               itemOfNode={itemOfNode}
               unsealActive={unsealActive}
+              unsealKind={activeUnsealKind}
+              unsealPrices={unsealPrices}
               onToggleUnseal={() => toggleUnseal(activeTree.recipe.id)}
+              onPickUnseal={(kind) => pickUnseal(activeTree.recipe.id, kind)}
               onOpenItem={onOpenItem}
               open={open}
               onToggle={toggleNode}
@@ -3374,6 +3667,7 @@ export function MarketCraftView({
           unsealCount={route.unseals.length}
           crystalA={crystalA}
           crystalB={crystalB}
+          catalyst={catalyst}
           positions={positions}
           marked={markedBuy}
           buyDone={buyDone}
