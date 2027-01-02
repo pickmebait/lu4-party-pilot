@@ -62,8 +62,8 @@
   ],
   "db": {
     "version": 21,
-    "updatedAt": "2027-01-01T21:12:47.410Z",
-    "updatedBy": "band1tos",
+    "updatedAt": "2027-01-02T10:14:07.497Z",
+    "updatedBy": "Мастер",
     "chars": [
       {
         "id": "cmvjobl1z1pc1lm",
@@ -14409,6 +14409,12 @@
             "id": "mpmxxc2c5c1inz27",
             "price": 55000,
             "at": 1797861075456,
+            "side": "sale"
+          },
+          {
+            "id": "mpmye9l82n18vtyf",
+            "price": 50000,
+            "at": 1798884842783,
             "side": "sale"
           }
         ],
